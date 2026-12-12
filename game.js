@@ -55,7 +55,7 @@
   let hdReady = false;
   let hdShade = null; // the props as dark shapes, for the distance
   if (HD) {
-    const names = ['tlo_wies', 'tlo_pozar', 'ziemia', 'skala', 'popiol', 'drewno', 'rekwizyty'];
+    const names = ['tlo_niebo', 'tlo_daleko', 'tlo_srodek', 'tlo_blisko', 'ziemia', 'skala', 'popiol', 'drewno', 'rekwizyty'];
     let left = names.length;
     for (const n of names) {
       const im = (hdImg[n] = new Image());
@@ -1336,45 +1336,29 @@
       g.drawImage(strips.get(n), 0, cy * RS, STRIP * RS, H * RS, n * STRIP - cx, 0, STRIP, H);
     }
   }
-  // The painting moves slowly behind a row of dark trees and crosses.
-  const farRow = [];
-  (function () {
-    const r = mulberry32(88);
-    for (let x = 0; x < 2200; x += 46 + r() * 90) {
-      const name = pickFrom(r, ['drzewo1', 'drzewo3', 'krzyz', 'plot', 'drzewo4', 'krzyz', 'drzewo2', 'plot']);
-      farRow.push([name, x, name[0] === 'd' ? 90 + r() * 50 : name === 'krzyz' ? 34 + r() * 30 : 24, r() < 0.5]);
-    }
-  })();
-  function pickFrom(r, list) {
-    return list[(r() * list.length) | 0];
-  }
+  // The sky stays fixed. Snap adjacent tiles to the same device pixel.
   function drawBackgroundHD(cx, cy) {
-    const dw = 600;
-    const dh = (dw * 941) / 1672;
-    const y = clamp(-(touchMode ? 26 : 12) - (cy - 270) * 0.06, H - dh, 0);
-    const scene = (name, from, to, alpha) => {
-      if (alpha <= 0) return;
-      g.globalAlpha = alpha;
-      g.drawImage(hdImg[name], -(dw - W) * clamp((cx - from) / (to - from), 0, 1), y, dw, dh);
-      g.globalAlpha = 1;
+    const lift = touchMode ? 16 : 0;
+    // Keep the eclipse circular, fit the glow below it to the distant ridge.
+    const sky = hdImg.tlo_niebo;
+    const split = 95 - lift / 2;
+    g.drawImage(sky, 0, 0, 1536, 336, 0, split - 105, W, 105);
+    g.drawImage(sky, 0, 336, 1536, 688, 0, split, W, 116 - lift);
+    g.fillStyle = '#351416';
+    g.fillRect(0, split + 116 - lift, W, H);
+    const layer = (image, height, top, speed, offset) => {
+      const width = snap(height * image.width / image.height);
+      const y = snap(top - lift - (cy - 270) * speed * 0.32);
+      for (let x = -snap((cx * speed + offset) % width); x < W; x += width)
+        g.drawImage(image, x, y, width, height);
+      if (y + height < H) {
+        g.fillStyle = '#130a0e';
+        g.fillRect(0, y + height, W, H - y - height);
+      }
     };
-    const k = clamp((cx - 2240) / 360, 0, 1);
-    if (k < 1) scene('tlo_wies', 0, 2600, 1);
-    scene('tlo_pozar', 2240, LW * TS - W, k);
-    const base = (touchMode ? 186 : 205) - (cy - 270) * 0.25;
-    const ox = cx * 0.45;
-    const hill = x => base + Math.sin(x / 70) * 4 + Math.sin(x / 23 + 2) * 1.5;
-    for (const [name, x, h, flip] of farRow)
-      if (x - ox > -110 && x - ox < W + 110) prop(g, name, x - ox, hill(x) + 4, h, flip, hdShade);
-    const gr = g.createLinearGradient(0, base - 6, 0, base + 40);
-    gr.addColorStop(0, '#1a0c0f');
-    gr.addColorStop(1, '#070305');
-    g.fillStyle = gr;
-    g.beginPath();
-    g.moveTo(0, H);
-    for (let x = 0; x <= W; x += 8) g.lineTo(x, hill(x + ox));
-    g.lineTo(W, H);
-    g.fill();
+    layer(hdImg.tlo_daleko, 320, -46, 0.10, 0);
+    layer(hdImg.tlo_srodek, 320, -56, 0.27, 24);
+    layer(hdImg.tlo_blisko, 320, -40, 0.474, 395);
   }
 
   // ---------------------------------------------------------------- prerender: sky & parallax

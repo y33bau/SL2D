@@ -3,7 +3,7 @@
 Użycie: python tools/build_hd.py <folder assets gry NightBrand>
 Wynik: assets/hd/*.webp i assets/hd/hd.js (położenie rekwizytów w atlasie).
 
-Tła, tekstury i rekwizyty pochodzą z NightBrand. Bohater, Mamuna, dzwon
+Tła pochodzą z art_src/hd/tlo1, tekstury i rekwizyty z NightBrand. Bohater, Mamuna, dzwon
 i gromnica to pikselowe grafiki z art_src/ powiększone z wygładzeniem (Scale2x).
 Docelowo zastąpią je malowane arkusze z art_src/hd/ (patrz ZLECENIE_HD.md).
 """
@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'hd')
@@ -32,32 +32,15 @@ def save(im, name, q=86):
 
 
 # ------------------------------------------------------------------ tła
-def eclipse(im, cx, cy, r):
-    """Maluje czarne słońce ze złotą obręczą i czerwoną koroną."""
-    w, h = im.size
-    x, y, s = cx * w, cy * h, 4
-    ring = lambda size, rad: (x - rad, y - rad, x + rad, y + rad)
-    for rad, blur, col in ((r * 3.4, r * 1.5, (92, 22, 14)), (r * 1.9, r * 0.6, (150, 52, 24)), (r * 1.18, r * 0.12, (236, 150, 78))):
-        glow = Image.new('RGB', im.size)
-        ImageDraw.Draw(glow).ellipse(ring(im.size, rad), fill=col)
-        im = ImageChops.screen(im, glow.filter(ImageFilter.GaussianBlur(blur)))
-    disc = Image.new('L', (w, h))
-    big = Image.new('L', (int(r * 2.4) * s, int(r * 2.4) * s))
-    c = big.width / 2
-    ImageDraw.Draw(big).ellipse((c - r * s, c - r * s, c + r * s, c + r * s), fill=255)
-    small = big.resize((big.width // s, big.height // s), Image.LANCZOS)
-    disc.paste(small, (int(x - small.width / 2), int(y - small.height / 2)))
-    im.paste((6, 2, 5), (0, 0), disc)
-    return im
+from build_tlo_hd import build as build_backgrounds
+
+build_backgrounds()
 
 
 def warm(im, mul):
     r, g, b = im.convert('RGB').split()
     return Image.merge('RGB', [c.point(lambda v, m=m: min(255, int(v * m))) for c, m in zip((r, g, b), mul)])
 
-
-save(eclipse(warm(nb('tla', '97b8d8b5'), (1.08, 0.88, 0.86)), 0.47, 0.115, 46), 'tlo_wies')
-save(eclipse(warm(nb('tla', 'c8c3968e'), (1.05, 0.86, 0.84)), 0.655, 0.115, 52), 'tlo_pozar')
 
 # ------------------------------------------------------------------ tekstury podłoża
 for src, name, mul, sat in (
