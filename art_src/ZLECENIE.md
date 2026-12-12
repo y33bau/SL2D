@@ -17,7 +17,7 @@ Ja potem: przytnę obrazy, zamienię tło na przezroczyste, dopasuję wielkość
 
 - [ ] Piksele są ostre i wszędzie tej samej wielkości (powiększ obraz).
 - [ ] Brak napisów, ramek, podpisów i znaku wodnego.
-- [ ] Tło jest przezroczyste albo jednolicie różowe (#FF00FF) bez cieni i poświaty.
+- [ ] Tło jest przezroczyste, krawędzie ostre, bez półprzezroczystej obwódki.
 - [ ] Nic ważnego nie jest ucięte u góry.
 - [ ] Warstwa nie jest za jasna. Ma być tłem, a nie konkurować z rycerzem.
 
@@ -113,14 +113,14 @@ Asset 4 of 4: NEAR PARALLAX LAYER, right behind the player. Transparent backgrou
 
 ## Pakiet 2: kapliczka i przedmioty (po pakiecie 1)
 
-Folder: `art_src/rekwizyty/`. Każdy przedmiot to osobny obraz na **różowym tle #FF00FF**, wyśrodkowany, podstawa przy dolnej krawędzi.
+Folder: `art_src/rekwizyty/`. Każdy przedmiot to osobny obraz na **przezroczystym tle**, wyśrodkowany, podstawa przy dolnej krawędzi.
 
 **Skala:** rycerz ma w grze około **40 pikseli sztuki** wzrostu. Wielkości poniżej są podane w tych pikselach.
 
 ### Kapliczka: zgaszona i zapalona (`kapliczka_zgaszona.png`, `kapliczka_zapalona.png`)
 
 ```
-New asset: ROADSIDE SHRINE (kapliczka), the checkpoint of the game. 1024x1024, flat solid magenta #FF00FF background, object centered, its base touching the bottom of the image. Same pixel size, palette and light as before.
+New asset: ROADSIDE SHRINE (kapliczka), the checkpoint of the game. 1024x1024, transparent background (real alpha, hard pixel edges, no soft halo), object centered, its base touching the bottom of the image. Same pixel size, palette and light as before.
 - A small Polish wooden roadside shrine on a thick carved post: a little house-shaped box with a steep shingled roof topped by an iron cross, a glass-less niche with a tiny painted icon of a sorrowful Madonna, carved folk ornaments, a wreath of dried flowers and a faded ribbon on the post. A stone base with moss.
 - Height about 56 art pixels (the knight is about 40 art pixels tall).
 - This version is UNLIT: no candles burning, cold and dark, slight rim light from the upper right.
@@ -129,20 +129,20 @@ New asset: ROADSIDE SHRINE (kapliczka), the checkpoint of the game. 1024x1024, f
 Potem, w tym samym czacie:
 
 ```
-Same shrine, identical shape, size and position, pixel for pixel. Now LIT: three thin candles burning in the niche, warm gold #f4cc8c light on the icon and the inside of the niche, small warm glow on the post. Do not add any glow on the magenta background.
+Same shrine, identical shape, size and position, pixel for pixel. Now LIT: three thin candles burning in the niche, warm gold #f4cc8c light on the icon and the inside of the niche, small warm glow on the post. Do not let the glow spill onto the transparent background.
 ```
 
 ### Dzwon (`dzwon.png`)
 
 ```
-New asset: CHURCH BELL on a wooden frame, standing alone at the end of the level. 1024x1024, flat solid magenta #FF00FF background, base touching the bottom. Same style.
+New asset: CHURCH BELL on a wooden frame, standing alone at the end of the level. 1024x1024, transparent background (real alpha, hard pixel edges, no soft halo), base touching the bottom. Same style.
 - A heavy dark bronze bell with green patina and a cracked rim, hanging from a weathered wooden yoke on two posts with a small shingled roof. A rope hangs down. Size about 70 art pixels tall.
 ```
 
 ### Ikony przedmiotów (`ikony.png`)
 
 ```
-New asset: ITEM ICONS, one image with 4 icons in a single row on flat solid magenta #FF00FF, evenly spaced, each about 24 art pixels: 1) a gromnica candle (tall white church candle with a ribbon, lit), 2) a small clay urn of grey ash, 3) a rusty iron key, 4) a wooden rosary with a cross. Same style, clean dark outline around each icon.
+New asset: ITEM ICONS, one image with 4 icons in a single row on a transparent background, evenly spaced, each about 24 art pixels: 1) a gromnica candle (tall white church candle with a ribbon, lit), 2) a small clay urn of grey ash, 3) a rusty iron key, 4) a wooden rosary with a cross. Same style, clean dark outline around each icon.
 ```
 
 ---
@@ -158,7 +158,7 @@ Folder: `art_src/mamuna/`.
 ### Krok A: projekt postaci (`mamuna_projekt.png`)
 
 ```
-New asset: ENEMY CHARACTER DESIGN, "Mamuna", a swamp hag from Slavic folklore who steals children. 1024x1024, flat solid magenta #FF00FF background. Same pixel size and palette as before.
+New asset: ENEMY CHARACTER DESIGN, "Mamuna", a swamp hag from Slavic folklore who steals children. 1024x1024, transparent background (real alpha, hard pixel edges, no soft halo). Same pixel size and palette as before.
 - Pure side view, facing RIGHT, standing idle pose, full body, feet touching an invisible line at 90% of the image height.
 - Hunched tall gaunt woman, long matted black hair with river weed, pale grey-green skin, a torn wet linen shift, very long arms with hooked black nails, bare bony feet, a broken wicker cradle hanging from her back. Small cold cyan #8ae8d4 glints in the eyes.
 - Height about 50 art pixels. Clear readable silhouette, strong dark outline.
@@ -167,7 +167,7 @@ New asset: ENEMY CHARACTER DESIGN, "Mamuna", a swamp hag from Slavic folklore wh
 ### Krok B: arkusz klatek (`mamuna_arkusz.png`)
 
 ```
-Using EXACTLY this Mamuna character (same proportions, colors, hair, cradle, outline and pixel size), make a SPRITE SHEET. 1536x1024, flat solid magenta #FF00FF background.
+Using EXACTLY this Mamuna character (same proportions, colors, hair, cradle, outline and pixel size), make a SPRITE SHEET. 1536x1024, transparent background (real alpha, hard pixel edges, no soft halo).
 - Invisible grid of 4 columns x 2 rows, all cells equal (384x512). Do not draw grid lines.
 - One frame per cell, character centered horizontally, feet on the same baseline at 90% of each cell's height, same size in every frame. Nothing crosses a cell border.
 - All frames are pure side view, facing RIGHT.
