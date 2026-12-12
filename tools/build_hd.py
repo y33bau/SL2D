@@ -3,7 +3,7 @@
 Użycie: python tools/build_hd.py <folder assets gry NightBrand>
 Wynik: assets/hd/*.webp i assets/hd/hd.js (położenie rekwizytów w atlasie).
 
-Tła pochodzą z art_src/hd/tlo1, tekstury i rekwizyty z NightBrand. Bohater, Mamuna, dzwon
+Tła pochodzą z art_src/hd/tlo1, tekstury i rekwizyty z NightBrand. Mamuna, dzwon
 i gromnica to pikselowe grafiki z art_src/ powiększone z wygładzeniem (Scale2x).
 Docelowo zastąpią je malowane arkusze z art_src/hd/ (patrz ZLECENIE_HD.md).
 """
@@ -184,5 +184,5 @@ with open(os.path.join(OUT, 'hd.js'), 'w', encoding='utf-8') as f:
     f.write('window.GROMNICA_HD = ' + json.dumps({'scale': PX, 'props': pos}, separators=(',', ':')) + ';\n')
 
 # ------------------------------------------------------------------ postacie (3 piksele na jednostkę)
-save(hd_from_pixels(Image.open(os.path.join(ROOT, 'assets', 'bohater.png')), 3), 'bohater', 92)
+# bohatera składa tools/build_hero_hd.py
 save(hd_from_pixels(art('mamuna', 'mamuna_arkusz.png'), 3), 'mamuna', 92)

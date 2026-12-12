@@ -90,7 +90,7 @@ Surowe pliki zostają w `art_src/`.
 **Kierunek od 12.12.2026: 2D HD, malowane, bez widocznych pikseli** (decyzja autora). Nowe grafiki zlecamy według `art_src/ZLECENIE_HD.md`, nie według starego `art_src/ZLECENIE.md`.
 - Próbka HD jest w grze: `assets/hd/`, komenda `python tools/build_hd.py <folder assets z NightBrand>`. Podłoże maluje `paintStrip`, tło `drawBackgroundHD`. Gdy któregoś pliku brakuje, gra wraca do wersji pikselowej.
 - 12.12.2026 zatwierdzono wzór i wdrożono cztery malowane warstwy Rozstajów. Źródła w art_src/hd/tlo1/, odbudowa przez python tools/build_tlo_hd.py (Pillow). Edge bez błędów konsoli, sprawdzono ruch klawiaturą i skok na emulowanym telefonie w poziomie.
-- Wzór HD Kata Pokutnika i prompty A–F są w `art_src/hd/bohater/` (przemalowanie pikselowych arkuszy; najpierw sam arkusz A i test w grze). Gra nadal używa wygładzonych klatek postaci i dzwonu. Prompty na kapliczkę, dzwon, gromnicę i Mamunę są w `art_src/ZLECENIE_HD.md`.
+- Bohater HD jest w grze: arkusze autora `art_src/hd/bohater/bohater_A..E.png`, budowa `python tools/build_hero_hd.py` (Pillow, numpy), wynik `assets/hd/bohater.webp`. Brakuje tylko arkusza F (atak wirowy). Wygładzone piksele zostały w dzwonie i świeczkach. Prompty: `art_src/hd/bohater/ARKUSZE.md` i `art_src/ZLECENIE_HD.md`.
 
 **Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego pikselowego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
 
@@ -114,8 +114,8 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 - opinia po zagraniu nowym bohaterem: ma 56 px wzrostu, a hitbox nadal 12×30, więc ciosy na wysokości głowy mogą go mijać.
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
-1. Malowane arkusze ruchu bohatera według ARKUSZE.md i ich wdrożenie.
-2. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebne klatki Kata Pokutnika (`knight_whirl` z NightBrand pokazuje starego rycerza).
+1. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebny arkusz F.
+2. Malowany dzwon, gromnica i kapliczka.
 3. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
 
 **Wstrzymane** (autor na razie nie chce): nowa kraina, nowi wrogowie i nowy boss.

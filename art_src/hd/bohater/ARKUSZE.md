@@ -1,5 +1,7 @@
 # Kat Pokutnik HD: arkusze ruchu
 
+**Stan: A–E gotowe i w grze (12.12.2026). Do zrobienia został tylko F, atak wirowy.**
+
 Każdy arkusz to **przemalowanie** starego, pikselowego arkusza. Pozy, wielkość i siatka już pasują do gry, więc generator ma zmienić tylko sposób malowania. A–E to 40 klatek `HERO` w `game.js`, F to nowy atak wirowy.
 
 ## Jak pracować

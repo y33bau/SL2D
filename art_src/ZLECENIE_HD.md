@@ -89,7 +89,8 @@ LAYER 4 of 4: NEAR LAYER, right behind the player, transparent background, match
 | --- | --- |
 | Tło Rozstajów: wzór i 4 warstwy | gotowe, w grze |
 | Wzór bohatera | gotowy |
-| **1. Ruchy bohatera A–F** | **teraz**, prompty w `art_src/hd/bohater/ARKUSZE.md` |
+| Ruchy bohatera A–E | gotowe, w grze |
+| **1. Atak wirowy (arkusz F)** | **teraz**, prompt w `art_src/hd/bohater/ARKUSZE.md` |
 | 2. Dzwon, gromnica i kapliczka | po bohaterze, prompty niżej |
 | 3. Mamuna | na końcu, prompty niżej |
 

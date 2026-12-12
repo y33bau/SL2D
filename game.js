@@ -172,7 +172,7 @@
     heroImg.onerror = null;
     heroImg.src = 'assets/bohater.png';
   };
-  heroImg.src = 'assets/hd/bohater.webp'; // same layout, three times larger
+  heroImg.src = 'assets/hd/bohater.webp'; // same layout, four times larger (tools/build_hero_hd.py)
   function drawHero(anim, i, x, by, dir, flash, alpha) {
     const list = HERO.anims[anim];
     const n = list[Math.min(list.length - 1, Math.max(0, Math.floor(i)))];
@@ -3928,10 +3928,12 @@
       return;
     }
     // signs and prompts in the world
-    for (const s of game.state === 'play' ? SIGNS : []) {
+    const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));
+    const sign = SIGNS.reduce((a, b) => (toSign(b) < toSign(a) ? b : a)); // only the nearest one speaks
+    for (const s of game.state === 'play' ? [sign] : []) {
       const wx = s.tx * TS + 8;
       const wy = surfaceRow(s.tx) * TS - 28;
-      const d = Math.abs(pcx() - wx);
+      const d = toSign(s);
       if (d > 70 || nearShrine()) continue;
       const a = clamp((70 - d) / 30, 0, 1);
       const lines = (touchMode && s.touch) || s.lines;
