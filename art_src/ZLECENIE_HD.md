@@ -83,14 +83,66 @@ LAYER 4 of 4: NEAR LAYER, right behind the player, transparent background, match
 
 ---
 
-## Później: bohater HD
+## Kolejność prac
 
-Zlecać dopiero po zaakceptowaniu tła. Obecny bohater w grze to wygładzona wersja pikselowa, czyli rozwiązanie tymczasowe.
+| Co | Stan |
+| --- | --- |
+| Tło Rozstajów: wzór i 4 warstwy | gotowe, w grze |
+| Wzór bohatera | gotowy |
+| **1. Ruchy bohatera A–F** | **teraz**, prompty w `art_src/hd/bohater/ARKUSZE.md` |
+| 2. Dzwon, gromnica i kapliczka | po bohaterze, prompty niżej |
+| 3. Mamuna | na końcu, prompty niżej |
 
-Najpierw jeden obraz wzorcowy (`art_src/hd/bohater/wzor.png`). Dołącz do czatu `art_src/bohater/pokutnik_ciernie.png`:
+---
+
+## Pakiet 2: rekwizyty
+
+Dzwon i świeczki to ostatnie wygładzone piksele w otoczeniu, a kapliczka jest pożyczona z NightBrand.
+
+Nowy czat: dołącz `art_src/hd/tlo1/wzor.png`, wklej „Prompt główny” z góry tego pliku, potem prompty poniżej. Folder: `art_src/hd/rekwizyty/`.
+
+### Kapliczka (`kapliczka_zgaszona.png`, `kapliczka_zapalona.png`)
 
 ```
-Repaint the attached knight as high-definition hand-painted 2D game art in the style of this chat. Keep the design exactly: great helm with an iron crown of thorns and dried wax, layered worn steel armor with blood stains, long tattered red cape, rope belt, torn white tabard with a red cross, one lit candle in a lantern and a small bell at the belt, huge square-tipped executioner's sword. Pure side view facing right, standing, full body with the whole sword and cape visible. Natural game-sprite proportions, not bulky. Crisp edges, no visible pixels. Transparent background, no ground shadow. Portrait 1024x1536.
+PROP: a Polish roadside shrine (kapliczka) in the painting style of the attached scene. Weathered dark oak post with braces, standing on a few mossy stones. On top a small wooden house-shaped box with a shingled roof and a small iron cross, and in its open niche a worn carved figure of a grieving saint. A faded red ribbon tied to the post, old wax dripping from the ledge, three thick candles on the ledge. This version is UNLIT: cold, dark, thin smoke-blackened wicks. Straight side-on front view, no perspective tilt. Full object visible with empty space around it, its base touching the bottom edge of the image. Real transparent background, no ground, no cast shadow, no glow. Portrait 1024x1536.
 ```
 
-Po akceptacji wzoru agent przygotuje prompty na arkusze ruchu (bieg, trzy ciosy, atak wirowy, przewrót i reszta).
+```
+Exactly the same shrine, same size, same position, same angle and same details. Only one change: the three candles are now burning and light the niche, the saint and the edges of the roof with warm gold light. Keep the light on the object itself, with no glow painted on the transparent background.
+```
+
+### Dzwon (`dzwon.png`)
+
+```
+PROP: an old village bell in the painting style of the attached scene. A free-standing frame of two thick weathered oak posts with braces and a small shingled roof. Under it hangs one heavy, cracked, darkened bronze bell with a worn relief of a candle and a frayed rope hanging from the clapper. Straight front view, symmetrical, no perspective tilt. Full object visible with empty space around it, posts touching the bottom edge of the image. Real transparent background, no ground, no cast shadow. Square 1024x1024.
+```
+
+### Gromnica: ikona leczenia (`gromnica.png`)
+
+```
+ICON SHEET: two versions of the same holy candle (gromnica) side by side in two equal halves, in the painting style of the attached scene. A tall cream wax candle tied with a dark red ribbon. Left half: whole and burning with a small bright flame. Right half: burnt down to a short dark stub with cold wax drips, no flame, the same ribbon. Both stand on the same line and have the same width. Bold, simple shapes that stay readable at 30 pixels tall. Real transparent background, no glow around the flame. Square 1024x1024.
+```
+
+---
+
+## Pakiet 3: Mamuna
+
+Nowy czat z „Promptem głównym”. Folder: `art_src/hd/mamuna/`.
+
+### Krok A: wzór (`wzor.png`)
+
+Dołącz: `art_src/mamuna/mamuna_projekt.png`
+
+```
+Repaint the attached pixel-art creature as high-definition hand-painted 2D game art in the style of this chat. She is the Mamuna, a swamp spirit of Polish folklore who steals children: a tall, thin, hunched woman with long wet dark hair, grey-pale skin, a torn off-white burial shift, long bony fingers, and an empty wicker cradle tied to her back with rope. Keep the design and the silhouette of the original. Tragic and unsettling, not gory, no nudity. Pure side view facing right, standing, full body visible. Crisp edges, no visible pixels. Real transparent background, no ground shadow. Portrait 1024x1536.
+```
+
+### Krok B: arkusz ruchu (`mamuna_arkusz.png`)
+
+Dołącz: gotowy `art_src/hd/mamuna/wzor.png` i `art_src/mamuna/mamuna_arkusz.png`
+
+```
+Repaint the attached old pixel-art animation sheet with the approved painted design. Use the old sheet only for pose, position and scale, and the approved design for everything else.
+Top row, slow shuffling walk to the right: 1 contact, 2 passing, 3 contact with the OTHER leg, 4 passing. Bottom row: 1 windup with both claws raised, 2 lunging claw swipe forward, 3 hit and recoiling, 4 collapsed dead on the ground.
+Canvas 1536x1024, four equal columns and two equal rows, each cell 384x512, ground line 460 px from the top of each cell, figure height the same as in the old sheet. Do not enlarge the figures. Nothing crosses into another cell. Real transparent background. No ground, shadow, effects, text, numbers or grid lines.
+```

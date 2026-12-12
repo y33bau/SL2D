@@ -90,7 +90,7 @@ Surowe pliki zostają w `art_src/`.
 **Kierunek od 12.12.2026: 2D HD, malowane, bez widocznych pikseli** (decyzja autora). Nowe grafiki zlecamy według `art_src/ZLECENIE_HD.md`, nie według starego `art_src/ZLECENIE.md`.
 - Próbka HD jest w grze: `assets/hd/`, komenda `python tools/build_hd.py <folder assets z NightBrand>`. Podłoże maluje `paintStrip`, tło `drawBackgroundHD`. Gdy któregoś pliku brakuje, gra wraca do wersji pikselowej.
 - 12.12.2026 zatwierdzono wzór i wdrożono cztery malowane warstwy Rozstajów. Źródła w art_src/hd/tlo1/, odbudowa przez python tools/build_tlo_hd.py (Pillow). Edge bez błędów konsoli, sprawdzono ruch klawiaturą i skok na emulowanym telefonie w poziomie.
-- Wzór HD Kata Pokutnika i prompty A–F są w art_src/hd/bohater/. Gra nadal używa wygładzonych klatek postaci i dzwonu.
+- Wzór HD Kata Pokutnika i prompty A–F są w `art_src/hd/bohater/` (przemalowanie pikselowych arkuszy; najpierw sam arkusz A i test w grze). Gra nadal używa wygładzonych klatek postaci i dzwonu. Prompty na kapliczkę, dzwon, gromnicę i Mamunę są w `art_src/ZLECENIE_HD.md`.
 
 **Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego pikselowego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
 
