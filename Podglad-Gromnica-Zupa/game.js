@@ -4361,6 +4361,12 @@
       const hit = t - a.wind;
       anim = p.air ? 'air' : 'atk' + (p.combo + 1);
       i = hit < 0 ? 0 : hit < a.act * 0.4 ? 1 : hit < a.act + a.rec * 0.45 ? 2 : 3;
+      // Both first poses of atk3 hold the sword overhead. Pass through the
+      // forward pose before contact so hitstop cannot freeze a raised blade.
+      if(!p.heavy&&!p.air&&p.combo===2){
+        i=hit<-.075?0:hit<.012?1:hit<.254?2:3;
+        if(hit>=-.032&&hit<.012)anim='atk1';
+      }
       if(p.heavy){
         i=t<.14?0:hit<.023?1:hit<.32?2:3;
         if(hit>=-.064&&hit<.023)anim='atk1';
