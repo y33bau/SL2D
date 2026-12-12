@@ -1989,7 +1989,7 @@
     };
   }
   const grove={};
-  if(WOOD)for(const name of ['sztolnia','las','polana','rozstaj','moby','leszy','rekwizyty','mamuna_arkusz']){
+  if(WOOD)for(const name of ['sztolnia','las','polana','brzezina','topiel','pnie','moby','leszy','rekwizyty','mamuna_arkusz']){
     const im=grove[name]=new Image();
     if(name==='rekwizyty')im.onload=()=>strips.clear();
     im.src='assets/knieja/'+name+'.png';
@@ -2001,49 +2001,69 @@
     c.save();c.translate(x,y);if(flip)c.scale(-1,1);
     c.drawImage(grove.rekwizyty,...groveRects[i],-w/2,-h,w,h);c.restore();
   }
+  // All adjacent panoramas share one coordinate system. No scene-wide fades.
+  const forestPanels=[
+    ['sztolnia',-24,564,364],
+    ['brzezina',564,1090,330,false,2],
+    ['topiel',1090,2055,475,false,1],
+    ['las',2055,2680,332,false,0],
+    ['brzezina',2680,3230,340,true,2],
+    ['polana',3230,4060,367,false,1]
+  ];
+  // Each crop includes an opaque spine all the way down the join.
+  const forestTrunks=[[0,315,69],[340,318,76],[666,358,57]];
+  function drawWoodland(cx,cy){
+    const scroll=snap(cx*.32);
+    for(const [name,left,right,h,flip,trunk] of forestPanels){
+      const x=left-scroll,w=right-left;
+      if(x>W+48||x+w< -48)continue;
+      const im=grove[name];
+      if(!saltReady(im))continue;
+      let y=-(h-H)*.69-(cy-233)*.18;
+      if(name==='sztolnia')y=Math.max(416-cy,205)-h*.77;
+      if(name==='topiel')y=-102-(cy-210)*.44;
+      if(name==='polana')y=480-cy-h*.76;
+      y=clamp(y,H-h,0);
+      g.save();
+      g.translate(x+(flip?w:0),y);
+      if(flip)g.scale(-1,1);
+      g.drawImage(im,0,0,w,h);
+      g.restore();
+      if(trunk!=null&&x>-48&&x<W+48&&saltReady(grove.pnie)){
+        const [sx,sw,width]=forestTrunks[trunk];
+        g.save();
+        g.translate(x,clamp(-25-(cy-230)*.16,-57,-1));
+        if(flip)g.scale(-1,1);
+        g.drawImage(grove.pnie,sx,10,sw,1516,-width/2,0,width,328);
+        g.restore();
+      }
+    }
+  }
+  // The wide, hollow oaks need a clearing. Keep one silhouette per vista.
+  const woodTrees=[
+    [35,0,232],[88,0,271],[127,0,208],[158,1,245],
+    [200,0,273],[239,1,278],[276,0,225],[311,1,254],[346,0,295],
+    [383,1,260],[422,0,270],[462,1,224],[493,0,221],[531,1,262],
+    [559,0,201],[604,0,268]
+  ];
   function forestBackdrop(cx,cy){
     const center=(cx+240)/TS;
     g.fillStyle='#192623';g.fillRect(0,0,W,H);
-    // Mirror at the joins and scroll the distant woods slower than the road.
-    const dx=cx*.295;
-    if(saltReady(grove.las))for(let i=Math.floor(dx/688);i<=Math.floor((dx+W)/688);i++){
-      g.save();g.translate(i*688-dx+(i%2?688:0),-35-(cy-235)*.16);
-      if(i%2)g.scale(-1,1);g.drawImage(grove.las,-1,0,690,345);g.restore();
-    }
-    function vista(im,opacity,x,y,w){
-      if(opacity<=0||!saltReady(im))return;
-      g.globalAlpha=clamp(opacity,0,1);g.drawImage(im,x,y,w,w*941/1672);g.globalAlpha=1;
-    }
-    vista(grove.sztolnia,(55-center)/23,-cx*.53-24,26*TS-cy-289,664);
-    const marsh=clamp(Math.min((center-173)/28,(375-center)/26),0,1);
-    vista(grove.rozstaj,marsh*.72,-200-(center-268)*1.6,-112-(cy-215)*.23,960);
-    const deep=clamp((center-460)/175,0,1);
-    g.fillStyle='rgba(8,24,22,'+(.17+deep*.18)+')';g.fillRect(0,0,W,H);
-    if(center>615&&saltReady(grove.polana)){
-      g.globalAlpha=clamp((center-615)/21,0,1);
-      g.drawImage(grove.polana,-clamp((center-642)*2.3,0,150),480-cy-247,638,319);
-      g.globalAlpha=1;
-    }
+    drawWoodland(cx,cy);
+    const deep=clamp((center-460)/95,0,1)*clamp((640-center)/50,0,1);
+    g.fillStyle='rgba(8,24,22,'+(.15+deep*.18)+')';g.fillRect(0,0,W,H);
     g.save();g.translate(-cx,-cy);
-    for(let tx=36;tx<628;tx+=7+tx%9){
-      if(Math.abs(tx-center)>29||Math.abs(tx-580)<8)continue;
-      const r=mulberry32(tx*151),oak=r()<.44, h=oak?295+r()*115:195+r()*136;
-      const y=surfaceRow(tx)*TS;
-      g.globalAlpha=oak?.62:.77;
-      groveProp(g,oak?1:0,tx*TS,y+10,h*(oak?.91:.58),h,r()<.5);
+    for(const [tx,oak,h] of woodTrees){
+      if(Math.abs(tx-center)>26)continue;
+      groveProp(g,oak,tx*TS,surfaceRow(tx)*TS+10,h*(oak?.91:.58),h,tx%2===0);
     }
     g.globalAlpha=1;
     for(const tx of [116,130,144,375,465,578,628])groveProp(g,7,tx*TS,surfaceRow(tx)*TS+2,37,56,tx===130);
     for(const tx of [188,204,229,242,265,281,307,323,345,356]){
       if(Math.abs(tx-center)<22)groveProp(g,2,tx*TS,155+tx%5*11,46,99);
     }
-    for(const tx of [577]){
-      if(Math.abs(tx-center)>35)continue;
-      g.globalAlpha=.95;
-      groveProp(g,3,tx*TS,surfaceRow(tx)*TS+4,134,249);
-    }
-    g.globalAlpha=1;
-    if(marsh){
+    if(Math.abs(center-577)<35)groveProp(g,3,577*TS,surfaceRow(577)*TS+4,134,249);
+    if(center>165&&center<379){
       const water=g.createLinearGradient(0,465,0,518);
       water.addColorStop(0,'rgba(77,114,95,0)');water.addColorStop(.4,'#405950');water.addColorStop(1,'#101d1c');
       g.fillStyle=water;g.fillRect(180*TS,465,184*TS,56);
