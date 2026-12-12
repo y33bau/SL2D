@@ -89,10 +89,10 @@ Surowe pliki zostają w `art_src/`.
 
 **Kierunek od 12.12.2026: 2D HD, malowane, bez widocznych pikseli** (decyzja autora). Nowe grafiki zlecamy według `art_src/ZLECENIE_HD.md`, nie według starego `art_src/ZLECENIE.md`.
 - Próbka HD jest w grze: `assets/hd/`, komenda `python tools/build_hd.py <folder assets z NightBrand>`. Podłoże maluje `paintStrip`, tło `drawBackgroundHD`. Gdy któregoś pliku brakuje, gra wraca do wersji pikselowej.
-- Tła w próbce są tymczasowe (z NightBrand). Autor zdecydował, że tło będzie **nowe, malowane**: czekamy na pliki w `art_src/hd/tlo1/`.
-- Bohater i dzwon to wygładzone piksele, też tymczasowe. Potrzebne są malowane arkusze.
+- 12.12.2026 zatwierdzono wzór i wdrożono cztery malowane warstwy Rozstajów. Źródła w art_src/hd/tlo1/, odbudowa przez python tools/build_tlo_hd.py (Pillow). Edge bez błędów konsoli, sprawdzono ruch klawiaturą i skok na emulowanym telefonie w poziomie.
+- Wzór HD Kata Pokutnika i prompty A–F są w art_src/hd/bohater/. Gra nadal używa wygładzonych klatek postaci i dzwonu.
 
-**Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
+**Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego pikselowego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
 
 Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalnie do oceny. Sprawdzono 40 klatek, siatkę 4×2, twardą alfę i linię podłoża na 460 px w komórce. Pierwsza klatka A odpowiada piksel w piksel wzorcowi 56 px po wyrównaniu pozycji. Od 12.12.2026 są w grze.
 
@@ -114,7 +114,7 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 - opinia po zagraniu nowym bohaterem: ma 56 px wzrostu, a hitbox nadal 12×30, więc ciosy na wysokości głowy mogą go mijać.
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
-1. Nowe malowane tło w czterech warstwach, potem bohater HD.
+1. Malowane arkusze ruchu bohatera według ARKUSZE.md i ich wdrożenie.
 2. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebne klatki Kata Pokutnika (`knight_whirl` z NightBrand pokazuje starego rycerza).
 3. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
 
