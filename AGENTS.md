@@ -87,10 +87,12 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+- 12.12.2026 przygotowano lokalnie malowane źródła pakietów 2 i 3 w `art_src/hd/rekwizyty/` i `art_src/hd/mamuna/`. Obie kapliczki mają identyczny kanał alfa. Arkusz Mamuny zachowuje wysokość każdej ze starych póz i linię podłoża na 460 px w komórce 384×512. Rekwizyty są już w grze: składa je `tools/build_hd.py`, kapliczka ma 92, a dzwon 112 jednostek wysokości (bohater 56). Mamuna czeka na podpięcie.
+
 **Kierunek od 12.12.2026: 2D HD, malowane, bez widocznych pikseli** (decyzja autora). Nowe grafiki zlecamy według `art_src/ZLECENIE_HD.md`, nie według starego `art_src/ZLECENIE.md`.
 - Próbka HD jest w grze: `assets/hd/`, komenda `python tools/build_hd.py <folder assets z NightBrand>`. Podłoże maluje `paintStrip`, tło `drawBackgroundHD`. Gdy któregoś pliku brakuje, gra wraca do wersji pikselowej.
 - 12.12.2026 zatwierdzono wzór i wdrożono cztery malowane warstwy Rozstajów. Źródła w art_src/hd/tlo1/, odbudowa przez python tools/build_tlo_hd.py (Pillow). Edge bez błędów konsoli, sprawdzono ruch klawiaturą i skok na emulowanym telefonie w poziomie.
-- Bohater HD jest w grze: arkusze autora `art_src/hd/bohater/bohater_A..E.png`, budowa `python tools/build_hero_hd.py` (Pillow, numpy), wynik `assets/hd/bohater.webp`. Brakuje tylko arkusza F (atak wirowy). Wygładzone piksele zostały w dzwonie i świeczkach. Prompty: `art_src/hd/bohater/ARKUSZE.md` i `art_src/ZLECENIE_HD.md`.
+- Bohater HD jest w grze: arkusze autora `art_src/hd/bohater/bohater_A..E.png`, budowa `python tools/build_hero_hd.py` (Pillow, numpy), wynik `assets/hd/bohater.webp`. Brakuje tylko arkusza F (atak wirowy). Prompty: `art_src/hd/bohater/ARKUSZE.md` i `art_src/ZLECENIE_HD.md`.
 
 **Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego pikselowego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
 
@@ -117,7 +119,6 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
 1. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebny arkusz F.
-2. Malowany dzwon, gromnica i kapliczka.
-3. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
+2. Test Mamuny z `art_src/hd/mamuna/` (pakiet 3).
 
 **Wstrzymane** (autor na razie nie chce): nowa kraina, nowi wrogowie i nowy boss.

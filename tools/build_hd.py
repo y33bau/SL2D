@@ -3,9 +3,9 @@
 Użycie: python tools/build_hd.py <folder assets gry NightBrand>
 Wynik: assets/hd/*.webp i assets/hd/hd.js (położenie rekwizytów w atlasie).
 
-Tła pochodzą z art_src/hd/tlo1, tekstury i rekwizyty z NightBrand. Mamuna, dzwon
-i gromnica to pikselowe grafiki z art_src/ powiększone z wygładzeniem (Scale2x).
-Docelowo zastąpią je malowane arkusze z art_src/hd/ (patrz ZLECENIE_HD.md).
+Tła pochodzą z art_src/hd/tlo1, kapliczki, dzwon i gromnica z art_src/hd/rekwizyty,
+tekstury i reszta rekwizytów z NightBrand. Mamuna to jeszcze pikselowa grafika
+powiększona z wygładzeniem (Scale2x).
 """
 
 import glob
@@ -109,8 +109,6 @@ def art(*path):
 
 
 # ------------------------------------------------------------------ rekwizyty
-ikony = art('rekwizyty', 'ikony.png')
-spent = Image.open(os.path.join(ROOT, 'assets', 'ui.png')).convert('RGBA').crop((7, 0, 14, 24))
 wood = warm(nb('tekstury', '971125'), (1.15, 0.9, 0.76)).resize((300, 300), Image.LANCZOS)
 
 
@@ -143,10 +141,30 @@ def prop(folder, name, height, mul=(0.95, 0.78, 0.70)):
     return out
 
 
+def painted(name, box, height):
+    """Malowany rekwizyt autora: wycinek box pomniejszony do height jednostek."""
+    im = Image.open(os.path.join(ROOT, 'art_src', 'hd', 'rekwizyty', name + '.png')).convert('RGBA').crop(box)
+    h = height * PX
+    return im.convert('RGBa').resize((round(im.width * h / im.height), h), Image.LANCZOS).convert('RGBA')
+
+
+def unlit():
+    """Świeca bez płomienia: w świecie gry płomień rysuje kod, żeby migotał."""
+    im = Image.open(os.path.join(ROOT, 'art_src', 'hd', 'rekwizyty', 'gromnica.png')).convert('RGBA')
+    p = im.load()
+    for y in range(205):
+        for x in range(215, 305):
+            if y < 180 or max(p[x, y][:3]) > 90:
+                p[x, y] = (0, 0, 0, 0)
+    im = im.crop((113, 180, 400, 996))
+    h = 20 * PX
+    return im.convert('RGBa').resize((round(im.width * h / im.height), h), Image.LANCZOS).convert('RGBA')
+
+
 props = {
-    'kapliczka0': prop('rekwizyty', '3fcc5e', 64, (0.95, 0.85, 0.80)),
-    'kapliczka1': prop('rekwizyty', 'e9ac76', 64, (1, 0.92, 0.85)),
-    'dzwon': hd_from_pixels(art('rekwizyty', 'dzwon.png').crop(art('rekwizyty', 'dzwon.png').getbbox()), PX),
+    'kapliczka0': painted('kapliczka_zgaszona', (217, 7, 807, 1536), 92),
+    'kapliczka1': painted('kapliczka_zapalona', (217, 7, 807, 1536), 92),
+    'dzwon': painted('dzwon', (95, 22, 930, 1024), 112),
     'krzyz': cross(),
     'drogowskaz': prop('rekwizyty', 'a4bd96', 34),
     'drzewo1': prop('rekwizyty', '0f9b64', 118),
@@ -162,8 +180,10 @@ props = {
     'trawa2': prop('rekwizyty', 'ffe87b', 18, (0.80, 0.60, 0.50)),
     'trawa3': prop('rekwizyty', '4f3862', 16, (0.85, 0.66, 0.56)),
     'trzcina': prop('rekwizyty', '64d4b8', 30, (0.80, 0.62, 0.54)),
-    'gromnica1': hd_from_pixels(ikony.crop((45, 116, 52, 140)), PX),
-    'gromnica0': hd_from_pixels(spent, PX),
+    # obie ikony mają ten sam kadr, żeby zużyta świeca była niższa
+    'gromnica1': painted('gromnica', (113, 28, 400, 996), 27),
+    'gromnica0': painted('gromnica', (625, 28, 912, 996), 27),
+    'swieca': unlit(),
     'urna': prop('ui', 'bec1ed', 27, (1.15, 1, 0.9)),
 }
 x = y = row = 0

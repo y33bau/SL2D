@@ -91,8 +91,8 @@ LAYER 4 of 4: NEAR LAYER, right behind the player, transparent background, match
 | Wzór bohatera | gotowy |
 | Ruchy bohatera A–E | gotowe, w grze |
 | **1. Atak wirowy (arkusz F)** | **teraz**, prompt w `art_src/hd/bohater/ARKUSZE.md` |
-| 2. Dzwon, gromnica i kapliczka | po bohaterze, prompty niżej |
-| 3. Mamuna | na końcu, prompty niżej |
+| Dzwon, gromnica i kapliczka | gotowe, w grze |
+| Mamuna | grafika gotowa w `art_src/hd/mamuna/`, czeka na podpięcie |
 
 ---
 

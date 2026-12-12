@@ -1054,8 +1054,10 @@
           R(cx, by - hh, 2, hh, '#d8ccb0');
           R(cx, by - hh, 1, hh, '#efe6d0');
           R(cx - 1, by - 2, 4, 2, '#c8b898');
-          candles.push({ x: cx + 1, y: by - hh - 2, ph: r() * 10 });
-          decor.push(['gromnica1', cx + 1, by + 1, hh + 4]);
+          const hx = bx + 1 + i * 5; // the painted candle is larger
+          const h = 8 + hh * 1.4;
+          candles.push({ x: cx + 1, y: by - hh - 2, hx, hy: by + 0.5 - h, ph: r() * 10 });
+          decor.push(['swieca', hx, by + 2, h]);
         }
       } else if (roll < 0.12) {
         // grave cross
@@ -3436,9 +3438,9 @@
     const y = s.y;
     if (hdReady) {
       const lit = save.lit[s.id];
-      prop(g, lit ? 'kapliczka1' : 'kapliczka0', x, y + 2, 64);
+      prop(g, lit ? 'kapliczka1' : 'kapliczka0', x, y + 3, 92);
       // the candles are in the picture, so only their light is added
-      if (lit) flames.push({ x, y: y - 34, s: 1, hide: true });
+      if (lit) flames.push({ x, y: y - 48, s: 1, hide: true });
       return;
     }
     const R = rig(x, y, 1, false);
@@ -3459,7 +3461,7 @@
     const x = BELL.x + 8;
     const y = BELL.y;
     if (hdReady) {
-      prop(g, 'dzwon', x, y + 2, 70);
+      prop(g, 'dzwon', x, y + 3, 112);
       return;
     }
     const R = rig(x, y, 1, false);
@@ -3576,7 +3578,7 @@
     for (const s of SHRINES) drawShrine(s);
     drawBell();
     if (save.shade && game.state !== 'title') drawShade(save.shade);
-    for (const c of candles) flames.push({ x: c.x, y: c.y, s: 0.8, ph: c.ph });
+    for (const c of candles) flames.push({ x: hdReady ? c.hx : c.x, y: hdReady ? c.hy : c.y, s: 0.8, ph: c.ph });
     if (game.state !== 'title') {
       for (const c of corpses) if (c.type !== 'ognik') drawCorpse(c);
       for (const e of enemies) {
@@ -3958,8 +3960,8 @@
     if (game.state === 'play' && player.onGround && player.state !== 'dead') {
       const s = nearShrine();
       const key = touchMode ? 'Gałka w górę' : 'E';
-      if (s) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - 68 - cy);
-      if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - 66 - cy);
+      if (s) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
+      if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     drawHUD();
