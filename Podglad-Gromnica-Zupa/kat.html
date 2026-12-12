@@ -1,0 +1,48 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gromnica · Kat Pokutnik</title>
+<style>
+@font-face{font-family:gr;src:url(assets/fonts/grenze-gotisch-latin.woff2)}
+@font-face{font-family:gr;src:url(assets/fonts/grenze-gotisch-latin-ext.woff2);unicode-range:U+0100-024F}
+*{box-sizing:border-box}body{margin:0;color:#e3d1ba;background:#100b0e;font:16px/1.5 Georgia,serif}main{width:min(1100px,94%);margin:auto}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a,button,select{color:inherit;text-decoration:none;background:none;border:0;cursor:pointer;font:inherit}
+header{margin:15px 0}header b{font:34px gr;color:#eab572;letter-spacing:3px}nav{gap:26px}button:hover,a:hover,button[aria-pressed=true]{color:#ffdc99;border-color:#c69157}section{display:grid;grid-template-columns:1.55fr 1fr;border-block:1px solid #684437;background:#1a1011}figure{position:relative;min-height:510px;margin:0;background:linear-gradient(180deg,rgba(11,7,9,.38),rgba(8,3,6,.06) 66%,#0a080c),url(assets/interfejs/zupa.png) center/cover;display:grid;align-items:end;overflow:hidden}canvas{width:100%;height:auto;filter:drop-shadow(0 3px 4px #000b)}article{padding:30px 7% 22px;display:flex;flex-direction:column;justify-content:center}h1{font:46px/1 gr;color:#f6cb90;margin:10px 0 15px}p{margin:0 0 20px;font-size:16px}small,footer,figcaption{font:12px/1.6 Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#be9c84}
+figcaption{position:absolute;top:15px;left:18px;color:#edc894;text-shadow:0 2px 3px black}
+#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:8px 0 22px}
+button{border:1px solid #54382e;padding:7px 10px;font-size:15px}
+button[aria-pressed=true]{background:#5b2017}
+.row{border-top:1px solid #593829;padding-top:14px;gap:6px;justify-content:flex-start}.row button{flex:1}
+footer{padding:16px 0}footer a{color:#edc894}
+@media(max-width:750px){section{display:flex;flex-direction:column}figure{min-height:0}article{padding:16px}h1{font-size:35px}nav{gap:14px}header b{font-size:25px}p{font-size:14px}figcaption{top:6px;font-size:10px}}
+@media(min-width:650px) and (max-height:520px) and (orientation:landscape){
+main{width:98%}section{display:grid;grid-template-columns:58% 42%}figure{min-height:0;max-height:85svh;display:flex;justify-content:center;align-items:end}canvas{width:auto;max-width:100%;height:auto;max-height:85svh}article{padding:4px 12px}article p,article small,h1{display:none}header{margin:0;height:12svh}header b{font-size:23px}nav{gap:15px;font-size:14px}#actions{margin:3px 0 7px;gap:4px}button{padding:2px 3px;height:min(9.8svh,42px);font-size:14px}.row{padding-top:6px}figcaption{top:3px;left:8px;font-size:10px}
+}</style>
+<main><header><b>Gromnica</b><nav><a href="index.html">Rozstaje Popiołów　→</a><a href="zupa.html">Żupa Łez　→</a></nav></header>
+<section><figure><canvas width="840" height="680" aria-label="Podgląd ruchu Kata"></canvas><figcaption id="status"></figcaption></figure>
+<article><small>Studium postaci　/　Rozeta</small><h1>Kat Pokutnik</h1>
+<p>Na skroni nosi mosiężną rozetę. Ten sam sześciopłatkowy wzór spina ciężki płaszcz. Przy pasie kołyszą się dzwonek i lampion z gromnicą.</p>
+<small>Wybierz ruch</small><div id="actions"></div>
+<div class="row"><button id="prev" aria-label="Poprzednia klatka">←</button><button id="play">Pauza</button><button id="next" aria-label="Następna klatka">→</button><button id="flip">Obróć</button></div>
+</article></section><footer>40 klatek　/　A–E <a href="assets/hd/kat_rozeta.png">Otwórz wzór HD　↗</a></footer></main>
+<script src="assets/hd/podglad.js"></script>
+<script>
+const el=id=>document.getElementById(id),img=new Image,ctx=document.querySelector('canvas').getContext('2d');
+const seq=[['Oddech',0,4,270],['Bieg',4,4,115],['Cięcie I',8,4,145],['Cięcie II',12,4,145],['Cios z góry',16,4,170],['Atak w locie',20,4,160],['Przewrót',24,4,140],['Skok i upadek',28,2,330],['Parowanie',30,2,240],['Zranienie',32,2,240],['Modlitwa',34,2,500],['Śmierć',36,4,320]];
+let action=0,i=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,dir=1;
+function render(){
+clearTimeout(timer);const [name,n,k,time]=seq[action],num=n+i;
+el('status').textContent=name+'　·　'+(i+1)+' / '+k;
+el('play').textContent=playing?'Pauza':'Odtwórz';
+if(img.naturalWidth){
+ctx.clearRect(0,0,840,680);ctx.save();ctx.translate(420,589);ctx.scale(dir,1);
+ctx.imageSmoothingQuality='high';
+const z=action===4?1.57:1.88;
+const [sx,sy,sw,sh,x,y,w,h]=rozetaFrames[num];ctx.drawImage(img,sx,sy,sw,sh,x*z,y*z,w*z,h*z);ctx.restore();
+if(playing)timer=setTimeout(()=>{i=(i+1)%k;render()},time+(i===k-1&&action>1?360:0))
+}}
+function choose(n){action=n;i=0;[...el('actions').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n));render()}
+seq.forEach(([name],j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(j);el('actions').append(b)});
+el('flip').onclick=()=>{dir*=-1;render()};el('play').onclick=()=>{playing=!playing;render()};
+function step(n){playing=false;let k=seq[action][2];i=(i+n+k)%k;render()}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+img.onload=()=>choose(0);img.src='assets/hd/podglad.webp';
+</script></html>
