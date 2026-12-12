@@ -235,6 +235,7 @@
     KeyS: 'down',
     Space: 'jump',
     KeyJ: 'attack',
+    KeyU: 'heavy',
     KeyX: 'attack',
     KeyK: 'dodge',
     ShiftLeft: 'dodge',
@@ -385,7 +386,7 @@
     2: 'attack',
     1: 'dodge',
     4: 'parry',
-    5: 'parry',
+    5: 'heavy',
     6: 'parry',
     7: 'dodge',
     3: 'heal',
@@ -859,8 +860,8 @@
     },
     {
       tx: 19,
-      lines: ['J: cięcie mieczem', 'trzy cięcia z rzędu to pełne combo'],
-      touch: ['Atak: cięcie mieczem', 'trzy cięcia z rzędu to pełne combo']
+      lines: ['J × 3   ·   seria cięć', 'U   ·   mocny cios z góry'],
+      touch: ['Atak × 3   ·   seria cięć', 'Mocny   ·   ciężki cios z góry']
     },
     {
       tx: 33,
@@ -1969,6 +1970,10 @@
       coyote: 0,
       jumpBuf: 0,
       atkBuf: 0,
+      heavyBuf: 0,
+      heavy: false,
+      cuts: [],
+      impacts: [],
       dodgeBuf: 0,
       parryBuf: 0,
       dodgeCd: 0,
@@ -2747,6 +2752,8 @@
     { wind: 0.14, act: 0.11, rec: 0.32, dmg: 22, w: 40, h: 46, kb: 220, a0: -2.6, a1: 1.1 }
   ];
   const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
+  const HEAVY = { wind:.40, act:.12, rec:.43, dmg:36, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
+  const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
   const PARRY_WIN = 0.2;
 
   function hitPlayer(dmg, srcX, parryable) {
@@ -2905,15 +2912,22 @@
     const p = player;
     return save.bossDead && Math.abs(p.x + p.w / 2 - (BELL.x + 8)) < 26 && Math.abs(p.y + p.h - BELL.y) < 4;
   }
-  function startAttack(air) {
+  function startAttack(air,heavy=false) {
     const p = player;
     p.state = 'attack';
     p.t = 0;
     p.air = air;
+    p.heavy = heavy;
+    p.heavyBuf = 0;
+    p.swung = false;
+    p.slammed = false;
     p.atkId = atkCounter++;
     p.atkBuf = 0;
     p.hitbox = null;
-    sfx.swing(air ? 1 : p.combo);
+    if(heavy){
+      p.vx=0;
+      play('armor',.83,.78);
+    }else sfx.swing(air ? 1 : p.combo);
   }
   function updatePlayer(dt) {
     const p = player;
@@ -2925,10 +2939,20 @@
     p.hpTrail = Math.max(p.hp, p.hpTrail - 40 * dt);
     p.jumpBuf -= dt;
     p.atkBuf -= dt;
+    p.heavyBuf -= dt;
+    for(let i=p.cuts.length-1;i>=0;i--){
+      const cut=p.cuts[i];
+      cut.age+=dt;
+      if(cut.age>cut.life || (cut.age<0 && p.state!=='attack'))p.cuts.splice(i,1);
+    }
+    for(let i=p.impacts.length-1;i>=0;i--){
+      if((p.impacts[i].age+=dt)>.28)p.impacts.splice(i,1);
+    }
     p.dodgeBuf -= dt;
     p.parryBuf -= dt;
     if (pressed.jump) p.jumpBuf = 0.12;
-    if (pressed.attack) p.atkBuf = 0.25;
+    if (pressed.attack) {p.atkBuf = 0.25;p.heavyBuf=0}
+    if (pressed.heavy && p.onGround) {p.heavyBuf=.21;p.atkBuf=0}
     if (pressed.dodge) p.dodgeBuf = 0.15;
     if (pressed.parry) p.parryBuf = 0.12;
     p.t += dt;
@@ -2971,6 +2995,9 @@
         p.dodgeBuf = 0;
         if (ix) p.dir = ix;
         sfx.dodge();
+      } else if(p.heavyBuf>0 && p.onGround && p.jumpBuf<=0 && p.vy>=0){
+        p.combo=2;
+        startAttack(false,true);
       } else if (p.atkBuf > 0) {
         p.combo = 0;
         startAttack(!p.onGround);
@@ -2995,23 +3022,43 @@
       } else p.state = p.onGround ? (ix ? 'run' : 'idle') : 'air';
       if (p.state === 'air' && !held('jump') && p.vy < 0) grav = 2600;
     } else if (p.state === 'attack') {
-      const a = p.air ? AIR : ATK[p.combo];
-      if (p.air) {
+      const a = attackData(p);
+      const hit=p.t-a.wind;
+      if(p.heavy){
+        p.vx=hit<-.075?0:hit<.06?p.dir*104:p.vx*.65;
+        if(hit>=-.075&&!p.swung)play('swing3',1,.76);
+        if(hit>=.05&&!p.slammed){
+          p.slammed=true;
+          const x=p.x+p.w/2+p.dir*34,y=p.y+p.h;
+          if(p.onGround&&solidAt(x,y+2)){
+            strikeFx(p,x,y-1,true);
+            emit(x,y-2,14,{colors:['#836145','#594135','#c1a17f'],spread:86,vy:-42,life:.34,size:1.55});
+            shake(3);play('quake',.42,1.15);
+          }
+        }
+      }else if (p.air) {
         if (ix) p.vx = clamp(p.vx + ix * 600 * dt, -118, 118);
         if (p.onGround && p.t > a.wind + a.act) p.state = 'idle';
       } else {
         p.vx = p.t < a.wind + a.act ? p.dir * (p.combo === 2 ? 110 : 55) : p.vx * 0.8;
         if (!p.onGround) p.vx *= 0.9;
       }
+      if(!p.swung&&hit>=(p.heavy?-.075:-.045)){
+        p.swung=true;
+        p.cuts.push({age:hit,life:p.heavy?.30:.20,kind:p.heavy?4:p.air?3:p.combo,
+          id:p.atkId,dir:p.dir,x:p.x+p.w/2,y:p.y+p.h});
+      }
       if (p.t >= a.wind && p.t < a.wind + a.act) {
         const bx = p.air ? p.x + p.w / 2 - a.w / 2 + p.dir * 10 : p.dir > 0 ? p.x + p.w - 4 : p.x + 4 - a.w;
         p.hitbox = { x: bx, y: p.y + p.h / 2 - a.h / 2 - 3, w: a.w, h: a.h, dmg: a.dmg, kb: a.kb, fin: p.combo === 2 };
       } else p.hitbox = null;
       const done = a.wind + a.act;
-      if (p.atkBuf > 0 && !p.air && p.combo < 2 && p.t >= done && p.onGround) {
+      if(p.heavyBuf>0&&!p.air&&!p.heavy&&p.t>=done&&p.onGround){
+        p.combo=2;startAttack(false,true);
+      } else if (p.atkBuf > 0 && !p.air && p.combo < 2 && p.t >= done && p.onGround) {
         p.combo++;
         startAttack(false);
-      } else if (p.dodgeBuf > 0 && p.t >= done && p.onGround) {
+      } else if (p.dodgeBuf > 0 && p.t >= done+(p.heavy?.13:0) && p.onGround) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
@@ -3060,6 +3107,10 @@
     const dodgeInv = p.state === 'dodge' && p.t > 0.02 && p.t < 0.3;
     p.dodging = dodgeInv;
     physics(p, dt, grav);
+    const cut=p.cuts[p.cuts.length-1];
+    if(cut&&cut.id===p.atkId&&cut.age<.075&&p.state==='attack'){
+      cut.x=p.x+p.w/2;cut.y=p.y+p.h;
+    }
     if (p.onGround && !p.wasGround && p.state !== 'dead') {
       p.landingNoise=game.t+.2;
       sfx.land();
@@ -3086,7 +3137,16 @@
       for (const e of all) {
         if (!e.alive || e.state === 'hidden' || e.lastHit === p.atkId || !aabb(hb, e)) continue;
         e.lastHit = p.atkId;
+        if(!invulnerable(e)){
+          const x=clamp(e.x+e.w/2,hb.x,hb.x+hb.w);
+          const y=clamp(hb.y+hb.h/2,e.y,e.y+e.h);
+          strikeFx(p,x,y,false);
+        }
         damageEnemy(e, hb.dmg * dmgMul(), p.dir, hb.kb, hb.fin);
+        if(p.heavy&&e.flash>0){
+          game.hitstop=Math.max(game.hitstop,.105);
+          shake(5);
+        }
       }
     }
   }
@@ -3661,6 +3721,9 @@
   // ---------------------------------------------------------------- step
   function updatePlay(dt) {
     if (game.hitstop > 0) {
+      // The next strike can be tapped while the previous impact is frozen.
+      if(pressed.heavy&&player.onGround){player.heavyBuf=.21;player.atkBuf=0}
+      else if(pressed.attack){player.atkBuf=.25;player.heavyBuf=0}
       game.hitstop -= dt;
       return;
     }
@@ -3905,6 +3968,114 @@
   function line(R, x0, y0, x1, y1, c) {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
     for (let i = 0; i <= n; i++) R(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 1, 1, c);
+  }
+  // Bézier paths in hero space, relative to the feet. The tip passes the
+  // target on the first active tick, including when a hit freezes simulation.
+  const strokes=[
+    [-23,-70, 24,-78, 64,-44, 32,-2],
+    [-25,-19, 13,-42, 60,-39, 43,-24],
+    [-9,-76, 33,-78, 65,-35, 34,0],
+    [-32,-49, 35,-95, 78,-5, 6,6],
+    [-13,-76, 41,-94, 70,-28, 34,0]
+  ];
+  function strikeFx(p,x,y,floor){
+    const strong=p.heavy, r=mulberry32(31*p.atkId+Math.floor(x));
+    const shards=[];
+    for(let i=0;i<(strong?18:9);i++){
+      const a=floor?-r()*Math.PI:(r()-.5)*3.9+(i%4?0:Math.PI);
+      const v=42+r()*(strong?170:102);
+      shards.push([p.dir*v*Math.cos(a),v*Math.sin(a),.11+r()*.17]);
+    }
+    p.impacts.push({x,y,age:0,floor,strong,shards});
+  }
+  function drawCut(c){
+    const {kind,age,life}=c, heavy=kind===4, cross=kind===1;
+    const power=heavy?1.46:kind===2?1.16:1;
+    const lead=heavy?.08:.055;
+    const end=clamp((age+lead)/(lead+(heavy?.046:.034)),0,1);
+    const tail=Math.pow(clamp(age/life,0,1),1.25);
+    if(end<=tail)return;
+    const alpha=clamp((life-age)/(life*.69),0,1)*clamp(end*2,0,1);
+    const [x0,y0,x1,y1,x2,y2,x3,y3]=strokes[kind];
+    const edge=[];
+    for(let j=0;j<=36;j++){
+      const u=j/36,t=tail+(end-tail)*u,s=1-t;
+      const x=s*s*s*x0+3*s*s*t*x1+3*s*t*t*x2+t*t*t*x3;
+      const y=s*s*s*y0+3*s*s*t*y1+3*s*t*t*y2+t*t*t*y3;
+      const dx=s*s*(x1-x0)+2*s*t*(x2-x1)+t*t*(x3-x2);
+      const dy=s*s*(y1-y0)+2*s*t*(y2-y1)+t*t*(y3-y2);
+      const len=Math.hypot(dx,dy)||1;
+      const width=power*(cross?.72:1)*Math.pow(Math.sin(Math.PI*u),.62)*(.45+.85*u);
+      edge.push([x,y,-dy/len,dx/len,width]);
+    }
+    g.save();g.translate(c.x,c.y);g.scale(c.dir,1);
+    const tip=edge[36];
+    function ribbon(from,to,color,strength,first=0,last=36){
+      g.beginPath();
+      for(let j=first;j<=last;j++){
+        const [x,y,nx,ny,w]=edge[j];
+        g.lineTo(x+nx*w*from,y+ny*w*from);
+      }
+      for(let j=last;j>=first;j--){
+        const [x,y,nx,ny,w]=edge[j];
+        g.lineTo(x+nx*w*to,y+ny*w*to);
+      }
+      g.closePath();g.globalAlpha=alpha*strength;g.fillStyle=color;g.fill();
+    }
+    const fire=g.createLinearGradient(edge[0][0],edge[0][1],tip[0],tip[1]);
+    fire.addColorStop(0,'rgba(134,22,12,0)');
+    fire.addColorStop(.42,'#ba3616');fire.addColorStop(.78,'#ff912a');fire.addColorStop(1,'#fff6bb');
+    ribbon(-1,15,fire,.34);
+    ribbon(0,8,fire,.62);
+    g.globalCompositeOperation='lighter';
+    ribbon(-4,6,fire,.18);
+    ribbon(-.65,2.4,fire,.84);
+    ribbon(-.46,.65,'#fff2b7',.96,4);
+    ribbon(-2.8,-2.36,'#ffba58',.66,6,32);
+    ribbon(4.5,5.1,'#ff9b35',.63,10,35);
+    if(heavy){
+      ribbon(9.4,10.2,'#ff9a37',.5,6,31);
+      ribbon(-5,-4.55,'#ffd181',.55,13,35);
+    }
+    const rand=mulberry32(c.id);
+    for(let i=0;i<(heavy?34:17);i++){
+      const [x,y,nx,ny]=edge[Math.floor(rand()*36)];
+      const offset=(rand()-.38)*19*power;
+      const l=.6+rand()*3;
+      g.strokeStyle=i%3?'#ffc061':'#fff4c2';g.globalAlpha=alpha*(.22+rand()*.65);
+      g.lineWidth=.25+rand()*.57;g.beginPath();g.moveTo(x+nx*offset,y+ny*offset);
+      g.lineTo(x+nx*offset+ny*l,y+ny*offset-nx*l);g.stroke();
+    }
+    g.restore();
+  }
+  function drawStrikes(p){
+    g.save();
+    g.globalCompositeOperation='lighter';
+    for(const f of p.impacts){
+      const t=f.age,k=clamp(1-t/.12,0,1);
+      g.save();g.translate(f.x,f.y);
+      if(k>0){
+        const radius=(f.strong?21:13)*k;
+        const glow=g.createRadialGradient(0,0,0,0,0,radius);
+        glow.addColorStop(0,'#fffad3');glow.addColorStop(.26,'#ffad42');glow.addColorStop(1,'rgba(240,55,5,0)');
+        g.globalAlpha=.68*k;g.fillStyle=glow;g.fillRect(-radius,-radius,2*radius,2*radius);
+        g.fillStyle='#ffecac';g.globalAlpha=k;
+        for(let i=0;i<4;i++){
+          const len=radius*(i%2?.48:1.16);
+          g.rotate(Math.PI/4);g.beginPath();g.moveTo(-len,0);g.lineTo(0,-.85*k);
+          g.lineTo(len,0);g.lineTo(0,.85*k);g.fill();
+        }
+      }
+      for(const [vx,vy,life] of f.shards){
+        if(t>=life)continue;
+        const age=t+.022, x=vx*age,y=vy*age+age*age*97;
+        g.globalAlpha=1-t/life;g.strokeStyle=life>.19?'#ffe9a8':'#ff922b';
+        g.lineWidth=(f.strong?1.15:.8)*g.globalAlpha;
+        g.beginPath();g.moveTo(x,y);g.lineTo(x+vx*.031,y+(vy+age*194)*.031);g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
   }
   function swoosh(cx, cy, dir, r, a0, a1, prog, alpha, col, wdt) {
     if (prog <= 0 || alpha <= 0) return;
@@ -4166,24 +4337,20 @@
       anim = 'death';
       i = t / 0.22;
     } else if (p.state === 'attack') {
-      const a = p.air ? AIR : ATK[p.combo];
+      const a = attackData(p);
       const hit = t - a.wind;
       anim = p.air ? 'air' : 'atk' + (p.combo + 1);
       i = hit < 0 ? 0 : hit < a.act * 0.4 ? 1 : hit < a.act + a.rec * 0.45 ? 2 : 3;
-      const prog = clamp(hit / (a.act + 0.05), 0, 1);
-      const alpha = hit < a.act + 0.08 ? 0.6 : Math.max(0, 0.6 - (hit - a.act - 0.08) * 6);
-      swoosh(
-        cx + p.dir * 4,
-        by - 27,
-        p.dir,
-        p.combo === 2 && !p.air ? 36 : 32,
-        a.a0,
-        a.a1,
-        prog,
-        alpha,
-        'rgba(255,190,130,A)',
-        5
-      );
+      if(p.heavy){
+        i=t<.14?0:hit<.023?1:hit<.32?2:3;
+        if(hit>=-.064&&hit<.023)anim='atk1';
+        if(hit<-.064){
+          const x=cx+(i===0?0:-11)*p.dir, y=by-(i===0?85:75);
+          const k=t/a.wind;
+          addLight(x,y,24+k*48,k,'rgba(255,150,30,');
+          glints.push({x,y,s:k*4,col:'#ffe195'});
+        }
+      }
     } else if (p.state === 'dodge') {
       anim = 'roll';
       i = (t / 0.34) * 4;
@@ -4655,6 +4822,7 @@
         }
       }
       if(boss&&WOOD)paintLeszy(boss);else if(boss&&SALT)widowPaint(boss);else if (boss && !spriteBoss(boss)) drawBoss(boss);
+      if(player&&heroWhite)for(const cut of player.cuts)drawCut(cut);
       if (player && !spritePlayer()) drawPlayer();
     }
     for (const q of parts)
@@ -4786,6 +4954,7 @@
         speck(q);
       }
     g.globalAlpha = 1;
+    if(player&&game.state!=='title')drawStrikes(player);
     for (const s of glints) {
       g.fillStyle = s.col;
       g.fillRect(Math.round(s.x - s.s), Math.round(s.y), Math.round(s.s * 2 + 1), 1);
@@ -5170,10 +5339,10 @@
     });
     box(224,y+54,.45,110,'#75462c');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
-    const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Unik i parowanie','Unik / Paruj'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
-      [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak','J / X'],['Unik','K / Shift / C'],['Parowanie','L / V'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
+    const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Unik i parowanie','Unik / Paruj'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
+      [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Parowanie','L / V'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
     keys.forEach(([label,key],i)=>{
-      const yy=y+75+i*(touchMode?15:10.6);
+      const yy=y+75+i*(touchMode?13.5:10.6);
       lettering(label,240,yy,8.8,'#d4b69d','left');
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });

@@ -15,6 +15,8 @@ A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyż
 
 Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, aby skorzystać z mechanizmu lub kapliczki. Mapę otworzysz z pauzy.
 
+Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
+
 ## Droga przez Żupę
 
 Górą idź po drewnianych kładkach i obróć kołowrót w warzelni. Dołem zamknij obie śluzy. Wystarczy spełnić jeden z tych dwóch warunków, żeby przejść do Chóru. Za pierwszym Żupnikiem wespnij się po deskach zygzakiem. Na końcu szlaku obserwuj odbicie Wdowy.
