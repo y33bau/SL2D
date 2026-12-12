@@ -28,7 +28,8 @@ Ton gry jest smutny i ponury, ale piękny: żałoba, pokuta, święte świece, d
 | Repo gry | https://github.com/y33bau/SL2D, gałąź `main` |
 | Folder lokalny autora (Windows) | `C:\Users\Admin\Desktop\A D R I A N\projekt 2D` |
 | Źródło sprite'ów i dźwięków (tylko do odczytu) | https://github.com/y33bau/wyprawa, folder `gra/assets` (gra NightBrand) |
-| Zlecenie grafik dla ChatGPT | `art_src/ZLECENIE.md` |
+| Zlecenie grafik HD dla ChatGPT (aktualne) | `art_src/ZLECENIE_HD.md` |
+| Stare zlecenie, pikselowe | `art_src/ZLECENIE.md` |
 | Surowe grafiki od autora | `art_src/` (np. `art_src/tlo1/`) |
 | Opis sterowania i mechanik | `README.md` |
 
@@ -86,6 +87,11 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+**Kierunek od 12.12.2026: 2D HD, malowane, bez widocznych pikseli** (decyzja autora). Nowe grafiki zlecamy według `art_src/ZLECENIE_HD.md`, nie według starego `art_src/ZLECENIE.md`.
+- Próbka HD jest w grze: `assets/hd/`, komenda `python tools/build_hd.py <folder assets z NightBrand>`. Podłoże maluje `paintStrip`, tło `drawBackgroundHD`. Gdy któregoś pliku brakuje, gra wraca do wersji pikselowej.
+- Tła w próbce są tymczasowe (z NightBrand). Autor zdecydował, że tło będzie **nowe, malowane**: czekamy na pliki w `art_src/hd/tlo1/`.
+- Bohater i dzwon to wygładzone piksele, też tymczasowe. Potrzebne są malowane arkusze.
+
 **Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
 
 Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalnie do oceny. Sprawdzono 40 klatek, siatkę 4×2, twardą alfę i linię podłoża na 460 px w komórce. Pierwsza klatka A odpowiada piksel w piksel wzorcowi 56 px po wyrównaniu pozycji. Od 12.12.2026 są w grze.
@@ -107,7 +113,7 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 - opinia po zagraniu nowym bohaterem: ma 56 px wzrostu, a hitbox nadal 12×30, więc ciosy na wysokości głowy mogą go mijać.
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
-1. Kapliczka i dzwon z ChatGPT (pakiet 2, pliki są w `art_src/rekwizyty/`) w miejsce rysunków z kodu (`drawShrine`, `drawBell`).
+1. Nowe malowane tło w czterech warstwach, potem bohater HD.
 2. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebne klatki Kata Pokutnika (`knight_whirl` z NightBrand pokazuje starego rycerza).
 3. Mapa i szybka podróż między kapliczkami.
 4. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).

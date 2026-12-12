@@ -23,7 +23,7 @@
   let RS = 2;
   const buf = mk(W * RS, H * RS);
   const g = buf.getContext('2d');
-  const dark = mk(W * RS, H * RS);
+  const dark = mk(W, H); // only soft gradients, so a small canvas is enough
   const dctx = dark.getContext('2d');
   let K = 1;
   let touchMode = false; // set when on-screen controls are shown
@@ -35,15 +35,55 @@
     view.width = Math.max(W, Math.floor(W * s * dpr));
     view.height = Math.max(H, Math.floor(H * s * dpr));
     K = view.width / W;
-    const rs = Math.max(2, Math.min(touchMode ? 2 : 4, Math.round(K)));
+    const rs = Math.max(2, Math.min(touchMode ? 3 : 4, Math.ceil(K - 0.1)));
     if (rs !== RS) {
       RS = rs;
-      buf.width = dark.width = W * RS;
-      buf.height = dark.height = H * RS;
+      buf.width = W * RS;
+      buf.height = H * RS;
     }
   }
   addEventListener('resize', resize);
   resize();
+
+  const snap = v => Math.round(v * RS) / RS;
+
+  // ---------------------------------------------------------------- HD art
+  // Painted backgrounds, ground textures and props (tools/build_hd.py). Until
+  // all of them load, or if one is missing, the older pixel art is used.
+  const HD = window.GROMNICA_HD || null;
+  const hdImg = {};
+  let hdReady = false;
+  let hdShade = null; // the props as dark shapes, for the distance
+  if (HD) {
+    const names = ['tlo_wies', 'tlo_pozar', 'ziemia', 'skala', 'popiol', 'drewno', 'rekwizyty'];
+    let left = names.length;
+    for (const n of names) {
+      const im = (hdImg[n] = new Image());
+      im.onload = () => {
+        if (--left) return;
+        const at = hdImg.rekwizyty;
+        hdShade = mk(at.width, at.height);
+        const c = hdShade.getContext('2d');
+        c.drawImage(at, 0, 0);
+        c.globalCompositeOperation = 'source-atop';
+        c.fillStyle = 'rgba(20,8,12,0.82)';
+        c.fillRect(0, 0, at.width, at.height);
+        hdReady = true;
+      };
+      im.src = 'assets/hd/' + n + '.webp';
+    }
+  }
+  // draws a prop standing on (x, by), h units tall (its own height by default)
+  function prop(c, name, x, by, h, flip, img) {
+    const [sx, sy, sw, sh] = HD.props[name];
+    const hh = h || sh / HD.scale;
+    const ww = (sw * hh) / sh;
+    c.save();
+    c.translate(x, by);
+    if (flip) c.scale(-1, 1);
+    c.drawImage(img || hdImg.rekwizyty, sx, sy, sw, sh, -ww / 2, -hh, ww, hh);
+    c.restore();
+  }
 
   // ---------------------------------------------------------------- sprites
   // Enemy art comes from the NightBrand sheets (tools/build_sprites.py).
@@ -76,7 +116,7 @@
     const f = fr[((Math.floor(i) % fr.length) + fr.length) % fr.length];
     const k = SPR.scale;
     g.save();
-    g.translate(Math.round(x), Math.round(by));
+    g.translate(snap(x), snap(by));
     if (dir * t.faces < 0) g.scale(-1, 1);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
@@ -128,17 +168,23 @@
     c.fillRect(0, 0, im.width, im.height);
     heroWhite = im;
   };
-  heroImg.src = 'assets/bohater.png';
+  heroImg.onerror = () => {
+    heroImg.onerror = null;
+    heroImg.src = 'assets/bohater.png';
+  };
+  heroImg.src = 'assets/hd/bohater.webp'; // same layout, three times larger
   function drawHero(anim, i, x, by, dir, flash, alpha) {
     const list = HERO.anims[anim];
     const n = list[Math.min(list.length - 1, Math.max(0, Math.floor(i)))];
-    const sx = (n % 8) * HERO.w;
-    const sy = Math.floor(n / 8) * HERO.h;
-    const put = im => g.drawImage(im, sx, sy, HERO.w, HERO.h, -HERO.x, (HERO.drop[n] || 0) - HERO.y, HERO.w, HERO.h);
+    const k = heroImg.width / (8 * HERO.w);
+    const sx = (n % 8) * HERO.w * k;
+    const sy = Math.floor(n / 8) * HERO.h * k;
+    const put = im => g.drawImage(im, sx, sy, HERO.w * k, HERO.h * k, -HERO.x, (HERO.drop[n] || 0) - HERO.y, HERO.w, HERO.h);
     g.save();
-    g.translate(Math.round(x), Math.round(by));
+    g.translate(snap(x), snap(by));
     if (dir < 0) g.scale(-1, 1);
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = k > 1;
+    g.imageSmoothingQuality = 'high';
     g.globalAlpha = alpha === undefined ? 1 : alpha;
     put(heroImg);
     if (flash > 0) {
@@ -974,6 +1020,7 @@
     c.drawImage(layer, 0, 0);
   }
   const candles = [];
+  const decor = []; // what stands on the ground, for the HD version
   (function buildLevel() {
     const c = levelCanvas.getContext('2d');
     const r = mulberry32(1337);
@@ -999,20 +1046,24 @@
           R(cx, by - hh, 1, hh, '#efe6d0');
           R(cx - 1, by - 2, 4, 2, '#c8b898');
           candles.push({ x: cx + 1, y: by - hh - 2, ph: r() * 10 });
+          decor.push(['gromnica1', cx + 1, by + 1, hh + 4]);
         }
       } else if (roll < 0.12) {
         // grave cross
+        decor.push(['krzyz', bx + 4, by + 2, 24]);
         R(bx + 3, by - 14, 2, 14, '#3b2a20');
         R(bx, by - 11, 8, 2, '#3b2a20');
         R(bx + 3, by - 14, 1, 14, '#4e3a2c');
         R(bx - 1, by - 2, 10, 2, '#2a1e1a');
       } else if (roll < 0.16) {
         // bones
+        decor.push(['czaszka', bx + 4, by + 2, 30]);
         R(bx, by - 2, 6, 1, '#b8ac94');
         R(bx + 5, by - 3, 3, 3, '#c8bca4');
         R(bx + 6, by - 2, 1, 1, '#2a1e1a');
       } else if (roll < 0.26) {
         // dry grass
+        decor.push(['trzcina', bx + 4, by + 2, 26]);
         for (let i = 0; i < 4; i++) R(bx + i * 2, by - 2 - ((r() * 5) | 0), 1, 7, r() < 0.5 ? '#4a3b28' : '#5c4a30');
       }
     }
@@ -1020,6 +1071,7 @@
     for (const tx of [126, 134, 147]) {
       const x = tx * TS;
       const y = 16 * TS;
+      decor.push(['krzyz', x + 7, y + 4, 78]);
       R(x + 5, y - 46, 4, 46, '#2e2018');
       R(x - 4, y - 38, 22, 4, '#2e2018');
       R(x + 5, y - 46, 1, 46, '#45301f');
@@ -1030,6 +1082,7 @@
     for (const s of SIGNS) {
       const x = s.tx * TS + 2;
       const y = surfaceRow(s.tx) * TS;
+      decor.push(['drogowskaz', x + 6, y + 3, 36]);
       R(x + 5, y - 22, 3, 23, '#2e1a14');
       R(x + 7, y - 22, 1, 23, '#5c3626');
       R(x - 2, y - 19, 16, 9, '#3a2218');
@@ -1068,6 +1121,258 @@
         }
       }
   })();
+
+  // ---------------------------------------------------------------- HD level
+  // The ground is painted from textures in strips, the first time each one
+  // comes on screen; only the strips around the camera are kept.
+  const STRIP = 256;
+  const strips = new Map();
+  let shadeMap = null;
+  // darkness growing with the distance from open air, one cell per 4 units
+  function groundShade() {
+    const C = 4;
+    const w = (LW * TS) / C;
+    const h = (LH * TS) / C;
+    const d = new Float32Array(w * h);
+    for (let i = 0; i < d.length; i++) d[i] = T(((i % w) * C) >> 4, (((i / w) | 0) * C) >> 4) === 1 ? 99 : 0;
+    const relax = (i, j, n) => {
+      if (j >= 0 && j < d.length && Math.abs((i % w) - (j % w)) < 2) d[i] = Math.min(d[i], d[j] + n);
+    };
+    for (let i = 0; i < d.length; i++) for (const [o, n] of [[-1, 1], [-w, 1], [-w - 1, 1.4], [-w + 1, 1.4]]) relax(i, i + o, n);
+    for (let i = d.length - 1; i >= 0; i--) for (const [o, n] of [[1, 1], [w, 1], [w + 1, 1.4], [w - 1, 1.4]]) relax(i, i + o, n);
+    const cv = mk(w, h);
+    const c = cv.getContext('2d');
+    const im = c.createImageData(w, h);
+    for (let i = 0; i < d.length; i++) {
+      im.data[i * 4] = 8;
+      im.data[i * 4 + 1] = 2;
+      im.data[i * 4 + 2] = 5;
+      im.data[i * 4 + 3] = 255 * Math.min(1, 0.04 + Math.pow(d[i] / 19, 0.95));
+    }
+    c.putImageData(im, 0, 0);
+    return cv;
+  }
+  function paintStrip(n) {
+    const X0 = n * STRIP;
+    const X1 = X0 + STRIP;
+    const cv = mk(STRIP * RS, LH * TS * RS);
+    const c = cv.getContext('2d');
+    const t0 = Math.max(0, (X0 >> 4) - 3);
+    const t1 = Math.min(LW - 1, (X1 >> 4) + 3);
+    const at = () => c.setTransform(RS, 0, 0, RS, -X0 * RS, 0);
+    at();
+    c.imageSmoothingQuality = 'high';
+    const tex = (name, scale) => {
+      const q = c.createPattern(hdImg[name], 'repeat');
+      q.setTransform(new DOMMatrix().scale(scale));
+      return q;
+    };
+    const TEX = { ziemia: tex('ziemia', 0.2), skala: tex('skala', 0.09), popiol: tex('popiol', 0.2) };
+    const groundOf = tx => (tx >= 165 ? 'popiol' : tx >= 120 ? 'skala' : 'ziemia');
+    // solid ground, its walls broken up with lumps of the same texture
+    for (let tx = t0; tx <= t1; tx++) {
+      c.fillStyle = TEX[groundOf(tx)];
+      const r = mulberry32(tx * 91 + 5);
+      for (let ty = 0; ty < LH; ty++) {
+        if (T(tx, ty) !== 1) continue;
+        c.fillRect(tx * TS - 0.2, ty * TS, TS + 0.4, TS + 0.4);
+        for (const side of [-1, 1]) {
+          if (T(tx + side, ty) === 1 || tx + side < 0 || tx + side >= LW) continue;
+          const ex = side > 0 ? (tx + 1) * TS : tx * TS;
+          for (let k = 0; k < 4; k++) {
+            c.beginPath();
+            c.ellipse(ex - side, ty * TS + 3 + k * 4, 2 + r() * 2.2, 2 + r() * 3, r(), 0, 7);
+            c.fill();
+          }
+        }
+      }
+    }
+    // stone gives way to earth gradually
+    c.globalCompositeOperation = 'source-atop';
+    shadeMap = shadeMap || groundShade();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(shadeMap, 0, 0, LW * TS, LH * TS);
+    // the road: a trodden lighter edge
+    for (let tx = t0; tx <= t1; tx++)
+      for (let ty = 1; ty < LH; ty++) {
+        if (T(tx, ty) !== 1 || T(tx, ty - 1) === 1 || T(tx, ty - 1) === 3) continue;
+        const gr = c.createLinearGradient(0, ty * TS, 0, ty * TS + 9);
+        gr.addColorStop(0, 'rgba(214,128,84,0.34)');
+        gr.addColorStop(1, 'rgba(214,128,84,0)');
+        c.fillStyle = gr;
+        c.fillRect(tx * TS, ty * TS, TS, 9);
+      }
+    c.globalCompositeOperation = 'destination-over';
+    // things standing behind the edge of the ground
+    for (const [name, x, y, h] of decor)
+      if (x > X0 - 60 && x < X1 + 60) prop(c, name, x, y, h, (x | 0) % 2 === 0);
+    for (const b of bigDecor()) if (b[1] > X0 - 110 && b[1] < X1 + 110) prop(c, b[0], b[1], b[2], b[3], b[4]);
+    c.globalCompositeOperation = 'source-over';
+    // turf: blades and tufts along the edge
+    for (let tx = t0; tx <= t1; tx++) {
+      const ty = surfaceRow(tx);
+      if (ty >= LH || ty < 1 || T(tx, ty - 1) === 3) continue;
+      const r = mulberry32(tx * 57 + 11);
+      const cols =
+        tx >= 165
+          ? ['#1c1416', '#33282a', '#564a48', '#7d6c66']
+          : tx >= 120
+            ? ['#1b1513', '#322720', '#4d3c2c', '#6d573c']
+            : ['#1d140f', '#37281a', '#594022', '#856232'];
+      const y = ty * TS;
+      const tufts = tx >= 120 && tx < 165 ? 0.35 : 0.7;
+      if (r() < tufts) {
+        const name = ['trawa1', 'trawa2', 'trawa3'][(r() * 3) | 0];
+        prop(c, name, tx * TS + r() * TS, y + 2.5, 7 + r() * 8, r() < 0.5, tx >= 165 ? hdShade : null);
+      }
+      c.lineCap = 'round';
+      for (let i = 0; i < 46; i++) {
+        const bx = tx * TS + r() * TS;
+        const up = r() * r() * 5 + 0.6;
+        const down = r() * 4;
+        c.strokeStyle = cols[Math.min(3, (r() * 2 + (i / 46) * 2) | 0)];
+        c.lineWidth = 0.35 + r() * 0.4;
+        c.beginPath();
+        c.moveTo(bx, y + down);
+        c.quadraticCurveTo(bx, y - up * 0.4, bx + (r() - 0.5) * 4, y - up);
+        c.stroke();
+      }
+    }
+    // planks on chains, and spikes
+    const wood = tex('drewno', 0.12);
+    for (let ty = 0; ty < LH; ty++)
+      for (let tx = t0; tx <= t1; tx++) {
+        const t = T(tx, ty);
+        const x = tx * TS;
+        const y = ty * TS;
+        if (t === 2) {
+          const first = T(tx - 1, ty) !== 2;
+          const last = T(tx + 1, ty) !== 2;
+          if (first || last) {
+            const lx = first ? x + 3 : x + 13;
+            for (let i = 0; i < 24; i++) {
+              c.globalAlpha = 1 - i / 24;
+              c.strokeStyle = i % 2 ? '#57494a' : '#3a2f31';
+              c.lineWidth = 0.7;
+              c.beginPath();
+              c.ellipse(lx, y - 1.5 - i * 3, i % 2 ? 0.4 : 1.1, 2, 0, 0, 7);
+              c.stroke();
+            }
+            c.globalAlpha = 1;
+          }
+          const a = first ? x - 2 : x;
+          const b = last ? x + TS + 2 : x + TS;
+          c.fillStyle = wood;
+          c.fillRect(a, y, b - a, 7);
+          const gr = c.createLinearGradient(0, y, 0, y + 7);
+          gr.addColorStop(0, 'rgba(255,190,130,0.30)');
+          gr.addColorStop(0.2, 'rgba(60,24,16,0.1)');
+          gr.addColorStop(1, 'rgba(6,2,4,0.85)');
+          c.fillStyle = gr;
+          c.fillRect(a, y, b - a, 7);
+          c.fillStyle = '#0c0506';
+          if (first) c.fillRect(a, y, 0.6, 7);
+          if (last) c.fillRect(b - 0.6, y, 0.6, 7);
+        } else if (t === 3) {
+          const r = mulberry32(tx * 13 + 1);
+          for (let i = 0; i < 4; i++) {
+            const bx = x + i * 4 + 2 + r() - 0.5;
+            const top = y + 2 + r() * 4;
+            const lean = (r() - 0.5) * 2;
+            const gr = c.createLinearGradient(bx - 2, 0, bx + 2, 0);
+            gr.addColorStop(0, '#1a1416');
+            gr.addColorStop(0.55, '#5d5356');
+            gr.addColorStop(1, '#a3867a');
+            for (const [fill, from] of [[gr, y + TS + 2], ['rgba(140,22,20,0.75)', top + 4]]) {
+              const k = (from - top) / (y + TS + 2 - top);
+              c.fillStyle = fill;
+              c.beginPath();
+              c.moveTo(bx + lean, top);
+              c.lineTo(bx + lean * (1 - k) - 1.8 * k, from);
+              c.lineTo(bx + lean * (1 - k) + 1.8 * k, from);
+              c.fill();
+            }
+          }
+        }
+      }
+    return cv;
+  }
+  // trees, stones and fences between the smaller decor
+  let bigList = null;
+  function bigDecor() {
+    if (bigList) return bigList;
+    bigList = [];
+    const r = mulberry32(404);
+    const busy = SHRINES.concat(SIGNS, [{ tx: 208 }, { tx: 126 }, { tx: 134 }, { tx: 147 }]);
+    for (let tx = 5; tx < LW - 8; tx += 4 + ((r() * 5) | 0)) {
+      const row = surfaceRow(tx);
+      if (row >= LH || T(tx, row - 1) !== 0 || surfaceRow(tx - 2) !== row || surfaceRow(tx + 2) !== row) continue;
+      if (busy.some(b => Math.abs(b.tx - tx) < 4)) continue;
+      const set =
+        tx >= 165
+          ? ['drzewo2', 'totem', 'czaszka', 'kamien', 'drzewo4']
+          : tx >= 120
+            ? ['kamien', 'krzyz', 'drzewo1', 'krzyz']
+            : ['drzewo1', 'plot', 'drzewo3', 'pien', 'plot', 'kamien', 'drzewo4'];
+      const name = set[(r() * set.length) | 0];
+      const full = HD.props[name][3] / HD.scale;
+      bigList.push([name, tx * TS + 8, row * TS + 3, (name === 'krzyz' ? 40 : full) * (0.85 + r() * 0.3), r() < 0.5]);
+    }
+    return bigList;
+  }
+  function drawLevelHD(cx, cy) {
+    if (strips.rs !== RS) {
+      strips.clear();
+      strips.rs = RS;
+    }
+    const a = Math.max(0, Math.floor(cx / STRIP));
+    const b = Math.min(Math.ceil((LW * TS) / STRIP) - 1, Math.floor((cx + W) / STRIP));
+    for (const n of strips.keys()) if (n < a - 1 || n > b + 1) strips.delete(n);
+    for (let n = a; n <= b; n++) {
+      if (!strips.has(n)) strips.set(n, paintStrip(n));
+      g.drawImage(strips.get(n), 0, cy * RS, STRIP * RS, H * RS, n * STRIP - cx, 0, STRIP, H);
+    }
+  }
+  // The painting moves slowly behind a row of dark trees and crosses.
+  const farRow = [];
+  (function () {
+    const r = mulberry32(88);
+    for (let x = 0; x < 2200; x += 46 + r() * 90) {
+      const name = pickFrom(r, ['drzewo1', 'drzewo3', 'krzyz', 'plot', 'drzewo4', 'krzyz', 'drzewo2', 'plot']);
+      farRow.push([name, x, name[0] === 'd' ? 90 + r() * 50 : name === 'krzyz' ? 34 + r() * 30 : 24, r() < 0.5]);
+    }
+  })();
+  function pickFrom(r, list) {
+    return list[(r() * list.length) | 0];
+  }
+  function drawBackgroundHD(cx, cy) {
+    const dw = 600;
+    const dh = (dw * 941) / 1672;
+    const y = clamp(-(touchMode ? 26 : 12) - (cy - 270) * 0.06, H - dh, 0);
+    const scene = (name, from, to, alpha) => {
+      if (alpha <= 0) return;
+      g.globalAlpha = alpha;
+      g.drawImage(hdImg[name], -(dw - W) * clamp((cx - from) / (to - from), 0, 1), y, dw, dh);
+      g.globalAlpha = 1;
+    };
+    const k = clamp((cx - 2240) / 360, 0, 1);
+    if (k < 1) scene('tlo_wies', 0, 2600, 1);
+    scene('tlo_pozar', 2240, LW * TS - W, k);
+    const base = (touchMode ? 186 : 205) - (cy - 270) * 0.25;
+    const ox = cx * 0.45;
+    const hill = x => base + Math.sin(x / 70) * 4 + Math.sin(x / 23 + 2) * 1.5;
+    for (const [name, x, h, flip] of farRow)
+      if (x - ox > -110 && x - ox < W + 110) prop(g, name, x - ox, hill(x) + 4, h, flip, hdShade);
+    const gr = g.createLinearGradient(0, base - 6, 0, base + 40);
+    gr.addColorStop(0, '#1a0c0f');
+    gr.addColorStop(1, '#070305');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, hill(x + ox));
+    g.lineTo(W, H);
+    g.fill();
+  }
 
   // ---------------------------------------------------------------- prerender: sky & parallax
   const sky = mk(W, H);
@@ -2689,7 +2994,20 @@
   // ---- sprite versions of the enemies
   const tele = (e, from) => (e.t > from && Math.floor(e.t * 30) % 2 === 0 ? 0.55 : 0);
   function redAura(x, y, rx, ry, t) {
-    g.fillStyle = 'rgba(255,40,20,' + (0.25 + Math.sin(t * 30) * 0.12) + ')';
+    const a = 0.25 + Math.sin(t * 30) * 0.12;
+    if (hdReady) {
+      g.save();
+      g.translate(x, y);
+      g.scale(rx * 1.5, ry * 1.5);
+      const gr = g.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+      gr.addColorStop(0, 'rgba(255,50,24,' + a * 2 + ')');
+      gr.addColorStop(1, 'rgba(255,40,20,0)');
+      g.fillStyle = gr;
+      g.fillRect(-1, -1, 2, 2);
+      g.restore();
+      return;
+    }
+    g.fillStyle = 'rgba(255,40,20,' + a + ')';
     g.beginPath();
     g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     g.fill();
@@ -3079,6 +3397,13 @@
   function drawShrine(s) {
     const x = s.x + 8;
     const y = s.y;
+    if (hdReady) {
+      const lit = save.lit[s.id];
+      prop(g, lit ? 'kapliczka1' : 'kapliczka0', x, y + 2, 64);
+      // the candles are in the picture, so only their light is added
+      if (lit) flames.push({ x, y: y - 34, s: 1, hide: true });
+      return;
+    }
     const R = rig(x, y, 1, false);
     R(-1, -14, 3, 14, '#3a2418');
     R(-7, -28, 14, 14, '#4a2e1e');
@@ -3096,6 +3421,10 @@
   function drawBell() {
     const x = BELL.x + 8;
     const y = BELL.y;
+    if (hdReady) {
+      prop(g, 'dzwon', x, y + 2, 70);
+      return;
+    }
     const R = rig(x, y, 1, false);
     R(-14, -40, 3, 40, '#3a2418');
     R(11, -40, 3, 40, '#3a2418');
@@ -3158,6 +3487,25 @@
   }
 
   // ---------------------------------------------------------------- render
+  function speck(q) {
+    if (!hdReady) return g.fillRect(Math.round(q.x), Math.round(q.y), q.size, q.size);
+    g.beginPath();
+    g.arc(q.x, q.y, q.size * (0.45 + 0.3 * Math.min(1, q.life / q.max)), 0, 7);
+    g.fill();
+  }
+  // a candle flame with a soft body and a bright core
+  function drawFlame(x, y, t) {
+    const lean = Math.sin(t * 5) * 0.5 + Math.sin(t * 13) * 0.25;
+    const h = 5.4 + Math.sin(t * 11) * 0.5;
+    for (const [w, k, col] of [[1.5, 1, '#e8651a'], [1.05, 0.78, '#ffb640'], [0.55, 0.5, '#fff3c8']]) {
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(x + lean * k, y + 1.5 - h * k);
+      g.quadraticCurveTo(x + w * 1.3, y - 0.4, x, y + 1.5);
+      g.quadraticCurveTo(x - w * 1.3, y - 0.4, x + lean * k, y + 1.5 - h * k);
+      g.fill();
+    }
+  }
   let flames = [];
   let glints = [];
   const lights = [];
@@ -3165,17 +3513,18 @@
   function render() {
     const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
-    const cx = Math.round(game.camX + sx);
-    const cy = Math.round(game.camY + sy);
+    const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
+    const cy = hdReady ? snap(game.camY + sy) : Math.round(game.camY + sy);
     flames = [];
     glints = [];
     lights.length = 0;
     g.setTransform(RS, 0, 0, RS, 0, 0);
-    dctx.setTransform(RS, 0, 0, RS, 0, 0);
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = hdReady;
+    g.imageSmoothingQuality = 'high';
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
-    drawBackground(cx, cy);
+    if (hdReady) drawBackgroundHD(cx, cy);
+    else drawBackground(cx, cy);
     // fog band
     const fg = g.createLinearGradient(0, 120, 0, 230);
     fg.addColorStop(0, 'rgba(120,40,40,0)');
@@ -3183,7 +3532,8 @@
     fg.addColorStop(1, 'rgba(40,10,20,0)');
     g.fillStyle = fg;
     g.fillRect(0, 120 - (cy - 300) * 0.4, W, 110);
-    g.drawImage(levelCanvas, -cx, -cy);
+    if (hdReady) drawLevelHD(cx, cy);
+    else g.drawImage(levelCanvas, -cx, -cy);
     g.save();
     g.translate(-cx, -cy);
     for (const s of SHRINES) drawShrine(s);
@@ -3207,7 +3557,7 @@
       if (!q.glow) {
         g.globalAlpha = Math.min(1, q.life / q.max + 0.2);
         g.fillStyle = q.col;
-        g.fillRect(Math.round(q.x), Math.round(q.y), q.size, q.size);
+        speck(q);
       }
     g.globalAlpha = 1;
     g.restore();
@@ -3235,7 +3585,7 @@
     }
     dctx.globalCompositeOperation = 'source-over';
     dctx.clearRect(0, 0, W, H);
-    dctx.fillStyle = 'rgba(8,2,10,0.66)';
+    dctx.fillStyle = hdReady ? 'rgba(8,2,8,0.3)' : 'rgba(8,2,10,0.66)';
     dctx.fillRect(0, 0, W, H);
     dctx.globalCompositeOperation = 'destination-out';
     for (const L of lights) {
@@ -3249,6 +3599,7 @@
       dctx.fillStyle = gr;
       dctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
+    g.imageSmoothingEnabled = true;
     g.drawImage(dark, 0, 0, W, H);
     g.globalCompositeOperation = 'lighter';
     for (const L of lights) {
@@ -3268,6 +3619,11 @@
     g.save();
     g.translate(-cx, -cy);
     for (const f of flames) {
+      if (f.hide) continue;
+      if (hdReady) {
+        drawFlame(f.x, f.y, game.t + (f.ph || f.x));
+        continue;
+      }
       const fl = Math.sin(game.t * 14 + (f.ph || f.x)) > 0 ? 1 : 0;
       g.fillStyle = '#ff9a30';
       g.fillRect(Math.round(f.x) - 1, Math.round(f.y) - 2 - fl, 2, 3 + fl);
@@ -3317,7 +3673,7 @@
       if (q.glow) {
         g.globalAlpha = Math.max(0, q.life / q.max);
         g.fillStyle = q.col;
-        g.fillRect(Math.round(q.x), Math.round(q.y), q.size, q.size);
+        speck(q);
       }
     g.globalAlpha = 1;
     for (const s of glints) {
@@ -3334,7 +3690,11 @@
       f.x += Math.sin(game.t + f.ph) * 0.2 - 0.1;
       const x = (((f.x - cx * (0.3 + f.s * 0.5)) % W) + W) % W;
       const y = (((f.y - cy * (0.3 + f.s * 0.5)) % H) + H) % H;
-      g.fillRect(x | 0, y | 0, f.s > 0.7 ? 2 : 1, 1);
+      if (hdReady) {
+        g.beginPath();
+        g.ellipse(x, y, 0.4 + f.s * 0.7, 0.3 + f.s * 0.35, f.ph + game.t, 0, 7);
+        g.fill();
+      } else g.fillRect(x | 0, y | 0, f.s > 0.7 ? 2 : 1, 1);
     }
     g.drawImage(vignette, 0, 0);
     if (game.flash > 0) {
@@ -3343,7 +3703,7 @@
     }
 
     vctx.setTransform(1, 0, 0, 1, 0, 0);
-    vctx.imageSmoothingEnabled = false;
+    vctx.imageSmoothingEnabled = hdReady;
     vctx.drawImage(buf, 0, 0, view.width, view.height);
     vctx.setTransform(K, 0, 0, K, 0, 0);
     drawUI(cx, cy);
@@ -3356,7 +3716,7 @@
   // ---------------------------------------------------------------- UI
   // Jacquard 24 (pixel blackletter) for the logo, Grenze Gotisch for headings,
   // Grenze for reading.
-  const LOGO = '"Jacquard 24", Georgia, serif';
+  const LOGO = '"Grenze Gotisch", Georgia, serif';
   const HEAD = '"Grenze Gotisch", Georgia, serif';
   const BODY = 'Grenze, Georgia, "Times New Roman", serif';
   // canvas text does not trigger font loading by itself
@@ -3483,6 +3843,12 @@
     box(x, y + h - 2.5, v, 2.5, cols[2]);
   }
   function icon(sx, sw, x, y) {
+    if (hdReady) {
+      vctx.imageSmoothingEnabled = true;
+      vctx.imageSmoothingQuality = 'high';
+      prop(vctx, sw === 19 ? 'urna' : sx ? 'gromnica0' : 'gromnica1', x + sw / 2, y + 24, 24);
+      return true;
+    }
     if (!ready(uiImg)) return false;
     vctx.imageSmoothingEnabled = false;
     vctx.drawImage(uiImg, sx, 0, sw, 24, x, y, sw, 24);
