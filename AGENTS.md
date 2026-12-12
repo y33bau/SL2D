@@ -1,5 +1,7 @@
 # Instrukcja projektu: Gromnica (SL2D)
 
+Jeśli przejmujesz pracę, przeczytaj najpierw `PRZEKAZANIE.md`.
+
 Ten plik czyta każdy agent (Claude, ChatGPT/Codex i inni) przed rozpoczęciem pracy. Trzymaj go aktualnym: po każdym większym kroku popraw sekcję **Stan prac**.
 
 ## O grze
