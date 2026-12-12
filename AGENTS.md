@@ -60,7 +60,9 @@ Repo **wyprawa** to osobny projekt (NightBrand). Nie zmieniaj go. Bierzemy z nie
 
 - Czysty JavaScript i Canvas, bez bibliotek i bez budowania. Pliki: `index.html` i `game.js`. Uruchomienie: otwórz `index.html` albo wpisz `python3 -m http.server` i wejdź na `localhost:8000`. Dźwięki z plików działają w pełni tylko przez serwer.
 - **Świat:** ekran logiczny 480×270, kafelki 16 px, poziom ma 220 kafelków szerokości. Stały krok gry 1/60 s. Obraz jest skalowany w górę bez rozmywania.
-- **Tło:** niebo i 3 warstwy z efektem głębi (parallax) są na razie rysowane w kodzie (`buildSky`, `layers` w `game.js`). Docelowo zastąpią je grafiki z `art_src/tlo1/`.
+- **Tło:** `assets/tlo1_*.png`, budowane z `art_src/tlo1/` komendą `python tools/build_backgrounds.py`. Rysuje je `drawBackground`. Wersja z kodu (`buildSky`, `layers`) to zapas, gdy obraz się nie wczyta.
+- **Bohater:** `assets/bohater.png`, budowany z `art_src/bohater/bohater_A..E.png` komendą `python tools/build_hero.py`. Klatki opisuje `HERO`, a stany mapuje `spriteHero()` w `game.js`.
+- **Interfejs:** `assets/ui.png` i `assets/ui_ramki.png`, komenda `python tools/build_ui.py <folder assets z NightBrand>`. Czcionki i ich licencja są w `assets/fonts/`.
 - **Sprite'y:** atlas `assets/sprites.webp` i `assets/sprites.js` budowane z arkuszy NightBrand. Komenda: `python3 tools/build_sprites.py /ścieżka/do/wyprawa`.
 - **Dźwięki i muzyka:** `assets/audio/`, kopiowane z NightBrand. Komenda: `python3 tools/copy_audio.py /ścieżka/do/wyprawa`.
 - **Zapis gry:** w pamięci przeglądarki (localStorage) pod kluczem `gromnica_save_v1`. Ustawienia dźwięku: `gromnica_ustawienia_v1`.
@@ -84,9 +86,17 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+**Zatwierdzony wygląd bohatera (12.12.2026)** — Kat Pokutnik z żelaznym wieńcem cierniowym i jedną gromnicą w lampionie przy pasie. Do każdego arkusza A–E dołącz jako wzorzec 1:1 `art_src/bohater/pokutnik_ciernie.png`. Skalę i paletę sprite’a sprawdzaj z `art_src/bohater/pokutnik_ciernie_56.png`. Szczegóły w `PRZEKAZANIE.md`.
+
+Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalnie do oceny. Sprawdzono 40 klatek, siatkę 4×2, twardą alfę i linię podłoża na 460 px w komórce. Pierwsza klatka A odpowiada piksel w piksel wzorcowi 56 px po wyrównaniu pozycji. Od 12.12.2026 są w grze.
+
 **Zrobione:**
 - grywalna pierwsza kraina: kapliczki, ulepszenia, cień z popiołem, wrogowie, boss Strzyga z dwiema fazami, zakończenie;
-- rycerz i wrogowie na sprite'ach NightBrand;
+- tło Rozstajów Popiołów z ChatGPT (pakiet 1);
+- podłoże rysowane w kodzie (`paintGround`): trawa, ziemia z kamieniami, skała na urwisku, popiół u Strzygi; droga niżej w kadrze;
+- nowy interfejs: czcionki Jacquard 24, Grenze Gotisch i Grenze, ramki pasków i okien z NightBrand, ikony gromnicy i urny z pakietu 2;
+- nowy bohater, Kat Pokutnik (`assets/bohater.png`); rycerz z NightBrand został jako zapas;
+- wrogowie na sprite'ach NightBrand;
 - muzyka (tytuł, eksploracja, boss) i dźwięki NightBrand;
 - sterowanie dotykiem na telefon;
 - zlecenie grafik dla ChatGPT (`art_src/ZLECENIE.md`).
@@ -94,12 +104,12 @@ Surowe pliki zostają w `art_src/`.
 **Czeka na autora:**
 - opinia o dźwiękach i muzyce (głośność, dobór utworów; z NightBrand można wziąć inne utwory: c2–c6);
 - test na prawdziwym telefonie;
-- grafiki z ChatGPT, pakiet 1: tło Rozstajów Popiołów (`art_src/tlo1/`).
+- opinia po zagraniu nowym bohaterem: ma 56 px wzrostu, a hitbox nadal 12×30, więc ciosy na wysokości głowy mogą go mijać.
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
-1. Podpięcie tła z ChatGPT (pakiet 1).
-2. Atak wirowy rycerza (`knight_whirl` z NightBrand) jako umiejętność specjalna, ładowana trafieniami.
+1. Kapliczka i dzwon z ChatGPT (pakiet 2, pliki są w `art_src/rekwizyty/`) w miejsce rysunków z kodu (`drawShrine`, `drawBell`).
+2. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebne klatki Kata Pokutnika (`knight_whirl` z NightBrand pokazuje starego rycerza).
 3. Mapa i szybka podróż między kapliczkami.
-4. Kapliczka i przedmioty z ChatGPT (pakiet 2), test wroga Mamuny (pakiet 3).
+4. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
 
 **Wstrzymane** (autor na razie nie chce): nowa kraina, nowi wrogowie i nowy boss.

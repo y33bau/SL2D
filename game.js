@@ -1,6 +1,6 @@
 'use strict';
 // GROMNICA: a 2D soulslike set in Polish folk horror.
-// Everything (art, sound, level) is generated in code; no external assets.
+// The level and ground are generated in code; art and sound come from assets/.
 (() => {
   const W = 480;
   const H = 270;
@@ -88,6 +88,64 @@
     }
     g.restore();
     return true;
+  }
+
+  // The player, Kat Pokutnik: assets/bohater.png (tools/build_hero.py), 8 frames
+  // per row, one art pixel per world pixel. If it is missing, the NightBrand
+  // knight from the atlas is used instead.
+  const HERO = {
+    w: 96,
+    h: 128,
+    x: 48, // body axis and feet line inside a frame
+    y: 115,
+    anims: {
+      idle: [0, 1, 2, 3],
+      run: [4, 5, 6, 7],
+      atk1: [8, 9, 10, 11],
+      atk2: [12, 13, 14, 15],
+      atk3: [16, 17, 18, 19],
+      air: [20, 21, 22, 23],
+      roll: [24, 25, 26, 27],
+      jump: [28],
+      fall: [29],
+      parry: [30, 31],
+      hurt: [32, 33],
+      kneel: [34, 35],
+      death: [36, 37, 38, 39]
+    },
+    // the sheet puts the lowest pixel on the feet line; in the air frames that is
+    // the sword, so lower them to keep the body in place
+    drop: { 22: 4, 23: 14 }
+  };
+  const heroImg = new Image();
+  let heroWhite = null;
+  heroImg.onload = () => {
+    const im = mk(heroImg.width, heroImg.height);
+    const c = im.getContext('2d');
+    c.drawImage(heroImg, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, im.width, im.height);
+    heroWhite = im;
+  };
+  heroImg.src = 'assets/bohater.png';
+  function drawHero(anim, i, x, by, dir, flash, alpha) {
+    const list = HERO.anims[anim];
+    const n = list[Math.min(list.length - 1, Math.max(0, Math.floor(i)))];
+    const sx = (n % 8) * HERO.w;
+    const sy = Math.floor(n / 8) * HERO.h;
+    const put = im => g.drawImage(im, sx, sy, HERO.w, HERO.h, -HERO.x, (HERO.drop[n] || 0) - HERO.y, HERO.w, HERO.h);
+    g.save();
+    g.translate(Math.round(x), Math.round(by));
+    if (dir < 0) g.scale(-1, 1);
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = alpha === undefined ? 1 : alpha;
+    put(heroImg);
+    if (flash > 0) {
+      g.globalAlpha *= flash;
+      put(heroWhite);
+    }
+    g.restore();
   }
 
   // ---------------------------------------------------------------- utils
@@ -743,6 +801,178 @@
 
   // ---------------------------------------------------------------- prerender: level
   const levelCanvas = mk(LW * TS, LH * TS);
+  // Solid ground: turf on top, then packed earth with fieldstones that sinks
+  // into black. Shaded with a short palette and ordered dithering, like the
+  // painted background.
+  function paintGround(c) {
+    const GW = LW * TS;
+    const GH = LH * TS;
+    const FAR = 62; // pixels from the surface where everything is black
+    const rgb = list => list.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const EARTH = rgb(['#0a0307', '#12060b', '#1b0a10', '#270f16', '#35161b', '#472020', '#5c2d26', '#774030']);
+    const STONE = rgb(['#0a0307', '#12070d', '#1c0e16', '#291721', '#38222b', '#4b3138', '#634547', '#84625a']);
+    const TURF = rgb(['#2a1a14', '#3d2c1a', '#574224', '#7d5f33']);
+    const ASH = rgb(['#231418', '#3a2628', '#584240', '#8a6f66']);
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const hash = (x, y) => {
+      let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    };
+    const noise = (x, y) => {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const u = x - xi;
+      const v = y - yi;
+      const a = hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u;
+      const b = hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u;
+      return a * (1 - v) + b * v;
+    };
+    // distance to open air (2 per pixel, 3 per diagonal)
+    const dist = new Uint16Array(GW * GH);
+    for (let y = 0; y < GH; y++)
+      for (let x = 0; x < GW; x++) dist[y * GW + x] = T(x >> 4, y >> 4) === 1 ? 999 : 0;
+    const pass = (from, to, dir) => {
+      for (let i = from; i !== to; i += dir) {
+        if (!dist[i]) continue;
+        const x = i % GW;
+        const up = i - dir * GW;
+        const inY = up >= 0 && up < GW * GH;
+        let m = dist[i];
+        if (x - dir >= 0 && x - dir < GW) m = Math.min(m, dist[i - dir] + 2);
+        if (inY) {
+          m = Math.min(m, dist[up] + 2);
+          if (x > 0) m = Math.min(m, dist[up - 1] + 3);
+          if (x < GW - 1) m = Math.min(m, dist[up + 1] + 3);
+        }
+        dist[i] = m;
+      }
+    };
+    pass(0, GW * GH, 1);
+    pass(GW * GH - 1, -1, -1);
+
+    const img = c.createImageData(GW, GH);
+    const px = img.data;
+    const CW = 15;
+    const CH = 10;
+    for (let x = 0; x < GW; x++) {
+      const rocky = x >= 120 * TS && x < 165 * TS;
+      const burnt = x >= 165 * TS;
+      let down = 0; // depth below the surface in this column
+      let grass = false;
+      const turfLen = (rocky ? 0.5 : 2) + noise(x / 5, 7) * 3.5 + hash(x, 3) * 2;
+      for (let y = 0; y < GH; y++) {
+        const i = y * GW + x;
+        if (!dist[i]) {
+          down = 0;
+          continue;
+        }
+        if (++down === 1) grass = y > 0 && T(x >> 4, (y - 1) >> 4) !== 3;
+        const d = dist[i] / 2;
+        const bay = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5;
+        let col;
+        if (grass && down <= turfLen) {
+          const set = burnt ? ASH : TURF;
+          col = set[down === 1 ? 3 : Math.max(0, Math.min(2, Math.round(2.4 - (down - 1) * 0.55 + bay)))];
+        } else if (d > FAR) col = EARTH[0];
+        else {
+          let v = 5.3 - d * (rocky ? 0.085 : 0.1) + (noise(x / 22, y / 13) - 0.5) * 2.2;
+          // fieldstones: jittered cells, gaps between them stay dark
+          const gx = Math.floor(x / CW);
+          const gy = Math.floor(y / CH);
+          let f1 = 1e9;
+          let f2 = 1e9;
+          let id = 0;
+          let sx = 0;
+          let sy = 0;
+          for (let oy = -1; oy <= 1; oy++)
+            for (let ox = -1; ox <= 1; ox++) {
+              const a = gx + ox;
+              const b = gy + oy;
+              const qx = (a + 0.2 + hash(a, b) * 0.6 + (b & 1) * 0.5) * CW;
+              const qy = (b + 0.2 + hash(b + 91, a) * 0.6) * CH;
+              const q = Math.hypot((x - qx) * 0.72, y - qy);
+              if (q < f1) {
+                f2 = f1;
+                f1 = q;
+                id = hash(a + 17, b + 5);
+                sx = qx;
+                sy = qy;
+              } else if (q < f2) f2 = q;
+            }
+          const isStone = id < (rocky ? 0.92 : d < 7 ? 0.08 : 0.42);
+          if (isStone) {
+            if (f2 - f1 < 1.5 || (!rocky && f1 > 5.2)) v -= 1.7;
+            else v += 0.3 + id * 0.9 + ((x - sx) * 0.1 - (y - sy) * 0.22);
+            col = STONE[Math.max(0, Math.min(7, Math.round(v + bay)))];
+          } else {
+            const h = hash(x, y);
+            if (h < 0.03) v += 1.3;
+            else if (h > 0.95) v -= 1.2;
+            col = EARTH[Math.max(0, Math.min(6, Math.round(v + bay)))];
+          }
+          // the sun is on the right: catch its light on right-facing walls
+          if (x < GW - 1 && !dist[i + 1]) col = EARTH[7];
+        }
+        const o = i * 4;
+        px[o] = col[0];
+        px[o + 1] = col[1];
+        px[o + 2] = col[2];
+        px[o + 3] = 255;
+      }
+    }
+    // blend over the decor that was drawn first
+    const layer = mk(GW, GH);
+    const lc = layer.getContext('2d');
+    lc.putImageData(img, 0, 0);
+    const dot = (x, y, w, h, col) => {
+      lc.fillStyle = col;
+      lc.fillRect(x | 0, y | 0, w, h);
+    };
+    const r = mulberry32(77);
+    for (let tx = 3; tx < LW - 4; tx++) {
+      const sy = surfaceRow(tx);
+      const top = T(tx, sy - 1);
+      if (sy >= LH || top === 3) continue;
+      const burnt = tx >= 165;
+      const y = sy * TS;
+      // blades above the edge
+      for (let i = 0; i < TS; i++) {
+        const n = r() * noise((tx * TS + i) / 9, 3) * 7;
+        if (n > 1.6) dot(tx * TS + i, y - n + 1, 1, n, burnt ? '#58423f' : r() < 0.5 ? '#574224' : '#3d2c1a');
+      }
+      const flat = surfaceRow(tx - 1) === sy && surfaceRow(tx + 1) === sy && sy + 3 < LH;
+      if (!flat) continue;
+      const roll = r();
+      if (roll < 0.2) {
+        // a root reaching down
+        let rx = tx * TS + r() * TS;
+        const len = 12 + r() * 22;
+        for (let k = 2; k < len; k++) {
+          rx += (r() - 0.5) * 2;
+          const deep = k / len;
+          dot(rx, y + k, deep < 0.4 ? 2 : 1, 1, deep < 0.35 ? '#5c3826' : deep < 0.7 ? '#42251d' : '#2c1514');
+        }
+      } else if (roll < 0.215 && (tx < 120 || burnt)) {
+        // a skull in the earth
+        const bx = tx * TS + 4;
+        const by = y + 11 + r() * 10;
+        dot(bx, by, 7, 5, '#6e5548');
+        dot(bx + 1, by - 1, 5, 1, '#866a59');
+        dot(bx + 2, by + 5, 4, 2, '#59423a');
+        dot(bx + 1, by + 2, 2, 2, '#14070b');
+        dot(bx + 4, by + 2, 2, 2, '#14070b');
+      } else if (roll > 0.96) {
+        // a bone
+        const bx = tx * TS + 2;
+        const by = y + 12 + r() * 12;
+        dot(bx, by, 9, 2, '#664c41');
+        dot(bx - 1, by - 1, 2, 2, '#7a5f51');
+        dot(bx + 8, by + 1, 2, 2, '#7a5f51');
+      }
+    }
+    c.drawImage(layer, 0, 0);
+  }
   const candles = [];
   (function buildLevel() {
     const c = levelCanvas.getContext('2d');
@@ -800,38 +1030,23 @@
     for (const s of SIGNS) {
       const x = s.tx * TS + 2;
       const y = surfaceRow(s.tx) * TS;
-      R(x + 5, y - 8, 2, 8, '#3a2a20');
-      R(x, y - 20, 12, 12, '#463c44');
-      R(x + 1, y - 19, 10, 10, '#55494f');
-      for (let i = 0; i < 3; i++) R(x + 2, y - 17 + i * 3, 8, 1, '#2e262c');
+      R(x + 5, y - 22, 3, 23, '#2e1a14');
+      R(x + 7, y - 22, 1, 23, '#5c3626');
+      R(x - 2, y - 19, 16, 9, '#3a2218');
+      R(x - 2, y - 19, 16, 1, '#6e452c');
+      R(x + 13, y - 19, 1, 9, '#6e452c');
+      R(x - 2, y - 15, 15, 1, '#2a1610');
+      R(x - 3, y - 17, 1, 5, '#3a2218');
+      for (const [i, w] of [[0, 9], [1, 11], [2, 6]]) R(x, y - 17 + i * 3 - (i === 2 ? 1 : 0), w, 1, '#1b0e0a');
     }
-    // tiles
+    paintGround(c);
+    // planks and spikes
     for (let ty = 0; ty < LH; ty++)
       for (let tx = 0; tx < LW; tx++) {
         const t = T(tx, ty);
         const x = tx * TS;
         const y = ty * TS;
-        if (t === 1) {
-          let depth = 0;
-          while (depth < 8 && T(tx, ty - depth - 1) === 1) depth++;
-          R(x, y, TS, TS, '#2a1e28');
-          const off = ty % 2 ? 8 : 0;
-          R(x, y + 7, TS, 1, '#1c141c');
-          R(x, y + 15, TS, 1, '#1c141c');
-          R(x + ((off + 4) % 16), y, 1, 7, '#1c141c');
-          R(x + ((off + 12) % 16), y + 8, 1, 7, '#1c141c');
-          for (let i = 0; i < 5; i++)
-            R(x + ((r() * 15) | 0), y + ((r() * 15) | 0), 1, 1, r() < 0.5 ? '#362834' : '#201620');
-          if (T(tx, ty - 1) !== 1) {
-            R(x, y, TS, 3, '#463440');
-            R(x, y, TS, 1, '#5e4652');
-            for (let i = 0; i < 3; i++) R(x + ((r() * 14) | 0), y - 1, 2, 2, r() < 0.5 ? '#3a4228' : '#4a4030');
-          }
-          if (T(tx - 1, ty) !== 1) R(x, y, 1, TS, '#3a2c38');
-          if (T(tx + 1, ty) !== 1) R(x + TS - 1, y, 1, TS, '#140c14');
-          c.fillStyle = 'rgba(5,2,6,' + Math.min(0.7, depth * 0.1) + ')';
-          c.fillRect(x, y, TS, TS);
-        } else if (t === 2) {
+        if (t === 2) {
           R(x, y, TS, 5, '#4e3220');
           R(x, y, TS, 1, '#7a5232');
           R(x, y + 4, TS, 1, '#2e1c12');
@@ -842,7 +1057,7 @@
             for (let i = 1; i < 12; i++) R(cx, y - i * 6, 1, 4, '#3a3438'); // chain
           }
         } else if (t === 3) {
-          R(x, y + 12, TS, 4, '#2a2228');
+          R(x, y + 12, TS, 4, '#1b0a10');
           for (let i = 0; i < 4; i++) {
             const sx = x + i * 4;
             for (let k = 0; k < 9; k++) {
@@ -991,6 +1206,43 @@
       }
     })
   ];
+  // Painted background (tools/build_backgrounds.py). Until all images load, or if
+  // one is missing, the sky and layers drawn in code above are used instead.
+  // f = scroll speed, y = vertical offset that lines the ground up with the road
+  const bgLayers = [
+    { src: 'daleko', f: 0.08, y: 8 },
+    { src: 'srodek', f: 0.22, y: 8 },
+    { src: 'blisko', f: 0.42, y: 4 }
+  ];
+  const bgSky = new Image();
+  let bgReady = false;
+  (function loadBackground() {
+    let left = bgLayers.length + 1;
+    const load = (im, name) => {
+      im.onload = () => {
+        if (--left === 0) bgReady = true;
+      };
+      im.src = 'assets/tlo1_' + name + '.png';
+    };
+    load(bgSky, 'niebo');
+    for (const L of bgLayers) load((L.im = new Image()), L.src);
+  })();
+  function drawBackground(cx, cy) {
+    if (!bgReady) {
+      g.drawImage(sky, 0, 0);
+      for (const L of layers) g.drawImage(L.c, -Math.round(cx * L.f), Math.round(-((cy - 300) * L.f * 0.6)) - 10);
+      return;
+    }
+    g.drawImage(bgSky, 0, 0);
+    for (const L of bgLayers) {
+      const w = L.im.width;
+      const y = Math.round(-((cy - 300) * L.f * 0.6)) + L.y - (touchMode ? 14 : 0);
+      // the layer repeats; start at or left of the screen edge
+      let x = -Math.round(cx * L.f) % w;
+      if (x > 0) x -= w;
+      for (; x < W; x += w) g.drawImage(L.im, x, y);
+    }
+  }
   const vignette = mk(W, H);
   (function () {
     const c = vignette.getContext('2d');
@@ -1395,7 +1647,7 @@
       glow: true,
       grav: -40
     });
-    banner('STRZYGA ZAZNAŁA SPOKOJU', 'Uderz w dzwon na krańcu uroczyska', true);
+    banner('Strzyga zaznała spokoju', 'Uderz w dzwon na krańcu uroczyska', true);
     sfx.bell();
     boss = null;
     writeSave();
@@ -1601,7 +1853,7 @@
     p.vx = 0;
     if (!save.lit[s.id]) {
       save.lit[s.id] = true;
-      banner('KAPLICZKA ROZPALONA', s.name, true);
+      banner('Kapliczka rozpalona', s.name, true);
     }
     save.shrine = s.id;
     p.hp = maxHp();
@@ -1879,7 +2131,7 @@
         b.state = 'intro';
         b.t = 0;
         game.bossActive = true;
-        banner('STRZYGA', 'Ta o dwóch duszach', true);
+        banner('Strzyga', 'Ta o dwóch duszach', true);
         sfx.roar();
         shake(6);
       }
@@ -2120,10 +2372,12 @@
   }
 
   // ---------------------------------------------------------------- camera
+  // where the road sits on screen; higher on phones, where buttons cover the bottom
+  const feetLine = () => (touchMode ? 0.72 : 0.79);
   function camTarget() {
     const p = player;
     let x = p.x + p.w / 2 - W / 2 + p.dir * 28;
-    let y = p.y + p.h - H * 0.66;
+    let y = p.y + p.h - H * feetLine();
     let minX = 0;
     let maxX = LW * TS - W;
     if (game.bossActive) {
@@ -2216,7 +2470,7 @@
       case 'title': {
         game.titleCam += dt * 14;
         game.camX = 40 + ((game.titleCam % 2600) | 0);
-        game.camY = 300 - Math.sin(game.titleCam * 0.01) * 20;
+        game.camY = 480 - H * feetLine() - 10 + Math.sin(game.titleCam * 0.01) * 10;
         const opts = titleOptions();
         if (pressed.up) game.menu = (game.menu + opts.length - 1) % opts.length;
         if (pressed.down) game.menu = (game.menu + 1) % opts.length;
@@ -2505,7 +2759,64 @@
     return true;
   }
   // the player as Hadraen the Knight
+  function spriteHero() {
+    const p = player;
+    const cx = p.x + p.w / 2;
+    const by = p.y + p.h + 1;
+    const t = p.t;
+    // light comes from the lantern at the belt
+    p.flameX = cx + p.dir * 3;
+    p.flameY = by - 26;
+    if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
+    let anim = 'idle';
+    let i = (p.anim * 4) % 4;
+    if (p.state === 'dead') {
+      anim = 'death';
+      i = t / 0.22;
+    } else if (p.state === 'attack') {
+      const a = p.air ? AIR : ATK[p.combo];
+      const hit = t - a.wind;
+      anim = p.air ? 'air' : 'atk' + (p.combo + 1);
+      i = hit < 0 ? 0 : hit < a.act * 0.4 ? 1 : hit < a.act + a.rec * 0.45 ? 2 : 3;
+      const prog = clamp(hit / (a.act + 0.05), 0, 1);
+      const alpha = hit < a.act + 0.08 ? 0.6 : Math.max(0, 0.6 - (hit - a.act - 0.08) * 6);
+      swoosh(
+        cx + p.dir * 4,
+        by - 27,
+        p.dir,
+        p.combo === 2 && !p.air ? 36 : 32,
+        a.a0,
+        a.a1,
+        prog,
+        alpha,
+        'rgba(255,190,130,A)',
+        5
+      );
+    } else if (p.state === 'dodge') {
+      anim = 'roll';
+      i = (t / 0.34) * 4;
+    } else if (p.state === 'parry') {
+      anim = 'parry';
+      i = t < 0.05 || t > PARRY_WIN ? 0 : 1; // the flash marks the parry window
+    } else if (p.state === 'heal' || p.state === 'pray') {
+      anim = 'kneel';
+      i = t < 0.15 ? 0 : 1;
+    } else if (p.state === 'hurt') {
+      anim = 'hurt';
+      i = t < 0.15 ? 0 : 1;
+    } else if (!p.onGround) anim = p.vy < 0 ? 'jump' : 'fall';
+    else if (p.state === 'run') {
+      anim = 'run';
+      i = (p.anim * 9) % 4;
+    }
+    if (anim === 'jump' || anim === 'fall') i = 0;
+    drawHero(anim, i, cx, by, p.dir, p.glow > 0.3 ? 0.4 : 0);
+  }
   function spritePlayer() {
+    if (heroWhite) {
+      spriteHero();
+      return true;
+    }
     if (!hasSprite('rycerz')) return false;
     const p = player;
     const cx = p.x + p.w / 2;
@@ -2799,8 +3110,9 @@
     const cx = s.x + 6;
     const by = s.y + PH;
     const a = 0.55 + Math.sin(game.t * 3) * 0.15;
-    if (hasSprite('rycerz')) {
-      drawSprite('rycerz', 'kneel', 1, cx, by + 1, 1, 0, a * 0.6);
+    if (heroWhite || hasSprite('rycerz')) {
+      if (heroWhite) drawHero('kneel', 0, cx, by + 1, 1, 0, a * 0.6);
+      else drawSprite('rycerz', 'kneel', 1, cx, by + 1, 1, 0, a * 0.6);
       g.fillStyle = 'rgba(90,40,160,' + a * 0.35 + ')';
       g.beginPath();
       g.ellipse(cx, by - 14, 14, 20, 0, 0, Math.PI * 2);
@@ -2863,8 +3175,7 @@
     g.imageSmoothingEnabled = false;
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
-    g.drawImage(sky, 0, 0);
-    for (const L of layers) g.drawImage(L.c, -Math.round(cx * L.f), Math.round(-((cy - 300) * L.f * 0.6)) - 10);
+    drawBackground(cx, cy);
     // fog band
     const fg = g.createLinearGradient(0, 120, 0, 230);
     fg.addColorStop(0, 'rgba(120,40,40,0)');
@@ -2963,7 +3274,7 @@
       g.fillStyle = '#fff2c0';
       g.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 2);
     }
-    if (player && player.state !== 'dead' && game.state !== 'title' && !hasSprite('rycerz')) {
+    if (player && player.state !== 'dead' && game.state !== 'title' && !heroWhite && !hasSprite('rycerz')) {
       const fx = Math.round(player.flameX);
       const fy = Math.round(player.flameY);
       const fl = Math.floor(game.t * 12) % 3;
@@ -3043,79 +3354,175 @@
   }
 
   // ---------------------------------------------------------------- UI
-  const SERIF = 'Georgia, "Times New Roman", serif';
+  // Jacquard 24 (pixel blackletter) for the logo, Grenze Gotisch for headings,
+  // Grenze for reading.
+  const LOGO = '"Jacquard 24", Georgia, serif';
+  const HEAD = '"Grenze Gotisch", Georgia, serif';
+  const BODY = 'Grenze, Georgia, "Times New Roman", serif';
+  // canvas text does not trigger font loading by itself
+  if (document.fonts && document.fonts.load)
+    for (const f of [LOGO, HEAD, BODY]) document.fonts.load('20px ' + f, 'Aaąćęłńóśźż').catch(() => {});
+  const uiImg = new Image();
+  uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
+  const frameImg = new Image();
+  frameImg.src = 'assets/ui_ramki.png'; // bar ends and window corners from NightBrand
+  const ready = im => im.complete && im.naturalWidth > 0;
+  const GOLD = '#c99a5b';
+  const BRONZE = '#7a4e30';
+
   function txt(s, x, y, size, col, align, alpha, font) {
     vctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    vctx.font = size + 'px ' + (font || SERIF);
+    vctx.font = (font ? size : size * 1.22) + 'px ' + (font || BODY);
     vctx.textAlign = align || 'center';
     vctx.textBaseline = 'middle';
-    vctx.fillStyle = 'rgba(0,0,0,0.8)';
-    vctx.fillText(s, x + 0.6, y + 0.7);
-    vctx.fillStyle = col || '#e8dcc0';
+    vctx.lineJoin = 'round';
+    vctx.lineWidth = font ? 2.4 : 1.8;
+    vctx.strokeStyle = 'rgba(8,2,5,0.82)';
+    vctx.strokeText(s, x, y);
+    vctx.fillStyle = col || '#efe0c2';
     vctx.fillText(s, x, y);
     vctx.globalAlpha = 1;
   }
+  const box = (x, y, w, h, col) => {
+    vctx.fillStyle = col;
+    vctx.fillRect(x, y, w, h);
+  };
+  function diamond(x, y, r, col) {
+    vctx.fillStyle = col;
+    vctx.beginPath();
+    vctx.moveTo(x, y - r);
+    vctx.lineTo(x + r, y);
+    vctx.lineTo(x, y + r);
+    vctx.lineTo(x - r, y);
+    vctx.fill();
+  }
+  // horizontal band that fades out at both ends
+  function fadeBand(x, y, w, h, rgb, a) {
+    const gr = vctx.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, 'rgba(' + rgb + ',0)');
+    gr.addColorStop(0.25, 'rgba(' + rgb + ',' + a + ')');
+    gr.addColorStop(0.75, 'rgba(' + rgb + ',' + a + ')');
+    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    vctx.fillStyle = gr;
+    vctx.fillRect(x, y, w, h);
+  }
   function ornament(x, y, w, alpha) {
     vctx.globalAlpha = alpha;
-    vctx.fillStyle = '#a08050';
-    vctx.fillRect(x - w / 2, y, w, 0.6);
-    vctx.fillRect(x - 2, y - 1.7, 4, 4);
-    vctx.fillStyle = '#4a1a1c';
-    vctx.fillRect(x - 1, y - 0.7, 2, 2);
+    fadeBand(x - w / 2, y - 0.4, w, 0.8, '201,154,91', 1);
+    diamond(x, y, 3.4, '#0c0406');
+    diamond(x, y, 2.6, GOLD);
+    diamond(x, y, 1.2, '#7a1a1c');
+    diamond(x - 8, y, 1.2, GOLD);
+    diamond(x + 8, y, 1.2, GOLD);
     vctx.globalAlpha = 1;
   }
+  function frameRect(x, y, w, h, t, col) {
+    box(x, y, w, t, col);
+    box(x, y + h - t, w, t, col);
+    box(x, y, t, h, col);
+    box(x + w - t, y, t, h, col);
+  }
   function panel(x, y, w, h) {
-    vctx.fillStyle = 'rgba(12,4,8,0.86)';
+    const gr = vctx.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, 'rgba(34,11,16,0.95)');
+    gr.addColorStop(1, 'rgba(10,3,7,0.96)');
+    vctx.fillStyle = gr;
     vctx.fillRect(x, y, w, h);
-    vctx.strokeStyle = '#7a5a3a';
-    vctx.lineWidth = 0.7;
-    vctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+    frameRect(x - 1, y - 1, w + 2, h + 2, 1, '#080204');
+    frameRect(x, y, w, h, 1, BRONZE);
+    frameRect(x + 3, y + 3, w - 6, h - 6, 0.5, 'rgba(201,154,91,0.35)');
+    if (!ready(frameImg)) return;
+    // iron corners, mirrored from one piece
+    vctx.imageSmoothingEnabled = true;
+    for (const mx of [1, -1])
+      for (const my of [1, -1]) {
+        vctx.save();
+        vctx.translate(mx > 0 ? x - 4 : x + w + 4, my > 0 ? y - 4 : y + h + 4);
+        vctx.scale(mx, my);
+        vctx.drawImage(frameImg, 300, 0, 48, 62, 0, 0, 24, 31);
+        vctx.restore();
+      }
+  }
+  // a menu row: the chosen one glows and has a diamond on each side
+  function menuRow(label, x, y, w, size, sel) {
+    if (sel) {
+      fadeBand(x - w / 2, y - size * 0.9, w, size * 1.7, '150,52,30', 0.5);
+      diamond(x - w / 2 + 14, y, 2.2, GOLD);
+      diamond(x + w / 2 - 14, y, 2.2, GOLD);
+    }
+    txt(label, x, y, size, sel ? '#ffe3ae' : '#b39c88');
+  }
+  // Where each bar sits in ui_ramki.png (atlas pixels, drawn at half size):
+  // left end, a slice of rail, right end, top of the rail, and where the dark
+  // track starts in the left end and stops in the right one.
+  const BARS = {
+    life: { l: 0, rail: 70, r: 80, top: 20, from: 42, to: 34 },
+    boss: { l: 150, rail: 220, r: 230, top: 24, from: 48, to: 22 }
+  };
+  // a framed bar; x, y = top left of the track, w = its length
+  function gauge(kind, x, y, w, val, trail, cols) {
+    const b = BARS[kind];
+    const h = 7.5;
+    const ry = y - 4; // top of the rail
+    if (ready(frameImg)) {
+      vctx.imageSmoothingEnabled = true;
+      const lx = x - b.from / 2;
+      const rx = x + w - b.to / 2;
+      const oy = ry - b.top / 2;
+      vctx.drawImage(frameImg, b.rail, b.top, 10, 31, lx + 34, ry, rx - lx - 33, 15.5);
+      vctx.drawImage(frameImg, b.l, 0, 70, 72, lx, oy, 35, 36);
+      vctx.drawImage(frameImg, b.r, 0, 70, 72, rx, oy, 35, 36);
+    } else {
+      box(x - 2, y - 2, w + 4, h + 4, '#080204');
+      frameRect(x - 2, y - 2, w + 4, h + 4, 1, BRONZE);
+    }
+    if (trail > val) box(x, y, w * trail, h, '#e0b98c');
+    const v = w * val;
+    box(x, y, v, h, cols[1]);
+    box(x, y, v, 1.5, cols[0]);
+    box(x, y + h - 2.5, v, 2.5, cols[2]);
+  }
+  function icon(sx, sw, x, y) {
+    if (!ready(uiImg)) return false;
+    vctx.imageSmoothingEnabled = false;
+    vctx.drawImage(uiImg, sx, 0, sw, 24, x, y, sw, 24);
+    return true;
+  }
+  // "[E] Pomódl się": a key cap followed by what it does
+  function prompt(key, label, x, y) {
+    const size = 9;
+    vctx.font = size + 'px ' + BODY;
+    const kw = Math.max(11, vctx.measureText(key).width + 7);
+    const lw = vctx.measureText(label).width;
+    const x0 = x - (kw + 4 + lw) / 2;
+    fadeBand(x0 - 26, y - 8, kw + lw + 56, 16, '8,2,5', 0.6);
+    box(x0, y - 5.5, kw, 12, '#080204');
+    box(x0 + 0.7, y - 4.8, kw - 1.4, 10.6, BRONZE);
+    box(x0 + 1.4, y - 4.1, kw - 2.8, 8, '#2a1014');
+    txt(key, x0 + kw / 2, y, size / 1.22, '#ffe3ae');
+    txt(label, x0 + kw + 4, y, size / 1.22, '#ffdc9c', 'left');
   }
   function drawHUD() {
     const p = player;
     const mh = maxHp();
     const bw = 70 + mh * 0.6;
-    vctx.fillStyle = 'rgba(10,4,6,0.8)';
-    vctx.fillRect(10, 10, bw + 4, 9);
-    vctx.fillStyle = '#e8c8a0';
-    vctx.fillRect(12, 12, (bw * clamp(p.hpTrail, 0, mh)) / mh, 5);
-    vctx.fillStyle = '#a01a1e';
-    vctx.fillRect(12, 12, (bw * clamp(p.hp, 0, mh)) / mh, 5);
-    vctx.fillStyle = '#d04040';
-    vctx.fillRect(12, 12, (bw * clamp(p.hp, 0, mh)) / mh, 1);
-    vctx.strokeStyle = '#7a5a3a';
-    vctx.lineWidth = 0.6;
-    vctx.strokeRect(10.5, 10.5, bw + 3, 8);
+    gauge('life', 28, 16, bw, clamp(p.hp / mh, 0, 1), clamp(p.hpTrail / mh, 0, 1), ['#e8685a', '#ad1f24', '#680f18']);
     for (let i = 0; i < maxFlasks(); i++) {
-      const x = 14 + i * 9;
+      const x = 30 + i * 11;
       const lit = i < p.flasks;
-      vctx.fillStyle = lit ? '#e8dcc4' : '#4a3e3a';
-      vctx.fillRect(x, 26, 3, 8);
-      if (lit) {
-        vctx.fillStyle = '#ff9a30';
-        vctx.fillRect(x, 22 + (Math.sin(game.t * 10 + i) > 0 ? 0 : 1), 3, 3);
-        vctx.fillStyle = '#fff0b0';
-        vctx.fillRect(x + 1, 23, 1, 2);
+      if (icon(lit ? 0 : 7, 7, x, 31)) {
+        if (lit && Math.sin(game.t * 9 + i * 2) > 0.2) box(x + 3, 30, 1, 1, '#ffd070');
+      } else {
+        box(x, 36, 4, 12, lit ? '#e8dcc4' : '#4a3e3a');
+        if (lit) box(x, 32, 4, 3, '#ff9a30');
       }
     }
-    txt(save.ash + '', W - 22, 15, 9, '#e8dcc0', 'right');
-    vctx.fillStyle = '#b8a8a0';
-    vctx.beginPath();
-    vctx.arc(W - 14, 15, 3.2, 0, Math.PI * 2);
-    vctx.fill();
-    vctx.fillStyle = '#6a5a58';
-    vctx.fillRect(W - 15, 14, 2, 2);
-    txt('popiół', W - 22, 25, 6, '#8a7a70', 'right');
+    icon(14, 19, W - 31, 8);
+    txt(save.ash + '', W - 36, 21, 20, '#f0d8a8', 'right', 1, HEAD);
     if (game.bossActive && boss && boss.state !== 'dormant') {
-      const w = 260;
-      const x = W / 2 - w / 2;
-      txt('Strzyga, Ta o Dwóch Duszach', W / 2, H - 26, 8, '#e8dcc0');
-      vctx.fillStyle = 'rgba(10,4,6,0.85)';
-      vctx.fillRect(x - 2, H - 19, w + 4, 7);
-      vctx.fillStyle = '#c8a060';
-      vctx.fillRect(x, H - 17, (w * Math.max(0, boss.hp)) / boss.maxHp, 3);
-      vctx.strokeStyle = '#7a5a3a';
-      vctx.strokeRect(x - 1.5, H - 18.5, w + 3, 6);
+      const w = 264;
+      txt('Strzyga, Ta o Dwóch Duszach', W / 2, H - 34, 17, '#f0d8a8', 'center', 1, HEAD);
+      gauge('boss', W / 2 - w / 2, H - 20, w, Math.max(0, boss.hp) / boss.maxHp, 0, ['#f0cc8a', '#b9803c', '#6e421f']);
     }
   }
   function drawUI(cx, cy) {
@@ -3124,48 +3531,54 @@
       return;
     }
     // signs and prompts in the world
-    for (const s of game.state === 'pause' ? [] : SIGNS) {
+    for (const s of game.state === 'play' ? SIGNS : []) {
       const wx = s.tx * TS + 8;
       const wy = surfaceRow(s.tx) * TS - 28;
       const d = Math.abs(pcx() - wx);
-      if (d > 70) continue;
+      if (d > 70 || nearShrine()) continue;
       const a = clamp((70 - d) / 30, 0, 1);
-      const x = clamp(wx - cx, 90, W - 90);
       const lines = (touchMode && s.touch) || s.lines;
-      lines.forEach((l, i) => txt(l, x, wy - cy - 14 + i * 9 - (lines.length - 1) * 9, 7, '#e8dcc0', 'center', a));
+      vctx.font = 8.6 + 'px ' + BODY;
+      const w = Math.max(...lines.map(l => vctx.measureText(l).width)) + 70;
+      const x = clamp(wx - cx, w / 2 - 24, W - w / 2 + 24);
+      const y = wy - cy - 46;
+      vctx.globalAlpha = a;
+      fadeBand(x - w / 2, y - 9, w, lines.length * 11 + 7, '8,2,5', 0.72);
+      fadeBand(x - w / 2, y - 9, w, 0.6, '201,154,91', 0.6);
+      fadeBand(x - w / 2, y - 2 + lines.length * 11, w, 0.6, '201,154,91', 0.6);
+      lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
     if (game.state === 'play' && player.onGround && player.state !== 'dead') {
       const s = nearShrine();
-      const key = touchMode ? 'Gałka w górę: ' : 'E: ';
-      if (s) txt(key + 'pomódl się', s.x + 8 - cx, s.y - 54 - cy, 7, '#ffd890');
-      if (nearBell()) txt(key + 'uderz w dzwon', BELL.x + 8 - cx, BELL.y - 52 - cy, 7, '#ffd890');
+      const key = touchMode ? 'Gałka w górę' : 'E';
+      if (s) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - 68 - cy);
+      if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - 66 - cy);
     }
-    for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7, f.col, 'center', clamp(1.6 - f.t, 0, 1));
+    for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     drawHUD();
     if (game.banner && game.state !== 'shrine') {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
-      const y = b.big ? H * 0.36 : H * 0.22;
-      if (b.title) txt(b.title, W / 2, y, b.big ? 18 : 12, b.big ? '#f0d8a8' : '#e8dcc0', 'center', a);
-      if (b.big || !b.sub) ornament(W / 2, y + (b.big ? 13 : 9), b.big ? 160 : 90, a);
-      if (b.sub) txt(b.sub, W / 2, y + (b.title ? 24 : 0), 8, '#c8b8a0', 'center', a);
+      const y = b.big ? H * 0.33 : H * 0.25;
+      if (b.title)
+        txt(b.title, W / 2, y, b.big ? 42 : 27, b.big ? '#f4d9a2' : '#efe0c2', 'center', a, HEAD);
+      if (b.big || !b.sub) ornament(W / 2, y + (b.big ? 23 : 16), b.big ? 220 : 150, a);
+      if (b.sub) txt(b.sub, W / 2, y + (b.title ? 36 : 0), 9, '#d6c2a4', 'center', a);
     }
     if (game.state === 'shrine') drawShrineMenu();
     if (game.state === 'pause') drawPause();
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
-      vctx.fillStyle = 'rgba(0,0,0,' + a * 0.55 + ')';
-      vctx.fillRect(0, 0, W, H);
-      vctx.fillStyle = 'rgba(90,0,6,' + a * 0.35 + ')';
-      vctx.fillRect(0, H / 2 - 26, W, 52);
-      txt('SKONAŁEŚ', W / 2, H / 2 - 4, 30, '#b01818', 'center', a);
+      box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.6 + ')');
+      fadeBand(0, H / 2 - 32, W, 60, '84,4,10', a * 0.55);
+      txt('Skonałeś', W / 2, H / 2 - 4, 56, '#c42222', 'center', a, HEAD);
       if (save.ash > 0)
         txt(
           'Twój popiół został przy cieniu. Odzyskaj go, zanim zginiesz ponownie.',
           W / 2,
-          H / 2 + 20,
-          7,
-          '#c8b8a0',
+          H / 2 + 40,
+          8,
+          '#d6c2a4',
           'center',
           a
         );
@@ -3175,16 +3588,18 @@
   }
   function drawShrineMenu() {
     const s = SHRINES[save.shrine];
-    const x = W / 2 - 120;
-    const y = 58;
-    panel(x, y, 240, 140);
-    txt(s.name, W / 2, y + 14, 10, '#f0d8a8');
-    ornament(W / 2, y + 24, 140, 1);
-    txt('Odpoczywasz. Rany zamknięte, gromnice odnowione, wrogowie powrócili.', W / 2, y + 34, 6, '#a89880');
+    const w = 276;
+    const x = W / 2 - w / 2;
+    const y = 46;
+    panel(x, y, w, 176);
+    txt(s.name, W / 2, y + 18, 24, '#f4d9a2', 'center', 1, HEAD);
+    ornament(W / 2, y + 33, 180, 1);
+    txt('Rany zamknięte, gromnice odnowione, wrogowie powrócili.', W / 2, y + 44, 7, '#b39c88');
     const opts = UPGRADES.map(u => {
       const lvl = save.up[u.key];
       return {
-        name: u.name + '  ' + '◆'.repeat(lvl) + '◇'.repeat(3 - lvl),
+        name: u.name,
+        lvl,
         right: lvl >= 3 ? 'pełne' : u.cost(lvl) + ' popiołu',
         desc: u.desc,
         ok: lvl < 3 && save.ash >= u.cost(lvl)
@@ -3192,103 +3607,107 @@
     });
     opts.push({ name: 'Powstań i ruszaj dalej', right: '', desc: '', ok: true });
     opts.forEach((o, i) => {
-      const yy = y + 52 + i * 19;
+      const yy = y + 62 + i * 24;
       const sel = i === game.menu;
       if (sel) {
-        vctx.fillStyle = 'rgba(160,110,60,0.22)';
-        vctx.fillRect(x + 10, yy - 7, 220, 16);
+        fadeBand(x + 5, yy - 8, w - 10, 22, '150,52,30', 0.5);
+        diamond(x + 14, yy + (o.desc ? 3 : 0), 2.2, GOLD);
       }
-      txt((sel ? '› ' : '  ') + o.name, x + 16, yy, 8, o.ok ? (sel ? '#ffe0a8' : '#e8dcc0') : '#7a6a60', 'left');
-      if (o.right) txt(o.right, x + 226, yy, 7, o.ok ? '#c8b090' : '#6a5a50', 'right');
-      if (o.desc) txt(o.desc, x + 26, yy + 7, 5.5, '#8a7a6a', 'left');
+      txt(o.name, x + 24, yy, 9, o.ok ? (sel ? '#ffe3ae' : '#efe0c2') : '#8f7a6c', 'left');
+      if (o.lvl !== undefined)
+        for (let k = 0; k < 3; k++) {
+          diamond(x + 124 + k * 10, yy, 3.4, BRONZE);
+          diamond(x + 124 + k * 10, yy, 2.4, k < o.lvl ? '#ffcf7a' : '#14060a');
+        }
+      if (o.right) txt(o.right, x + w - 16, yy, 8, o.ok ? '#e6c08a' : '#8f7a6c', 'right');
+      if (o.desc) txt(o.desc, x + 24, yy + 9.5, 6.5, '#a08a78', 'left');
     });
     const help = touchMode
-      ? 'gałka: wybór · Atak: zatwierdź · Unik: wyjdź'
-      : 'W/S wybór · J albo Enter zatwierdź · K wyjdź';
-    txt(help + ' · popiół: ' + save.ash, W / 2, y + 132, 6, '#8a7a6a');
+      ? 'Gałka: wybór  ·  Atak: zatwierdź  ·  Unik: wyjdź'
+      : 'W / S: wybór  ·  J albo Enter: zatwierdź  ·  K: wyjdź';
+    txt(help, W / 2, y + 166, 6.5, '#a08a78');
   }
   function drawPause() {
-    vctx.fillStyle = 'rgba(0,0,0,0.55)';
-    vctx.fillRect(0, 0, W, H);
-    panel(W / 2 - 150, 40, 300, 190);
-    txt('Pauza', W / 2, 56, 14, '#f0d8a8');
-    ornament(W / 2, 68, 120, 1);
+    box(0, 0, W, H, 'rgba(4,1,3,0.6)');
+    const o = touchMode ? 22 : 0; // keep clear of the buttons at the top on phones
+    panel(W / 2 - 150, 20 + o, 300, 230 - o * 1.4);
+    txt('Pauza', W / 2, 40 + o, 30, '#f4d9a2', 'center', 1, HEAD);
+    ornament(W / 2, 56 + o, 170, 1);
     [
       'Wznów',
       'Dźwięk: ' + (muted ? 'wyłączony' : 'włączony'),
       'Muzyka: ' + (musicOn ? 'włączona' : 'wyłączona'),
       'Wyjdź do menu'
-    ].forEach((o, i) =>
-      txt((i === game.menu ? '› ' : '') + o, W / 2, 84 + i * 14, 9, i === game.menu ? '#ffe0a8' : '#c8b8a0')
-    );
-    controlsList(W / 2, 146);
+    ].forEach((name, i) => menuRow(name, W / 2, 72 + o + i * 17, 200, 10, i === game.menu));
+    ornament(W / 2, 138 + o, 170, 0.7);
+    controlsList(W / 2, 152 + o);
   }
   function controlsList(x, y) {
-    const rows = [
-      ['Ruch', 'A / D, strzałki'],
-      ['Skok', 'Spacja'],
-      ['Atak', 'J albo X'],
-      ['Unik', 'K, Shift albo C'],
-      ['Parowanie', 'L albo V'],
-      ['Gromnica (leczenie)', 'F albo R'],
-      ['Modlitwa przy kapliczce', 'E albo W'],
-      ['Pauza · wycisz', 'Esc · M']
-    ];
-    if (touchMode)
-      rows.splice(
-        0,
-        rows.length,
-        ['Ruch', 'gałka: dotknij lewej połowy ekranu'],
-        ['Skok, atak, unik', 'przyciski Skok, Atak, Unik'],
-        ['Parowanie', 'Paruj'],
-        ['Gromnica (leczenie)', 'Lecz'],
-        ['Modlitwa przy kapliczce', 'gałka w górę'],
-        ['Pauza', 'przycisk II u góry']
-      );
+    const rows = touchMode
+      ? [
+          ['Ruch', 'gałka: dotknij lewej połowy ekranu'],
+          ['Skok, atak, unik', 'przyciski Skok, Atak, Unik'],
+          ['Parowanie', 'Paruj'],
+          ['Gromnica (leczenie)', 'Lecz'],
+          ['Modlitwa przy kapliczce', 'gałka w górę'],
+          ['Pauza', 'przycisk II u góry']
+        ]
+      : [
+          ['Ruch', 'A / D, strzałki'],
+          ['Skok', 'Spacja'],
+          ['Atak', 'J albo X'],
+          ['Unik', 'K, Shift albo C'],
+          ['Parowanie', 'L albo V'],
+          ['Gromnica (leczenie)', 'F albo R'],
+          ['Modlitwa przy kapliczce', 'E albo W'],
+          ['Pauza, wycisz', 'Esc, M']
+        ];
     rows.forEach((r, i) => {
-      txt(r[0], x - 6, y + i * 10, 7, '#a89880', 'right');
-      txt(r[1], x + 6, y + i * 10, 7, '#e8dcc0', 'left');
+      txt(r[0], x - 7, y + i * 11.5, 7.4, '#b39c88', 'right');
+      txt(r[1], x + 7, y + i * 11.5, 7.4, '#f4e2bd', 'left');
     });
   }
   function drawTitle() {
-    vctx.fillStyle = 'rgba(0,0,0,0.35)';
+    const gr = vctx.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, 'rgba(6,1,4,0.35)');
+    gr.addColorStop(0.6, 'rgba(6,1,4,0.1)');
+    gr.addColorStop(1, 'rgba(6,1,4,0.6)');
+    vctx.fillStyle = gr;
     vctx.fillRect(0, 0, W, H);
-    txt('GROMNICA', W / 2, 62, 40, '#f0d8a8');
-    ornament(W / 2, 86, 200, 1);
-    txt('pokuta pod czarnym słońcem', W / 2, 98, 9, '#c8a080');
-    titleOptions().forEach((o, i) => {
-      const sel = i === game.menu;
-      txt((sel ? '›  ' : '') + o + (sel ? '  ‹' : ''), W / 2, 124 + i * 16, 11, sel ? '#ffe0a8' : '#a89880');
-    });
-    controlsList(W / 2, 170);
+    txt('Gromnica', W / 2, 76, 92, '#f4d9a2', 'center', 1, LOGO);
+    ornament(W / 2, 116, 260, 1);
+    txt('pokuta pod czarnym słońcem', W / 2, 130, 11, '#e0b590');
+    titleOptions().forEach((o, i) => menuRow(o, W / 2, 164 + i * 21, 190, 13, i === game.menu));
     txt(
-      touchMode ? 'Dotknij Atak albo Skok, by zacząć' : 'Gamepad też działa · Enter, J albo Spacja, by zacząć',
+      touchMode
+        ? 'Dotknij Atak albo Skok, by zacząć'
+        : 'Enter: zacznij  ·  W / S: wybór  ·  sterowanie znajdziesz w pauzie (Esc)',
       W / 2,
-      H - 10,
-      6,
-      '#7a6a60'
+      H - 13,
+      7.4,
+      '#b39c88'
     );
   }
   function drawEnding() {
     const a = clamp(game.endT / 2, 0, 1);
-    vctx.fillStyle = 'rgba(0,0,0,' + a * 0.85 + ')';
-    vctx.fillRect(0, 0, W, H);
-    txt('Dzwon zabrzmiał nad Uroczyskiem Strzygi.', W / 2, 80, 12, '#f0d8a8', 'center', a);
-    ornament(W / 2, 96, 180, a);
+    box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.85 + ')');
+    txt('Dzwon zabrzmiał nad Uroczyskiem Strzygi', W / 2, 78, 25, '#f4d9a2', 'center', a, HEAD);
+    ornament(W / 2, 97, 240, a);
     txt(
       'Czarne słońce drgnęło. Pokuta trwa, ale ta kraina na chwilę zaznała ciszy.',
       W / 2,
-      112,
-      8,
-      '#c8b8a0',
+      114,
+      9,
+      '#d6c2a4',
       'center',
       a
     );
     const mins = Math.floor(save.time / 60);
     const secs = Math.floor(save.time % 60);
-    txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, W / 2, 140, 8, '#a89880', 'center', a);
-    txt('Koniec dema', W / 2, 170, 14, '#e8dcc0', 'center', a);
-    if (game.endT > 3) txt('Enter: wróć do menu', W / 2, 200, 7, '#8a7a6a', 'center', a);
+    txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, W / 2, 142, 9, '#b39c88', 'center', a);
+    txt('Koniec dema', W / 2, 176, 28, '#efe0c2', 'center', a, HEAD);
+    if (game.endT > 3)
+      txt(touchMode ? 'Atak: wróć do menu' : 'Enter: wróć do menu', W / 2, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {

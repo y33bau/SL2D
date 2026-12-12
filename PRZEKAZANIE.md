@@ -6,7 +6,7 @@ Dla agenta, który przejmuje projekt, najlepiej w sesji lokalnej na komputerze a
 
 - **Folder roboczy:** `C:\Users\Admin\Desktop\A D R I A N\projekt 2D`
 - **Repo:** https://github.com/y33bau/SL2D, gałąź `main`. Wszystko z poprzedniej sesji jest tam wypchnięte.
-- **Grafiki z ChatGPT już leżą w folderze roboczym**, ale nie ma ich w repo. Poprzednia sesja działała w chmurze i nie miała dostępu do dysku autora. To pierwsza rzecz do zrobienia.
+- **Grafiki z ChatGPT są już w repo** (`art_src/`). Tło i bohater są w grze. Kapliczka, dzwon i Mamuna czekają na podpięcie.
 - Folder może nie być jeszcze repozytorium git. Nie kasuj i nie nadpisuj niczego, co tam jest. Bezpieczna kolejność:
   ```
   git init
@@ -18,13 +18,15 @@ Dla agenta, który przejmuje projekt, najlepiej w sesji lokalnej na komputerze a
 - Do obróbki grafik potrzebny jest Python z Pillow (`pip install pillow`).
 - **Autor nie chce klikać ani dodawać plików ręcznie.** Agent ma sam znaleźć grafiki w folderze, posortować je i wrzucić do repo.
 
-## Zadanie 1: przegląd i podpięcie tła (pakiet 1)
+## Zadanie 1: przegląd i podpięcie tła (pakiet 1): zrobione 12.12.2026
+
+Opis zostaje jako wzór dla kolejnych krain.
 
 1. **Znajdź PNG w folderze roboczym.** Sortuj według zlecenia `art_src/ZLECENIE.md`:
    - `art_src/tlo1/`: `niebo.png`, `daleko.png`, `srodek.png`, `blisko.png`;
    - `art_src/rekwizyty/`: kapliczka, dzwon, ikony;
    - `art_src/mamuna/`: wróg testowy;
-   - `art_src/bohater/`: nowy bohater, autor właśnie nad nim pracuje.
+   - `art_src/bohater/`: zatwierdzony Kat Pokutnik i wcześniejsze szkice. Obowiązujące pliki wskazano w zadaniu 2.
 
    Nazwy plików od autora mogą być inne niż w zleceniu. Rozpoznaj je po zawartości.
 2. **Oceń każdy obraz według zlecenia.** Sprawdź:
@@ -49,24 +51,25 @@ Dla agenta, który przejmuje projekt, najlepiej w sesji lokalnej na komputerze a
 5. **Test:** uruchom `python -m http.server` i wejdź na `localhost:8000`. Sprawdź tytuł, początek poziomu i bossa. Konsola musi być bez błędów, a dotyk na telefonie (w poziomie) nie może być zepsuty.
 6. **Pokaż autorowi zrzuty i poczekaj na opinię.** Dopiero potem zrób commit na `main`, z opisem po polsku.
 
-## Zadanie 2: nowy bohater (gdy autor dostarczy grafiki)
+## Zadanie 2: Kat Pokutnik, zatwierdzony wzorzec 1:1: w grze od 12.12.2026
 
-- **Koncepcja:** „Kat Pokutnik”. Hełm z koroną płonących gromnic, ogromny miecz katowski z płaskim czubkiem, czerwony podarty płaszcz, łańcuch z dzwonkiem przy pasie. Prompty są w historii z autorem. Docelowe pliki to `art_src/bohater/bohater_A.png` … `bohater_E.png`: arkusze 4×2, komórki 384×512, postać patrzy w prawo, stopy na 90% wysokości komórki.
+- **Decyzja autora z 12.12.2026.** Do każdego arkusza dołącz [finalny model](art_src/bohater/pokutnik_ciernie.png) jako referencję obrazu. [Wersja 56 px](art_src/bohater/pokutnik_ciernie_56.png) wyznacza skalę i paletę. Zachowaj oba oryginały. Pomiń wcześniejsze zestawienia trzech wariantów.
+- **Stałe cechy we wszystkich klatkach.** Zamknięty hełm z wąską szczeliną, niski wieniec z kutych cierni i zacieki wosku. Hełm bez świec. Jedna gromnica w żelaznym lampionie przy pasie, obok osobny dzwonek na łańcuchu. Zachowaj proporcje, układ ciężkich płyt i naramienników, czerwony kaptur i poszarpany płaszcz, poplamioną szatę z krzyżem, sznur oraz szeroki miecz o płaskim końcu z czerwonym oplotem. Zmieniaj wyłącznie pozę i ruch elementów wynikający z animacji.
+- **Arkusze** `art_src/bohater/bohater_A.png` … `bohater_E.png` mają 1536×1024 px, układ 4×2 i komórki 384×512 px. Profil w prawo, linia podłoża na 460 px od góry komórki, wysokość stojącej postaci 56 pikseli sztuki (224 px), siatka 4×4 px, przezroczystość 0/255 bez poświaty. Porównuj klatki z oryginałem w tej samej skali.
 - **Zawartość arkuszy:**
   - A: idle i bieg;
   - B: ataki 1 i 2;
   - C: atak 3 i atak w powietrzu;
   - D: unik, skok, spadanie i parowanie;
   - E: obrażenia, leczenie na kolanach i śmierć.
-- **Obecny rycerz** pochodzi z NightBrand. Atlas buduje `tools/build_sprites.py` (wpis `rycerz` w SPEC). Mapowanie stanów na animacje jest w `spritePlayer()` w `game.js`. Rycerz ma w grze około 40 px wzrostu, a hitbox gracza to 12×30.
-- Nowego bohatera dodaj jako osobny wpis w atlasie. Brakujące animacje mogą tymczasowo zostać z NightBrand.
+- **W grze:** `python tools/build_hero.py` składa arkusze w `assets/bohater.png`. Klatki opisuje `HERO`, a stany mapuje `spriteHero()` w `game.js`. Skala 1:1, czyli 56 px wzrostu, a hitbox gracza to nadal 12×30. Rycerz z NightBrand został w atlasie jako zapas.
 
 ## Co czeka na autora
 
 - opinia o dźwiękach i muzyce;
 - test sterowania dotykiem na prawdziwym telefonie.
 
-Kolejne kroki według planu: atak wirowy, potem mapa i szybka podróż. Każdy krok dopiero po akceptacji poprzedniego.
+Kolejne kroki są w Stanie prac w `AGENTS.md`. Każdy krok dopiero po akceptacji poprzedniego.
 
 ## Uwagi o współpracy
 

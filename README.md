@@ -1,8 +1,8 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Prowadzisz Hadræna, rycerza w czerwonym płaszczu z dwuręcznym mieczem. Wędrujesz od kapliczki do kapliczki pod czarnym słońcem, a na końcu stajesz do walki ze Strzygą o dwóch duszach.
+Soulslike 2D w klimacie polskiego folk-horroru. Prowadzisz Hadræna, Kata Pokutnika w czerwonym płaszczu, z szerokim mieczem i gromnicą w lampionie. Wędrujesz od kapliczki do kapliczki pod czarnym słońcem, a na końcu stajesz do walki ze Strzygą o dwóch duszach.
 
-Otwórz `index.html` w przeglądarce. Gra nie potrzebuje budowania. Poziom i tła powstają w kodzie (`game.js`). Rycerz, wrogowie, muzyka i dźwięki pochodzą z NightBrand (patrz niżej).
+Otwórz `index.html` w przeglądarce. Gra nie potrzebuje budowania. Poziom i podłoże powstają w kodzie (`game.js`). Tło i bohater pochodzą z `art_src/`, a wrogowie, ramki interfejsu, muzyka i dźwięki z NightBrand (patrz niżej).
 
 ## Sterowanie
 
@@ -37,6 +37,8 @@ W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi.
 - Postęp zapisuje się w przeglądarce (localStorage, klucz `gromnica_save_v1`).
 
 ## Grafika postaci
+
+Bohater to Kat Pokutnik: `python tools/build_hero.py` składa arkusze z `art_src/bohater/` w `assets/bohater.png`. Opisany niżej rycerz jest zapasem, gdy ten plik się nie wczyta.
 
 Rycerz Hadræn (`gra/assets/bohaterowie/`, klatki z boku), utopiec, bies, błędny ognik i Strzyga (obie fazy, `gra/assets/wrogowie/`) pochodzą z arkuszy gry NightBrand (repo `y33bau/wyprawa`). Skok rycerza używa klatek chodu, bo arkusze nie mają osobnej animacji skoku. Narzędzie `tools/build_sprites.py` wycina z nich klatki, przycina je, skaluje i składa w atlas `assets/sprites.webp` z opisem w `assets/sprites.js`:
 
