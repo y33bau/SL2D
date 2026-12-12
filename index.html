@@ -163,6 +163,11 @@
         height: 12vmin;
         font-size: 4vmin;
       }
+      /* menus need only the stick, Atak, Unik and Skok */
+      #touch.menu #tParry,
+      #touch.menu #tHeal {
+        display: none;
+      }
       .top {
         top: calc(env(safe-area-inset-top) + 2vmin);
         width: 10vmin;

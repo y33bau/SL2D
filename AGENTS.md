@@ -105,6 +105,7 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 - wrogowie na sprite'ach NightBrand;
 - muzyka (tytuł, eksploracja, boss) i dźwięki NightBrand;
 - sterowanie dotykiem na telefon;
+- mapa krainy (`drawMap`, Tab albo menu pauzy) i podróż między rozpalonymi kapliczkami (`travel`, menu kapliczki); odkryty teren pamięta `save.far`;
 - zlecenie grafik dla ChatGPT (`art_src/ZLECENIE.md`).
 
 **Czeka na autora:**
@@ -115,7 +116,6 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
 1. Nowe malowane tło w czterech warstwach, potem bohater HD.
 2. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebne klatki Kata Pokutnika (`knight_whirl` z NightBrand pokazuje starego rycerza).
-3. Mapa i szybka podróż między kapliczkami.
-4. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
+3. Test wroga Mamuny (pakiet 3, pliki są w `art_src/mamuna/`).
 
 **Wstrzymane** (autor na razie nie chce): nowa kraina, nowi wrogowie i nowy boss.

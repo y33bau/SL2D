@@ -16,6 +16,7 @@ Otwórz `index.html` w przeglądarce. Gra nie potrzebuje budowania. Poziom i pod
 | Gromnica (leczenie) | F, R | Y |
 | Modlitwa przy kapliczce | E, W | krzyżak w górę |
 | Pauza, wycisz | Esc, M | Start |
+| Mapa | Tab | Back (Select) |
 
 ### Telefon (dotyk)
 
@@ -24,9 +25,9 @@ Przyciski dotykowe pojawiają się same na telefonie i tablecie. Graj w poziomie
 - **Ruch:** dotknij lewej połowy ekranu i przeciągnij. Gałka pojawia się pod palcem.
 - **Modlitwa przy kapliczce:** gałka w górę.
 - **Przyciski po prawej:** Skok, Atak, Unik, Paruj, Lecz.
-- **U góry:** pauza (II) i pełny ekran.
+- **U góry:** pauza (II) i pełny ekran. Mapa jest w menu pauzy.
 
-W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi.
+W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi. „Mapa i podróż” przenosi do innej rozpalonej kapliczki.
 
 ## Mechaniki
 

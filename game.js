@@ -234,7 +234,8 @@
     Escape: 'pause',
     KeyP: 'pause',
     Enter: 'confirm',
-    KeyM: 'mute'
+    KeyM: 'mute',
+    Tab: 'map'
   };
   const kbHeld = {};
   let gpHeld = {};
@@ -374,6 +375,7 @@
     6: 'parry',
     7: 'dodge',
     3: 'heal',
+    8: 'map',
     9: 'pause'
   };
   GPMAP[12] = 'up';
@@ -729,7 +731,8 @@
       bossDead: false,
       shade: null,
       deaths: 0,
-      time: 0
+      time: 0,
+      far: 0 // the easternmost tile reached, for the map
     };
   }
   function loadSave() {
@@ -2734,6 +2737,7 @@
       }
     }
     const tx = Math.floor(pcx() / TS);
+    save.far = Math.max(save.far, tx);
     let ai = 0;
     AREAS.forEach((a, i) => {
       if (tx >= a.x0) ai = i;
@@ -2796,17 +2800,23 @@
           game.menu = 0;
           break;
         }
+        if (pressed.map && player.state !== 'dead') {
+          openMap('play');
+          break;
+        }
         updatePlay(dt);
         break;
       case 'pause': {
-        if (pressed.up) game.menu = (game.menu + 3) % 4;
-        if (pressed.down) game.menu = (game.menu + 1) % 4;
+        if (pressed.up) game.menu = (game.menu + 4) % 5;
+        if (pressed.down) game.menu = (game.menu + 1) % 5;
         if (pressed.up || pressed.down) sfx.menu();
         if (pressed.pause || pressed.dodge) game.state = 'play';
+        else if (pressed.map) openMap('pause');
         else if (conf) {
           if (game.menu === 0) game.state = 'play';
-          else if (game.menu === 1) toggleMute();
-          else if (game.menu === 2) toggleMusic();
+          else if (game.menu === 1) openMap('pause');
+          else if (game.menu === 2) toggleMute();
+          else if (game.menu === 3) toggleMusic();
           else {
             writeSave();
             game.state = 'title';
@@ -2817,14 +2827,17 @@
       }
       case 'shrine': {
         updateParticles(dt);
-        if (pressed.up) game.menu = (game.menu + 3) % 4;
-        if (pressed.down) game.menu = (game.menu + 1) % 4;
+        const rows = UPGRADES.length + 2; // the gifts, the map, and leaving
+        if (pressed.up) game.menu = (game.menu + rows - 1) % rows;
+        if (pressed.down) game.menu = (game.menu + 1) % rows;
         if (pressed.up || pressed.down) sfx.menu();
-        if (back) {
+        if (pressed.map) openMap('shrine');
+        else if (back) {
           player.state = 'idle';
           game.state = 'play';
         } else if (conf) {
-          if (game.menu === 3) {
+          if (game.menu === UPGRADES.length) openMap('shrine');
+          else if (game.menu === rows - 1) {
             player.state = 'idle';
             game.state = 'play';
           } else {
@@ -2844,6 +2857,23 @@
         }
         break;
       }
+      case 'map': {
+        if (game.mapFrom === 'shrine') updateParticles(dt);
+        const lit = litShrines();
+        const i = lit.findIndex(s => s.id === game.mapSel);
+        const move =
+          (pressed.right || pressed.down ? 1 : 0) - (pressed.left || pressed.up ? 1 : 0);
+        if (game.mapFrom === 'shrine' && move && lit.length > 1) {
+          game.mapSel = lit[(i + move + lit.length) % lit.length].id;
+          sfx.menu();
+        }
+        if (back || pressed.map) game.state = game.mapFrom;
+        else if (conf) {
+          if (game.mapFrom !== 'shrine' || game.mapSel === save.shrine) game.state = game.mapFrom;
+          else travel(game.mapSel);
+        }
+        break;
+      }
       case 'dying':
         game.deathT += dt;
         updateParticles(dt);
@@ -2859,6 +2889,21 @@
         }
         break;
     }
+  }
+  const litShrines = () => SHRINES.filter(s => save.lit[s.id]);
+  // the map opens from the road, the pause menu or a shrine; only a shrine
+  // lets the pilgrim travel
+  function openMap(from) {
+    game.state = 'map';
+    game.mapFrom = from;
+    game.mapSel = save.shrine;
+    sfx.menu();
+  }
+  function travel(id) {
+    save.shrine = id;
+    writeSave();
+    startRun(false);
+    sfx.bell();
   }
   const UPGRADES = [
     { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => 120 + l * 130 },
@@ -3886,9 +3931,11 @@
     icon(14, 19, W - 31, 8);
     txt(save.ash + '', W - 36, 21, 20, '#f0d8a8', 'right', 1, HEAD);
     if (game.bossActive && boss && boss.state !== 'dormant') {
-      const w = 264;
-      txt('Strzyga, Ta o Dwóch Duszach', W / 2, H - 34, 17, '#f0d8a8', 'center', 1, HEAD);
-      gauge('boss', W / 2 - w / 2, H - 20, w, Math.max(0, boss.hp) / boss.maxHp, 0, ['#f0cc8a', '#b9803c', '#6e421f']);
+      // on phones the bar goes up, away from the buttons
+      const w = touchMode ? 190 : 264;
+      const y = touchMode ? 60 : H - 20;
+      txt('Strzyga, Ta o Dwóch Duszach', W / 2, y - 14, touchMode ? 14 : 17, '#f0d8a8', 'center', 1, HEAD);
+      gauge('boss', W / 2 - w / 2, y, w, Math.max(0, boss.hp) / boss.maxHp, 0, ['#f0cc8a', '#b9803c', '#6e421f']);
     }
   }
   function drawUI(cx, cy) {
@@ -3922,10 +3969,10 @@
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     drawHUD();
-    if (game.banner && game.state !== 'shrine') {
+    if (game.banner && game.state !== 'shrine' && game.state !== 'map') {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
-      const y = b.big ? H * 0.33 : H * 0.25;
+      const y = (b.big ? H * 0.33 : H * 0.25) + (touchMode && game.bossActive ? 34 : 0);
       if (b.title)
         txt(b.title, W / 2, y, b.big ? 42 : 27, b.big ? '#f4d9a2' : '#efe0c2', 'center', a, HEAD);
       if (b.big || !b.sub) ornament(W / 2, y + (b.big ? 23 : 16), b.big ? 220 : 150, a);
@@ -3933,6 +3980,7 @@
     }
     if (game.state === 'shrine') drawShrineMenu();
     if (game.state === 'pause') drawPause();
+    if (game.state === 'map') drawMap();
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
       box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.6 + ')');
@@ -3956,8 +4004,8 @@
     const s = SHRINES[save.shrine];
     const w = 276;
     const x = W / 2 - w / 2;
-    const y = 46;
-    panel(x, y, w, 176);
+    const y = 38;
+    panel(x, y, w, 198);
     txt(s.name, W / 2, y + 18, 24, '#f4d9a2', 'center', 1, HEAD);
     ornament(W / 2, y + 33, 180, 1);
     txt('Rany zamknięte, gromnice odnowione, wrogowie powrócili.', W / 2, y + 44, 7, '#b39c88');
@@ -3971,6 +4019,7 @@
         ok: lvl < 3 && save.ash >= u.cost(lvl)
       };
     });
+    opts.push({ name: 'Mapa i podróż', right: '', desc: 'Przenieś się do innej rozpalonej kapliczki', ok: true });
     opts.push({ name: 'Powstań i ruszaj dalej', right: '', desc: '', ok: true });
     opts.forEach((o, i) => {
       const yy = y + 62 + i * 24;
@@ -3991,22 +4040,158 @@
     const help = touchMode
       ? 'Gałka: wybór  ·  Atak: zatwierdź  ·  Unik: wyjdź'
       : 'W / S: wybór  ·  J albo Enter: zatwierdź  ·  K: wyjdź';
-    txt(help, W / 2, y + 166, 6.5, '#a08a78');
+    txt(help, W / 2, y + 185, 6.5, '#a08a78');
   }
   function drawPause() {
     box(0, 0, W, H, 'rgba(4,1,3,0.6)');
     const o = touchMode ? 22 : 0; // keep clear of the buttons at the top on phones
-    panel(W / 2 - 150, 20 + o, 300, 230 - o * 1.4);
-    txt('Pauza', W / 2, 40 + o, 30, '#f4d9a2', 'center', 1, HEAD);
-    ornament(W / 2, 56 + o, 170, 1);
+    panel(W / 2 - 150, 16 + o, 300, 242 - o * 1.4);
+    txt('Pauza', W / 2, 36 + o, 30, '#f4d9a2', 'center', 1, HEAD);
+    ornament(W / 2, 52 + o, 170, 1);
     [
       'Wznów',
+      'Mapa',
       'Dźwięk: ' + (muted ? 'wyłączony' : 'włączony'),
       'Muzyka: ' + (musicOn ? 'włączona' : 'wyłączona'),
       'Wyjdź do menu'
-    ].forEach((name, i) => menuRow(name, W / 2, 72 + o + i * 17, 200, 10, i === game.menu));
-    ornament(W / 2, 138 + o, 170, 0.7);
-    controlsList(W / 2, 152 + o);
+    ].forEach((name, i) => menuRow(name, W / 2, 67 + o + i * 15.5, 200, 9.5, i === game.menu));
+    ornament(W / 2, 142 + o, 170, 0.7);
+    controlsList(W / 2, 154 + o);
+  }
+  // ink on parchment; txt() outlines letters in black, which would smudge here
+  function ink(s, x, y, size, col, font) {
+    vctx.font = size + 'px ' + (font || BODY);
+    vctx.textAlign = 'center';
+    vctx.textBaseline = 'middle';
+    vctx.fillStyle = col;
+    vctx.fillText(s, x, y);
+  }
+  function drawMap() {
+    box(0, 0, W, H, 'rgba(4,1,3,0.6)');
+    const canGo = game.mapFrom === 'shrine';
+    const px = 22;
+    const py = 38;
+    panel(px, py, W - px * 2, 190);
+    txt('Mapa', W / 2, py + 17, 24, '#f4d9a2', 'center', 1, HEAD);
+    ornament(W / 2, py + 31, 170, 1);
+    // the sheet: two units per tile across, rows 5 to 36 of the level
+    const mw = (LW - 7) * 1.9;
+    const mh = 98;
+    const mx = W / 2 - mw / 2;
+    const my = py + 40;
+    const K2 = 1.9;
+    const X = tx => mx + (tx - 3) * K2;
+    const Y = ty => my + 22 + (ty - 5) * K2 * 1.1;
+    const gr = vctx.createRadialGradient(W / 2, my + mh / 2, 20, W / 2, my + mh / 2, mw * 0.56);
+    gr.addColorStop(0, '#b8946a');
+    gr.addColorStop(0.7, '#96714a');
+    gr.addColorStop(1, '#5d3f29');
+    vctx.fillStyle = gr;
+    vctx.fillRect(mx, my, mw, mh);
+    vctx.save();
+    vctx.beginPath();
+    vctx.rect(mx, my, mw, mh);
+    vctx.clip();
+    // how far the pilgrim has been; a lit shrine is always on the map
+    const far = Math.min(LW - 4, Math.max(save.far, ...litShrines().map(s => s.tx)) + 9);
+    const known = tx => tx <= far;
+    if (hdReady)
+      for (const [name, x, y, h, flip] of bigDecor())
+        if (known(x / TS)) prop(vctx, name, X(x / TS), Y(y / TS), Math.max(6, h * 0.14), flip, hdShade);
+    vctx.fillStyle = '#2c1712';
+    vctx.beginPath();
+    vctx.moveTo(X(3), my + mh);
+    for (let tx = 3; tx < LW - 4; tx++) {
+      const y = Y(surfaceRow(tx));
+      vctx.lineTo(X(tx), y);
+      vctx.lineTo(X(tx + 1), y);
+    }
+    vctx.lineTo(X(LW - 4), my + mh);
+    vctx.fill();
+    for (let ty = 0; ty < LH; ty++)
+      for (let tx = 3; tx < LW - 4; tx++) {
+        const t = T(tx, ty);
+        if (t === 2) box(X(tx), Y(ty), K2 + 0.1, 1.1, '#3d2218');
+        else if (t === 3) {
+          vctx.fillStyle = '#7a1a1c';
+          vctx.beginPath();
+          vctx.moveTo(X(tx), Y(ty + 1));
+          vctx.lineTo(X(tx + 0.5), Y(ty) - 1);
+          vctx.lineTo(X(tx + 1), Y(ty + 1));
+          vctx.fill();
+        }
+      }
+    // borders between the lands and their names
+    AREAS.forEach((a, i) => {
+      const end = i + 1 < AREAS.length ? AREAS[i + 1].x0 : LW - 4;
+      const x0 = Math.max(3, a.x0);
+      if (i && known(a.x0)) for (let y = my + 3; y < my + 24; y += 4) box(X(a.x0), y, 0.6, 2, 'rgba(44,23,18,0.7)');
+      if (!known(a.x0)) return;
+      a.name.split(' ').forEach((word, k) => ink(word, (X(x0) + X(end)) / 2, my + 8 + k * 9, 9.5, '#33190f', HEAD));
+    });
+    // the bell
+    if (known(BELL.x / TS)) {
+      if (hdReady) prop(vctx, 'dzwon', X(BELL.x / TS), Y(BELL.y / TS) + 0.5, 12);
+      else diamond(X(BELL.x / TS), Y(BELL.y / TS) - 5, 3, '#7a4e30');
+    }
+    // lands not yet walked
+    if (far < LW - 4) {
+      const fog = vctx.createLinearGradient(X(far - 10), 0, X(far + 3), 0);
+      fog.addColorStop(0, 'rgba(38,22,18,0)');
+      fog.addColorStop(1, 'rgba(30,17,15,1)');
+      vctx.fillStyle = fog;
+      vctx.fillRect(X(far - 10), my, mw, mh);
+      const mid = (X(far + 3) + mx + mw) / 2;
+      if (mx + mw - X(far + 3) > 50) ink('nieznane', mid, my + mh / 2, 11, '#8a6a50', HEAD);
+    }
+    const pulse = 0.5 + Math.sin(game.t * 5) * 0.5;
+    for (const s of SHRINES) {
+      if (!known(s.tx)) continue;
+      const x = X(s.tx + 0.5);
+      const y = Y(s.ty) + 0.5;
+      const lit = save.lit[s.id];
+      if (lit) {
+        const hot = canGo && s.id === game.mapSel;
+        const glow = vctx.createRadialGradient(x, y - 9, 0, x, y - 9, hot ? 19 : 12);
+        glow.addColorStop(0, 'rgba(255,214,130,' + (hot ? 0.75 + pulse * 0.2 : 0.5) + ')');
+        glow.addColorStop(1, 'rgba(255,190,90,0)');
+        vctx.fillStyle = glow;
+        vctx.fillRect(x - 20, y - 29, 40, 40);
+      }
+      if (hdReady) prop(vctx, lit ? 'kapliczka1' : 'kapliczka0', x, y, 19);
+      else diamond(x, y - 6, 4, lit ? '#ffcf7a' : '#4a3020');
+      if (canGo && s.id === game.mapSel) diamond(x, y - 24 - pulse * 2, 2.8, '#fff0c0');
+    }
+    const mark = (x, y, col, r) => {
+      diamond(x, y, r + 1.2, '#14060a');
+      diamond(x, y, r, col);
+    };
+    if (save.shade) mark(X(save.shade.x / TS), Y((save.shade.y + PH) / TS) - 4, '#b080ff', 2.6);
+    mark(X(pcx() / TS), Y((player.y + player.h) / TS) - 4, pulse > 0.5 ? '#ff5040' : '#c8281e', 2.8);
+    vctx.restore();
+    frameRect(mx - 1, my - 1, mw + 2, mh + 2, 1, '#14060a');
+    // legend
+    const ly = my + mh + 11;
+    const legend = (x, col, label) => {
+      mark(x, ly, col, 2.4);
+      txt(label, x + 7, ly, 6.8, '#cdb898', 'left');
+    };
+    legend(mx + 6, '#e03a2c', 'tu jesteś');
+    if (save.shade) legend(mx + 62, '#b080ff', 'twój cień i popiół');
+    const sel = SHRINES[game.mapSel];
+    const many = litShrines().length > 1;
+    let line = 'Podróżować można tylko od kapliczki.';
+    if (canGo) line = many ? sel.name : 'Rozpal drugą kapliczkę, żeby móc podróżować.';
+    txt(line, W / 2, ly + 15, canGo && many ? 15 : 8, '#f4d9a2', 'center', 1, canGo && many ? HEAD : undefined);
+    const here = sel.id === save.shrine;
+    let help = touchMode ? 'Unik: zamknij' : 'K albo Esc: zamknij';
+    if (canGo && many)
+      help =
+        (touchMode ? 'Gałka: wybór  ·  ' : 'A / D: wybór  ·  ') +
+        (here ? 'jesteś przy tej kapliczce' : (touchMode ? 'Atak' : 'J albo Enter') + ': podróżuj') +
+        '  ·  ' +
+        help;
+    txt(help, W / 2, ly + 29, 6.5, '#a08a78');
   }
   function controlsList(x, y) {
     const rows = touchMode
@@ -4016,7 +4201,7 @@
           ['Parowanie', 'Paruj'],
           ['Gromnica (leczenie)', 'Lecz'],
           ['Modlitwa przy kapliczce', 'gałka w górę'],
-          ['Pauza', 'przycisk II u góry']
+          ['Pauza i mapa', 'przycisk II u góry']
         ]
       : [
           ['Ruch', 'A / D, strzałki'],
@@ -4026,11 +4211,12 @@
           ['Parowanie', 'L albo V'],
           ['Gromnica (leczenie)', 'F albo R'],
           ['Modlitwa przy kapliczce', 'E albo W'],
+          ['Mapa', 'Tab'],
           ['Pauza, wycisz', 'Esc, M']
         ];
     rows.forEach((r, i) => {
-      txt(r[0], x - 7, y + i * 11.5, 7.4, '#b39c88', 'right');
-      txt(r[1], x + 7, y + i * 11.5, 7.4, '#f4e2bd', 'left');
+      txt(r[0], x - 7, y + i * 11, 7.4, '#b39c88', 'right');
+      txt(r[1], x + 7, y + i * 11, 7.4, '#f4e2bd', 'left');
     });
   }
   function drawTitle() {
@@ -4079,8 +4265,8 @@
   function chooseMusic() {
     const st = game.state;
     if (st === 'title' || st === 'ending') setMusic('title', 1);
-    else if (game.bossActive || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' ? 0.4 : 1);
-    else setMusic('explore', st === 'pause' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
+    else if (game.bossActive || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
+    else setMusic('explore', st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
 
   // ---------------------------------------------------------------- loop
@@ -4092,6 +4278,7 @@
     acc += el;
     pollPad();
     chooseMusic();
+    if (touchMode) touchUI.classList.toggle('menu', game.state !== 'play');
     updateMusic(el);
     let n = 0;
     while (acc >= DT && n < 6) {
