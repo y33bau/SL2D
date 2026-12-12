@@ -114,7 +114,7 @@
     const fr = t && t.anims[anim];
     if (!sprReady || !fr || !fr.length) return false;
     const f = fr[((Math.floor(i) % fr.length) + fr.length) % fr.length];
-    const k = SPR.scale;
+    const k = t.scale || SPR.scale;
     g.save();
     g.translate(snap(x), snap(by));
     if (dir * t.faces < 0) g.scale(-1, 1);
@@ -739,7 +739,13 @@
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
-      return Object.assign(freshSave(), JSON.parse(raw));
+      const s = Object.assign(freshSave(), JSON.parse(raw));
+      // saves from when the player was 30 high: keep the shade's feet on the ground
+      if (s.shade && !s.shade.h) {
+        s.shade.y -= 20;
+        s.shade.h = 50;
+      }
+      return s;
     } catch (err) {
       return null;
     }
@@ -1656,7 +1662,7 @@
   const maxFlasks = () => 3 + save.up.flask;
   const dmgMul = () => 1 + 0.25 * save.up.dmg;
 
-  const PH = 30; // player height
+  const PH = 50; // player height, up to the visor; the sprite is 56
   function makePlayer(x, y) {
     return {
       x,
@@ -1691,10 +1697,10 @@
     };
   }
   const ETYPES = {
-    utopiec: { w: 14, h: 28, hp: 34, ash: 30 },
-    bies: { w: 28, h: 40, hp: 100, ash: 80 },
-    ognik: { w: 10, h: 10, hp: 16, ash: 25, fly: true },
-    boss: { w: 26, h: 62, hp: 560, ash: 1500 }
+    utopiec: { w: 18, h: 44, hp: 34, ash: 30 },
+    bies: { w: 36, h: 60, hp: 100, ash: 80 },
+    ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
+    boss: { w: 32, h: 84, hp: 560, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -1793,11 +1799,11 @@
 
   // ---------------------------------------------------------------- combat
   const ATK = [
-    { wind: 0.07, act: 0.09, rec: 0.2, dmg: 11, w: 34, h: 26, kb: 90, a0: -1.9, a1: 0.7 },
-    { wind: 0.07, act: 0.09, rec: 0.2, dmg: 12, w: 34, h: 30, kb: 90, a0: 1.0, a1: -1.5 },
-    { wind: 0.14, act: 0.11, rec: 0.32, dmg: 22, w: 40, h: 30, kb: 220, a0: -2.6, a1: 1.1 }
+    { wind: 0.07, act: 0.09, rec: 0.2, dmg: 11, w: 34, h: 44, kb: 90, a0: -1.9, a1: 0.7 },
+    { wind: 0.07, act: 0.09, rec: 0.2, dmg: 12, w: 34, h: 44, kb: 90, a0: 1.0, a1: -1.5 },
+    { wind: 0.14, act: 0.11, rec: 0.32, dmg: 22, w: 40, h: 46, kb: 220, a0: -2.6, a1: 1.1 }
   ];
-  const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 36, h: 34, kb: 70, a0: -2.2, a1: 1.6 };
+  const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
   const PARRY_WIN = 0.2;
 
   function hitPlayer(dmg, srcX, parryable) {
@@ -1808,7 +1814,7 @@
     if (p.inv > 0 || p.dodging) return null;
     p.hp -= dmg;
     p.inv = 0.9;
-    emit(p.x + p.w / 2, p.y + 10, 16, { colors: BLOOD, spread: 90, vy: -60, life: 0.8, stick: true });
+    emit(p.x + p.w / 2, p.y + 18, 16, { colors: BLOOD, spread: 90, vy: -60, life: 0.8, stick: true });
     shake(5);
     game.hitstop = 0.07;
     sfx.hurt();
@@ -1836,7 +1842,7 @@
     game.flash = 0.35;
     shake(4);
     const cx = p.x + p.w / 2 + p.dir * 10;
-    emit(cx, p.y + 10, 24, { colors: SPARK, spread: 140, life: 0.4, glow: true, grav: 200 });
+    emit(cx, p.y + 18, 24, { colors: SPARK, spread: 140, life: 0.4, glow: true, grav: 200 });
     float(cx, p.y - 14, 'SPAROWANO', '#fff0c0');
     p.state = 'idle';
     p.t = 0;
@@ -1926,7 +1932,7 @@
     p.hitbox = null;
     sfx.death();
     shake(8);
-    emit(p.x + p.w / 2, p.y + 10, 40, { colors: BLOOD, spread: 140, vy: -90, life: 1.2, stick: true });
+    emit(p.x + p.w / 2, p.y + 18, 40, { colors: BLOOD, spread: 140, vy: -90, life: 1.2, stick: true });
   }
   function finishBoss() {
     save.bossDead = true;
@@ -2090,7 +2096,7 @@
         p.healed = true;
         p.hp = Math.min(maxHp(), p.hp + Math.round(maxHp() * 0.45));
         sfx.heal();
-        emit(p.x + p.w / 2, p.y + 6, 24, { colors: EMBER, spread: 40, vy: -40, life: 0.9, glow: true, grav: -60 });
+        emit(p.x + p.w / 2, p.y + 16, 24, { colors: EMBER, spread: 40, vy: -40, life: 0.9, glow: true, grav: -60 });
       }
       if (p.t > 0.85) p.state = 'idle';
     } else if (p.state === 'hurt') {
@@ -2243,13 +2249,13 @@
         e.state = 'patrol';
         return;
       }
-      if (distX(e) < 30 && e.cd <= 0 && distY(e) < 30) {
+      if (distX(e) < 37 && e.cd <= 0 && distY(e) < 30) {
         e.state = 'windup';
         e.t = 0;
         e.vx = 0;
         return;
       }
-      e.vx = distX(e) > 18 && groundAhead(e) && !wallAhead(e) ? e.dir * 44 : 0;
+      e.vx = distX(e) > 26 && groundAhead(e) && !wallAhead(e) ? e.dir * 44 : 0;
     } else if (e.state === 'windup') {
       e.vx = 0;
       if (e.t > 0.55) {
@@ -2260,7 +2266,7 @@
       }
     } else if (e.state === 'strike') {
       e.vx = groundAhead(e) ? e.dir * 40 : 0;
-      e.atk = Object.assign(front(e, 24, 18, 5), { dmg: 18, parry: true });
+      e.atk = Object.assign(front(e, 28, 26, 10), { dmg: 18, parry: true });
       if (e.t > 0.14) {
         e.atk = null;
         e.state = 'recover';
@@ -2283,7 +2289,7 @@
         return;
       }
       if (e.cd <= 0 && distY(e) < 40) {
-        if (distX(e) < 44) {
+        if (distX(e) < 54) {
           e.move = Math.random() < 0.55 ? 'swipe' : 'heavy';
           if (e.move === 'heavy') sfx.growl();
           e.state = 'windup';
@@ -2300,7 +2306,7 @@
           return;
         }
       }
-      e.vx = distX(e) > 26 && groundAhead(e) && !wallAhead(e) ? e.dir * 36 : 0;
+      e.vx = distX(e) > 36 && groundAhead(e) && !wallAhead(e) ? e.dir * 36 : 0;
     } else if (e.state === 'windup') {
       e.vx = 0;
       if (e.t < 0.3) e.dir = dirTo(e);
@@ -2313,7 +2319,7 @@
     } else if (e.state === 'strike') {
       if (e.move === 'swipe') {
         e.vx = groundAhead(e) ? e.dir * 50 : 0;
-        e.atk = Object.assign(front(e, 32, 24, 4), { dmg: 24, parry: true });
+        e.atk = Object.assign(front(e, 34, 40, 8), { dmg: 24, parry: true });
         if (e.t > 0.15) {
           e.state = 'recover';
           e.t = 0;
@@ -2321,7 +2327,8 @@
         }
       } else {
         e.vx = groundAhead(e) ? e.dir * 230 : 0;
-        e.atk = { x: e.x - 4, y: e.y + 2, w: e.w + 8, h: e.h - 2, dmg: 30, parry: false };
+        // low enough to be jumped over
+        e.atk = { x: e.x - 2, y: e.y + e.h - 42, w: e.w + 4, h: 42, dmg: 30, parry: false };
         if (Math.random() < 0.6)
           emit(e.x + e.w / 2, e.y + e.h, 1, { colors: ['#5a4a50'], spread: 20, life: 0.3, grav: 0 });
         if (e.t > 0.4 || e.hitWall || !groundAhead(e)) {
@@ -2341,7 +2348,7 @@
   }
   function updateOgnik(e, dt) {
     const px = pcx();
-    const py = player.y + 8;
+    const py = player.y + player.h - 28; // the chest
     const cx = e.x + e.w / 2;
     const dist = Math.hypot(px - cx, py - e.y);
     if (e.state === 'stagger') {
@@ -2369,17 +2376,17 @@
       if (dist > 330 || !pAlive()) e.state = 'idle';
       const side = cx < px ? -1 : 1;
       tx = clamp(px + side * 95, e.hx - 170, e.hx + 170);
-      ty = clamp(py - 50 + Math.sin(e.anim * 2) * 8, e.hy - 90, e.hy + 90);
+      ty = clamp(py - 46 + Math.sin(e.anim * 2) * 8, e.hy - 90, e.hy + 90);
       e.dir = side > 0 ? -1 : 1;
       if (e.state === 'hunt' && e.cd <= 0 && dist < 240) {
         e.state = 'charge';
         e.t = 0;
       }
       if (e.state === 'charge' && e.t > 0.55) {
-        const a = Math.atan2(py - (e.y + 5), px - cx);
+        const a = Math.atan2(py - (e.y + e.h / 2), px - cx);
         projs.push({
           x: cx,
-          y: e.y + 5,
+          y: e.y + e.h / 2,
           vx: Math.cos(a) * 105,
           vy: Math.sin(a) * 105,
           life: 4,
@@ -2440,7 +2447,7 @@
       case 'idle': {
         b.dir = dirTo(b);
         const dx = distX(b);
-        b.vx = dx > 64 ? b.dir * 58 * sp : 0;
+        b.vx = dx > 70 ? b.dir * 58 * sp : 0;
         b.cd -= dt;
         if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
           b.state = 'phase';
@@ -2454,7 +2461,7 @@
         }
         if (b.cd <= 0 && pAlive()) {
           const r = Math.random();
-          if (dx < 80) b.move = r < 0.6 ? 'sweep' : r < 0.82 ? 'rays' : 'dash';
+          if (dx < 88) b.move = r < 0.6 ? 'sweep' : r < 0.82 ? 'rays' : 'dash';
           else b.move = r < 0.5 ? 'dash' : 'rays';
           b.state = 'windup';
           b.t = 0;
@@ -2480,7 +2487,7 @@
       case 'strike':
         if (b.move === 'sweep') {
           b.vx = b.dir * 90;
-          b.atk = Object.assign(front(b, 60, 34, b.h - 38), { dmg: 22, parry: true });
+          b.atk = Object.assign(front(b, b.phase === 2 ? 46 : 58, 46, b.h - 50), { dmg: 22, parry: true });
           if (b.t > 0.17) {
             b.atk = null;
             if (b.phase === 2 && b.combo === 0) {
@@ -2495,7 +2502,8 @@
           }
         } else if (b.move === 'dash') {
           b.vx = b.dir * 370 * sp;
-          b.atk = { x: b.x - 6, y: b.y + 4, w: b.w + 12, h: b.h - 4, dmg: 28, parry: false };
+          const dh = b.phase === 2 ? 40 : 58;
+          b.atk = { x: b.x - 6, y: b.y + b.h - dh, w: b.w + 12, h: dh, dmg: 28, parry: false };
           emit(b.x + b.w / 2, b.y + 20, 2, { colors: ['#e8e0d0', '#c8b8a0'], spread: 10, life: 0.3, grav: 0 });
           if (b.t > 0.85 || b.hitWall) {
             if (b.hitWall) shake(5);
@@ -2532,9 +2540,9 @@
         if (b.t > 1.7) {
           const feet = b.y + b.h;
           const mid = b.x + b.w / 2;
-          b.w = 48;
-          b.h = 34;
-          b.x = mid - b.w / 2;
+          b.w = 62;
+          b.h = 46;
+          b.x = clamp(mid - b.w / 2, 165 * TS, 216 * TS - b.w);
           b.y = feet - b.h;
           b.phase = 2;
           b.state = 'idle';
@@ -2709,7 +2717,7 @@
         gainAsh(s.ash, s.x + 6, s.y);
         banner('', 'Odzyskałeś utracony popiół');
         sfx.pick();
-        emit(s.x + 6, s.y + 12, 30, {
+        emit(s.x + 6, s.y + PH - 20, 30, {
           colors: ['#b080ff', '#e0c8ff', '#6a40c0'],
           spread: 90,
           life: 0.8,
@@ -2736,7 +2744,7 @@
     const p = player;
     save.deaths++;
     const ash = save.ash;
-    save.shade = ash > 0 ? { x: p.lastSafe.x, y: p.lastSafe.y, ash } : null;
+    save.shade = ash > 0 ? { x: p.lastSafe.x, y: p.lastSafe.y, h: PH, ash } : null;
     save.ash = 0;
     writeSave();
     startRun(false);
@@ -3071,7 +3079,7 @@
     const cx = e.x + e.w / 2;
     const by = e.y + e.h;
     const heavy = e.move === 'heavy' && (e.state === 'windup' || e.state === 'strike');
-    if (heavy) redAura(cx, by - 20, 24, 24, e.t);
+    if (heavy) redAura(cx, by - 32, 34, 36, e.t);
     let anim = 'walk';
     let i = e.vx !== 0 ? e.anim * 6 : 0;
     let fl = e.flash > 0 ? 0.8 : 0;
@@ -3096,7 +3104,7 @@
       charge ? 'attack' : 'walk',
       charge ? (e.t > 0.3 ? 1 : 0) : e.anim * 8,
       cx,
-      e.y + 14,
+      e.y + e.h + 4,
       e.dir,
       e.flash > 0 ? 0.9 : 0
     );
@@ -3263,9 +3271,9 @@
     if (b.state === 'strike' && b.move === 'sweep')
       swoosh(
         cx + b.dir * 6,
-        by - (two ? 16 : 30),
+        by - (two ? 24 : 42),
         b.dir,
-        36,
+        54,
         -2.2,
         1.0,
         clamp(b.t / 0.17, 0, 1),
@@ -3493,7 +3501,7 @@
   }
   function drawOgnik(e) {
     const cx = e.x + e.w / 2;
-    const cy = e.y + 5;
+    const cy = e.y + e.h / 2;
     const charge = e.state === 'charge' ? e.t / 0.55 : 0;
     const r = 4 + Math.sin(e.anim * 9) * 0.8 + charge * 2;
     const fl = e.flash > 0;
@@ -3596,21 +3604,21 @@
     if (player && game.state !== 'title') {
       const p = player;
       if (p.state !== 'dead') addLight(p.flameX || p.x, p.flameY || p.y, 92 + p.glow * 60, 1, 'rgba(255,170,90,');
-      else addLight(p.x + 6, p.y + 20, 40, 0.6, 'rgba(255,120,60,');
-      if (p.state === 'heal') addLight(p.x + 6, p.y + 10, 70, 0.8, 'rgba(255,200,120,');
+      else addLight(p.x + 6, p.y + p.h - 10, 40, 0.6, 'rgba(255,120,60,');
+      if (p.state === 'heal') addLight(p.x + 6, p.y + 22, 70, 0.8, 'rgba(255,200,120,');
     }
     if (game.state !== 'title') {
       for (const e of enemies) {
         if (!e.alive) continue;
-        if (e.type === 'ognik') addLight(e.x + 5, e.y + 5, 60, 0.9, 'rgba(80,230,210,');
+        if (e.type === 'ognik') addLight(e.x + e.w / 2, e.y + e.h / 2, 66, 0.9, 'rgba(80,230,210,');
         if (e.type === 'bies' && e.move === 'heavy' && (e.state === 'windup' || e.state === 'strike'))
-          addLight(e.x + e.w / 2, e.y + 16, 60, 0.7, 'rgba(255,40,20,');
+          addLight(e.x + e.w / 2, e.y + 28, 76, 0.7, 'rgba(255,40,20,');
       }
-      if (boss) addLight(boss.x + 10, boss.y + 14, 80, 0.7, 'rgba(255,230,190,');
+      if (boss) addLight(boss.x + boss.w / 2, boss.y + 22, 96, 0.7, 'rgba(255,230,190,');
       for (const p of projs) addLight(p.x, p.y, 34, 0.9, p.friendly ? 'rgba(255,200,100,' : 'rgba(80,230,210,');
       for (const h of hazards)
         if (h.t > 0) addLight(h.x, h.gy - 30, h.t >= h.warn ? 110 : 40, 0.9, 'rgba(140,255,220,');
-      if (save.shade) addLight(save.shade.x + 6, save.shade.y + 12, 50, 0.7, 'rgba(150,90,255,');
+      if (save.shade) addLight(save.shade.x + 6, save.shade.y + PH - 20, 50, 0.7, 'rgba(150,90,255,');
     }
     dctx.globalCompositeOperation = 'source-over';
     dctx.clearRect(0, 0, W, H);

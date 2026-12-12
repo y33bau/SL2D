@@ -111,7 +111,9 @@ Arkusze `art_src/bohater/bohater_A.png` – `bohater_E.png` przygotowano lokalni
 **Czeka na autora:**
 - opinia o dźwiękach i muzyce (głośność, dobór utworów; z NightBrand można wziąć inne utwory: c2–c6);
 - test na prawdziwym telefonie;
-- opinia po zagraniu nowym bohaterem: ma 56 px wzrostu, a hitbox nadal 12×30, więc ciosy na wysokości głowy mogą go mijać.
+- opinia o nowej skali postaci (niżej) i o trudności walki.
+
+**Skala postaci (12.12.2026), wysokość rysunku / obszar trafienia:** bohater 56 / 12×50, utopiec 50 / 18×44, bies 68 / 36×60, ognik 28 / 14×14, Strzyga 94 / 32×84, druga faza 62 / 62×46. Rysunek ustawia `h` w `tools/build_sprites.py`, obszary trafień `ETYPES` i `PH` w `game.js`. Nowych wrogów skaluj względem bohatera (56).
 
 **Następne kroki** (w tej kolejności, każdy dopiero po akceptacji poprzedniego):
 1. Atak wirowy bohatera jako umiejętność specjalna, ładowana trafieniami. Potrzebny arkusz F.

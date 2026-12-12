@@ -111,6 +111,8 @@ for row, name in enumerate('ABCDE'):
     scale = [float(np.median(ratio[:4]))] * 4 + [float(np.median(ratio[4:]))] * 4
     if name == 'D':  # skok, spadanie i blok to osobne pozy
         scale[6:] = [float(np.median(ratio[:4]))] * 2
+    if name == 'E':  # śmierć wychodziła większa od reszty
+        scale[4:] = [(scale[0] + scale[4]) / 2] * 4
     print(name, 'jednostek na piksel', [round(v, 3) for v in scale])
     for i, ((im, b), o) in enumerate(zip(new, old)):
         s = scale[i]

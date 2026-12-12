@@ -19,36 +19,38 @@ OUT_SCALE = 4  # atlas pixels per world pixel
 
 # grid = columns, rows of the source sheet; ref = frames that set scale and feet
 # line; h = height of the ref frames in world pixels; faces = 1 if the art looks
-# right.
+# right. The player is 56 high, so: utopiec stoops a little below him, bies is a
+# head taller, strzyga towers. Hit boxes are in ETYPES in game.js: keep in step.
 SPEC = {
     'utopiec': {
-        'key': 'mob_drowner', 'grid': (4, 2), 'h': 36, 'faces': 1,
+        'key': 'mob_drowner', 'grid': (4, 2), 'h': 50, 'faces': 1,
         'ref': [(2, 0), (3, 0)],
         'anims': {'rise': [(0, 0), (1, 0)], 'walk': [(2, 0), (3, 0)], 'attack': [(0, 1), (1, 1)],
                   'death': [(2, 1), (3, 1)]},
     },
     'bies': {
-        'key': 'mob_bies', 'grid': (4, 2), 'h': 46, 'faces': 1,
+        'key': 'mob_bies', 'grid': (4, 2), 'h': 68, 'faces': 1,
         'ref': [(0, 0), (1, 0), (2, 0), (3, 0)],
         'anims': {'walk': [(0, 0), (1, 0), (2, 0), (3, 0)], 'attack': [(0, 1), (1, 1)],
                   'death': [(2, 1), (3, 1)]},
     },
     'ognik': {
-        'key': 'mob_wisp', 'grid': (4, 2), 'h': 22, 'faces': 1,
+        'key': 'mob_wisp', 'grid': (4, 2), 'h': 28, 'faces': 1,
         'ref': [(0, 0), (1, 0), (2, 0), (3, 0)],
         'anims': {'walk': [(0, 0), (1, 0), (2, 0), (3, 0)], 'attack': [(0, 1), (1, 1)],
                   'death': [(2, 1), (3, 1)]},
     },
     'strzyga': {
-        'key': 'strzyga', 'grid': (2, 3), 'h': 70, 'faces': 1,
+        'key': 'strzyga', 'grid': (2, 3), 'h': 94, 'faces': 1,
         'ref': [(0, 0), (1, 0)],
         'anims': {'walk': [(0, 0), (1, 0)], 'scream': [(0, 1)], 'slash': [(1, 1)], 'burst': [(0, 2)],
                   'death': [(0, 2), (1, 2)]},
     },
-    # the player: Hadraen the Knight. Frames may name another sheet as
+    # spare player, used only when assets/bohater.png is missing; px = its own,
+    # coarser atlas scale. Frames may name another sheet as
     # (sheet, column, row); those sheets have 4 square columns.
     'rycerz': {
-        'key': 'knight_d', 'grid': (4, 6), 'h': 40, 'faces': 1,
+        'key': 'knight_d', 'grid': (4, 6), 'h': 56, 'px': 3, 'faces': 1,
         'ref': [(0, 1), (1, 1), (2, 1), (3, 1)],
         'anims': {
             'idle': [(0, 1), (1, 1), (2, 1), (3, 1)],
@@ -131,9 +133,11 @@ def main():
         if 'scale_of' in spec:
             scale = scales[spec['scale_of']]
         else:
-            scale = spec['h'] * OUT_SCALE / ref_h
+            scale = spec['h'] * spec.get('px', OUT_SCALE) / ref_h
         scales[name] = scale
         meta[name] = {'faces': spec['faces'], 'anims': {}}
+        if 'px' in spec:
+            meta[name]['scale'] = spec['px']
         for anim, cl in spec['anims'].items():
             meta[name]['anims'][anim] = []
             for item in cl:
