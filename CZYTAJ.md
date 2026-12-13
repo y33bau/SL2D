@@ -1,4 +1,4 @@
-# Gromnica • Cztery rozdziały
+# Gromnica • Pięć rozdziałów
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
@@ -50,6 +50,8 @@ Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dob
 - index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
 - zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
 - knieja.html otwiera Knieję Zabłąkanych z osobnym zapisem. Kat zaczyna ze 140 punktami zdrowia, dwoma ulepszeniami obrażeń i czterema gromnicami.
+- tatry.html otwiera Podhale i Tatry z osobnym zapisem. W menu Rozstajów „Tatry” wczytują kampanię, jeżeli dotarłeś tam po czwartym dzwonie.
+
 - poloniny.html otwiera Czarne Połoniny z osobnym zapisem. Kat zaczyna ze 160 PŻ i pięcioma gromnicami.
 - szlak.html zawiera mapę czterech rozdziałów i bestiariusz.
 
@@ -63,7 +65,15 @@ Po zwycięstwie nad Leszym uderz w dzwon. Po trzech sekundach naciśnij Enter lu
 - Ścieżkę węglarzy i Jar pasterzy otworzysz od dalszego końca. Użyj oznaczenia ponownie, żeby wrócić.
 - W Dolinie Watr uderz w dzwonek na górnej kładce, jeśli chcesz oszczędzić Czuhajstra. Na Sinym Berdzie watra jeden raz odnawia wszystkie gromnice.
 - Na połoninie wiatr zmienia kierunek. Pod wiatr użyj drugiego skoku lub uniku w locie.
-- Na Berdzie Siedmiu Wiatrów przeskakuj falę trawy i paruj szarżę Pani Połonin. Po walce przytrzymaj skok podczas opadania, by szybować. Czwarty dzwon kończy rozdział.
+- Na Berdzie Siedmiu Wiatrów przeskakuj falę trawy i paruj szarżę Pani Połonin. Po walce przytrzymaj skok podczas opadania, by szybować. Po czwartym dzwonie poczekaj trzy sekundy i wybierz Enter lub Atak, by ruszyć na Podhale.
+
+## V · Tatry
+
+Droga Kata łączy miejsca z różnych części Tatr w fikcyjny szlak. Od Dunajca przejdź przez Dolinę Kościeliską i Nosal na Halę Gąsienicową. Dalej czekają Zawrat, Dolina Pięciu Stawów, Morskie Oko i Rysy.
+
+- Patrz na śnieg, żeby rozpoznać kierunek halnego. Przytrzymaj skok podczas opadania, by szybować.
+- Odblokuj skróty od dalszego końca. Naciśnij E lub wychyl gałkę w górę, a potem powtórz, by przejść.
+- Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Płanetnik wzywa ich siedem. Po zwycięstwie idź w prawo do piątego dzwonu.
 
 ## Sterowanie
 
