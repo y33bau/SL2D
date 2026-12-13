@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Na main scalono panoramy i IV rozdział Czarne Połoniny (23cbc7a). Wersja WWW w katalogu głównym obejmuje cztery krainy. Strona poloniny.html otwiera IV rozdział z osobnym zapisem. Materiały robocze i zdjęcia autora nie są potrzebne do hostingu.
+
 2026-12-13 — IV rozdział „Czarne Połoniny” na codex/czarne-poloniny. Wejście przez dzwon Leszego (#berdo w kampanii, #berdo-proba z próbnej Kniei), osobny zapis w poloniny.html. 900 pól, 9 odcinków, 6 kapliczek, 14 urn, 2 skróty, 3 zgromadzenia, 39 wrogów, Ostap, Czuhajster, wiatr i dwufazowa Pani Połonin. Po bossie szybowanie i czwarty dzwon. Księga dróg i Próby rozszerzone. Październikowe Bieszczady ze zdjęć autora, malowane źródła i pakuj.cjs (sharp) w art_src/hd/poloniny/. Lokalnie, bez publikacji.
 
 Edge, klawiatura i emulacja telefonu w poziomie. Skrypt przeszedł szlak do dzwonu z nietykalnością przez wszystkie zgromadzenia. Osobno pokonał bossa w próbie bez nietykalności. Sprawdzono fazę II, powrót do menu, skok dotykiem, Księgę, przejście z Kniei po ustawieniu pokonanego Leszego, przeniesienie popiołu i darów, interakcje i oba skróty po przeniesieniu postaci. Bez pełnego ręcznego przejścia kampanii, fizycznego telefonu i pada. Do oceny balans.

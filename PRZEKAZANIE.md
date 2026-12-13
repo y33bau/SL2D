@@ -1,6 +1,6 @@
 # Przekazanie pracy: Gromnica
 
-**Aktualizacja 13.12.2026** — Wersja WWW w katalogu głównym obejmuje trzy krainy, próby bossów i egzekucje. Zacznij od sekcji Stan prac w AGENTS.md i instrukcji w README.md oraz CZYTAJ.md. Dalsze notatki w tym pliku opisują wcześniejsze wersje.
+**Aktualizacja 13.12.2026** — Wersja WWW w katalogu głównym obejmuje cztery krainy (w tym Czarne Połoniny), próby bossów i egzekucje. Zacznij od sekcji Stan prac w AGENTS.md i instrukcji w README.md oraz CZYTAJ.md. Dalsze notatki w tym pliku opisują wcześniejsze wersje.
 
 Dla agenta, który przejmuje projekt, najlepiej w sesji lokalnej na komputerze autora. Przeczytaj też `AGENTS.md`: tam jest opis gry, zasady pracy i stan prac.
 
