@@ -2282,13 +2282,33 @@
       groveProp(g,6,r.x,r.y+2,46,t<0?4+r.t/r.delay*6:40*clamp((.65-t)*4,0,1));
     }
   }
+  const bossArt = new Image();
+  if ((WOOD || SALT) && window.BOSS_FRAMES) bossArt.src='assets/hd/bossowie.webp';
+  function leszyPose(b){
+    const t=b.t, arm=b.move==='arm';
+    switch(b.state){
+      case 'intro': return t<.55?12:t<1.1?8:9;
+      case 'phase': return t<.6?13:t<1.2?12:9;
+      case 'pursue': return distX(b)>64 ? Math.floor(t*(b.phase===1?5:7))%4 : 0;
+      case 'echo': return 12;
+      case 'warn': return arm ? (t<.39?4:5) : (t<.31?8:t<.64?9:10);
+      case 'strike': return arm ? (t<.2?6:7) : 11;
+      case 'recover': return arm ? (t<.44?7:t<.8?12:0) : (t<.36?10:t<.76?9:t<1.15?8:0);
+      case 'stun': return 13;
+      case 'dying': return Math.min(15,12+Math.floor(t/.4));
+      default: return 0;
+    }
+  }
   function paintLeszy(b){
     const x=b.x+b.w/2, by=480;
     if(Math.abs(x-game.camX-240)>390)return;
     const i=b.state==='dying'?5:b.state==='warn'?(b.move==='arm'?2:4):b.state==='strike'?(b.move==='arm'?3:4):
       b.state==='pursue'&&distX(b)>64?Math.floor(b.t*3)%2:0;
     const h=[152,152,152,140,146,144][i];
-    blitSalt('leszy'+i,grove.leszy,i%3*512,i>=3?512:0,512,i>=3?465:490,
+    const pose=leszyPose(b);
+    if(saltReady(bossArt) && heroWhite)
+      drawPose(bossArt,window.BOSS_FRAMES[16+pose],x,by+2,-b.dir,b.flash>0?.62:0);
+    else blitSalt('leszy'+i,grove.leszy,i%3*512,i>=3?512:0,512,i>=3?465:490,
       x+b.dir*(i===3?28:10),by+2,h,-b.dir,1,b.flash>0);
     if(b.state==='echo'){
       for(const side of [-1,1])blitSalt('bladnik3',grove.moby,1329,450,443,427,x+side*87,by-66,58,side,.88);
@@ -2674,21 +2694,44 @@
     }
     blitSalt(e.type+frame,saltImages.ruch,frame*313,top,313,base-top,x+off*e.dir,y+1,[55,57,57,69][row],e.dir,1,e.flash>0);
   }
+  function widowCast(move,progress){
+    const row=move==='sweep'?4:move==='tide'?8:12;
+    return row+(progress<.45?0:progress<1?1:progress<1.22?2:3);
+  }
+  function widowPose(b){
+    const t=b.t;
+    switch(b.state){
+      case 'intro': case 'phase': return [12,13,14,15,13,12][Math.min(5,Math.floor(t/.3))];
+      case 'idle': return Math.floor(t*7)%4;
+      case 'windup': return widowCast(b.move,t/1.1);
+      case 'strike': return widowCast(b.move,1+t);
+      case 'recover': return t<.28?widowCast(b.move,1.4):t<.58?11:0;
+      case 'dying': case 'stun': return t<.24?11:null;
+      default: return 0;
+    }
+  }
   function widowPaint(b){
     if(Math.abs(b.x-game.camX-W/2)>W/2+118)return;
     const x=b.x+b.w/2,y=30*TS,wind=b.state==='windup',cast=b.move==='sweep'?2:1;
     const frame=b.state==='dying'||b.state==='stun'?3:b.state==='strike'||wind&&b.t>.57?cast:b.state==='phase'?1:0;
-    function spirit(i,xx,dir,opacity,flash){
+    const pose=widowPose(b);
+    function spirit(i,xx,dir,opacity,flash,n){
+      if(n!==null && saltReady(bossArt) && heroWhite){
+        drawPose(bossArt,window.BOSS_FRAMES[n],xx,y+1,dir,flash?.62:0,opacity);
+        return;
+      }
       const left=[26,466,895,1344][i],w=[325,330,431,420][i];
       blitSalt('w'+i,saltImages.obsada,left,445,w,429,xx+dir*[9,10,19,4][i],y+1,94,dir,opacity,flash);
     }
     g.save();g.translate(0,y+2);g.scale(1,-.66);g.translate(0,-y);
-    spirit(wind?cast:frame,x,b.dir,wind?.94:.43,false);
+    // The mirror anticipates the impact. The second body attacks later.
+    spirit(wind?cast:frame,x,b.dir,wind?.94:.43,false,wind?widowCast(b.move,1):pose);
     g.restore();
-    spirit(frame,x,b.dir,b.state==='dying'?clamp((2.3-b.t)*.88,0,1):1,b.flash>0);
+    spirit(frame,x,b.dir,b.state==='dying'?clamp((2.3-b.t)*.88,0,1):1,b.flash>0,pose);
     if(b.double){
       const o=b.double;
-      spirit(o.t>.82?o.move==='sweep'?2:1:0,o.x,o.dir,Math.min(.62,o.t,1.45-o.t),false);
+      const delay=o.move==='sweep'?.85:o.move==='tide'?.92:1.02;
+      spirit(o.t>delay?o.move==='sweep'?2:1:0,o.x,o.dir,clamp(Math.min(o.t,1.45-o.t),0,.62),false,widowCast(o.move,o.t/delay));
       addLight(o.x,y-28,72,.72,'rgba(110,208,255,');
     }
     if(wind&&b.move==='tide'){
