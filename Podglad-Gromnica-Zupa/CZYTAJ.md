@@ -17,7 +17,23 @@ Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, 
 
 Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
 
-Mocny cios zadaje 30 obrażeń przed ulepszeniami. Kiedy obok świec widać mały miecz, kolejny mocny cios wydłuży powrót do gardy i opóźni możliwość uniku. Drugi cios w serii kosztuje dodatkowe 0,32 s, a trzeci i każdy kolejny 0,64 s. Po 0,9 s od zakończenia pełnego ruchu miecz znika i kara się zeruje. W tym czasie możesz walczyć szybkimi cięciami. Automatyczny krok przy mocnym ciosie zatrzymuje się przed bossem.
+Mocny cios zadaje 30 obrażeń przed ulepszeniami. Automatyczny krok podczas zamachu zatrzymuje się przed bossem.
+
+## Ciężar Pokuty — wytrzymałość
+
+Oliwkowy pasek pod zdrowiem pokazuje wytrzymałość. Każda kreska wyznacza koszt jednego mocnego ciosu. Kat zaczyna ze 100 punktami. Bieg i skoki są darmowe.
+
+| Ruch | Koszt |
+| --- | --- |
+| Kolejne cięcia J | 10, 12, 16 |
+| Mocny cios U | 32 |
+| Atak w powietrzu | 14 |
+| Unik K | 22 |
+| Parowanie L | 8 |
+
+Trafienie kontrą po parowaniu przywraca 15 punktów. Po 0,65 s od ostatniego wydatku odzyskujesz 32 punkty na sekundę. Gdy zabraknie sił na wybrany ruch, pasek mignie na czerwono. Wciąż możesz biec i skakać. Poprzednia kara czasowa za powtarzanie U została usunięta.
+
+Modlitwa odnawia wytrzymałość. Ulepszenie „Pogłęb oddech” zwiększa jej zapas o 10 punktów, maksymalnie do 130. Kolejne poziomy kosztują 120, 250 i 380 popiołu.
 
 ## Droga przez Żupę
 

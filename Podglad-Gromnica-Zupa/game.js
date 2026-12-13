@@ -744,7 +744,7 @@
       lit: [true, false, false, false, false], urns: [], wheels:[false,false,false],
       ash: 0,
       paths:[false,false],loop:false,wax:false,
-      up: WOOD ? {hp:2,dmg:2,flask:1} : SALT ? {hp:1,dmg:1,flask:1} : { hp: 0, dmg: 0, flask: 0 },
+      up: {hp:WOOD?2:SALT?1:0,dmg:WOOD?2:SALT?1:0,flask:WOOD||SALT?1:0,stamina:0},
       bossDead: false,
       shade: null,
       deaths: 0,
@@ -757,6 +757,7 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const s = Object.assign(freshSave(), JSON.parse(raw));
+      s.up.stamina ??= 0; // Older campaigns predate the fourth blessing.
       // saves from when the player was 30 high: keep the shade's feet on the ground
       if (s.shade && !s.shade.h) {
         s.shade.y -= 20;
@@ -1947,6 +1948,7 @@
   let atkCounter = 1;
 
   const maxHp = () => 100 + 20 * save.up.hp;
+  const maxStamina = () => 100 + 10 * save.up.stamina;
   const maxFlasks = () => 3 + save.up.flask;
   const dmgMul = () => 1 + 0.25 * save.up.dmg;
 
@@ -1972,8 +1974,9 @@
       atkBuf: 0,
       heavyBuf: 0,
       heavy: false,
-      heavyRest: 0,
-      heavyPenalty: 0,
+      stamina: maxStamina(),
+      staminaDelay: 0,
+      staminaFlash: 0,
       cuts: [],
       impacts: [],
       dodgeBuf: 0,
@@ -2775,8 +2778,26 @@
   ];
   const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
   const HEAVY = { wind:.40, act:.12, rec:.43, dmg:30, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
-  const HEAVY_REST=.9, HEAVY_STEP=.32;
-  const heavyCycle = p => HEAVY.wind+HEAVY.act+HEAVY.rec+p.heavyPenalty+HEAVY_REST;
+  const COST={light:[10,12,16],heavy:32,air:14,dodge:22,parry:8};
+  function spend(p,cost,buffer){
+    // Charge once when an action actually begins. A denied action must not
+    // postpone regeneration or fire unexpectedly once the bar refills.
+    p[buffer]=0;
+    if(p.stamina+1e-8<cost){
+      p.staminaFlash=.22;
+      return false;
+    }
+    p.stamina=Math.max(0,p.stamina-cost);
+    p.staminaDelay=.65;
+    p.staminaFlash=0;
+    return true;
+  }
+  function recoverStamina(p,dt){
+    p.staminaFlash=Math.max(0,p.staminaFlash-dt);
+    const rest=Math.min(dt,p.staminaDelay);
+    p.staminaDelay-=rest;
+    if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+32*(dt-rest));
+  }
   const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
   const PARRY_WIN = 0.2;
 
@@ -2837,6 +2858,7 @@
     if (e.riposte && e.stun > 0) {
       mult = e.type === 'boss' ? 2.5 : 3;
       rip = true;
+      player.stamina=Math.min(maxStamina(),player.stamina+15);
       e.riposte = false;
       e.stun = Math.min(e.stun, 0.3);
     }
@@ -2949,13 +2971,16 @@
     p.atkBuf = 0;
     p.hitbox = null;
     if(heavy){
-      // Count actual swings, never queued key presses. Only heavy attacks
-      // refresh fatigue, so a light combo can cover the rest interval.
-      p.heavyPenalty=p.heavyRest>0?Math.min(2*HEAVY_STEP,p.heavyPenalty+HEAVY_STEP):0;
-      p.heavyRest=heavyCycle(p);
       p.vx=0;
       play('armor',.83,.78);
     }else sfx.swing(air ? 1 : p.combo);
+  }
+  function bufferActions(p){
+    if (pressed.jump) p.jumpBuf = 0.12;
+    if (pressed.attack) {p.atkBuf = 0.25;p.heavyBuf=0}
+    if (pressed.heavy && p.onGround) {p.heavyBuf=.21;p.atkBuf=0}
+    if (pressed.dodge) p.dodgeBuf = 0.15;
+    if (pressed.parry) p.parryBuf = 0.12;
   }
   function updatePlayer(dt) {
     const p = player;
@@ -2968,7 +2993,7 @@
     p.jumpBuf -= dt;
     p.atkBuf -= dt;
     p.heavyBuf -= dt;
-    p.heavyRest=p.heavyRest>dt+1e-8?p.heavyRest-dt:0;
+    if(p.state!=='dead')recoverStamina(p,dt);
     for(let i=p.cuts.length-1;i>=0;i--){
       const cut=p.cuts[i];
       cut.age+=dt;
@@ -2979,11 +3004,7 @@
     }
     p.dodgeBuf -= dt;
     p.parryBuf -= dt;
-    if (pressed.jump) p.jumpBuf = 0.12;
-    if (pressed.attack) {p.atkBuf = 0.25;p.heavyBuf=0}
-    if (pressed.heavy && p.onGround) {p.heavyBuf=.21;p.atkBuf=0}
-    if (pressed.dodge) p.dodgeBuf = 0.15;
-    if (pressed.parry) p.parryBuf = 0.12;
+    bufferActions(p);
     p.t += dt;
     const ix = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
     let grav = 1000;
@@ -3018,19 +3039,19 @@
           });
         }
       }
-      if (p.dodgeBuf > 0 && p.onGround && p.dodgeCd <= 0) {
+      if (p.dodgeBuf > 0 && p.onGround && p.dodgeCd <= 0 && spend(p,COST.dodge,'dodgeBuf')) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
         if (ix) p.dir = ix;
         sfx.dodge();
-      } else if(p.heavyBuf>0 && p.onGround && p.jumpBuf<=0 && p.vy>=0){
+      } else if(p.heavyBuf>0 && p.onGround && p.jumpBuf<=0 && p.vy>=0 && spend(p,COST.heavy,'heavyBuf')){
         p.combo=2;
         startAttack(false,true);
-      } else if (p.atkBuf > 0) {
+      } else if (p.atkBuf > 0 && spend(p,p.onGround?COST.light[0]:COST.air,'atkBuf')) {
         p.combo = 0;
         startAttack(!p.onGround);
-      } else if (p.parryBuf > 0 && p.onGround) {
+      } else if (p.parryBuf > 0 && p.onGround && spend(p,COST.parry,'parryBuf')) {
         p.state = 'parry';
         p.t = 0;
         p.parryBuf = 0;
@@ -3088,19 +3109,19 @@
         p.hitbox = { x: bx, y: p.y + p.h / 2 - a.h / 2 - 3, w: a.w, h: a.h, dmg: a.dmg, kb: a.kb, fin: p.combo === 2 };
       } else p.hitbox = null;
       const done = a.wind + a.act;
-      if(p.heavyBuf>0&&!p.air&&!p.heavy&&p.t>=done&&p.onGround){
+      if(p.heavyBuf>0&&!p.air&&!p.heavy&&p.t>=done&&p.onGround&&spend(p,COST.heavy,'heavyBuf')){
         p.combo=2;startAttack(false,true);
-      } else if (p.atkBuf > 0 && !p.air && p.combo < 2 && p.t >= done && p.onGround) {
+      } else if (p.atkBuf > 0 && !p.air && p.combo < 2 && p.t >= done && p.onGround && spend(p,COST.light[p.combo+1],'atkBuf')) {
         p.combo++;
         startAttack(false);
-      } else if (p.dodgeBuf > 0 && p.t >= done+(p.heavy?.13+p.heavyPenalty:0) && p.onGround) {
+      } else if (p.dodgeBuf > 0 && p.t >= done+(p.heavy?.13:0) && p.onGround && spend(p,COST.dodge,'dodgeBuf')) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
         p.hitbox = null;
         if (ix) p.dir = ix;
         sfx.dodge();
-      } else if (p.t >= done + a.rec + (p.heavy?p.heavyPenalty:0)) {
+      } else if (p.t >= done + a.rec) {
         p.state = p.onGround ? 'idle' : 'air';
         p.hitbox = null;
       }
@@ -3195,7 +3216,8 @@
     }
     save.shrine = s.id;
     p.hp = maxHp();
-    p.heavyRest = p.heavyPenalty = 0;
+    p.stamina=maxStamina();
+    p.staminaDelay=p.staminaFlash=0;
     p.hpTrail = p.hp;
     p.flasks = maxFlasks();
     sfx.bell();
@@ -3757,9 +3779,8 @@
   // ---------------------------------------------------------------- step
   function updatePlay(dt) {
     if (game.hitstop > 0) {
-      // The next strike can be tapped while the previous impact is frozen.
-      if(pressed.heavy&&player.onGround){player.heavyBuf=.21;player.atkBuf=0}
-      else if(pressed.attack){player.atkBuf=.25;player.heavyBuf=0}
+      // Remember inputs during impact freeze without spending stamina twice.
+      bufferActions(player);
       game.hitstop -= dt;
       return;
     }
@@ -3914,6 +3935,7 @@
               player.hp = maxHp();
               player.hpTrail = player.hp;
               player.flasks = maxFlasks();
+              player.stamina = maxStamina();
               sfx.buy();
               writeSave();
             } else sfx.deny();
@@ -3988,7 +4010,8 @@
   const UPGRADES = [
     { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => 120 + l * 130 },
     { key: 'dmg', name: 'Naostrz miecz', desc: '+25% obrażeń', cost: l => 150 + l * 160 },
-    { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 }
+    { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
+    { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
   function titleOptions() {
     return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta',SALT||WOOD?'Rozstaje':'Żupa Łez',...(!WOOD?['Knieja Zabłąkanych']:[])];
@@ -4384,7 +4407,7 @@
         if(hit>=-.032&&hit<.012)anim='atk1';
       }
       if(p.heavy){
-        i=t<.14?0:hit<.023?1:hit<.32+p.heavyPenalty?2:3;
+        i=t<.14?0:hit<.023?1:hit<.32?2:3;
         if(hit>=-.064&&hit<.023)anim='atk1';
         if(hit<-.064){
           const x=cx+(i===0?0:-11)*p.dir, y=by-(i===0?85:75);
@@ -4409,6 +4432,10 @@
     else if (p.state === 'run') {
       anim = 'run';
       i = (p.anim * 9) % 4;
+    } else if(p.stamina<COST.light[0]){
+      anim='atk3'; i=3;
+      drawHero(anim,i,cx,by+Math.sin(p.anim*12)*.85,p.dir,0);
+      return;
     }
     if (anim === 'jump' || anim === 'fall') i = 0;
     drawHero(anim, i, cx, by, p.dir, p.glow > 0.3 ? 0.4 : 0);
@@ -5211,24 +5238,20 @@
     lettering(label,left+kw+9,y,10,'#ffe7bd','left');
     area(left,y-11,w,22,null,'interact');
   }
-  // A small executioner's sword fills as the next unpenalised swing approaches.
-  function drawHeavyRest(p,x){
-    if(p.heavyRest<=0||p.state==='dead')return;
-    const fill=1-p.heavyRest/heavyCycle(p);
-    vctx.save();
-    vctx.translate(x,34);
-    fadeBand(-6,-6,57,12,'12,4,8',.72);
-    box(0,-1.2,10,2.4,'#29100e');
-    for(let i=1;i<9;i+=2)box(i,-1,.85,2,'#ac5837');
-    diamond(0,0,2.3,'#b58449');
-    box(9,-2.5,32,5,'#301711');
-    box(10,-2,30,4,'#947153');
-    box(10,-1.4,29.5,2.8,'#26191d');
-    box(10,-1.4,29.5*fill,2.8,grad(-1.4,2.8,['#fff4c2','#f6b451','#ad4624']));
-    diamond(10+29.5*fill,0,1.35,'#fff5ce');
-    box(8.5,-4.5,1.5,9,'#d0a362');
-    jewel('star',9.25,0,7);
-    vctx.restore();
+  function drawStamina(p){
+    const x=36,y=25,h=3.4,w=maxStamina()*.76,fill=p.stamina*.76;
+    const warn=p.staminaFlash>0,low=p.stamina<COST.light[0];
+    box(x-1,y-1.6,w+2,h+3.2,'#10090b');
+    box(x,y-1,w,h+2,grad(y-1,h+2,['#edbd73','#58361e','#b58348']));
+    box(x,y-.45,w,h+.9,warn?'#a43d22':'#191912');
+    box(x,y,fill,h,grad(y,h,low||warn?['#ffcc7a','#d87032','#8c3818']:['#eee8a3','#a6b45c','#4e622e']));
+    if(fill>.6)box(x+fill-.6,y,.6,h,'#fff2bb');
+    for(let n=COST.heavy;n<maxStamina()-3;n+=COST.heavy){
+      const mark=x+n*.76;
+      box(mark-.35,y,.7,h,'#281909ad');
+      diamond(mark,y-.4,1,'#e1ad72');
+    }
+    jewel('star',x+w+1,y+h/2,9);
   }
   function drawHUD(){
     const p=player,mh=maxHp(),n=maxFlasks();
@@ -5239,20 +5262,20 @@
     shadow.addColorStop(0,'#090407bd');shadow.addColorStop(1,'#09040700');
     box(0,0,192,178,shadow);vctx.restore();
     rail(36,14,w,6.6,p.hp/mh,p.hpTrail/mh);
+    drawStamina(p);
     jewel('sun',23,20,34);
     lettering(Math.ceil(Math.max(0,p.hp))+' / '+mh,49+w,17,9.8,'#ffe7c2','left');
     for(let i=0;i<n;i++){
       const lit=i<p.flasks,x=45+i*10;
       if(lit){
-        const halo=vctx.createRadialGradient(x,28,0,x,28,6);
+        const halo=vctx.createRadialGradient(x,35,0,x,35,6);
         halo.addColorStop(0,'rgba(255,154,53,'+(.56+.1*Math.sin(game.t*7+i))+')');
         halo.addColorStop(1,'rgba(236,85,0,0)');
-        box(x-6,22,12,12,halo);
+        box(x-6,29,12,12,halo);
       }
-      if(hdReady)prop(vctx,lit?'gromnica1':'gromnica0',x,44,19);
-      else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,26,6,17);
+      if(hdReady)prop(vctx,lit?'gromnica1':'gromnica0',x,51,19);
+      else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,33,6,17);
     }
-    drawHeavyRest(p,48+n*10);
     const ash=save.ash.toLocaleString('pl-PL');
     vctx.font='15px '+BODY;
     const width=Math.max(45,vctx.measureText(ash).width+31);
@@ -5351,12 +5374,12 @@
   }
   function drawShrineMenu(){
     box(0,0,W,H,'rgba(8,3,7,.65)');
-    const y=touchMode?36:24;
-    panel(73,y,334,216);
+    const y=touchMode?24:14;
+    panel(73,y,334,240);
     if(ready(painted.kapliczka))vctx.drawImage(painted.kapliczka,73,y+19,104,156);
     lettering(SHRINES[save.shrine].name,273,y+23,19,'#ffdea4','center',HEAD);
     ornament(273,y+37,186);
-    lettering('Zdrowie i gromnice odnowione. Wrogowie powrócili.',273,y+49,8.5,'#d4b99e');
+    lettering('Odzyskano siły i gromnice. Wrogowie powrócili.',273,y+49,8.5,'#d4b99e');
     const x=174,w=213;
     UPGRADES.forEach((u,i)=>{
       const lvl=save.up[u.key],cost=u.cost(lvl),sel=i===game.menu;
@@ -5372,15 +5395,15 @@
       area(x,yy-13,w,26,i);
     });
     ['Mapa i podróż','Powstań i ruszaj dalej'].forEach((label,i)=>{
-      const yy=y+147+i*21,sel=game.menu===i+3;
+      const choice=UPGRADES.length+i,yy=y+173+i*21,sel=game.menu===choice;
       if(sel)selection(x,yy,w,20);
       lettering(label,x+19,yy,11,sel?'#ffe2a9':'#e3cfb6','left');
-      area(x,yy-10,w,20,i+3);
+      area(x,yy-10,w,20,choice);
     });
-    jewel('urn',111,y+193,13);
-    lettering(String(save.ash),123,y+194,13,'#ffe5ae','left');
-    fadeBand(170,y+182,213,.4,'195,143,84',.65);
-    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+195,8.4,'#dbbd9b');
+    jewel('urn',111,y+218,13);
+    lettering(String(save.ash),123,y+219,13,'#ffe5ae','left');
+    fadeBand(170,y+207,213,.4,'195,143,84',.65);
+    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+220,8.4,'#dbbd9b');
   }
   function drawPause(){
     box(0,0,W,H,'rgba(6,3,6,.68)');
