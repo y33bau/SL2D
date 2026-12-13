@@ -2,11 +2,37 @@
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
+## Łańcut
+
+Za spaloną wsią na końcu Rozstajów wejdziesz do Ogrodów milczenia. Osobną próbę zamku uruchomisz przez [lancut.html](lancut.html). Jeśli masz już zapis przy zamkowej kapliczce, idź w lewo przez bastion i fosę, żeby wrócić do ogrodów.
+
+Obejrzyj dłoń kamiennego anioła. Nad Czarną fosą możesz wspiąć się po belkach na bastion i pokonać Hajduka albo podążyć za nicią do kraty i przepędzić Utopca. Obie drogi prowadzą na dziedziniec.
+
+Po pierwszym dzwonie osłoń płomień klawiszem E albo dotknij go na ekranie. Po wspomnieniu w próbie wrócisz do menu, a w kampanii ruszysz do Żupy Łez.
+
+Podejdź do kapliczki i naciśnij E albo przesuń gałkę w górę. Wyjdź z modlitwy, wejdź środkową bramą na bal i unieś gromnicę pod żyrandolem. W następnych komnatach po pokonaniu strażnika zbadaj oznaczone miejsce i idź do prawych drzwi. Po odkryciu tajemnicy krypt przy prawej wieży na dziedzińcu otworzy się skrót.
+
+## Pamięć wosku
+
+Po dzwonie Słonej Wdowy w Żupie Łez przysuń dziecięcy stołeczek do stołu. Naciśnij E albo dotknij stołeczka.
+
+W [Kniei Zabłąkanych](knieja.html) przed kapliczką „Próg ciszy” podejdź do starego dębu. Naciśnij E albo przesuń gałkę w górę, żeby odczytać imię. Leszy zapamięta ten gest. Po trzecim dzwonie obróć maskę klawiszem E albo dotknij jej na ekranie. Wspomnienie zobaczysz również wtedy, gdy miniesz dąb.
+
+Na [Czarnych Połoninach](poloniny.html) wysłuchaj Ostapa przy mielerzach. Po dzwonie Pani Połonin podnieś wzrok znad dokumentu klawiszem E lub dotknij pieczęci. W Tatrach za Zawratem zejdź pod kładki i wypatruj czerwonego wosku w śniegu.
+
+Przy kapliczce wybierz „Echa krain”. Strzałkami w lewo i w prawo albo dotknięciem strzałek w nagłówku przejdziesz do „Pamięci wosku”. Możesz powtarzać odkryte wspomnienia „Płomień”, „Dom”, „Maciej” i „Pęknięta pieczęć”. Powtórka wraca do listy i zachowuje postęp kampanii.
+
+Po ukończeniu próby Łańcuta możesz wybrać „Rozpocznij próbę od nowa” także po ponownym otwarciu lancut.html. Zastąpi to wyłącznie zapis próby.
+
+## Menu
+
 W index.html wybierz „Wybór rozdziału”, aby zobaczyć sześć krain. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” przełączysz dźwięk i muzykę.
 
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
 - kat.html pokazuje 26 animacji Rysiego Kata (160 klatek). Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
+
+Po odczytaniu podpisu Mrokowida użyj ponownie E przy portrecie, żeby wejść na chór muzykantów. Na telefonie przesuń gałkę w górę. Podążaj po podestach w prawo do nut i drzwi na dziedziniec. Na dole możesz wrócić do galerii albo przejść do kaplicy.
 
 ## Droga Pokuty
 

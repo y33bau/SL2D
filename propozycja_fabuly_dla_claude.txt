@@ -1,0 +1,681 @@
+GROMNICA
+Nie każda dusza pragnie zbawienia.
+
+PROPOZYCJA FABUŁY DLA CLAUDE’A
+
+WERSJA PO POPRAWKACH CLAUDE’A — 13.12.2026
+
+Ustalony kierunek to dziewięć rozdziałów w południowej Polsce i dziesiąty
+w Nawii. Najmocniejszym punktem otwarcia ma być Zamek w Łańcucie.
+Źródło Wisły kończy drogę przez świat żywych. Dopiero stamtąd Kat
+przechodzi do Nawii. Po powrocie nad Wisłę następuje krótki epilog.
+
+PLAN KAMPANII
+
+  I   Rozstaje Popiołów     Rzeszów, Wisłok i Zamek w Łańcucie
+ II   Żupa Łez              Pogórze Dynowskie, San i Tyrawa Solna
+III   Knieja Zabłąkanych    Lasy Gór Sanocko-Turczańskich
+ IV   Czarne Połoniny       Bieszczady
+  V   Doliny i Jura         Doliny i Jura Krakowsko-Częstochowska
+ VI   Pieniny               Dunajec, Sokolica i Trzy Korony
+VII   Podhale i Tatry       Zakopane, Morskie Oko i Rysy
+VIII  Matka Niepogody       Orawa, Babia Góra i Żywiec
+ IX   Źródło Wisły          Beskid Śląski, Barania Góra i Wisełki
+  X   Nawia                 Kraina umarłych
+
+Zasada dla scenariusza
+
+Części I–V zawierają pełną prawdę dla autorów. Kolejność ujawniania jej
+graczowi określa część VI. Do IX nikt nie zdradza, kto dopisał imię
+Macieja ani co obiecano w zamian. Dotyczy to także podpisów bossów,
+mapy, opcjonalnych Ech i opisów przedmiotów. Sens obrzędu poznajemy w X.
+Autor zatwierdził Kantora w V i grywalne pożegnanie w Nawii w X.
+
+Jak czytać plan względem obecnej gry
+
+Gra ma obecnie sześć rozdziałów. Dotychczasowe Tatry (V) przechodzą
+na miejsce VII. Z obecnego „Głosu spod wody” (VI) proponujemy wydzielić
+VIII i IX, zachowując panoramy, spotkania i przygotowanych przeciwników.
+Pełna Jura otrzymuje własny rozdział V. Do ustalenia pozostaje los
+dotychczasowego opcjonalnego Echa Jury i Małej Austrii w Żywcu.
+
+Poniższy tekst opisuje plan fabularny. Szczegóły scen, nowi przeciwnicy,
+podział pierwszej mapy i pomysły na wspomnienia pozostają do oceny.
+Autor opracowuje geografię, historię regionów i połączenia między mapami.
+Opisane tu wierzenia należą do fikcyjnego świata gry.
+
+W grze są już między innymi dzwony, lecznicze gromnice, napis na dębie,
+Ostap Węglarz, złamana pieczęć, szafot w Morskim Oku i wyznanie Kata
+przy źródle Wisły. Poniższa historia łączy te ślady. Grywalne wspomnienia
+po dzwonach i „Pamięć wosku” to pomysły do późniejszego wdrożenia.
+
+Na początku gracz wierzy, że wyrusza ratować przeklętą ziemię. Z każdym
+dzwonem rośnie podejrzenie, że człowiek, którym kieruje, przyczynił się
+do upadku świata.
+
+
+I. DZIEŃ BEZ JUTRA
+
+Podczas wyjątkowo srogiej zimy na południu Rzeczypospolitej wydarzyło
+się coś, co ludzie nazwali Dniem Bez Jutra.
+
+W samo południe słońce poczerniało.
+
+Dzwony we wszystkich kościołach zaczęły bić jednocześnie, choć nikt
+nie ciągnął za sznury. Psy wyły w stronę lasów. Z kominów zamiast dymu
+zaczął wydobywać się popiół.
+
+Umarli przestali odchodzić.
+
+Pękła granica między światem ludzi a Nawią, krainą zmarłych. Dawne
+wierzenia, które przez pokolenia ustępowały miejsca chrześcijaństwu,
+zaczęły przybierać materialną postać.
+
+Z lasów wrócili Leszy i Biesy. Z bagien wychodziły Utopce. W opuszczonych
+domach słychać było płacz dzieci, które umarły przed narodzeniem.
+W każdej krainie przekleństwo przybrało inną postać, wyrastającą
+z miejscowych legend, historii i ludzkich tragedii.
+
+Od tamtej pory słońce ani razu nie zaszło.
+Nikt już nie pamięta, ile czasu minęło.
+
+
+II. CZYM JEST GROMNICA?
+
+Według legendy ostatnią rzeczą, którą widzi odchodząca dusza, jest
+światło płonącej przy niej świecy. Płomień wskazuje drogę do zaświatów.
+Wosk zachowuje ostatnie wspomnienie umierającego.
+
+Dlatego dawniej zabraniano przetapiania świec, które towarzyszyły śmierci.
+Wierzono, że człowiek może w ten sposób przywołać cudze wspomnienia,
+a nawet cudzą duszę.
+
+Gromnicę Kata odlano z wosku świec ludzi, których osobiście stracił.
+Każda egzekucja pozostawiła w niej ślad. Gdy poczerniało słońce,
+ze wszystkich poświęconych płomieni ocalał tylko jeden. Płonął na świecy
+Macieja. Później przeniesiono go na nową gromnicę. Dziś Kat nosi ją
+w lampionie przy pasie.
+
+Jak połączyć opowieść z rozgrywką
+
+• Leczenie. Płomień podtrzymuje życie Kata. Zużycie ostatniego ładunku
+  wyczerpuje na pewien czas moc ochronną świecy. W knocie pozostaje żar.
+• Kapliczki. Modlitwa przywraca świecy moc.
+• Odrodzenie. Dusze uwięzione w wosku nie pozwalają Katowi odejść.
+• Dzwony. Ich bicie budzi wspomnienia. Światło gromnicy pozwala je zobaczyć.
+• Popiół. Tyle pozostało po duszach, które zgubiły drogę do zaświatów.
+• Cień. Fragment duszy Kata zostaje w miejscu jego śmierci.
+
+Płomień mógłby też reagować na otoczenie. Przy niewinnych zmarłych
+stawałby się błękitny. W dawnym miejscu kaźni przygasałby. W pobliżu
+szczególnie ważnego wspomnienia strzelałby nienaturalnie wysoko.
+
+
+III. MROKOWID — IMIĘ I RÓD
+
+Mrokowid, czyli „ten, który widzi w mroku”, to przydomek każdego kata
+z tego rodu. Jakub odziedziczył go razem z toporem. W I–III ludzie
+mówią do niego „Mrokowidzie” albo „Kacie”. Prawdziwe imię przywraca
+mu w IV mnich. Potem używają go bliscy, a obcy i wrogowie pozostają
+przy przydomku. Gdy w epilogu Jakub zdejmie maskę, przydomek milknie.
+
+Jakub odziedziczył fach po ojcu, podobnie jak ojciec po swoim. Umiał
+czytać i pisać, znał się na ziołach i ludzkim ciele. Ludzie przychodzili
+do niego po pomoc, ale przy wspólnym stole nikt nie chciał obok niego
+siedzieć.
+
+Miał żonę, syna i jednego prawdziwego przyjaciela.
+Węglarza imieniem Maciej.
+
+Maciej jako jedyny zapraszał go do swojej chaty. Razem polowali, pili,
+naprawiali dachy i wychowywali dzieci. To Maciej wyrzeźbił dla Jakuba
+drewnianą maskę rysia. Wzorował się na portrecie pierwszego Mrokowida,
+który widział kiedyś w Łańcucie. Przodek Jakuba służył fikcyjnemu
+rodowi Strzygowida.
+
+„Skoro ludzie i tak widzą w tobie zwierzę, niech to będzie takie,
+które widzi więcej od nich.”
+
+Kat nosi ją do dziś, choć nie pamięta, od kogo ją dostał.
+
+W pewnym klasztorze przechowywano bardzo stare przedmioty związane
+z kultem Welesa. Miejscowi duchowni i możni od pokoleń strzegli tajemnicy
+dawnych obrzędów odprawianych w górach.
+
+Pewnej zimowej nocy w klasztorze wybuchł pożar. Zginęło kilku ludzi.
+Zniknęła jedna z relikwii. Potrzebowano winnego.
+
+Oskarżono syna Jakuba.
+
+Przełożony klasztoru zaproponował Katowi układ. Jego syn odzyska wolność,
+jeśli na podpisanym już wyroku pojawi się inne nazwisko. Kogoś, za kim
+nikt znaczący się nie upomni.
+
+Jakub przez całą noc siedział nad dokumentem.
+Nad ranem dopisał imię swojego przyjaciela.
+
+Maciej.
+
+Kilka dni później osobiście wykonał wyrok.
+
+Żona Jakuba sama wyruszyła na poszukiwanie syna. Zostawiała po drodze
+znaki, żeby mąż mógł za nią podążyć. Spotkają się dopiero w Nawii.
+
+Przełożony chciał zatrzymać przy życiu jedną ukochaną osobę. Do obrzędu
+potrzebował kogoś, kto świadomie skaże niewinnego, którego kocha.
+Plan się powiódł. Razem z jednym człowiekiem zatrzymano wszystkich
+umierających. Od tamtej chwili żadna dusza nie mogła odejść.
+
+
+IV. OSTATNIE SŁOWA SKAZAŃCA
+
+To najważniejsza scena opowieści. Gracz poznaje ją fragmentami,
+za każdym razem z nieco innej perspektywy.
+
+Śnieg. Drewniany szafot. Tłum mieszkańców. Bijący dzwon.
+
+Maciej klęczy. Jakub stoi za nim w masce rysia. Wiatr niemal gasi
+świecę, którą matka przysłała Maciejowi wraz z listem. Została w domu.
+Maciej osłania płomień dłońmi.
+Patrzy na Kata. Wie, co zrobił jego przyjaciel.
+
+— Uratowałeś go?
+— Tak.
+— To dobrze.
+
+Po chwili dodaje.
+
+— Jakubie… oddaj matce moją gromnicę. Będzie czekała w oknie.
+
+Jakub bierze świecę i przyrzeka, że ją odniesie.
+
+Kat wykonuje wyrok. W tej samej chwili rozlega się pierwszy dzwon.
+Słońce zaczyna czernieć.
+
+Maciej umiera, wierząc, że chłopiec jest bezpieczny. Jakub nie wraca
+do matki z gromnicą. Z czasem jedyną rzeczą, którą zdoła jej oddać,
+będzie płomień.
+
+
+V. DLACZEGO KAT NICZEGO NIE PAMIĘTA?
+
+Po egzekucji Jakub próbował pozbyć się wspomnień. Trafił do starej
+szeptuchy, która obiecała uwolnić go od ciężaru przeszłości.
+
+Kazała mu przynieść świece wszystkich ludzi, których stracił.
+Przetopiła je razem z gromnicą Macieja. Na czas obrzędu osłoniła
+ostatni płomień w lampionie. Od niego zapaliła nową świecę.
+
+Każde wspomnienie, którego Jakub chciał się pozbyć, zostało zamknięte
+w wosku. Odtąd jego własna pamięć spoczywa obok ostatnich wspomnień
+zmarłych. Dlatego tę samą chwilę możemy zobaczyć oczami obu przyjaciół.
+
+Obrzęd się udał. Kat zapomniał, kim był, kogo kochał, kogo skrzywdził
+i dlaczego nosi maskę. Zapomniał nawet własnego imienia.
+
+Zostało mu tylko jedno wspomnienie. Kobiecy głos powtarzający słowa.
+
+„Idź za dzwonami. I nie pozwól jej zgasnąć.”
+
+Tutaj rozpoczyna się gra.
+
+
+VI. DROGA KATA PRZEZ DZIESIĘĆ ROZDZIAŁÓW
+
+Woda prowadzi Jakuba od Wisłoka przez dolinę Sanu i przełom Dunajca
+aż do źródła Wisły. W kolejnych krainach odbija urywki przeszłości.
+Dopiero pod Baranią Górą poznajemy jej związek z Nawią.
+
+ROZDZIAŁ I — ROZSTAJE POPIOŁÓW
+Kim jestem?
+
+Mrokowid budzi się w chacie na uboczu. Na stole stoją trzy drewniane miski.
+Przy piecu dziecięcy stołeczek. Na ścianie wisi maska rysia. Wszystko
+pokrywa popiół. Pali się jedynie gromnica.
+
+Mrokowid bierze świecę, zakłada maskę i wychodzi. Ponad dachami Rzeszowa
+wisi czarne słońce. Rozlega się dzwon. Gracz przejmuje kontrolę.
+
+Pierwsza wersja zamku
+
+Zostawiamy obecne Rozstaje jako drogę do zamku, wraz z młynem,
+cmentarzem, mostem i spaloną wsią. Najpierw do oceny powstaną sam
+dziedziniec z kapliczką i sala balowa, bez zmiany kampanii. Potem
+galeria, krypty, kaplica ze Strzygą i wieża z dzwonem. Pierwsi wrogowie
+to Upadły Hajduk, Dama i Pancerny Marszałek. Piwnice, ogrody, fosa,
+Błazen i Pokutnica mogą poczekać.
+
+W sali balowej pary w kontuszach suną w rytmie poloneza. W galerii
+wiszą portrety trumienne. Do rozważenia, czy pokazać w zamku pogrzeb
+samego Strzygowida, ojca Strzygi.
+
+Docelowa rozbudowa po ocenie zamku — orientacyjne proporcje
+
+ 5%   Chata Kata. Przebudzenie i pierwsze kroki.
+10%   Brzegi Wisłoka. Mgła, zerwany most i Utopce.
+15%   Przedmieścia i rynek Rzeszowa. Spalone domy, puste stragany,
+      szafot. Jego kształt gracz rozpozna w pierwszym wspomnieniu.
+10%   Rzeszowskie Piwnice. Wielopoziomowe magazyny pod rynkiem.
+10%   Trakt Łańcucki. Pola, kapliczki i przydrożne krzyże.
+50%   Zamek w Łańcucie. Główna lokacja i finał rozdziału.
+
+ZAMEK W ŁAŃCUCIE — REZYDENCJA POTĘPIONYCH
+
+Zamek widać już z traktu. Po każdym kolejnym wzniesieniu zajmuje więcej
+horyzontu. Nad wieżami czarne słońce. W całej rezydencji świeci się
+jedno okno.
+
+Punktem odniesienia jest dawna warowna rezydencja z fosą i bastionami.
+Wnętrza, krypty i dzieje rodziny magnackiej to fikcja gry. Zamek ma
+kilka kondygnacji, ukryte komnaty i skróty otwierane od drugiej strony.
+Dziedziniec z kapliczką łączy drogi przez skrzydła rezydencji.
+
+1. Ogrody milczenia
+   Zarośnięte alejki, uschnięte żywopłoty, posągi z zasłoniętymi
+   twarzami. Wśród martwych pawi żerują kruki. Tu spotykamy służbę.
+   Na nadgarstku kamiennego anioła Kat dostrzega trzy czerwone ściegi.
+   „Jeśli pójdziesz za mną, szukaj czerwieni przy wodzie”.
+   Ten sam ścieg odnajdzie na kracie przepustu. Dopiero w Nawii
+   zrozumie, kto zostawił mu znak.
+
+2. Fosa i bastiony
+   Most runął. W czarnej wodzie czekają Utopce. Na wałach nadal
+   stoją strażnicy. Drugie wejście prowadzi przez podziemny przepust.
+
+3. Dziedziniec
+   Po wyjściu zza murów po raz pierwszy widzimy całą fasadę. Wśród
+   przewróconych karet i skrzyń powiewają podarte chorągwie.
+   Tu stoi pierwsza zamkowa kapliczka.
+
+4. Sala balowa
+   Kryształowe żyrandole, złocenia pokryte sadzą, popękane lustra.
+   Duchy magnatów tańczą bezszelestnie. Muzyka dobiega zza ścian.
+   Kiedy Kat unosi gromnicę, wszystkie pary w tej samej chwili
+   przerywają taniec i odwracają się w jego stronę.
+
+5. Galeria przodków
+   Oczy na portretach śledzą Kata. Pod starą twarzą w masce rysia
+   widnieje jedno słowo. „Mrokowid”. Gracz rozpoznaje swój przydomek.
+   Wyjaśnienie pochodzenia maski czeka na spotkanie z Maciejem w III.
+
+6. Prywatna kaplica
+   Setki wypalonych świec. Na ołtarzu leży dokument ze złamaną
+   pieczęcią klasztoru. Gracz zobaczy ją ponownie w historii Ostapa.
+   Na tym etapie nie ujawniamy nazwiska skazańca ani podpisu Kata.
+
+7. Krypty rodowe
+   Jedną z trumien otwarto od środka. Słychać dziecięcy śpiew.
+   Z krypt wychodzimy do zrujnowanej kaplicy zamkowej.
+
+Proponowani przeciwnicy zamku
+
+• Upadły Hajduk zasłania się tarczą i wciąż strzeże przejścia.
+• Dama przenika przez ściany i pojawia się za plecami Kata.
+• Dworski Błazen porusza się nieprzewidywalnie i szydzi z bohatera.
+• Pokutnica, służąca z zaszytymi ustami, przywołuje duchy.
+• Pancerny Marszałek strzeże prywatnych komnat jako miniboss.
+
+Finał — Strzyga, Ta o dwóch duszach
+
+Zachowujemy Strzygę i jej dwie fazy. W proponowanej historii była
+córką Strzygowida. Urodziła się z dwiema duszami. Po śmierci
+jednej druga pozostała w ciele. Ojciec przez lata ukrywał ją w krypcie.
+Po nadejściu czarnego słońca wydostała się z krypty. To ona
+doprowadziła rezydencję do upadku.
+
+W drugiej fazie walki pękają witraże wielkiej kaplicy. Za nimi widać
+czarne słońce i panoramę posiadłości. Po zwycięstwie Kat wspina się
+na wieżę. Tam czeka pierwszy dzwon.
+
+Po pokonaniu Strzygi i uderzeniu w pierwszy dzwon płomień gromnicy
+gwałtownie rośnie. Kat widzi ośnieżony plac, tłum ludzi bez twarzy,
+drewniany podest, dwie dłonie osłaniające świecę i klęczącego człowieka.
+
+„…oddaj matce…”
+
+Wspomnienie urywa się przed wykonaniem wyroku. Wiemy już, że Kat
+był na szafocie. Możemy jeszcze podejrzewać, że to on był skazańcem.
+
+
+ROZDZIAŁ II — ŻUPA ŁEZ
+Czy miałem rodzinę?
+
+Z Łańcuta droga prowadzi przez Pogórze Dynowskie i dolinę Sanu
+w okolice Mrzygłodu i Tyrawy Solnej. Inspiracją są miejscowe źródła
+solankowe i tradycja warzenia soli. Pod opuszczonymi warzelniami
+zaczyna się fantastyczna część mapy, rozległe wyrobiska i podziemne
+jeziora Słonej Wdowy. Stąd szlak prowadzi w lasy Gór Sanocko-Turczańskich.
+
+Po pokonaniu Słonej Wdowy i drugim dzwonie w tafli słonej wody pojawia się
+odbicie dawnego domu Kata. Po raz pierwszy widzimy go bez maski, choć
+twarz pozostaje w cieniu.
+
+Przy stole siedzi kobieta. Mały chłopiec bawi się drewnianym rysiem.
+Ktoś puka do drzwi. Żona Kata odwraca się do męża.
+
+„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”
+
+Obraz rozpływa się w wodzie. Dowiadujemy się, że Kat miał rodzinę
+i próbował kogoś ocalić.
+
+
+ROZDZIAŁ III — KNIEJA ZABŁĄKANYCH
+Kogo straciłem?
+
+Leszy zna bohatera. Pamięta imiona wszystkich ludzi, którzy przeszli
+przez jego las. Na starym dębie w głębi Kniei widnieje imię MACIEJ.
+
+Po trzecim dzwonie widzimy dwóch młodych mężczyzn przy ognisku.
+Jeden rzeźbi maskę rysia. Drugi nalewa mu trunku. Po raz pierwszy
+słyszymy śmiech naszego bohatera.
+
+Chwilę później starszy Kat samotnie wycina imię na korze drzewa.
+Tu wraca fragment obecny już w grze.
+
+„Na tym dębie Kat wyciął imię niewinnego. Od tamtej nocy każdy liść
+nosi jego rysy.”
+
+Rozpoznajemy w skazańcu przyjaciela Kata. Maciej wspomina, że wzór
+maski wypatrzył na starym portrecie w Łańcucie.
+
+
+ROZDZIAŁ IV — CZARNE POŁONINY
+Dlaczego go skazano?
+
+Ostap Węglarz jest pierwszym żyjącym człowiekiem, który rozpoznaje Kata
+i pamięta świat sprzed zaćmienia.
+
+„Poznaję cię, Mrokowidzie. Ino ty już siebie nie pamiętasz.”
+
+Maciej każdej jesieni wypalał z nim węgiel. Ostap opowiada o ludziach
+z klasztoru, którzy przyszli po przyjaciela, oraz o złamanej pieczęci
+na wyroku. Drugiej połowy trzeba szukać za przełęczą, pod śniegiem.
+
+Po pokonaniu Pani Połonin i czwartym dzwonie widzimy mnicha.
+Wiatr niesie głos. Mnich kładzie na stole dokument.
+
+„Jakubie. Przychodzę w sprawie twojego syna”.
+
+Obraz gaśnie. Pierwszy raz słyszymy imię bohatera. Treść dokumentu
+pozostaje ukryta.
+
+
+ROZDZIAŁ V — DOLINY I JURA
+
+Z połonin schodzimy w doliny. Dalej szlak biegnie wśród wapiennych
+ostańców, ruin zamków i jaskiń Jury Krakowsko-Częstochowskiej.
+Dokładny przebieg przejścia z Bieszczad ustali autor.
+
+Trop pieczęci prowadzi do spalonego klasztoru, w którym zaczął się
+pożar. Klasztor jest fikcyjny.
+
+KANTOR, STRAŻNIK OSTATNIEJ ZWROTKI
+
+Pośród zwęglonych stall stoi człowiek w wypłowiałej kapie. Za każdym
+razem, gdy dochodzi do końca pieśni za zmarłych, przewraca karty
+wielkiego śpiewnika wstecz. Na pustych ławach słychać, jak dziesiątki
+ludzi jednocześnie nabierają powietrza.
+
+Przełożony kazał Kantorowi śpiewać, dopóki sam nie da znaku. Podczas
+pożaru ludzie wołali do niego z krużganka. Słyszał ich, ale śpiewał dalej.
+Wciąż czeka na znak. W V znamy tylko jego rozkaz.
+
+„Mrokowidzie, ty wiesz, jak długo człowiek czeka na pozwolenie”.
+
+W pierwszej fazie Kantor wskazuje kolejne rzędy stall. Chór wstaje
+w zapowiedzianym porządku, a przez nawę przechodzą fale popiołu.
+Kierunek widać po unoszących się kartach, także przy wyciszonej grze.
+W drugiej fazie słychać odpowiedź spod posadzki. Duchy powtarzają ruch
+Kantora z opóźnieniem. Światło gromnicy ujawnia puste miejsce w chórze,
+przez które Kat może przejść.
+
+Po zwycięstwie Kantor opuszcza ręce. Gracz przytrzymuje otwartą księgę.
+Ostatnia karta jest wypalona. Melodia urywa się tuż przed końcem.
+Dopiero w Nawii usłyszymy, jak powinna się skończyć.
+
+PIĄTE WSPOMNIENIE
+W świetle gromnicy na ścianie jaskini
+pojawia się cień chłopca. Ojciec prowadzi jego rękę, gdy chłopiec
+uczy się pisać własne imię. Gracz poznaje charakter pisma Jakuba.
+
+
+ROZDZIAŁ VI — PIENINY
+
+Najpierw wędrujemy doliną Dunajca przez przełom rzeki. Potem szlak
+wznosi się na Sokolicę, prowadzi na Trzy Korony i schodzi ku Podhalu.
+
+Na Dunajcu spotykamy Flisaka. Przewozi umarłych, którzy od lat nie mogą
+dostać się na drugi brzeg. Walka zapowiada przyszłą przeprawę do Nawii.
+
+W szóstym wspomnieniu Maciej podaje Jakubowi list. Gracz rozprostowuje
+kartkę, do której przywarł wosk z przysłanej razem z nią gromnicy.
+Jakub czyta słowa matki Macieja.
+
+„Wieczorem siadam w oknie. Stąd pierwsza zobaczę, jak wracasz.
+Posyłam ci gromnicę. Przynieś ją z powrotem”.
+
+
+ROZDZIAŁ VII — PODHALE I TATRY
+Co zrobiłem?
+
+W śniegu Kat odnajduje drugą połowę pieczęci. W Morskim Oku zamiast
+własnego odbicia widzi szafot. Tym razem stoi na nim samotnie.
+
+Po pokonaniu Opętanego Gazdy i uderzeniu w siódmy dzwon oglądamy
+egzekucję oczami Macieja. Zbliża się Kat. Jego dłonie drżą.
+
+— Uratowałeś go?
+— Tak.
+— To dobrze.
+
+Ciemność.
+
+Maciej o czymś wiedział. Nie słyszymy jeszcze reszty rozmowy.
+
+
+ROZDZIAŁ VIII — MATKA NIEPOGODY
+
+Z Tatr schodzimy na zamgloną Orawę. Mijamy torfowiska i opuszczone
+gospodarstwa. Za przełęczą Krowiarki wchodzimy w las pełen amuletów.
+Na Babiej Górze spotykamy Babią Jędzę. Burza na Diablaku odsłania sabat.
+
+Przed walką Matka Niepogody rozpoznaje gromnicę. Powtarza słowa,
+które słyszeliśmy po przebudzeniu w chacie.
+
+„Idź za dzwonami. I nie pozwól jej zgasnąć”.
+
+To szeptucha, która zabrała Jakubowi ból razem z pamięcią.
+W ósmym wspomnieniu Kat słyszy tylko jedno zdanie o losie chłopca.
+
+„Twój syn nigdy nie wrócił do domu”.
+
+Schodzimy do Kotliny Żywieckiej. W Żywcu czekają Skazańcy z zerwanymi
+łańcuchami. Stąd droga wiedzie w Beskid Śląski.
+
+
+ROZDZIAŁ IX — ŹRÓDŁO WISŁY. GŁOS SPOD WODY
+Czy jestem potworem?
+
+Na stokach Baraniej Góry nikną ostatnie ślady ludzkich osad. Zostają
+mgła, szepty i szum wody. Między strumieniami przemyka Wiślanica.
+Pomiędzy Białą i Czarną Wisełką odnajdujemy mityczne trzecie źródło
+Wisły. Woda w tym miejscu pamięta wszystko, co wydarzyło
+się na ziemiach, przez które później przepływa rzeka.
+
+Po drodze Kat mija chatę. W oknie ciemno. Puka. Nikt nie otwiera.
+
+Ostatnim przeciwnikiem świata żywych jest Odbicie Kata, „Ten, który
+pamięta”. Dopiero podczas walki wraca pytanie znane z dawnego napisu
+na rynku w Żywcu.
+
+„To twoje pismo, Kacie.”
+„Czyja ręka dopisała moje imię?”
+„Ile razy jeszcze powiesz sobie, że nie miałeś wyboru?”
+
+Po zwycięstwie przy dziewiątym dzwonie wraca pełne wspomnienie.
+Wracamy do chwili, w której urwała się scena z IV. Mnich mówi dalej.
+
+„Jedno imię, Jakubie. Tyle kosztuje życie twojego dziecka”.
+
+Gracz sam podchodzi do stołu. Na wyroku widnieje już podpis sędziego.
+Gracz bierze pióro. Tym samym ruchem, którym prowadził rękę chłopca
+w V, zapisuje imię „Maciej”. Wie już, że syn nie wrócił.
+Teraz słyszy całą ostatnią prośbę Macieja o zwrot gromnicy.
+
+Wracamy do źródła. Kat po raz pierwszy od początku gry przemawia
+własnym głosem.
+
+„To ja dopisałem jego imię.”
+
+Woda oddaje mu twarz. Z wnętrza gromnicy odzywa się znajomy głos.
+
+„Jakubie… ona wciąż czeka.”
+
+Kat zanurza gromnicę w źródle. Płomień nadal się pali. Woda zaczyna
+płynąć pod górę. Spod powierzchni dobiegają głosy ludzi, których stracił.
+Jakub wchodzi do źródła. Tu kończy się podróż po świecie żywych.
+
+
+ROZDZIAŁ X — NAWIA
+
+Po drugiej stronie wody Kat przemierza zniekształcone wspomnienia
+dziewięciu krain. Rozpoznaje znaki zostawione przez żonę podczas
+poszukiwań syna. Tutaj wreszcie ją spotyka.
+
+W ostatnim wspomnieniu widzimy przełożonego klasztoru przy posłaniu
+ukochanej osoby. W chwili śmierci Macieja osoba na łożu nabiera tchu.
+Na całej ziemi zatrzymuje się odchodzenie dusz. Zdrada przyjaciela
+była częścią obrzędu. Przełożony wykorzystał miłość Jakuba do syna,
+by zatrzymać przy sobie kogoś, kogo sam nie umiał pożegnać.
+
+OSTATNIA ZWROTKA
+
+Odbicie w IX pozostaje ostatnią walką z bossem. W X Weles strzeże
+przeprawy. Finał gramy od początku do końca, bez kolejnego pojedynku.
+
+1. Znaki żony
+   Już w chacie na początku gry na rękawie dziecięcej koszuli widać
+   trzy czerwone ściegi. Później podobne nici pojawiają się przy drogach.
+   W Nawii gracz podnosi gromnicę i wśród dziesiątków odbić rozpoznaje
+   po ściegach właściwą ścieżkę. Na jej końcu żona zszywa ten sam rękaw.
+
+   — Jakubie, znalazłam go.
+
+2. Przeprawa
+   Nad wodą czeka łódź Flisaka. Weles wskazuje na lampion.
+
+   — Ilu ich tam niesiesz?
+
+   Gdy gracz unosi gromnicę, na brzegu pojawiają się wszyscy, których
+   Kat stracił. Słychać pieśń z klasztoru. Każdy krok ze światłem
+   zapala kolejną świecę w dłoniach zmarłych. Głosy dołączają do chóru.
+   Z wosku odchodzą kolejne dusze. Maciej zatrzymuje się przy Jakubie.
+
+   — Ona cię pozna. Po świetle.
+
+3. Ostatni gest
+   Przy łodzi syn bierze ojca za rękę. Gracz przytrzymuje ten sam
+   przycisk, którym prowadził rękę dziecka w V i pióro w IX.
+   Dopóki trzyma, siedzą razem. Chłopiec kreśli palcem na dłoni ojca
+   swoje imię. Melodia zatrzymuje się w miejscu, w którym urwała się
+   w klasztorze. Weles milczy. Nie ma odliczania ani kary za czekanie.
+
+   — Tato, teraz już sam umiem.
+
+   Na ekranie pojawia się „Puść dłoń”. Po zwolnieniu przycisku syn
+   sam dopisuje ostatnią literę i wsiada do łodzi obok matki.
+   Po raz pierwszy chór kończy pieśń. Flisak odbija od brzegu.
+   Nurt rusza. W lampionie został tylko
+   płomień Macieja. Jakub wraca z nim do świata żywych.
+
+
+VII. JAK GRAĆ WE WSPOMNIENIA?
+
+Po uderzeniu w dzwon kamera powoli zbliża się do lampionu. Płomień
+wypełnia ekran. Słychać trzask palącego się knota, a potem odległe głosy.
+
+Czerń, popiół i przygaszona zieleń ustępują ciepłemu bursztynowi,
+złotu i sepii. Świeci zwyczajne słońce. W domach mieszkają ludzie.
+Słychać rozmowy, śpiew, skrzypce i odgłosy codziennej pracy.
+
+Na każdy dzwon przypada mała komnata, jeden malowany obraz, kilka zdań
+i jeden gest gracza. Wykorzystujemy istniejące komnaty Echa (enterEcho,
+enterMarketMemory). „Pamięć wosku” ma być częścią menu „Echa krain”.
+Wspomnienia można tam powtarzać. Główna historia pozostaje zrozumiała
+również po ominięciu wszystkich opcjonalnych Ech.
+
+Gesty do sprawdzenia w prototypie
+I      Osłonić świecę dłońmi.
+II     Przysunąć dziecięcy stołeczek do stołu.
+III    Obrócić maskę rysia w dłoniach.
+IV     Podnieść wzrok znad dokumentu na twarz mnicha.
+V      Poprowadzić rękę syna.
+VI     Rozprostować list.
+VII    Spojrzeć w górę oczami Macieja.
+VIII   Odsłonić twarz szeptuchy w świetle gromnicy.
+IX     Własnoręcznie wpisać imię Macieja.
+X      Przy posłaniu przyłożyć dłoń do ust leżącej osoby i poczuć oddech.
+
+
+VIII. EPILOG NAD WISŁĄ — PO POWROCIE Z NAWII
+
+Kat wraca nad źródło Wisły. W oknie chaty, do której pukał w IX,
+tym razem pali się światło.
+
+W oknie siedzi siwa kobieta.
+
+Na stole stoją dwie miski. Jedna od wielu lat pozostaje nietknięta.
+
+Kat zdejmuje maskę rysia, klęka i wyciąga w jej stronę gromnicę.
+
+— Przyniosłem pani jego płomień.
+— Długo ci zeszło, Jakubie.
+
+Chwila ciszy.
+
+— Wybaczcie mi.
+— Ja ci już dawno wybaczyłam. To ty nie umiesz.
+
+Kobieta zapala od lampionu własną gromnicę i stawia ją w oknie.
+Kat siada na ławie.
+Po raz pierwszy od początku gry odkłada topór.
+
+W lampionie Jakuba dogasa knot. W oknie płonie światło Macieja.
+
+Wisła odzyskuje swój nurt. Spomiędzy kamieni wypływa czysta woda.
+W krótkich obrazach wracamy do odwiedzonych krain. Popiół ustępuje
+deszczowi. Za oknem czarne słońce zaczyna opadać za linię gór.
+Po raz pierwszy od wielu lat nadchodzi noc.
+
+A po niej świt.
+
+„Dopóki płynie, pamięta.”
+
+GROMNICA
+
+
+IX. UWAGI DLA TWÓRCÓW — DO PÓŹNIEJSZEGO WDROŻENIA
+
+Wspólny motyw bossów
+Strzyga — dziecko, które ojciec ukrył zamiast ocalić.
+Słona Wdowa — niedotrzymana obietnica.
+Leszy — imiona, których Kat już nie pamięta.
+Pani Połonin — wiatr niesie zapomniane imię.
+Strażnik klasztoru — decyzja podjęta ponad głową skazańca.
+Flisak — umarli, którzy nie mogą odejść.
+Opętany Gazda — człowiek posłuszny cudzemu głosowi.
+Matka Niepogody — ulga okupiona utratą pamięci.
+Odbicie — własna odpowiedzialność Kata.
+
+Teksty i ciągłość przy przebudowie kampanii
+• Usunąć pytanie o pismo z rynku w Żywcu (pole 602) i zachować je
+  do walki w IX. Wyznanie z pola 875 dopiero po walce. Wcześniejsze
+  Echo Jury nie może ujawniać pisma na wyroku ani podpisu sędziego.
+• Podpis Odbicia zmienić na „Ten, który pamięta”. Przy dębie użyć
+  „Od tamtej nocy”. Poprawić powitanie Ostapa według IV i umieścić
+  drugą połowę pieczęci pod śniegiem w Tatrach.
+• W Relikwiach i kat.html użyć „Mrokowid, Kat Pokutnik”. „Rysi Kat”
+  pozostaje nazwą roboczą grafik. Zachować nazwy plików i zapisów.
+• Prototyp dziedzińca i balu ocenić przed rozbudową i przyłączeniem
+  do Rozstajów. Później przenieść rozdziały, dostosować trudność
+  i kolejność zdolności, zachowując działanie starszych zapisów.

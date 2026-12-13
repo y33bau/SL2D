@@ -1,6 +1,7 @@
 """Wyostrzone wersje malowanych teł. Wymaga Pillow, numpy i programu Real-ESRGAN.
 
 python tools/build_tla.py <folder z realesrgan-ncnn-vulkan.exe> [nazwa ...]
+python tools/build_tla.py --lancut   (osobny prototyp w natywnej rozdzielczości)
 Program: https://github.com/xinntao/Real-ESRGAN/releases (v0.2.5.0, ncnn-vulkan).
 
 Zapisuje assets/tla/duze (komputer), assets/tla/telefon (telefon) i spis
@@ -142,6 +143,25 @@ def build(tool, name, tmp):
 
 
 def main():
+    if sys.argv[1:] == ['--wosk']:
+        dest = ROOT / 'assets' / 'wosk'
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in ('dom', 'stolek', 'ognisko', 'maciej', 'maska', 'dab', 'mnich', 'osloniety'):
+            with Image.open(ROOT / 'art_src' / 'hd' / 'echa' / (name + '.png')) as im:
+                if name == 'stolek':
+                    im.thumbnail((448, 448), Image.LANCZOS)
+                im.save(dest / (name + '.webp'), quality=93, method=6)
+        return
+    if sys.argv[1:] == ['--lancut']:
+        # Native 1984 px paintings already cover the phone view. No AI upscaling.
+        dest = ROOT / 'assets' / 'lancut'
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in ('dziedziniec', 'balowa', 'polonez', 'przodkowie', 'kaplica',
+                     'krypty', 'arena', 'witraze', 'wieza', 'dwor', 'chor', 'balkon',
+                     'ogrody', 'fosa', 'bastion', 'plomien'):
+            with Image.open(ROOT / 'art_src' / 'hd' / 'lancut' / (name + '.png')) as im:
+                im.save(dest / (name + '.webp'), quality=93, method=6)
+        return
     tool = Path(sys.argv[1]).resolve()
     names = sys.argv[2:] or list(JOBS)
     listing = OUT / 'tla.js'
