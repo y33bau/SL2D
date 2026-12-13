@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — „Droga Pokuty” scalona z main. Wersja WWW w katalogu głównym zawiera zmiany e35889a i e6f6875. Pliki gry są identyczne z przetestowaną wersją z gałęzi codex/droga-pokuty-relikwie.
+
 2026-12-13 — „Droga Pokuty” na codex/droga-pokuty-relikwie. W głównej grze przy kapliczce działa dziewięć darów, trzy Echa krain z opowieściami i trzy nowe relikwie (łącznie siedem). Stałe zdolności z postępu kampanii obejmują drugi skok, unik w locie i łamanie korzeni w Echu Kniei. Powroty prowadzą do osobnych komnat. Zapis gifts, memories, mercyUsed. Źródła i pakuj.cjs w art_src/hd/echa/. Opis w CZYTAJ.md.
 
 Edge na klawiaturze i w emulacji poziomego telefonu, z ustawionym postępem i popiołem. Sprawdzono blokady, zakup dziewięciu darów, przejście trzech komnat sterowane klawiaturą, odczyt po odświeżeniu, dotykowe menu, skok, unik i powrót z pauzy. Kontrolowane testy kosztów, obrażeń, kontry, Ostatniego płomienia i danych następnej krainy. Bez pełnej kampanii, fizycznego telefonu i pada. Zmiany lokalne, bez publikacji.
