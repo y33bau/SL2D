@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Podhale i Jura na codex/gromnica-fabula. Za kapliczką Morskie Oko (530) kręgi na brzegu otwierają widzenie szafotu. W Echu Jury z Żywca pergamin pokazuje spalony klasztor. Tekst zależy od sealFound, zamknięcie zapisuje verdict i przywraca rynek. Obrazy szafot i klasztor przez tools/build_tla.py --wosk. Układ kampanii bez zmian. Pełna Jura z Kantorem nadal w planach.
+
+Edge, klawiatura i emulacja dotyku 844×390. Obie sceny, pieczęć w Tatrach, przejście przez Małą Austrię, dwa warianty tekstu i powrót na rynek. Teleportacja, wyłączeni wrogowie, ustawione sealFound w Żywcu. Bez pełnego przejścia, fizycznego telefonu, pada i odsłuchu. Lokalnie do oceny.
+
 2026-12-13 — codex/gromnica-fabula. IV „Pęknięta pieczęć” po dzwonie Pani Połonin, gest podniesienia wzroku i pierwsze użycie imienia Jakub. Ostap ma pięć kwestii i dawną jednorazową nagrodę. Echa krain mają osobną stronę, Pamięć wosku kolejne strony po pięć wpisów. Dostępne I–IV. Zapis fourthFlame i sealFound. Pieczęć za Zawratem na polu 467. Zastosowano punkt 8 uwag Claude’a w obecnej kolejności map. Odbicie nadal kończy obecną VI mapę, docelowo IX. W I nowa poza dłoni, w II trzy ściegi. Odbudowa przez tools/build_tla.py --wosk i --lancut. W fosie skorygowano tło, w kaplicy pasek życia. Ukończona próba Łańcuta pozwala zacząć od nowa, zapis kampanii pozostaje osobny.
 
 Edge, klawiatura i emulacja 844×390. Sprawdzono rozmowę, IV, przejście do Tatr, podniesienie pieczęci, odczyt, powtórki, trzy strony z dziesięcioma wpisami testowymi w pamięci, restart próby, brzeg, pasek Strzygi i kwestie Odbicia. Ustawione stany, teleportacja, wyłączani wrogowie, wymuszone zwycięstwa. Bez pełnego przejścia, fizycznego telefonu, pada i odsłuchu. Lokalnie, bez wysyłania.

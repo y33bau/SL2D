@@ -20,6 +20,8 @@ W [Kniei Zabłąkanych](knieja.html) przed kapliczką „Próg ciszy” podejdź
 
 Na [Czarnych Połoninach](poloniny.html) wysłuchaj Ostapa przy mielerzach. Po dzwonie Pani Połonin podnieś wzrok znad dokumentu klawiszem E lub dotknij pieczęci. W Tatrach za Zawratem zejdź pod kładki i wypatruj czerwonego wosku w śniegu.
 
+Kilka kroków w prawo od kapliczki nad Morskim Okiem stań przy kręgach na wodzie. Naciśnij E albo przesuń gałkę w górę. Później w Żywcu przejdź przez Małą Austrię na Jurę i zbadaj wosk na pergaminie za rozpadliną. Widzenie zamkniesz klawiszem E lub dotknięciem ekranu.
+
 Przy kapliczce wybierz „Echa krain”. Strzałkami w lewo i w prawo albo dotknięciem strzałek w nagłówku przejdziesz do „Pamięci wosku”. Możesz powtarzać odkryte wspomnienia „Płomień”, „Dom”, „Maciej” i „Pęknięta pieczęć”. Powtórka wraca do listy i zachowuje postęp kampanii.
 
 Po ukończeniu próby Łańcuta możesz wybrać „Rozpocznij próbę od nowa” także po ponownym otwarciu lancut.html. Zastąpi to wyłącznie zapis próby.

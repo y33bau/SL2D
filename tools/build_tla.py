@@ -146,7 +146,8 @@ def main():
     if sys.argv[1:] == ['--wosk']:
         dest = ROOT / 'assets' / 'wosk'
         dest.mkdir(parents=True, exist_ok=True)
-        for name in ('dom', 'stolek', 'ognisko', 'maciej', 'maska', 'dab', 'mnich', 'osloniety'):
+        for name in ('dom', 'stolek', 'ognisko', 'maciej', 'maska', 'dab', 'mnich', 'osloniety',
+                     'szafot', 'klasztor'):
             with Image.open(ROOT / 'art_src' / 'hd' / 'echa' / (name + '.png')) as im:
                 if name == 'stolek':
                     im.thumbnail((448, 448), Image.LANCZOS)

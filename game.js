@@ -1192,7 +1192,6 @@
       [201,'Na Nosalu zastał nas halny.','Wracaliśmy w sześciu. Cieni było siedem.'],
       [335,'Na hali zostały tylko dzwonki.','Nocą schodzą do doliny, jeden za drugim.'],
       [456,'Za Zawratem policz stawy.','Jeśli zobaczysz szósty, zamknij oczy.'],
-      [530,'W Morskim Oku Kat ujrzał szafot.','Po raz pierwszy stał na nim sam.'],
       [715,'Śnieg tu pada od ziemi ku chmurom.','Opętany Gazda ciągnie burzę na grań.'],
       [801,'Odejdź od miejsca, gdzie bieleje skała.','Piorun uderzy tam, gdzie stałeś.']
     ].map(([tx,...lines])=>({tx,lines}));
@@ -2502,6 +2501,17 @@
         g.drawImage(hills.hale,...rect,x-w/2,surfaceRow(tx)*TS-cy-h+4,w,h);
       }
     }
+    if(Math.abs(x-530)<25){
+      const sx=530.5*TS-cx,sy=27*TS-cy;
+      g.save();
+      g.strokeStyle='#c2ecff';g.lineWidth=.9;
+      for(let i=0;i<3;i++){
+        const t=(save.time*.55+i/3)%1;
+        g.globalAlpha=1-t;
+        g.beginPath();g.ellipse(sx,sy-2,2+t*19,1+t*3,0,0,Math.PI*2);g.stroke();
+      }
+      g.restore();
+    }
     if(Math.abs(x-sealTile)<25){
       const sx=sealTile*TS-cx,sy=18*TS-cy;
       g.save();g.translate(sx,sy-5);
@@ -2817,7 +2827,10 @@
     [3,'Na wyroku widziałem klasztorną pieczęć.','Pękła na pół. Zostało tylko pół dzwonu.'],
     [1,'Drugą połowę znajdziesz za przełęczą, pod śniegiem.','Idź za głosem dzwonu. I nie daj zgasnąć gromnicy.']
   ];
+  const atLake=()=>TATRY&&!SOURCE&&!echoRoom&&player.onGround&&pAlive()&&
+    Math.abs(pcx()/TS-530.5)<2&&player.y+PH===27*TS;
   function highAction(){
+    if(atLake())return 'Spójrz w wodę';
     if(SOURCE&&player.onGround&&pAlive()&&Math.abs(pcx()/TS-613.5)<1.5&&player.y+PH===32*TS)return 'Mała Austria · wspomnienie';
     if(TATRY)return !SOURCE&&!save.sealFound&&player.onGround&&pAlive()&&!echoRoom&&
       Math.abs(pcx()/TS-sealTile)<1.6&&player.y+PH===18*TS?'Wydobądź pieczęć ze śniegu':'';
@@ -2848,6 +2861,7 @@
           enterMarketMemory(3,market);
           return;
         }
+        if(atLake())return openVision('szafot');
         if(TATRY){
           save.sealFound=true;writeSave();sfx.bell();
           banner('Druga połowa pieczęci','Ten sam dzwon. Pęknięcie pasuje do wosku z Łańcuta.');
@@ -5453,7 +5467,7 @@
     if(player.rite)return;
     if(castleRoute||castleRoom>=0)castleStep();
     updateEnemies(dt);
-    if(HIGH){highStep(dt);if(echoRoom)return;if(boss)ladyStep(boss,dt)}
+    if(HIGH){highStep(dt);if(echoRoom||game.state!=='play')return;if(boss)ladyStep(boss,dt)}
     else if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
     else if(SALT){mineStep();wavesStep(dt);if(boss)widowStep(boss,dt)}
     else if (boss) updateBoss(boss, dt);
@@ -7279,6 +7293,27 @@
   const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć'];
   const waxList=()=>waxKeys.map((key,i)=>save[key]&&i+1).filter(Boolean);
   let waxScene;
+  // Widzenia na szlaku nie zmieniają kolejności wspomnień po dzwonach.
+  function openVision(vision){
+    const img=painting(new Image(),vision,'assets/wosk/'+vision+'.webp');
+    waxScene={vision,img,t:0};
+    game.state='wax';
+  }
+  function drawVision({vision,img,t}){
+    const lake=vision==='szafot';
+    box(0,0,W,H,'#08080b');
+    if(img.naturalWidth){
+      vctx.globalAlpha=Math.min(1,t*2);
+      vctx.drawImage(img,UX,0,480,H);
+      vctx.globalAlpha=1;
+    }
+    const line=lake?'Na szafocie stałem sam.':save.sealFound?
+      'Złożyłem obie połowy. To ten dzwon.':'Ten sam dzwon odciśnięto w wosku.';
+    lettering(line,W/2,231,13,'#ffe2ac','center',HEAD);
+    const action=lake?'Odejdź od brzegu':'Wróć na rynek';
+    lettering((touchMode?'Dotknij ekranu':'E')+'  ·  '+action,W/2,252,9,'#eed5b2');
+    area(0,0,W,H,null,'interact');
+  }
   function openWax(id,replay=false){
     const home=id===2;
     const img=id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
@@ -7304,6 +7339,15 @@
   function stepWax(dt,act,back){
     const s=waxScene;
     s.t+=dt;
+    if(s.vision){
+      if(s.t>.3&&(act||back)){
+        if(s.vision==='klasztor'){
+          save.verdict=true;writeSave();leaveEcho();
+        }else game.state='play';
+        waxScene=null;
+      }
+      return;
+    }
     if(s.replay&&back){game.state='memories';return}
     if(s.id===3&&!s.done&&s.t>=.55&&!s.laughed){
       s.laughed=true;
@@ -7429,6 +7473,7 @@
     }
   }
   function drawWax(){
+    if(waxScene.vision)return drawVision(waxScene);
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
@@ -7649,8 +7694,7 @@
       if(pcx()<55){leaveEcho();return}
       if(i===3&&Math.abs(pcx()-348)<26&&p.y+PH===144)enterMarketMemory(4,echoRoom.market);
       if(i===4&&Math.abs(pcx()-382)<26){
-        save.verdict=true;writeSave();leaveEcho();sfx.bell();
-        banner('Pod pieczęcią','W czerwonym wosku odcisnął się klasztorny dzwon.');
+        sfx.bell();openVision('klasztor');
       }
       return;
     }
@@ -7721,7 +7765,7 @@
     if(echoRoom.market){
       const first=echoRoom.index===3,key=touchMode?'Gałka w górę':'E';
       const hint=pcx()<55?'Wróć na rynek · '+key:first?'Skocz dwa razy do ołtarza. Zbadaj pieczęć · '+key:
-        pcx()<256?'Przeskocz rozpadlinę. Użyj drugiego skoku.':'Na pergaminie pozostał ślad wosku. Wróć · '+key;
+        pcx()<256?'Przeskocz rozpadlinę. Użyj drugiego skoku.':'Podejdź do pergaminu. Zbadaj wosk · '+key;
       lettering(first?'Mała Austria':'Jura · Brama Krakowska',240,18+dy,14,'#ffdea4','center',HEAD);
       lettering(hint,240,34+dy,9,'#f1dec3');return;
     }
