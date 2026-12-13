@@ -87,6 +87,12 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — VI „Głos spod wody” grywalny lokalnie na codex/rozdzial-vi. Uruchom zrodlo.html lub wybierz Źródło Wisły w menu Rozstajów. Piąty dzwon prowadzi do #wisla w kampanii lub #wisla-proba z próbnych Tatr. Samodzielne #zrodlo ma osobny zapis. 900 pól, 14 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. W Żywcu przy polu 613 są drzwi do wspomnień Małej Austrii i Jury. Odbicie Kata korzysta z atlasu v7, walki górskiej i dwóch kierunków fali. Źródła i odbudowa 11 obrazów przez node art_src/hd/zrodlo/pakuj.cjs (sharp).
+
+Edge bez błędów JS. Start lokalny, klawiatura, menu i skok w emulacji poziomego telefonu. Automatyczny bieg do szóstego dzwonu z nietykalnością i zadawaniem obrażeń skryptem w zgromadzeniach i walce końcowej. Osobno po przeniesieniu na arenę skrypt pokonał bossa bez ułatwień przy drugim podejściu. Po przeniesieniu sprawdzono oba skróty, przejście obu wspomnień skokami, powrót, mapę, zapis kapliczki po odświeżeniu i przeniesienie 789 popiołu z ustawionego finału V. Bez pełnego ręcznego przejścia, fizycznego telefonu, pada i oceny balansu. Bez publikacji.
+
+2026-12-13 — VI „Głos spod wody” na codex/rozdzial-vi jest szkicem do oceny w art_src/hd/zrodlo/index.html. Według profilu autora trasa prowadzi z Tatr przez Podhale i Orawę, Babią Górę i Żywiec do źródeł Wisły na Baraniej Górze. Odgałęzienie z Żywca przez Małą Austrię na Jurę i trzecie źródło są propozycjami. Sprawdzono pięć punktów podglądu w Edge klawiaturą i dotykiem w emulacji poziomego telefonu. Gra bez zmian.
+
 2026-12-13 — Aktualna wersja na main obejmuje pięć rozdziałów i Rysiego Kata v7. Boss V to Opętany Gazda (9a2799f). Starsze wpisy poniżej opisują historię prac. Księga dróg oraz osobne Próby bossów obejmują I–IV.
 
 2026-12-13 — Rysi Kat 222926d wysłany na main. Na gałęzi codex/tatry przygotowano V rozdział Podhale i Tatry. Uruchom tatry.html lub wybierz Tatry w menu Rozstajów. Kampania po IV przechodzi do #turnie, próba po IV do #turnie-proba, #tatry ma osobny zapis. 900 pól, 15 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. Opętany Gazda korzysta z mechaniki IV i własnych piorunów. Grafiki i pakowanie przez Node z sharp w art_src/hd/tatry/pakuj.cjs. Jura, Mała Austria i źródło Wisły dopiero w VI.
