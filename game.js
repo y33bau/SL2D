@@ -94,6 +94,29 @@
 
   const snap = v => Math.round(v * RS) / RS;
 
+  // Larger versions of the paintings (tools/build_tla.py), a lighter set for
+  // phones. Without one the game loads the plain file.
+  const FINE = (window.GROMNICA_TLA || {})[
+    window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'telefon' : 'duze'] || {};
+  const FINE_DIR = window.GROMNICA_TLA && FINE === window.GROMNICA_TLA.telefon ? 'telefon' : 'duze';
+  function painting(im, name, plain) {
+    if (!FINE[name]) {
+      im.src = plain;
+      return im;
+    }
+    const other = im.onerror;
+    im.plainWidth = FINE[name];
+    im.onerror = () => {
+      im.onerror = other;
+      im.plainWidth = 0;
+      im.src = plain;
+    };
+    im.src = 'assets/tla/' + FINE_DIR + '/' + name + '.webp';
+    return im;
+  }
+  // how many times larger than the plain file, for cutting pieces out of it
+  const zoomOf = im => (im.plainWidth ? im.naturalWidth / im.plainWidth : 1);
+
   // ---------------------------------------------------------------- HD art
   // Painted backgrounds, ground textures and props (tools/build_hd.py). Until
   // all of them load, or if one is missing, the older pixel art is used.
@@ -119,7 +142,9 @@
       };
       const layer=['tlo_daleko','tlo_srodek','tlo_blisko'].includes(n);
       if(layer)im.onerror=()=>{im.onerror=null;im.src='assets/hd/'+n+'.webp'};
-      im.src = 'assets/hd/' + (layer?n.replace('tlo_', 'pan_'):n) + '.webp';
+      const file = 'assets/hd/' + (layer?n.replace('tlo_', 'pan_'):n) + '.webp';
+      if (n.startsWith('tlo_')) painting(im, n.slice(4), file);
+      else im.src = file;
     }
   }
   // draws a prop standing on (x, by), h units tall (its own height by default)
@@ -1888,8 +1913,9 @@
     const sky = hdImg.tlo_niebo;
     const split = 95 - lift / 2;
     const high = 105 * W / 480;
-    g.drawImage(sky, 0, 0, 1536, 336, 0, split - high, W, high);
-    g.drawImage(sky, 0, 336, 1536, 688, 0, split, W, 116 - lift);
+    const z = zoomOf(sky);
+    g.drawImage(sky, 0, 0, 1536 * z, 336 * z, 0, split - high, W, high);
+    g.drawImage(sky, 0, 336 * z, 1536 * z, 688 * z, 0, split, W, 116 - lift);
     g.fillStyle = '#351416';
     g.fillRect(0, split + 116 - lift, W, H);
     const layer = (image, height, top, speed, offset) => {
@@ -2257,7 +2283,7 @@
   if(WOOD&&!HIGH)for(const name of ['sztolnia','las','polana','brzezina','topiel','moby','leszy','rekwizyty','mamuna_arkusz']){
     const im=grove[name]=new Image();
     if(name==='rekwizyty')im.onload=()=>strips.clear();
-    im.src='assets/knieja/'+name+'.png';
+    painting(im,name,'assets/knieja/'+name+'.png');
   }
   const groveRects=[[0,0,430,557],[431,0,606,557],[1060,0,277,552],[1450,0,298,553],
     [6,680,482,168],[489,650,477,190],[967,558,533,306],[1503,555,227,308]];
@@ -2269,7 +2295,7 @@
   // Adjacent panels share a snapped horizontal origin, including the painted
   // transitions. Only the rock shelf in the mine spans two playable floors.
   const connectors=new Image();
-  if(WOOD||SALT)connectors.src='assets/hd/pan_laczniki.webp';
+  if(WOOD||SALT)painting(connectors,'laczniki','assets/hd/pan_laczniki.webp');
   // Scene, start, end, height, connector, horizontal reflection.
   const forestPanels=[
     ['sztolnia',-24,564,364],
@@ -2317,7 +2343,8 @@
       g.save();
       g.translate(x,snap(clamp(-30-(cy-200)*.19,-75,-1)));
       if(flip)g.scale(-1,1);
-      g.drawImage(connectors,384*join,0,384,1024,-width/2,0,width,348);
+      const z=zoomOf(connectors);
+      g.drawImage(connectors,384*join*z,0,384*z,1024*z,-width/2,0,width,348);
       g.restore();
     }
   }
@@ -2333,19 +2360,19 @@
     hills.moby=new Image();hills.moby.src='assets/zrodlo/moby.webp';
     for(let i=0;i<9;i++){
       const view=hills['szlak'+i]=new Image();
-      view.src='assets/zrodlo/szlak'+i+'.webp';
+      painting(view,'szlak'+i,'assets/zrodlo/szlak'+i+'.webp');
     }
     for(const n of ['widok6','wrogowie']){
       const im=hills[n]=new Image();
-      im.src='assets/tatry/'+n+'.webp';
+      painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
     }
   }else if(TATRY)for(const n of ['dunajec','hale','widok1','widok2','widok3','widok4','widok5','widok6','gazda','wrogowie']){
     const im=hills[n]=new Image();
-    im.src='assets/tatry/'+n+'.webp';
+    painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
   }
   if(HIGH)for(const n of TATRY?['przedmioty']:['widok0','widok1','widok2','widok3','grzbiet','wrogowie','przedmioty','pani']){
     const im=hills[n]=new Image();
-    im.src='assets/poloniny/'+n+'.webp';
+    painting(im,n.replace('widok','poloniny'),'assets/poloniny/'+n+'.webp');
   }
   const ridgePanels=[
     ['widok0',-15,730,305],['widok1',730,1330,311,3],
@@ -2414,7 +2441,7 @@
         [579,1,162],[595,3,72],[617,2,90],[648,2,147],[673,2,109],[707,3,83],[750,2,116],[791,2,102],[865,3,84]]){
         const x=tx*TS-cx;
         if(x<-150||x>W+150)continue;
-        const rect=src[id],w=h*rect[2]/rect[3];
+        const z=zoomOf(hills.hale),rect=src[id].map(v=>v*z),w=h*rect[2]/rect[3];
         g.drawImage(hills.hale,...rect,x-w/2,surfaceRow(tx)*TS-cy-h+4,w,h);
       }
     }
@@ -3143,8 +3170,9 @@
     const im=saltImages[n]=new Image();
     if(n==='pomosty') im.onload=()=>strips.clear();
     if(n==='galeria')im.onerror=()=>{im.onerror=null;im.src='assets/zupa/jezi.png'};
-    im.src=n==='galeria'?'assets/hd/pan_galeria.webp':'assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png';
+    painting(im,n,n==='galeria'?'assets/hd/pan_galeria.webp':'assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png');
   }
+  const post=SALT&&FINE.podpora?painting(new Image(),'podpora','assets/zupa/props.png'):null;
   const saltReady=im=>im&&im.complete&&im.naturalWidth;
   function paintMine(cx,cy){
     g.save();
@@ -3157,7 +3185,8 @@
     for(let i=0;i<10;i++){
       const x=198+i*385-cx*.72;
       if(x<-115||x>W+115)continue;
-      blitSalt('support',saltImages.props,1783,35,369,650,x,297,315,i%2?1:-1,1);
+      if(saltReady(post)&&post.plainWidth)blitSalt('post',post,0,0,post.naturalWidth,post.naturalHeight,x,297,315,i%2?1:-1,1);
+      else blitSalt('support',saltImages.props,1783,35,369,650,x,297,315,i%2?1:-1,1);
     }
     g.restore();
   }
@@ -5381,7 +5410,7 @@
       game.titlePage='chapters';game.menu=regionIndex;
       if(!scenes.length)regions.forEach((_,i)=>{
         const im=scenes[i]=new Image();
-        im.src='assets/interfejs/kraina'+(i+1)+'.webp';
+        painting(im,'kraina'+(i+1),'assets/interfejs/kraina'+(i+1)+'.webp');
       });
       sfx.menu();return;
     }
@@ -6651,7 +6680,7 @@
   // Gromnica HD: painted interface elements, drawn in 480 × 270 world units.
   const painted = {};
   for(const name of ['czuwanie','tytul']){
-    const im=painted[name]=new Image();im.src='assets/interfejs/'+name+'.webp';
+    painting(painted[name]=new Image(),name,'assets/interfejs/'+name+'.webp');
   }
   for (const id of ['okucia','pokutnik','kapliczka']) {
     const img = painted[id] = new Image();
@@ -6740,7 +6769,8 @@
     if(ready(painted.czuwanie)){
       vctx.save();
       vctx.globalAlpha=.13;
-      vctx.drawImage(painted.czuwanie,0,0,780,860,x,y,w,h);
+      const z=zoomOf(painted.czuwanie);
+      vctx.drawImage(painted.czuwanie,0,0,780*z,860*z,x,y,w,h);
       vctx.restore();
     }
     frameRect(x,y,w,h,.72,grad(y,h,['#f4cd84','#865c37','#be9056']));
@@ -6989,7 +7019,7 @@
   }
   function enterEcho(index){
     const backdrop=new Image();
-    backdrop.src='assets/hd/echo_'+index+'.webp';
+    painting(backdrop,'echo_'+index,'assets/hd/echo_'+index+'.webp');
     echoRoom={index,backdrop,broken:false};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
@@ -6999,7 +7029,8 @@
   }
   function enterMarketMemory(index,market){
     const backdrop=new Image();
-    backdrop.src=index===3?'assets/zrodlo/austria.webp':'assets/zrodlo/jura.webp';
+    const place=index===3?'austria':'jura';
+    painting(backdrop,place,'assets/zrodlo/'+place+'.webp');
     echoRoom={index,backdrop,market};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;

@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Wszystkie malowane tła sześciu krain, wspomnień, komnat Echa i menu mają ostrzejsze wersje w assets/tla/ (duze dla komputera, telefon dla telefonu, spis w tla.js). Powiększył je program Real-ESRGAN. Budowa: python tools/build_tla.py <folder programu> [nazwy]. Wczytuje je painting() w game.js, a gdy wersji brakuje, gra bierze dotychczasowy plik. Wycinki z powiększonych obrazów przeliczaj przez zoomOf(). Po każdej podmianie tła w assets lub art_src uruchom skrypt dla tej nazwy, bo inaczej gra pokaże starą wersję. Pliki źródłowe bez zmian.
+
+Sprawdzono wczytanie sześciu krain w zestawie dla komputera i telefonu bez błędów oraz zrzuty w 3840×2160. Nie zmierzono przycięć przy wejściu na nowy widok ani zużycia pamięci na fizycznym telefonie. Lokalnie do oceny.
+
 2026-12-13 — Autor zgłosił niską jakość obrazu, szczególnie teł. Gra na komputerze rysuje teraz do 6 pikseli na jednostkę zamiast 4 (RS w resize), więc na monitorze 4K postać, podłoże i rekwizyty są ostrzejsze. Na telefonie nadal najwyżej 3. Tła pozostają miękkie, bo same obrazy są za małe, a większych oryginałów nie ma. Powiększenie przy 1080p (przy 4K dwa razy większe) wynosi w Rozstajach 1,2, w Żupie 1,3–1,6, w Kniei 1,2–2,2, na Połoninach 1,6–3,5, w Tatrach 1,3–1,9, a w Źródle 2,9. Przy nowych tłach jeden widok na jeden obraz, nigdy dwa ani trzy.
 
 Sprawdzono Rozstaje, Żupę i Tatry w 3840×2160 bez błędów. Średni czas klatki prawie bez zmian, malowanie nowego odcinka podłoża trwa około 20 ms dłużej. Bez fizycznego monitora 4K i telefonu. Lokalnie do oceny.
