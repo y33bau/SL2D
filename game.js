@@ -7672,13 +7672,14 @@
     const [name,title,floor,foe]=passageRooms[index];
     const art=n=>painting(new Image(),'proba_'+n,'assets/'+(n==='klasztor'?'wosk':'jura')+'/'+n+'.webp');
     if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
-    echoRoom={index,title,floor,backdrop:art(name),foe:foe&&art(foe),hp:foe?300:0,
-      t:0,dir:-1,waves:[],lock:0,reading:false};
+    echoRoom={index,title,floor,backdrop:art(name),foe:foe&&art(foe+'_ruch'),hp:foe?300:0,
+      t:0,period:riverPeriod(index,false),cast:0,dir:-1,waves:[],lock:0,reading:false};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
     Object.assign(game,{state:'play',camX:-UX,camY:0,banner:null,menu:0,fade:.55});
     player=makePlayer(36,224-PH);
   }
+  const riverPeriod=(index,fast)=>index===4?(fast?2.8:3.25):(fast?2.55:3.1);
   function passageStep(dt){
     const r=echoRoom,p=player;
     if(p.state==='dead')return;
@@ -7700,11 +7701,12 @@
     }
     const river=r.index===4,fast=r.hp<=150;
     r.t+=dt;
-    if(r.t>(fast?2.45:3.1)){
-      r.t=0;
+    r.cast=Math.max(0,r.cast-dt);
+    if(r.t>=r.period){
+      r.t=0;r.cast=.52;r.period=riverPeriod(r.index,fast);
       const launch=dir=>({dir,x:dir>0?-15:495,delay:0});
       r.waves.push(launch(r.dir));
-      if(fast)r.waves.push({...launch(river?-r.dir:r.dir),delay:1.05});
+      if(fast)r.waves.push({...launch(river?-r.dir:r.dir),delay:river?1.28:.94});
       if(river||fast)r.dir*=-1;
     }
     for(const w of r.waves){
@@ -7716,25 +7718,41 @@
     }
     r.waves=r.waves.filter(w=>w.delay>0||w.x>=-16&&w.x<=496);
   }
+  function passageActor(r,pose,x,dir,alpha=1){
+    if(!ready(r.foe))return;
+    const w=r.foe.naturalWidth/3,h=r.foe.naturalHeight/2;
+    g.save();g.translate(x,226);g.scale(-dir,1);g.globalAlpha=alpha;
+    g.drawImage(r.foe,pose%3*w,Math.floor(pose/3)*h,w,h,-54*w/h,-108,108*w/h,108);
+    g.restore();
+  }
   function passageDraw(ledge){
     const r=echoRoom,river=r.index===4;
     for(const [a,b,h] of r.floor)ledge(a*16,h*16,(b-a)*16,h===14&&!river);
     if(!r.hp){
+      if(r.foe)passageActor(r,5,320,-1,.78);
       const y=r.floor.at(-1)[2]*16;
       echoIcon(r.foe||r.index===6?5:3,g,438,y-27,51,60);
       addLight(438,y-24,65,1,'rgba(255,182,89,');return;
     }
     g.save();
-    if(ready(r.foe)){
-      g.globalAlpha=r.lock>0?.42:1;
-      g.drawImage(r.foe,283,116,72,108);
-      g.globalAlpha=1;
-    }
+    const left=r.period-r.t,wind=river?.85:1.14;
+    const pose=r.cast>0?3:left<wind*.46?2:left<wind?1:r.lock>0?4:0;
+    const echo=r.waves.find(w=>w.delay>0);
+    if(echo&&!river)passageActor(r,echo.delay>.4?1:2,166,echo.dir,.48);
+    passageActor(r,pose,320,pcx()<320?-1:1,r.lock>0?.68:1);
     const color=river?'#9ae2ee':'#ffc784';
     g.fillStyle=color;
-    if(r.t>(r.hp<=150?1.45:2.1)){
-      const x=r.dir>0?18:462;
-      for(let j=0;j<7;j++)g.fillRect(x+r.dir*j*6,211-j*3,4,7);
+    if(left<wind||echo){
+      const dir=echo?echo.dir:r.dir,x=dir>0?18:462;
+      const progress=echo?1-echo.delay/1.28:1-left/wind;
+      for(let j=0;j<7;j++){
+        g.save();g.translate(x+dir*j*7,220-progress*(12+j*4));
+        g.rotate(dir*(progress+j*.2));
+        if(river){
+          g.beginPath();g.ellipse(0,0,1.3,4,0,0,Math.PI*2);g.fill();
+        }else g.fillRect(-3,-4,6,8);
+        g.restore();
+      }
     }
     for(const w of r.waves){
       if(w.delay>0)continue;

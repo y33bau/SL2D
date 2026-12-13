@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Autor chce, by Jura i Pieniny dorównywały długością wcześniejszym mapom lub były dłuższe. Cel roboczy to dwie osobne przewijane krainy po minimum 900 pól każda, z kapliczkami, skrótami, przeciwnikami i własnym bossem. Siedem ekranów pozostaje wyłącznie próbą. Pełne szlaki i wspomnienia V–VI nadal do wykonania.
+
+W próbie po sześć póz Kantora i Flisaka z arkuszy *_ruch.png, odbudowa przez node art_src/hd/jura/pakuj.cjs. Kartki i echo Kantora, rozpryski i przeciwne nurty Flisaka. Edge bez błędów, Kantor klawiaturą i Flisak dotykiem w emulacji 844×390, oba zwycięstwa z teleportacją, nietykalnością i odnawianiem wytrzymałości. Bez testu balansu, fizycznego telefonu, pada i odsłuchu. Lokalnie do oceny.
+
 2026-12-13 — Autor doprecyzował zakres jako Jura i Pieniny. Lokalna próba jura.html i pieniny.html bez zapisu, siedem ekranów w game.js (passageRooms), Kantor i Flisak z jedną pozą i dwiema fazami fal. E lub gałka w górę przy świetle. Grafiki przez node art_src/hd/jura/pakuj.cjs z sharp. Kampania nadal bez nowych rozdziałów. Pełne animacje, wspomnienia V i VI, balans i rozbudowa szlaków pozostają do zrobienia.
 
 Edge, siedem ekranów, walki klawiaturą z teleportacją, nietykalnością i odnawianiem wytrzymałości, śpiewnik, list i powrót do menu bez zapisu. Start Pienin i skok dotykiem w emulacji 844×390. Bez pełnego przejścia skokami, fizycznego telefonu, pada i odsłuchu.
