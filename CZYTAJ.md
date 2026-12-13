@@ -1,0 +1,76 @@
+# Gromnica • Trzy rozdziały
+
+Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
+
+- proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
+
+- kat.html pokazuje 20 animacji Kata w kapturze. Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
+
+## Egzekucje
+
+Stań na ziemi blisko osłabionego wroga, twarzą do niego. Gdy pojawi się „Egzekucja”, naciśnij U, RB lub dotknij „Mocny”. Koszt wynosi 32 punkty wytrzymałości. Lekki atak po parowaniu nadal wykonuje kontrę.
+
+Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dobić w trakcie uderzenia. Boss musi być w drugiej fazie, mieć najwyżej 10% zdrowia i dochodzić do siebie po ataku lub po parowaniu. Każdego bossa nadal możesz pokonać zwykłymi atakami.
+
+## Kampania
+
+- index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
+- zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
+- knieja.html otwiera Knieję Zabłąkanych z osobnym zapisem. Kat zaczyna ze 140 punktami zdrowia, dwoma ulepszeniami obrażeń i czterema gromnicami.
+- szlak.html zawiera mapę trzech rozdziałów i bestiariusz.
+
+Po walce ze Słoną Wdową uderz w dzwon. Po trzech sekundach naciśnij Enter lub Atak. Kat wyjedzie do Kniei z dotychczasowymi ulepszeniami, popiołem, czasem i liczbą śmierci. W głównym menu wybierz Knieję Zabłąkanych, żeby wrócić do trzeciego rozdziału kampanii. Wyjście z treningowej Żupy ma osobny zapis.
+
+## Sterowanie
+
+A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyżej. J wykonuje atak, K unik, L parowanie, F leczenie. E uruchamia mechanizm, kapliczkę lub dzwon. Tab otwiera mapę. Przy kapliczce można podróżować do innych zapalonych kapliczek. Esc otwiera pauzę.
+
+Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, aby skorzystać z mechanizmu lub kapliczki. Mapę otworzysz z pauzy.
+
+Gdy Błędny Ognik lub Błądnik wystrzeli, stań na ziemi przodem do nadlatującej kuli. Gdy zobaczysz wokół niej złoty krąg, naciśnij L lub dotknij „Paruj”. Odbity pocisk wróci do duszka i zgasi go jednym trafieniem, nawet jeśli duszek zdążył przelecieć za twoje plecy. Parowanie kosztuje 8 punktów wytrzymałości.
+
+Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
+
+Mocny cios zadaje 30 obrażeń przed ulepszeniami. Automatyczny krok podczas zamachu zatrzymuje się przed bossem.
+
+## Ciężar Pokuty — wytrzymałość
+
+Oliwkowy pasek pod zdrowiem pokazuje wytrzymałość. Każda kreska wyznacza koszt jednego mocnego ciosu. Kat zaczyna ze 100 punktami. Bieg i skoki są darmowe.
+
+| Ruch | Koszt |
+| --- | --- |
+| Kolejne cięcia J | 10, 12, 16 |
+| Mocny cios U | 32 |
+| Atak w powietrzu | 14 |
+| Unik K | 22 |
+| Parowanie L | 8 |
+
+Trafienie kontrą po parowaniu przywraca 15 punktów. Po 0,65 s od ostatniego wydatku odzyskujesz 32 punkty na sekundę. Gdy zabraknie sił na wybrany ruch, pasek mignie na czerwono. Wciąż możesz biec i skakać. Poprzednia kara czasowa za powtarzanie U została usunięta.
+
+Modlitwa odnawia wytrzymałość. Ulepszenie „Pogłęb oddech” zwiększa jej zapas o 10 punktów, maksymalnie do 130. Kolejne poziomy kosztują 120, 250 i 380 popiołu.
+
+## Przeklęte zgromadzenia
+
+Dzwon oznacza, że droga się zamknęła. Złote romby pod nazwą zgromadzenia pokazują, ilu wrogów pozostało w obu falach. Kiedy pierwsza grupa padnie, masz chwilę na leczenie albo odzyskanie sił. Po drugiej fali pieczęcie znikają i gra zapamiętuje zwycięstwo. Modlitwa i śmierć nie przywracają pokonanego zgromadzenia. Jeśli zginiesz w trakcie, wrócisz do kapliczki, a starcie zacznie się od pierwszej fali.
+
+| Kraina | Pierwsze zgromadzenie | Drugie zgromadzenie |
+| --- | --- | --- |
+| Rozstaje | Pogrzeb bez księdza na Gościńcu Biesów | Procesja potępionych za kapliczką Żałobnic |
+| Żupa | Ostatnia szychta za pierwszą kapliczką | Chór zasolonych nad kładkami za kratą |
+| Knieja | Puste kołyski za pętlą w Brzezinie | Sabat pod barciami za jarem pełnym korzeni |
+
+W starszych zapisach zgromadzenia na już przebytych odcinkach pozostają pokonane. Żeby przetestować je od początku bez utraty dotychczasowego zapisu, otwórz grę w oknie prywatnym. Wskazówki dotyczące nowych zachowań przeciwników znajdziesz w szlak.html.
+
+## Droga przez Żupę
+
+Górą idź po drewnianych kładkach i obróć kołowrót w warzelni. Dołem zamknij obie śluzy. Wystarczy spełnić jeden z tych dwóch warunków, żeby przejść do Chóru. Za pierwszym Żupnikiem wespnij się po deskach zygzakiem. Na końcu szlaku obserwuj odbicie Wdowy.
+
+## Droga przez Knieję
+
+W Brzezinie szukaj świec nad ścieżką. Za drugą kapliczką wskocz na pomosty lub idź dołem przez Topiel. Z mokradeł można wrócić na górę po trzech ciągach kładek. Skróty otworzysz przy czerwonych wstążkach na końcu barci i za dzwonnicą. Użyj E albo wychyl gałkę w górę. Ponowne użycie przenosi na drugi koniec skrótu.
+
+Na polanie obserwuj złote szczeliny. Leszy budzi korzenie w ten sam sposób. Możesz sparować uderzenie konarem. Gdy pojawią się Błądniki, czekaj na złoty błysk w pniu. Po walce idź w prawo do dzwonu.
+
+## Wersja lokalna
+
+Zapisy należą do przeglądarki i lokalizacji plików. Tryb prywatny może je usunąć. W kampanii nowa pokuta rozpoczyna rozdział od początku. Bezpośrednie wejście do Żupy ma oddzielny postęp. Dźwięki przy otwieraniu lokalnych plików zależą od ustawień przeglądarki.

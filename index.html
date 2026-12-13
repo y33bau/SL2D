@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-    <title>Gromnica</title>
+    <title>Gromnica · Rozstaje Popiołów, Żupa Łez i Knieja Zabłąkanych</title>
     <meta
-      name="claude:search"
-      content="Gromnica to mroczna platformówka 2D w stylu soulslike, inspirowana grami jak Blasphemous, w klimacie polskiego folk-horroru. Gracz prowadzi rycerza w czerwonym płaszczu, walczy dwuręcznym mieczem z utopcami, biesami i błędnymi ognikami, paruje ciosy, robi uniki i odpoczywa przy kapliczkach. Pikselowa grafika, czarne słońce, na końcu walka ze Strzygą o dwóch duszach."
+      name="description"
+      content="Gromnica to malowana platformówka 2D w klimacie polskiego folk-horroru. Poprowadź Kata Pokutnika przez Rozstaje Popiołów, Żupę Łez i Knieję Zabłąkanych. Odnajdź dzwon, który Leszy niesie w piersi."
     />
     <style>
       /* OFL fonts, see assets/fonts/OFL.txt */
@@ -201,7 +201,43 @@
           display: flex;
         }
       }
-    </style>
+          /* Painted HUD preview */
+      #touch .tb {
+        border: .32vmin solid #d5a469;
+        color: #ffe4af;
+        background: radial-gradient(ellipse at 45% 28%,#713323bf,#190f12d9 73%);
+        box-shadow: inset 0 0 0 .58vmin #14090ad9, inset 0 0 0 .78vmin #ad75478f,0 .5vmin 2vmin #0008;
+      }
+      #touch .tb.on {background:#9e4c28de;color:#fff4d7;border-color:#ffe4ab}
+      #touch #tAtk{background:radial-gradient(ellipse at 50% 30%,#ac4027cf,#420f18ee 78%)}
+      #touch #tAtk.on {background:#c96a3b}
+      #tHeavy {
+        right:calc(env(safe-area-inset-right) + 45vmin);
+        bottom:20vmin;
+        width:15vmin;
+        height:15vmin;
+        font-size:3.75vmin;
+      }
+      #touch #tHeavy:not(.on){background:radial-gradient(ellipse at 50% 30%,#925022dc,#321410ee 78%)}
+      #touch:not([data-surface=play]) #tHeavy{display:none}
+      #tStick{border:.35vmin solid #dfb274aa;background:#1a0b0d99;box-shadow:inset 0 0 0 1vmin #1d1112aa,inset 0 0 0 1.2vmin #d4a66999}
+      #tKnob {background:radial-gradient(#9d5834,#46251c);border:.4vmin solid #e8b26b}
+      #touch[data-surface=direct] :is(#tJump,#tHeal,#tParry){display:none}
+      #touch[data-surface=direct] #tZone{width:11%}
+      #touch[data-surface=direct] #tStick:not(.on){opacity:.22;left:8vmin;width:17vmin;height:17vmin}
+      #touch[data-surface=direct] :is(#tAtk,#tDodge){width:14vmin;height:14vmin;right:2vmin;font-size:4vmin}
+      #touch[data-surface=direct] #tAtk{bottom:6vmin}
+      #touch[data-surface=direct] #tDodge{bottom:23vmin}
+      #touch[data-surface=direct] #tPause{left:auto;right:calc(env(safe-area-inset-right) + 15vmin)}
+      #touch[data-surface=direct] #tFull{left:auto;right:calc(env(safe-area-inset-right) + 3vmin)}
+      #touch[data-surface=title] :is(#tZone,#tStick,#tDodge,#tJump,#tHeal,#tParry,#tPause,#tAtk){display:none}
+      #touch[data-surface=title] #tFull{left:auto;right:calc(env(safe-area-inset-right) + 3vmin)}
+      #touch[data-surface=map] #tJump{display:none}
+      #touch[data-surface=map] #tAtk{width:13vmin;height:13vmin;bottom:.6vmin;right:18vmin;font-size:4vmin}
+      #touch[data-surface=map] #tDodge{width:13vmin;height:13vmin;bottom:.6vmin;right:2vmin}
+      #touch[data-surface=map] #tStick:not(.on){opacity:.16}
+
+</style>
   </head>
   <body>
     <canvas id="game" tabindex="0" aria-label="Gromnica: gra soulslike 2D"></canvas>
@@ -210,6 +246,7 @@
       <div id="tStick"><div id="tKnob"></div></div>
       <button class="tb big" id="tJump" data-a="jump">Skok</button>
       <button class="tb big" id="tAtk" data-a="attack">Atak</button>
+      <button class="tb" id="tHeavy" data-a="heavy">Mocny</button>
       <button class="tb" id="tDodge" data-a="dodge">Unik</button>
       <button class="tb" id="tParry" data-a="parry">Paruj</button>
       <button class="tb" id="tHeal" data-a="heal">Lecz</button>
@@ -223,6 +260,10 @@
     <div id="rotate">Obróć telefon poziomo, żeby grać.</div>
     <script src="assets/sprites.js"></script>
     <script src="assets/hd/hd.js"></script>
+    <script src="assets/hd/kat_kaptur.js"></script>
+    <script src="assets/hd/dwie_dusze.js"></script>
+    <script src="assets/hd/bossowie.js"></script>
+    <script src="assets/hd/egzekucje.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

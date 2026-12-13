@@ -1,5 +1,5 @@
 const sharp=require('sharp'), fs=require('fs'),path=require('path');
-const out=path.resolve(__dirname,'../../../../Podglad-Gromnica-Zupa/assets/hd');
+const out=path.resolve(__dirname,'../../../../assets/hd');
 function components(data,w,h){
   const seen=new Uint8Array(w*h), parts=[];
   for(let i=0;i<w*h;i++){

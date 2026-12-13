@@ -1,8 +1,14 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Prowadzisz Hadræna, Kata Pokutnika w czerwonym płaszczu, z szerokim mieczem i gromnicą w lampionie. Wędrujesz od kapliczki do kapliczki pod czarnym słońcem, a na końcu stajesz do walki ze Strzygą o dwóch duszach.
+Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez i Knieję Zabłąkanych. Na końcu każdej krainy czeka pojedynek ze Strzygą, Słoną Wdową lub Leszym.
 
-Otwórz `index.html` w przeglądarce. Gra nie potrzebuje budowania. Poziom i podłoże powstają w kodzie (`game.js`). Tło i bohater pochodzą z `art_src/`, a wrogowie, ramki interfejsu, muzyka i dźwięki z NightBrand (patrz niżej).
+## Wersja WWW
+
+Gra jest statyczna. Użyj gałęzi `main`, katalogu głównego `/` i pliku startowego `index.html`. Nie wymaga budowania. Do osobnego hostingu wystarczą pliki HTML z katalogu głównego, `game.js` i cały katalog `assets/`. Folder `Podglad-Gromnica-Zupa/` zawiera starszą kopię roboczą.
+
+Lokalnie uruchom `python -m http.server 8000 --bind 127.0.0.1` w katalogu głównym i otwórz http://127.0.0.1:8000/.
+
+[Instrukcja gry](CZYTAJ.md) · [Próby bossów](proby.html) · [Animacje Kata](kat.html) · [Księga dróg](szlak.html)
 
 ## Sterowanie
 
@@ -12,7 +18,8 @@ Otwórz `index.html` w przeglądarce. Gra nie potrzebuje budowania. Poziom i pod
 | Skok | Spacja | A |
 | Atak (combo ×3) | J, X | X |
 | Unik (nietykalność) | K, Shift, C | B, RT |
-| Parowanie | L, V | LB, RB, LT |
+| Mocny cios lub egzekucja | U | RB |
+| Parowanie | L, V | LB, LT |
 | Gromnica (leczenie) | F, R | Y |
 | Modlitwa przy kapliczce | E, W | krzyżak w górę |
 | Pauza, wycisz | Esc, M | Start |
@@ -24,7 +31,7 @@ Przyciski dotykowe pojawiają się same na telefonie i tablecie. Graj w poziomie
 
 - **Ruch:** dotknij lewej połowy ekranu i przeciągnij. Gałka pojawia się pod palcem.
 - **Modlitwa przy kapliczce:** gałka w górę.
-- **Przyciski po prawej:** Skok, Atak, Unik, Paruj, Lecz.
+- **Przyciski po prawej:** Skok, Atak, Mocny, Unik, Paruj, Lecz.
 - **U góry:** pauza (II) i pełny ekran. Mapa jest w menu pauzy.
 
 W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi. „Mapa i podróż” przenosi do innej rozpalonej kapliczki.
@@ -35,11 +42,11 @@ W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi. „Mapa i pod
 - Czerwona poświata zapowiada cios, którego nie da się sparować: trzeba zrobić unik.
 - Po śmierci popiół zostaje przy cieniu pątnika. Jeśli zginiesz drugi raz, zanim go odzyskasz, przepada.
 - Modlitwa przy kapliczce leczy, odnawia gromnice i przywraca wrogów. Za popiół kupisz tam ulepszenia: zdrowie, obrażenia i dodatkową gromnicę.
-- Postęp zapisuje się w przeglądarce (localStorage, klucz `gromnica_save_v1`).
+- Postęp zapisuje się w przeglądarce osobno dla poszczególnych rozdziałów. Zapis z lokalnego pliku nie przeniesie się automatycznie na stronę WWW.
 
 ## Grafika postaci
 
-Bohater to Kat Pokutnik: `python tools/build_hero.py` składa arkusze z `art_src/bohater/` w `assets/bohater.png`. Opisany niżej rycerz jest zapasem, gdy ten plik się nie wczyta.
+Kat Pokutnik ma 112 klatek w plikach `assets/hd/kat_kaptur.webp` i `assets/hd/egzekucje.webp`. Źródła są w `art_src/hd/bohater/ciezar_pokuty/` i `art_src/hd/bossowie/`. Poniższe narzędzia dotyczą pierwotnych materiałów. Ponowne zbudowanie starego atlasu nadpisze późniejsze modyfikacje.
 
 Rycerz Hadræn (`gra/assets/bohaterowie/`, klatki z boku), utopiec, bies, błędny ognik i Strzyga (obie fazy, `gra/assets/wrogowie/`) pochodzą z arkuszy gry NightBrand (repo `y33bau/wyprawa`). Skok rycerza używa klatek chodu, bo arkusze nie mają osobnej animacji skoku. Narzędzie `tools/build_sprites.py` wycina z nich klatki, przycina je, skaluje i składa w atlas `assets/sprites.webp` z opisem w `assets/sprites.js`:
 
