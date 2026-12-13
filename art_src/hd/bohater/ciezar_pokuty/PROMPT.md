@@ -1,6 +1,6 @@
 # Kat Pokutnik w kapturze
 
-Wzór do oceny w pliku `kat_wzor.png`. Wygenerowano wbudowanym imagegen na podstawie `../rozeta/wzor.png`. Wersja z lampionem przy sercu przedstawia spokojną pozę. Gra nadal korzysta z 40 klatek dotychczasowego Kata.
+Autor zatwierdził `kat_wzor.png` 13.12.2026 jako wzór do kolejnych arkuszy HD. Wygenerowano wbudowanym imagegen na podstawie `../rozeta/wzor.png`. Wersja z lampionem przy sercu przedstawia spokojną pozę. Gra nadal korzysta z 40 klatek dotychczasowego Kata.
 
 ## Prompt
 
