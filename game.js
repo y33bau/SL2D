@@ -2,7 +2,13 @@
 // GROMNICA: a 2D soulslike set in Polish folk horror.
 // The level and ground are generated in code; art and sound come from assets/.
 (() => {
-  const W = 480;
+  // The view is 480 units wide. On phones longer than 16:9 it grows, so the
+  // picture reaches both edges of the screen instead of leaving black bars.
+  const W_MAX = 640;
+  let W = 480;
+  let UX = 0; // where the 480 units of the menus start on a wider view
+  let safeL = 0; // parts of the view hidden by a camera notch
+  let safeR = 0;
   const H = 270;
   const TS = 16;
   const trial = new URLSearchParams(location.search).get('proba');
@@ -42,7 +48,7 @@
     c.height = h;
     return c;
   };
-  // the world is laid out in 480x270 units and drawn RS times larger,
+  // the world is laid out in units, 270 from top to bottom, and drawn RS times larger,
   // so sprites keep their detail while tiles stay crisp
   let RS = 2;
   const buf = mk(W * RS, H * RS);
@@ -52,21 +58,38 @@
   let K = 1;
   let touchMode = false; // set when on-screen controls are shown
   function resize() {
+    const wide = touchMode ? 2 * Math.round((H * innerWidth) / innerHeight / 2) : 480;
+    W = Math.min(W_MAX, Math.max(480, wide));
+    UX = (W - 480) / 2;
     const s = Math.min(innerWidth / W, innerHeight / H);
     const dpr = window.devicePixelRatio || 1;
-    view.style.width = Math.floor(W * s) + 'px';
-    view.style.height = Math.floor(H * s) + 'px';
-    view.width = Math.max(W, Math.floor(W * s * dpr));
-    view.height = Math.max(H, Math.floor(H * s * dpr));
+    // a rounded width must not leave a thin gap at the edge
+    const fit = (size, room) => (room - size < 4 ? room : Math.floor(size));
+    const vw = fit(W * s, innerWidth);
+    const vh = fit(H * s, innerHeight);
+    view.style.width = vw + 'px';
+    view.style.height = vh + 'px';
+    view.width = Math.max(W, Math.floor(vw * dpr));
+    view.height = Math.max(H, Math.floor(vh * dpr));
     K = view.width / W;
-    const rs = Math.max(2, Math.min(touchMode ? 3 : 4, Math.ceil(K - 0.1)));
-    if (rs !== RS) {
-      RS = rs;
+    safeL = safeR = 0;
+    if (touchMode) {
+      const inset = getComputedStyle(document.getElementById('touch'));
+      const bar = (innerWidth - vw) / 2;
+      const hidden = side => Math.max(0, (parseFloat(inset[side]) || 0) - bar) / s;
+      safeL = hidden('paddingLeft');
+      safeR = hidden('paddingRight');
+    }
+    RS = Math.max(2, Math.min(touchMode ? 3 : 4, Math.ceil(K - 0.1)));
+    if (buf.width !== W * RS || buf.height !== H * RS) {
       buf.width = W * RS;
       buf.height = H * RS;
     }
+    if (dark.width !== W) dark.width = W;
   }
   addEventListener('resize', resize);
+  // some phones report the old size until the turn is over
+  addEventListener('orientationchange', () => setTimeout(resize, 350));
   resize();
 
   const snap = v => Math.round(v * RS) / RS;
@@ -299,6 +322,7 @@
       b.addEventListener('lostpointercapture', up);
     }
     const full = document.getElementById('tFull');
+    if (full && !document.fullscreenEnabled) full.hidden = true; // Safari on iPhone
     if (full)
       full.addEventListener('click', () => {
         const d = document;
@@ -1804,7 +1828,8 @@
       g.fillStyle=color;g.fillRect(0,0,W,H);g.globalAlpha=1;
     };
     tint(94,195,'#152c36',.44);tint(302,428,'#302840',.42);tint(460,570,'#8e2f11',.26);
-    if(tx>93&&tx<195){
+    const m=UX/TS; // a wider view sees these places sooner
+    if(tx>93-m&&tx<195+m){
       const base=32*TS-cy;
       if(mill.complete&&mill.naturalWidth){
         g.globalAlpha=.92;g.drawImage(mill,W/2+(141-tx)*TS*.76-181,base-182,364,182);g.globalAlpha=1;
@@ -1862,7 +1887,8 @@
     // Keep the eclipse circular, fit the glow below it to the distant ridge.
     const sky = hdImg.tlo_niebo;
     const split = 95 - lift / 2;
-    g.drawImage(sky, 0, 0, 1536, 336, 0, split - 105, W, 105);
+    const high = 105 * W / 480;
+    g.drawImage(sky, 0, 0, 1536, 336, 0, split - high, W, high);
     g.drawImage(sky, 0, 336, 1536, 688, 0, split, W, 116 - lift);
     g.fillStyle = '#351416';
     g.fillRect(0, split + 116 - lift, W, H);
@@ -1916,7 +1942,7 @@
     }
   })();
   function buildLayer(f, seed, draw) {
-    const w = W + Math.ceil(LW * TS * f) + 4;
+    const w = W_MAX + Math.ceil(LW * TS * f) + 4;
     const c = mk(w, H + 160);
     draw(c.getContext('2d'), w, H + 160, mulberry32(seed));
     return { c, f };
@@ -2041,11 +2067,11 @@
   })();
   function drawBackground(cx, cy) {
     if (!bgReady) {
-      g.drawImage(sky, 0, 0);
+      g.drawImage(sky, 0, 0, W, H);
       for (const L of layers) g.drawImage(L.c, -Math.round(cx * L.f), Math.round(-((cy - 300) * L.f * 0.6)) - 10);
       return;
     }
-    g.drawImage(bgSky, 0, 0);
+    g.drawImage(bgSky, 0, 0, W, H);
     for (const L of bgLayers) {
       const w = L.im.width;
       const y = Math.round(-((cy - 300) * L.f * 0.6)) + L.y - (touchMode ? 14 : 0);
@@ -2056,17 +2082,19 @@
     }
   }
   const vignette = mk(W, H);
-  (function () {
+  function paintVignette() {
+    vignette.width = W;
     const c = vignette.getContext('2d');
     const gr = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
     gr.addColorStop(0, 'rgba(0,0,0,0)');
     gr.addColorStop(1, 'rgba(0,0,0,0.6)');
     c.fillStyle = gr;
     c.fillRect(0, 0, W, H);
-  })();
+  }
+  paintVignette();
   const flakes = [];
   for (let i = 0; i < 70; i++)
-    flakes.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random(), ph: Math.random() * 6 });
+    flakes.push({ x: Math.random() * 9600, y: Math.random() * H, s: Math.random(), ph: Math.random() * 6 });
 
   // ---------------------------------------------------------------- physics
   function collideX(e) {
@@ -2256,7 +2284,9 @@
     ['zupa',1920,2600,382,0,true]
   ];
   function drawPanorama(cx,cy,panels,images,speed){
-    const scroll=snap(cx*speed);
+    // the last painting has to reach the edge of a wider view
+    const reach=(panels[panels.length-1][2]-W)/(LW*TS-W);
+    const scroll=snap(cx*Math.min(speed,reach));
     for(const [name,left,right,h,join,flip] of panels){
       const x=left-scroll,w=right-left;
       if(x>W+80||x+w<0)continue;
@@ -2365,7 +2395,10 @@
     const t=clamp((x-bounds[i])/(bounds[i+1]-bounds[i]),0,1);
     const view=hills[i?'widok'+i:'dunajec'];
     g.fillStyle='#282936';g.fillRect(0,0,W,H);
-    if(saltReady(view))g.drawImage(view,-116*t,-9+5*t,596,298);
+    if(saltReady(view)){
+      const w=Math.max(596,W+64),h=w/2;
+      g.drawImage(view,(W-w)*t,-9+5*t-(h-298)*.6,w,h);
+    }
     const fog=1-clamp(Math.min(x-bounds[i],bounds[i+1]-x)/7,0,1);
     if(fog>0){g.fillStyle='rgba(67,72,84,'+fog+')';g.fillRect(0,0,W,H)}
     g.fillStyle='rgba(12,15,28,.21)';g.fillRect(0,0,W,H);
@@ -2422,7 +2455,7 @@
       [385,15,96],[415,15,85],[429,12,94],[452,11,45],[476,15,72],[505,14,75],[540,12,94],
       [562,14,71],[584,14,79],[604,15,84],[646,12,70],[667,14,66],[695,12,82],[751,15,80],[787,14,60],[811,12,76],[873,14,66]]){
       const x=tx*TS,y=surfaceRow(tx)*TS;
-      if(Math.abs(x-cx-240)>400)continue;
+      if(Math.abs(x-cx-W/2)>W/2+160)continue;
       highSprite(art,id,x,y+3,size,tx%2?1:-1);
       if(id===9||id===11)addLight(x,y-14,58,.68,'rgba(255,113,36,');
     }
@@ -2447,7 +2480,7 @@
     g.save();
     const t=game.t;
     for(let i=0;i<42;i++){
-      const x=((i*117+Math.sin(t+i)*12+t*(12+i%9)-cx*.68)%520+520)%520-20;
+      const x=((i*117+Math.sin(t+i)*12+t*(12+i%9)-cx*.68)%(W+40)+W+40)%(W+40)-20;
       const y=(i*41+t*(i%13+7))%290-10;
       g.fillStyle=i%2?'#ffcd76':'#cc783b';g.globalAlpha=.35+.26*Math.sin(i+t);
       g.fillRect(x,y,1+Math.cos(i+t)*1.3,1.3);
@@ -2616,23 +2649,23 @@
     }
   }
   function forestBackdrop(cx,cy){
-    const center=(cx+240)/TS;
+    const center=(cx+W/2)/TS,m=UX/TS;
     g.fillStyle='#192623';g.fillRect(0,0,W,H);
     drawPanorama(cx,cy,forestPanels,grove,.32);
     const deep=clamp((center-460)/95,0,1)*clamp((640-center)/50,0,1);
     g.fillStyle='rgba(8,24,22,'+(.15+deep*.18)+')';g.fillRect(0,0,W,H);
     g.save();g.translate(-cx,-cy);
     for(const [tx,oak,h] of woodTrees){
-      if(Math.abs(tx-center)>26)continue;
+      if(Math.abs(tx-center)>26+m)continue;
       groveProp(g,oak,tx*TS,surfaceRow(tx)*TS+10,h*(oak?.91:.58),h,tx%2===0);
     }
     g.globalAlpha=1;
     for(const tx of [116,130,144,375,465,578,628])groveProp(g,7,tx*TS,surfaceRow(tx)*TS+2,37,56,tx===130);
     for(const tx of [188,204,229,242,265,281,307,323,345,356]){
-      if(Math.abs(tx-center)<22)groveProp(g,2,tx*TS,155+tx%5*11,46,99);
+      if(Math.abs(tx-center)<22+m)groveProp(g,2,tx*TS,155+tx%5*11,46,99);
     }
-    if(Math.abs(center-577)<35)groveProp(g,3,577*TS,surfaceRow(577)*TS+4,134,249);
-    if(center>165&&center<379){
+    if(Math.abs(center-577)<35+m)groveProp(g,3,577*TS,surfaceRow(577)*TS+4,134,249);
+    if(center>165-m&&center<379+m){
       const water=g.createLinearGradient(0,465,0,518);
       water.addColorStop(0,'rgba(77,114,95,0)');water.addColorStop(.4,'#405950');water.addColorStop(1,'#101d1c');
       g.fillStyle=water;g.fillRect(180*TS,465,184*TS,56);
@@ -2644,7 +2677,7 @@
     }
     g.restore();
     for(let i=0;i<32;i++){
-      const x=((i*97-cx*.73+game.t*5)%510+510)%510;
+      const x=((i*97-cx*.73+game.t*5)%(W+30)+W+30)%(W+30);
       const y=68+i*29%165+Math.sin(game.t+i)*8;
       g.fillStyle='rgba(255,230,149,'+(.36+.31*Math.sin(i+game.t*1.6))+')';
       g.fillRect(x,y,1.1,1.1);
@@ -3031,7 +3064,7 @@
   function forestFX(cx){
     for(const [i,[a,b]] of paths.entries()){
       for(const [x,y] of [a,b]){
-        if(Math.abs(x*TS-cx-240)>292)continue;
+        if(Math.abs(x*TS-cx-W/2)>W/2+52)continue;
         groveProp(g,7,x*TS+8,y*TS+1,32,51);
         if(save.paths[i])addLight(x*TS+8,y*TS-36,34,.85,'rgba(248,192,87,');
         if(x===353){
@@ -3045,7 +3078,7 @@
       }
     }
     for(const [x,y] of [[118,23],[127,20],[136,21],[280,16]]){
-      if((x===280&&save.wax)||Math.abs(x*TS-cx-240)>270||!hdReady)continue;
+      if((x===280&&save.wax)||Math.abs(x*TS-cx-W/2)>W/2+30||!hdReady)continue;
       prop(g,'swieca',x*TS,y*TS,17);flames.push({x:x*TS,y:y*TS-17,s:.78,ph:x});
     }
     for(const s of swarms){
@@ -3083,7 +3116,7 @@
   }
   function paintLeszy(b){
     const x=b.x+b.w/2, by=480;
-    if(Math.abs(x-game.camX-240)>390)return;
+    if(Math.abs(x-game.camX-W/2)>W/2+150)return;
     const i=b.state==='dying'?5:b.state==='warn'?(b.move==='arm'?2:4):b.state==='strike'?(b.move==='arm'?3:4):
       b.state==='pursue'&&distX(b)>64?Math.floor(b.t*3)%2:0;
     const h=[152,152,152,140,146,144][i];
@@ -3221,12 +3254,12 @@
     });
     const gx=206*TS;
     const end=27*TS-(openGrille()?122:0);
-    if(Math.abs(gx-cx-W/2)<285){
+    if(Math.abs(gx-cx-W/2)<W/2+45){
       blitSalt('gate',saltImages.props,552,15,577,673,gx,end,143,1);
     }
     vents.forEach(([u,v])=>{
       const x=u*TS+8,y=v*TS,t=ventPhase(u);
-      if(Math.abs(x-cx-W/2)>260)return;
+      if(Math.abs(x-cx-W/2)>W/2+20)return;
       if(saltReady(saltImages.wywiew))return paintVent(x,y,t);
       g.fillStyle='#251219';g.fillRect(x-13,y-4,26,8);
       for(let j=-2;j<=2;j++){
@@ -4945,7 +4978,7 @@
   // where the road sits on screen; higher on phones, where buttons cover the bottom
   const feetLine = () => (SALT||WOOD)&&game.bossActive?.72:(touchMode ? 0.72 : 0.79);
   function camTarget() {
-    if(echoRoom)return {x:0,y:0};
+    if(echoRoom)return {x:-UX,y:0};
     const p = player;
     let x = p.x + p.w / 2 - W / 2 + p.dir * 28;
     let y = p.y + p.h - H * feetLine();
@@ -4954,13 +4987,15 @@
     if(gathering){
       const a=gathering;
       x=(a.left+a.right)*TS/2-W/2;
-      if(touchMode)x+=clamp((pcx()-x-245)*.57,0,85);
+      if(touchMode)x+=clamp((pcx()-x-W+235)*.57,0,Math.max(0,85-UX));
       const floor=surfaceRow(a.right-1)*TS;
       y=touchMode?Math.min(floor-158,p.y-40):Math.min(floor-H*feetLine(),Math.max(y,floor-H+23));
     }
     if (game.bossActive) {
       minX = (HIGH?807:WOOD?630:SALT?360:565)*TS;
       maxX = (SOURCE?862:HIGH?896:WOOD?716:SALT?412:616)*TS-W;
+      // the wall behind the arena may slide under the buttons, the fight should not
+      if(UX)maxX+=4*TS;
     }
     return { x: clamp(x, minX, maxX), y: clamp(y, 0, LH * TS - H) };
   }
@@ -6318,6 +6353,7 @@
       if(game.fade>0)box(0,0,W,H,'rgba(0,0,0,'+game.fade+')');
       return;
     }
+    if(echoRoom)game.camX=-UX;
     const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
@@ -6332,7 +6368,9 @@
     g.globalAlpha = 1;
     if(echoRoom){
       g.save();
+      g.translate(UX,0);
       drawEchoRoom();
+      if(UX)echoSides();
       for(const cut of player.cuts)drawCut(cut);
       if(!spritePlayer())drawPlayer();
     }else drawRegion(cx,cy);
@@ -6504,6 +6542,7 @@
         g.fill();
       } else g.fillRect(x | 0, y | 0, f.s > 0.7 ? 2 : 1, 1);
     }
+    if (vignette.width !== W) paintVignette();
     g.drawImage(vignette, 0, 0);
     if (game.flash > 0) {
       g.fillStyle = 'rgba(255,245,220,' + game.flash * 0.6 + ')';
@@ -6620,8 +6659,18 @@
     vctx.restore();
   }
   const zones=[];
+  // Menus are laid out on 480 units; page() centres them on a wider view.
+  let pageX=0;
+  function page(draw,x=UX){
+    pageX=x;
+    vctx.save();vctx.translate(x,0);
+    draw();
+    vctx.restore();
+    pageX=0;
+  }
+  const dim=col=>box(-pageX,0,W,H,col);
   function area(x,y,w,h,choice,action='confirm'){
-    zones.push({x,y,w,h,choice,action,state:game.state});
+    zones.push({x:x+pageX,y,w,h,choice,action,state:game.state});
   }
   function targetAt(e){
     const r=view.getBoundingClientRect();
@@ -6702,7 +6751,7 @@
     vctx.font='10px '+BODY;
     const kw=Math.max(14,vctx.measureText(key).width+8);
     const w=kw+vctx.measureText(label).width+17;
-    x=clamp(x,w/2+3,W-w/2-3);
+    x=clamp(x,safeL+w/2+3,W-safeR-w/2-3);
     const left=x-w/2;
     fadeBand(left-16,y-10,w+32,20,'6,13,16',.96);
     for(const dy of [-10,10])fadeBand(left-10,y+dy,w+20,.4,'222,168,103',.94);
@@ -6733,6 +6782,7 @@
     const shadow=vctx.createLinearGradient(0,0,0,50);
     shadow.addColorStop(0,'#060b10ce');shadow.addColorStop(1,'#060b1000');
     box(0,0,W,50,shadow);
+    vctx.save();vctx.translate(safeL,0);
     rail(33,12,w,6.6,p.hp/mh,p.hpTrail/mh);
     drawStamina(p);
     jewel('sun',20,19,30);
@@ -6752,6 +6802,8 @@
       else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,30,6,14);
     }
     if(p.curse>0)lettering('Klątwa  '+Math.ceil(p.curse)+' s',44+n*10,36,9,'#ebb2ff','left');
+    vctx.restore();
+    vctx.save();vctx.translate(W-480-safeR,0);
     const ash=save.ash.toLocaleString('pl-PL');
     vctx.font='14px '+BODY;
     const width=Math.max(54,vctx.measureText(ash).width+44);
@@ -6761,6 +6813,11 @@
     diamond(left+2,16,1.5,'#c59857');
     lettering(ash,446,16,14,'#ffebc5','right');
     jewel('urn',461,16,15);
+    vctx.restore();
+    page(drawFight);
+  }
+  // the names above a gathering or a boss
+  function drawFight(){
     if(gathering){
       const a=gathering,y=touchMode?47:22;
       fadeBand(149,y-14,182,32,'10,3,6',.82);
@@ -6808,7 +6865,7 @@
       const lines = (touchMode && s.touch) || s.lines;
       vctx.font = 8.6 + 'px ' + BODY;
       const w = Math.max(...lines.map(l => vctx.measureText(l).width)) + 70;
-      const x = clamp(wx - cx, w / 2 - 24, W - w / 2 + 24);
+      const x = clamp(wx - cx, safeL + w / 2 - 24, W - safeR - w / 2 + 24);
       const y = wy - cy - (SALT?62:46);
       vctx.globalAlpha = a;
       fadeBand(x - w / 2, y - 9, w, lines.length * 11 + 7, '8,2,5', 0.72);
@@ -6817,7 +6874,7 @@
       lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
     const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
-    if(echoRoom && game.state==='play')drawEchoHint();
+    if(echoRoom && game.state==='play')page(drawEchoHint);
     else if(victim){
       const key=touchMode?'Mocny':navigator.getGamepads?.().some(Boolean)?'U / RB':'U';
       prompt(key,'Egzekucja',pcx()-cx,Math.max(81,player.y-cy-18));
@@ -6847,13 +6904,13 @@
       if (b.big || !b.sub) ornament(W / 2, y + (b.big ? 23 : 16), b.big ? 220 : 150, a);
       if (b.sub) txt(b.sub, W / 2, y + (b.title ? 36 : 0), 9, '#d6c2a4', 'center', a);
     }
-    if (game.state === 'shrine') drawShrineMenu();
-    if (game.state === 'pause') drawPause();
-    if (game.state === 'relics') drawRelics();
-    if (game.state === 'penance') drawPenance();
-    if (game.state === 'memories') drawMemories();
-    if (game.state === 'story') drawStory();
-    if(game.state==='ostap'){
+    if (game.state === 'shrine') page(drawShrineMenu);
+    if (game.state === 'pause') page(drawPause);
+    if (game.state === 'relics') page(drawRelics);
+    if (game.state === 'penance') page(drawPenance);
+    if (game.state === 'memories') page(drawMemories);
+    if (game.state === 'story') page(drawStory);
+    if(game.state==='ostap')page(()=>{
       const lines=[
         ['Poznaję cię, Kacie. Ino ty już siebie nie pamiętasz.','Ten, którego ściąłeś, co jesień palił tu ze mną węgiel.'],
         ['Przyszli po niego z klasztoru. Widziałem ich pieczęć.','Tę samą miałeś na wyroku. Złamaną na pół.'],
@@ -6864,8 +6921,8 @@
       lines.forEach((s,i)=>lettering(s,240,74+16*i,11,'#edd3af'));
       lettering(game.menu===2?'Pożegnaj Ostapa':'Słuchaj dalej',240,115,12,'#ffc471');
       area(50,34,380,102,null);
-    }
-    if (game.state === 'map') drawMap();
+    });
+    if (game.state === 'map') page(drawMap);
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
       box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.6 + ')');
@@ -6883,7 +6940,7 @@
         );
       if (game.deathT > 2.6) game.fade = Math.max(game.fade, (game.deathT - 2.6) / 0.6);
     }
-    if (game.state === 'ending') drawEnding();
+    if (game.state === 'ending') page(drawEnding);
   }
   const ECHOES=[
     {key:'fang',name:'Kaplica bez dachu',power:'Drugi skok',hint:'Przytrzymaj skok i skocz ponownie w najwyższym punkcie.',x:316,y:128,
@@ -6905,7 +6962,7 @@
     echoRoom={index,backdrop,broken:false};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
-    game.state='play';game.camX=game.camY=0;game.banner=null;game.menu=0;
+    game.state='play';game.camX=-UX;game.camY=0;game.banner=null;game.menu=0;
     player=makePlayer(65,224-PH);
     game.fade=.55;
   }
@@ -6915,7 +6972,7 @@
     echoRoom={index,backdrop,market};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
-    game.camX=game.camY=0;game.banner=null;game.fade=.55;
+    game.camX=-UX;game.camY=0;game.banner=null;game.fade=.55;
     player=makePlayer(65,224-PH);
     for(const k of ['hp','hpTrail','flasks','stamina'])player[k]=market.player[k];
     sfx.bell();
@@ -6962,9 +7019,17 @@
   }
   function drawEchoRoom(){
     const {index:i,backdrop,broken}=echoRoom,room=ECHOES[i];
-    g.fillStyle='#100b11';g.fillRect(0,0,W,H);
-    if(ready(backdrop))g.drawImage(backdrop,0,0,W,H);
+    g.fillStyle='#100b11';g.fillRect(-UX,0,W,H);
+    if(ready(backdrop)){
+      g.drawImage(backdrop,0,0,480,H);
+      // mirrored sides fill a wider view and fade into the dark
+      if(UX)for(const x of [0,960]){
+        g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(backdrop,0,0,480,H);g.restore();
+      }
+    }
     function ledge(x,y,w,solid){
+      if(x===0){x=-UX;w+=UX}
+      if(x+w===480)w+=UX;
       if(solid){g.fillStyle='#0c080a';g.fillRect(x,y,w,H-y)}
       g.fillStyle='#765234';g.fillRect(x,y,w,2);
       if(ready(echoBeam))g.drawImage(echoBeam,6,38,1762,301,x,y-3,w,solid?32:21);
@@ -6989,6 +7054,13 @@
     echoIcon(i,g,room.x,room.y-66+Math.sin(game.t*3)*2,35,31);
     addLight(room.x,room.y-50,86,1,'rgba(255,184,93,');
   }
+  function echoSides(){
+    for(const d of [-1,1]){
+      const x=240+240*d,shade=g.createLinearGradient(x-12*d,0,x+UX*d,0);
+      shade.addColorStop(0,'rgba(8,5,9,0)');shade.addColorStop(.75,'rgba(8,5,9,.93)');shade.addColorStop(1,'rgba(8,5,9,.97)');
+      g.fillStyle=shade;g.fillRect(d<0?-UX:468,0,UX+12,H);
+    }
+  }
   function drawEchoHint(){
     const room=ECHOES[echoRoom.index];
     const dy=touchMode?28:0;
@@ -7005,7 +7077,7 @@
   }
   function drawMemories(){
     const y=touchMode?25:13;
-    box(0,0,W,H,'rgba(6,3,7,.82)');panel(55,y,370,236);
+    dim('rgba(6,3,7,.82)');panel(55,y,370,236);
     lettering('Echa krain',240,y+22,23,'#ffe2ac','center',HEAD);
     ornament(240,y+39,306);
     ECHOES.forEach((room,i)=>{
@@ -7023,7 +7095,7 @@
   }
   function drawStory(){
     const i=echoRoom.index,room=ECHOES[i],item=RELICS[i+4];
-    box(0,0,W,H,'rgba(6,3,7,.7)');panel(59,31,362,214);
+    dim('rgba(6,3,7,.7)');panel(59,31,362,214);
     echoIcon(i,vctx,240,69,75,64);
     lettering(item.name,240,111,21,'#ffe2ac','center',HEAD);
     lettering(item.effect,240,133,11,'#ebc584');
@@ -7035,7 +7107,7 @@
   }
   function drawPenance(){
     const y=touchMode?25:12;
-    box(0,0,W,H,'rgba(6,3,7,.82)');panel(45,y,390,238);
+    dim('rgba(6,3,7,.82)');panel(45,y,390,238);
     lettering('Droga Pokuty',240,y+22,23,'#ffe2ac','center',HEAD);
     jewel('urn',365,y+21,13);
     lettering(String(save.ash),377,y+21,12,'#ffd491','left');
@@ -7070,7 +7142,7 @@
   relicHero.src='assets/hd/rys_wzor.webp';
   function drawRelics(){
     const y=touchMode?25:13;
-    box(0,0,W,H,'rgba(6,3,7,.8)');
+    dim('rgba(6,3,7,.8)');
     panel(43,y,394,236);
     const halo=vctx.createRadialGradient(122,y+99,4,122,y+99,83);
     halo.addColorStop(0,'#a24e27');halo.addColorStop(1,'#45131000');
@@ -7118,7 +7190,7 @@
     lettering(touchMode?'Dotknij relikwii, by ją założyć lub zdjąć':'W / S   Wybór     Enter   Załóż lub zdejmij',418,yy,8.7,'#dec29d','right');
   }
   function drawShrineMenu(){
-    box(0,0,W,H,'rgba(8,3,7,.65)');
+    dim('rgba(8,3,7,.65)');
     const y=touchMode?24:14;
     panel(73,y,334,240);
     titleGlow(125,y+103,76,.24);
@@ -7156,7 +7228,7 @@
     lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+226,8.4,'#dbbd9b');
   }
   function drawPause(){
-    box(0,0,W,H,'rgba(6,3,6,.68)');
+    dim('rgba(6,3,6,.68)');
     const y=touchMode?46:36;
     panel(57,y-14,366,217);
     lettering(roman[regionIndex]+'   ·   '+regions[regionIndex].toUpperCase(),240,y+1,8.6,'#dfba80','center',BODY,1.15);
@@ -7206,24 +7278,24 @@
     vctx.fillText(s, x, y);
   }
   function drawMap() {
-    box(0, 0, W, H, 'rgba(4,1,3,0.6)');
+    dim('rgba(4,1,3,0.6)');
     const canGo = game.mapFrom === 'shrine';
     const px = 22;
     const py = 38;
-    panel(px, py, W - px * 2, 190);
+    panel(px, py, 480 - px * 2, 190);
     lettering('×',420,py+17,17,'#f1cca1');
     area(410,py+6,21,21,null,'map');
     lettering('Mapa',240,py+16,23,'#f6d7a3','center',HEAD);
-    ornament(W / 2, py + 31, 170, 1);
+    ornament(240, py + 31, 170, 1);
     // the sheet: two units per tile across, rows 5 to 36 of the level
     const mw = 405;
     const mh = 98;
-    const mx = W / 2 - mw / 2;
+    const mx = 240 - mw / 2;
     const my = py + 40;
     const K2 = mw/(LW-7);
     const X = tx => mx + (tx - 3) * K2;
     const Y = ty => my + 22 + (ty - 5) * 2.09;
-    const gr = vctx.createRadialGradient(W / 2, my + mh / 2, 20, W / 2, my + mh / 2, mw * 0.56);
+    const gr = vctx.createRadialGradient(240, my + mh / 2, 20, 240, my + mh / 2, mw * 0.56);
     gr.addColorStop(0, '#b8946a');
     gr.addColorStop(0.7, '#96714a');
     gr.addColorStop(1, '#5d3f29');
@@ -7342,7 +7414,7 @@
     const many = litShrines().length > 1;
     let line = 'Podróżować można tylko od kapliczki.';
     if (canGo) line = many ? sel.name : 'Rozpal drugą kapliczkę, żeby móc podróżować.';
-    txt(line, W / 2, ly + 15, canGo && many ? 15 : 8, '#f4d9a2', 'center', 1, canGo && many ? HEAD : undefined);
+    txt(line, 240, ly + 15, canGo && many ? 15 : 8, '#f4d9a2', 'center', 1, canGo && many ? HEAD : undefined);
     const here = sel.id === save.shrine;
     let help = touchMode ? 'Unik: zamknij' : 'K albo Esc: zamknij';
     if (canGo && many)
@@ -7360,27 +7432,34 @@
     box(x-r,y-r,2*r,2*r,glow);
   }
   function drawTitle(){
-    const page=game.titlePage,chapters=page==='chapters',home=page==='home';
+    const sub=game.titlePage,chapters=sub==='chapters',home=sub==='home';
     const current=chapters&&game.menu<6?game.menu:regionIndex;
     const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.czuwanie;
     box(0,0,W,H,'#0b1112');
-    if(ready(scene))vctx.drawImage(scene,0,0,W,H);
-    const shade=vctx.createLinearGradient(0,0,chapters?340:235,0);
+    // a wider view shows the painting larger, cut at the top and bottom
+    const big=W/480,cut=(big-1)*H*.5;
+    if(ready(scene))vctx.drawImage(scene,0,-cut,W,H*big);
+    const left=Math.max(safeL,(big-1)*111);
+    const shade=vctx.createLinearGradient(0,0,(chapters?340:235)+left*1.5,0);
     shade.addColorStop(0,chapters?'#080e10fa':'#080d10a8');
     shade.addColorStop(.52,chapters?'#080e10eb':'#080d1080');
     shade.addColorStop(1,'#080d1000');
     box(0,0,W,H,shade);
     const t=game.t;
     if(!chapters){
-      titleGlow(326,151,35,.12+.04*Math.sin(t*7)+.035*Math.cos(t*13));
+      const spot=(x,y,r,a)=>titleGlow(x*big,y*big-cut,r*big,a);
+      spot(326,151,35,.12+.04*Math.sin(t*7)+.035*Math.cos(t*13));
       for(const [x,y] of [[225,254],[266,224],[402,233],[436,211],[461,193]])
-        titleGlow(x,y,14,.18+.12*Math.sin(t*5+x));
+        spot(x,y,14,.18+.12*Math.sin(t*5+x));
     }
     for(let i=0;i<56;i++){
       const sy=H-(i*71+t*(3+i%9))%H,sx=(i*167)%W+Math.sin(t*.7+i)*7;
       box(sx,sy,.42+i%3*.16,.7+i%4*.19,'rgba(255,193,101,'+(.34+.27*Math.sin(t*1.6+i))+')');
     }
-    const x=111,options=titleOptions();
+    page(()=>drawTitleMenu(chapters,home,sub,current),left);
+  }
+  function drawTitleMenu(chapters,home,tab,current){
+    const t=game.t,x=111,options=titleOptions();
     if(chapters){
       lettering('Wybór rozdziału',x,32,25,'#ffe7be','center',HEAD);
       ornament(x,51,162);
@@ -7389,16 +7468,16 @@
       else lettering('Gromnica',x,57,51,'#f3d9aa','center',LOGO);
       if(home)titleGlow(151,36,13,.22+.1*Math.sin(t*6));
       const sub=home?roman[current]+'   ·   '+regions[current].toUpperCase():
-        page==='sound'?'USTAWIENIA':'NOWA POKUTA';
+        tab==='sound'?'USTAWIENIA':'NOWA POKUTA';
       lettering(sub,x,102,9.3,'#e1ba7d','center',BODY,1.1);
-      if(page==='restart'){
+      if(tab==='restart'){
         lettering('Zastąpić zapis tego rozdziału?',x,132,12,'#fff0d3');
         lettering('Utracisz dotychczasowe postępy w tej krainie.',x,146,8.7,'#e5c7a6');
       }
     }
     options.forEach((name,i)=>{
       const sel=game.menu===i;
-      const yy=chapters?(i===6?231:70+i*25):page==='restart'?175+i*27:
+      const yy=chapters?(i===6?231:70+i*25):tab==='restart'?175+i*27:
         (options.length===4?131:143)+i*27;
       if(sel){
         fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
@@ -7411,7 +7490,7 @@
       if(chapters&&i<6){
         lettering(roman[i],x-52,yy,11,'#e1b572');
         lettering(name,x-36,yy,13,col,'left');
-      }else if(page==='sound'&&i<2){
+      }else if(tab==='sound'&&i<2){
         const on=i===0?!muted:musicOn;
         lettering(name,x-54,yy,14,col,'left');
         lettering(on?'Wł.':'Wył.',x+54,yy,12,on?'#ffcf86':'#b8b2a7','right');
@@ -7426,12 +7505,12 @@
 
   function drawEnding() {
     const a = clamp(game.endT / 2, 0, 1);
-    box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.85 + ')');
-    txt(SOURCE?'Szósty dzwon':TATRY?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Dzwon zabrzmiał nad Uroczyskiem Strzygi', W / 2, 78, 25, '#f4d9a2', 'center', a, HEAD);
-    ornament(W / 2, 97, 240, a);
+    dim('rgba(0,0,0,' + a * 0.85 + ')');
+    txt(SOURCE?'Szósty dzwon':TATRY?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Dzwon zabrzmiał nad Uroczyskiem Strzygi', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
+    ornament(240, 97, 240, a);
     txt(
       SOURCE&&save.verdict?'„Sędzia już podpisał. Potem dopisałem imię”. Woda oddała mu twarz.':SOURCE?'„To ja dopisałem jego imię”. Woda po raz pierwszy oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Pod śniegiem odpowiedział mu piąty dzwon.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Głęboko pod ziemią odpowiedział mu drugi dzwon.',
-      W / 2,
+      240,
       114,
       9,
       '#d6c2a4',
@@ -7440,11 +7519,11 @@
     );
     const mins = Math.floor(save.time / 60);
     const secs = Math.floor(save.time % 60);
-    txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, W / 2, 142, 9, '#b39c88', 'center', a);
-    txt(SOURCE?'Koniec szóstego rozdziału':TATRY?'VI  ·  Głos spod wody':HIGH?'V  ·  Tatry':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', W / 2, 176, 28, '#efe0c2', 'center', a, HEAD);
+    txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, 240, 142, 9, '#b39c88', 'center', a);
+    txt(SOURCE?'Koniec szóstego rozdziału':TATRY?'VI  ·  Głos spod wody':HIGH?'V  ·  Tatry':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
-      txt((touchMode?'Atak':'Enter')+(SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':HIGH?'  ·  Wejdź na Podhale':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), W / 2, 206, 8, '#b39c88', 'center', a);
+      txt((touchMode?'Atak':'Enter')+(SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':HIGH?'  ·  Wejdź na Podhale':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {

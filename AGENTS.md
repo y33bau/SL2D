@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Gra wypełnia cały ekran telefonu. Przy dotyku szerokość widoku W rośnie z 480 do najwyżej 640 jednostek, zależnie od proporcji ekranu, a H pozostaje 270. Na komputerze W nadal wynosi 480. W kodzie świata używaj W zamiast stałych 240 i 480. Menu rysuj na 480 jednostkach przez page(), które je wyśrodkuje i przesunie strefy dotyku, a przyciemnienie tła przez dim(). safeL i safeR odsuwają paski od wcięcia na aparat. Przyciski omijają wcięcie i dolny pasek systemu. Na iPhonie bez obsługi pełnego ekranu przycisk znika, a gra dodana do ekranu początkowego ma działać bez pasków przeglądarki.
+
+Wbudowana przeglądarka, emulacja dotyku 667×375, 844×390, 900×380, 932×360 i 1024×768 oraz komputer 1440×810. Po przeniesieniu postaci sprawdzono sześć krain, areny bossów, zgromadzenie, Echo, menu, mapę, śmierć i zakończenie. Bez fizycznego telefonu, w tym bez sprawdzenia płynności i ekranu początkowego. Lokalnie do oceny.
+
 2026-12-13 — Na lokalnej gałęzi codex/gromnica-menu z poprawką biegu Kata przygotowano nowy ekran tytułowy, wybór sześciu rozdziałów z panoramami, ustawienia dźwięku, potwierdzenie zastąpienia zapisu, HUD, przyciski dotykowe i oprawę paneli, pauzy oraz kapliczki. Źródła w art_src/hd/menu/, odbudowa przez node art_src/hd/menu/pakuj.cjs z sharp. Płomień w medalionie gaśnie po zużyciu ostatniego leczenia. Propozycja do omówienia z autorem — ujawnianie wspomnień w świetle gromnicy. Bez zmiany fabuły.
 
 Edge, klawiatura, mysz oraz emulacja poziomego telefonu. Sprawdzono wejście do sześciu rozdziałów, anulowanie zastąpienia zapisu, kontynuację, ustawienia, pauzę, mapę, kapliczkę, skok i atak dotykiem. Bez fizycznego telefonu, pada, odsłuchu i pełnej rozgrywki. Lokalnie do oceny.

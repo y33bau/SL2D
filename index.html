@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <!-- opened from the phone's home screen, the game runs without browser bars -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Gromnica" />
     <title>Gromnica · Droga Pokuty</title>
     <meta
       name="description"
@@ -46,6 +51,7 @@
       body {
         margin: 0;
         height: 100%;
+        height: 100dvh;
         background: #050204;
         overflow: hidden;
         touch-action: none;
@@ -70,6 +76,10 @@
         position: fixed;
         inset: 0;
         pointer-events: none;
+        /* the buttons ignore this; game.js reads it to keep bars clear of the notch */
+        padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+        /* lifts the lowest buttons above the phone's home bar */
+        --low: max(0px, calc(env(safe-area-inset-bottom) - 2.5vmin));
         font:
           4.3vmin Grenze,
           Georgia,
@@ -89,7 +99,7 @@
       #tStick {
         position: absolute;
         left: calc(env(safe-area-inset-left) + 19vmin);
-        top: calc(100% - 21vmin);
+        top: calc(100% - 21vmin - var(--low));
         width: 26vmin;
         height: 26vmin;
         transform: translate(-50%, -50%);
@@ -142,23 +152,23 @@
       }
       #tJump {
         right: calc(env(safe-area-inset-right) + 4vmin);
-        bottom: 5vmin;
+        bottom: calc(var(--low) + 5vmin);
       }
       #tAtk {
         right: calc(env(safe-area-inset-right) + 25vmin);
-        bottom: 11vmin;
+        bottom: calc(var(--low) + 11vmin);
       }
       #tDodge {
         right: calc(env(safe-area-inset-right) + 6.5vmin);
-        bottom: 27vmin;
+        bottom: calc(var(--low) + 27vmin);
       }
       #tParry {
         right: calc(env(safe-area-inset-right) + 27vmin);
-        bottom: 33vmin;
+        bottom: calc(var(--low) + 33vmin);
       }
       #tHeal {
         right: calc(env(safe-area-inset-right) + 46vmin);
-        bottom: 4vmin;
+        bottom: calc(var(--low) + 4vmin);
         width: 12vmin;
         height: 12vmin;
         font-size: 4vmin;
@@ -213,7 +223,7 @@
       #touch #tAtk.on {background:#c96a3b}
       #tHeavy {
         right:calc(env(safe-area-inset-right) + 45vmin);
-        bottom:20vmin;
+        bottom:calc(var(--low) + 20vmin);
         width:15vmin;
         height:15vmin;
         font-size:3.75vmin;
@@ -241,17 +251,17 @@
       #tKnob {background:radial-gradient(#9d5834,#46251c);border:.4vmin solid #e8b26b}
       #touch[data-surface=direct] :is(#tJump,#tHeal,#tParry){display:none}
       #touch[data-surface=direct] #tZone{width:11%}
-      #touch[data-surface=direct] #tStick:not(.on){opacity:.22;left:8vmin;width:17vmin;height:17vmin}
-      #touch[data-surface=direct] :is(#tAtk,#tDodge){width:14vmin;height:14vmin;right:2vmin;font-size:4vmin}
-      #touch[data-surface=direct] #tAtk{bottom:6vmin}
-      #touch[data-surface=direct] #tDodge{bottom:23vmin}
+      #touch[data-surface=direct] #tStick:not(.on){opacity:.22;left:calc(env(safe-area-inset-left) + 8vmin);width:17vmin;height:17vmin}
+      #touch[data-surface=direct] :is(#tAtk,#tDodge){width:14vmin;height:14vmin;right:calc(env(safe-area-inset-right) + 2vmin);font-size:4vmin}
+      #touch[data-surface=direct] #tAtk{bottom:calc(var(--low) + 6vmin)}
+      #touch[data-surface=direct] #tDodge{bottom:calc(var(--low) + 23vmin)}
       #touch[data-surface=direct] #tPause{left:auto;right:calc(env(safe-area-inset-right) + 15vmin)}
       #touch[data-surface=direct] #tFull{left:auto;right:calc(env(safe-area-inset-right) + 3vmin)}
       #touch[data-surface=title] :is(#tZone,#tStick,#tDodge,#tJump,#tHeal,#tParry,#tPause,#tAtk){display:none}
       #touch[data-surface=title] #tFull{left:auto;right:calc(env(safe-area-inset-right) + 3vmin)}
       #touch[data-surface=map] #tJump{display:none}
-      #touch[data-surface=map] #tAtk{width:13vmin;height:13vmin;bottom:.6vmin;right:18vmin;font-size:4vmin}
-      #touch[data-surface=map] #tDodge{width:13vmin;height:13vmin;bottom:.6vmin;right:2vmin}
+      #touch[data-surface=map] #tAtk{width:13vmin;height:13vmin;bottom:calc(var(--low) + .6vmin);right:calc(env(safe-area-inset-right) + 18vmin);font-size:4vmin}
+      #touch[data-surface=map] #tDodge{width:13vmin;height:13vmin;bottom:calc(var(--low) + .6vmin);right:calc(env(safe-area-inset-right) + 2vmin)}
       #touch[data-surface=map] #tStick:not(.on){opacity:.16}
 
 </style>
