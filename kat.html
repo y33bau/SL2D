@@ -35,16 +35,17 @@ button{height:7.3svh}#actions button{height:7.1svh}
 <div class="row"><button id="prev" aria-label="Poprzednia klatka">←</button><button id="play">Pauza</button><button id="next" aria-label="Następna klatka">→</button><button id="flip">Obróć</button></div>
 </article></section><footer>160 klatek　/　26 ruchów <a href="assets/hd/rys_wzor.webp">Otwórz wzór HD　↗</a></footer></main>
 <script src="assets/hd/kat_rys.js"></script>
+<script src="assets/hd/kat_bieg.js"></script>
 <script>
 const el=id=>document.getElementById(id),img=new Image,ctx=document.querySelector('canvas').getContext('2d');
 const rites=location.hash==='#egzekucje';
 el('mode').textContent=rites?'← Podstawowe ruchy':'Egzekucje →';
 el('mode').onclick=()=>{location.hash=rites?'ruchy':'egzekucje'};
 onhashchange=()=>location.reload();
-const seq=rites?[["Wyrok",144,4,150],["Strzyga",148,4,265],["Wdowa",152,4,290],["Leszy",156,4,280]]:[["Oddech",0,8,200],["Bieg",16,16,38],["Zmęczenie",12,4,166],["Wybicie",8,4,55],["Lot",32,8,77],["Lądowanie",40,4,55],["Unik w locie",44,4,68],["Przewrót",48,8,64],["Cięcie I",56,8,54],["Cięcie II",64,8,54],["Cios z góry",72,8,71],["Mocny cios",80,8,120],["Atak w locie",88,8,55],["Tarcza",96,4,60],["Blok",100,4,145],["Parowanie",104,4,70],["Schowanie",108,4,60],["Krok w gardzie",124,4,124],["Kontra",112,8,55],["Zranienie",120,4,88],["Modlitwa",128,8,106],["Śmierć",136,8,145]];
+const seq=rites?[["Wyrok",144,4,150],["Strzyga",148,4,265],["Wdowa",152,4,290],["Leszy",156,4,280]]:[["Oddech",0,8,200],["Bieg",16,KAT_RUN.poses.length,0],["Zmęczenie",12,4,166],["Wybicie",8,4,55],["Lot",32,8,77],["Lądowanie",40,4,55],["Unik w locie",44,4,68],["Przewrót",48,8,64],["Cięcie I",56,8,54],["Cięcie II",64,8,54],["Cios z góry",72,8,71],["Mocny cios",80,8,120],["Atak w locie",88,8,55],["Tarcza",96,4,60],["Blok",100,4,145],["Parowanie",104,4,70],["Schowanie",108,4,60],["Krok w gardzie",124,4,124],["Kontra",112,8,55],["Zranienie",120,4,88],["Modlitwa",128,8,106],["Śmierć",136,8,145]];
 let action=0,i=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,dir=1;
 function render(){
-clearTimeout(timer);const [name,n,k,time]=seq[action],num=n+i;
+clearTimeout(timer);const [name,n,k,time]=seq[action],pose=n===16?KAT_RUN.poses[i]:null,num=pose?pose[0]:n+i;
 el('status').textContent=name+'　·　'+(i+1)+' / '+k;
 el('play').textContent=playing?'Pauza':'Odtwórz';
 if(img.naturalWidth){
@@ -52,7 +53,7 @@ ctx.clearRect(0,0,840,680);ctx.save();ctx.translate(420,589);ctx.scale(dir,1);
 ctx.imageSmoothingQuality='high';
 const z=6.2;
 const [sx,sy,sw,sh,x,y,w,h]=window.KAT_FRAMES[num];ctx.drawImage(img,sx,sy,sw,sh,x*z,y*z,w*z,h*z);ctx.restore();
-if(playing)timer=setTimeout(()=>{i=(i+1)%k;render()},time+(i===k-1&&(rites||action>2&&action!==14&&action!==17)?360:0))
+if(playing)timer=setTimeout(()=>{i=(i+1)%k;render()},pose?pose[1]*1000/60:time+(i===k-1&&(rites||action>2&&action!==14&&action!==17)?360:0))
 }}
 function choose(n){action=n;i=0;[...el('actions').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n));render()}
 seq.forEach(([name],j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(j);el('actions').append(b)});
@@ -60,5 +61,5 @@ el('flip').onclick=()=>{dir*=-1;render()};el('play').onclick=()=>{playing=!playi
 function step(n){playing=false;let k=seq[action][2];i=(i+n+k)%k;render()}
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
 onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
-img.onload=()=>choose(0);img.src='assets/hd/kat_rys.webp';
+img.onload=()=>choose(location.hash==='#bieg'?1:0);img.src='assets/hd/kat_rys.webp';
 </script></html>

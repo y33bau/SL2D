@@ -31,6 +31,7 @@
   addEventListener('hashchange',()=>location.reload());
   const LH = 40;
   const DT = 1 / 60;
+  const run = window.KAT_RUN;
 
   // ---------------------------------------------------------------- canvas
   const view = document.getElementById('game');
@@ -2209,7 +2210,7 @@
       cuts: [],
       impacts: [],
       dodgeBuf: 0,
-      parryBuf: 0, shieldHit: 0, shieldStep: 0, stride: 0,
+      parryBuf: 0, shieldHit: 0, shieldStep: 0, stride: run.start,
       dodgeCd: 0,
       combo: 0,
       atkId: 0,
@@ -4080,7 +4081,7 @@
       }
     } else if (free) {
       const accel = p.onGround ? 1500 : 950;
-      const target = ix * 118;
+      const target = ix * run.speed;
       if (p.vx < target) p.vx = Math.min(target, p.vx + accel * dt);
       else if (p.vx > target) p.vx = Math.max(target, p.vx - accel * dt);
       if (ix) p.dir = ix;
@@ -4257,15 +4258,18 @@
       p.vx = 0;
     }
 
-    // Tie footfalls and animation to distance, including changes in speed.
-    if(p.state==='run'&&p.onGround){
-      const next=p.stride+Math.abs(p.vx)*dt*16/70.8;
-      if(Math.floor(p.stride/8)!==Math.floor(next/8))sfx.step();
-      p.stride=next%16;
-    }else p.stride=0;
+    const beforeX=p.x;
     const dodgeInv = (p.state === 'dodge' && p.t > 0.02 && p.t < 0.3) || p.state==='dash';
     p.dodging = dodgeInv;
     physics(p, dt, grav);
+    // Measure after collision resolution. Braking and pushing a wall are not steps.
+    const advance=(p.x-beforeX)*p.dir;
+    if(p.state==='run'&&p.onGround&&advance>0){
+      const half=run.length/2;
+      const next=p.stride+advance;
+      if(Math.floor((p.stride+1e-7)/half)!==Math.floor((next+1e-7)/half))sfx.step();
+      p.stride=next%run.length;
+    }else p.stride=run.start;
     if(p.onGround){p.airDodge=false;p.secondJump=false}
     const cut=p.cuts[p.cuts.length-1];
     if(cut&&cut.id===p.atkId&&cut.age<.075&&p.state==='attack'){
@@ -5790,9 +5794,8 @@
       const lift=p.anim-p.takeoff;
       frame=lift<.067&&p.vy<0?phase(8,4,lift/.067):
         p.vy<0?phase(32,4,1+p.vy/300):phase(36,4,p.vy/280);
-    }else if(p.anim-p.landed<(p.state==='run'?.083:.18))
-      frame=phase(40,4,(p.anim-p.landed)/(p.state==='run'?.083:.18));
-    else if(p.state==='run')frame=16+Math.floor(p.stride)%16;
+    }else if(p.state==='run'&&p.vx!==0)frame=run.at(p.stride);
+    else if(p.anim-p.landed<.18)frame=phase(40,4,(p.anim-p.landed)/.18);
     else if(p.stamina<COST.light[0])frame=12+Math.floor(p.anim*6)%4;
     else frame=Math.floor(p.anim*5)%8;
     drawHero(frame,cx,by,p.dir,p.glow > .3 ? .4 : 0);

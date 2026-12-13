@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Na codex/krok-kata poprawiono bieg Rysiego Kata. Gra i kat.html#bieg korzystają z assets/hd/kat_bieg.js. Z 16 póz atlasu wybrano 12, 40 kroków symulacji na pełny cykl przy 118 jednostkach/s. Faza i odgłosy zależą od drogi przebytej po rozstrzygnięciu kolizji. Atlas i statystyki postaci pozostają bez zmian.
+
+Edge, klawiatura i emulacja telefonu w poziomie. Sprawdzono ruch w obie strony, zatrzymanie przy ścianach, nawrót, skok z lądowaniem w biegu i podgląd klatek. W pomiarze i nagraniu wyłączono przeciwników. Bez fizycznego telefonu, pada i pełnej rozgrywki. Lokalnie do oceny.
+
 2026-12-13 — Autor zatwierdził Babią Jędzę, Skazańca i Wiślanicę. Na main scalono 055c0ee. Rozdział VI ma 9 spotkań z nowymi mobami i 35 przeciwników z wcześniejszych krain. Kod i atlas są identyczne z testowaną wersją.
 
 2026-12-13 — Grywalny prototyp na codex/beskidy-moby. W VI Babia Jędza (350, 444, Diablak), Skazaniec (584, 627, Most) i Wiślanica (664, 701, Korzenie) zastępują dziewięciu przeciwników. Pozostałych 35 i boss bez zmian. Po cztery pozy i wspólne efekty z art_src/hd/zrodlo/moby.png. Odbudowa przez node art_src/hd/zrodlo/pakuj.cjs --moby z sharp.
