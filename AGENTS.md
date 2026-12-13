@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Autor zgłosił niską jakość obrazu, szczególnie teł. Gra na komputerze rysuje teraz do 6 pikseli na jednostkę zamiast 4 (RS w resize), więc na monitorze 4K postać, podłoże i rekwizyty są ostrzejsze. Na telefonie nadal najwyżej 3. Tła pozostają miękkie, bo same obrazy są za małe, a większych oryginałów nie ma. Powiększenie przy 1080p (przy 4K dwa razy większe) wynosi w Rozstajach 1,2, w Żupie 1,3–1,6, w Kniei 1,2–2,2, na Połoninach 1,6–3,5, w Tatrach 1,3–1,9, a w Źródle 2,9. Przy nowych tłach jeden widok na jeden obraz, nigdy dwa ani trzy.
+
+Sprawdzono Rozstaje, Żupę i Tatry w 3840×2160 bez błędów. Średni czas klatki prawie bez zmian, malowanie nowego odcinka podłoża trwa około 20 ms dłużej. Bez fizycznego monitora 4K i telefonu. Lokalnie do oceny.
+
 2026-12-13 — Claude poprawił ruch Kata z istniejących rysunków. W biegu nogi naprawdę się zmieniają: w drugim kroku dalsza noga jest w cieniu i niesie ciężar, a bliższa przechodzi przed nią. Druga połowa cyklu to teraz klatki 29, 24, 25, 26, 27, 16, z płynniejszym ruchem ręki. Dodano hamowanie (klatki 123, 42, 43), nawrót (123, 41) i wybicie z biegu (9, 10, 11, 35), z latarnią przenoszoną w locie od pasa do piersi. Załatano dziurki w futrze, dłoni i toporze. Prędkości, skok, unik i czasy walki bez zmian. Po pakuj.cjs uruchom raz python art_src/hd/bohater/rys/v7/popraw.py (Pillow, numpy, opencv-python).
 
 Wbudowana przeglądarka. Porównanie klatka po klatce ze starą wersją dało te same prędkości w biegu, zatrzymaniu, nawrocie i skoku. Sprawdzono ataki, unik i gardę prosto z hamowania i nawrotu, start sześciu rozdziałów, kat.html#bieg i gałkę w emulacji dotyku 844×390. Bez fizycznego telefonu, pada i pełnej rozgrywki. Lokalnie do oceny.

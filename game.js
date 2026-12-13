@@ -80,7 +80,7 @@
       safeL = hidden('paddingLeft');
       safeR = hidden('paddingRight');
     }
-    RS = Math.max(2, Math.min(touchMode ? 3 : 4, Math.ceil(K - 0.1)));
+    RS = Math.max(2, Math.min(touchMode ? 3 : 6, Math.ceil(K - 0.1))); // 6 is for 4K screens
     if (buf.width !== W * RS || buf.height !== H * RS) {
       buf.width = W * RS;
       buf.height = H * RS;
@@ -6581,6 +6581,7 @@
 
     vctx.setTransform(1, 0, 0, 1, 0, 0);
     vctx.imageSmoothingEnabled = hdReady;
+    vctx.imageSmoothingQuality = 'high';
     vctx.drawImage(buf, 0, 0, view.width, view.height);
     vctx.setTransform(K, 0, 0, K, 0, 0);
     drawUI(cx, cy);
