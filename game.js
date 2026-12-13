@@ -715,17 +715,28 @@
     {id:'rosary',name:'Pęknięty różaniec',effect:'+20% obrażeń przy 30% zdrowia lub mniej.'},
     {id:'fang',name:'Ząb Strzygi',effect:'Egzekucja przywraca 12 PŻ.',source:'Pokonaj Strzygę'},
     {id:'tear',name:'Łza Wdowy',effect:'Parowanie przywraca 12 wytrzymałości.',source:'Pokonaj Wdowę'},
-    {id:'heart',name:'Serce Leszego',effect:'Trafienie nie przerywa mocnego ciosu.',source:'Pokonaj Leszego'}
+    {id:'heart',name:'Serce Leszego',effect:'Trafienie nie przerywa mocnego ciosu.',source:'Pokonaj Leszego'},
+    {id:'dove',name:'Biała gołębica',effect:'Atak w locie kosztuje o 5 mniej.',source:'Echo Rozstajów'},
+    {id:'vial',name:'Sól pamięci',effect:'Unik kosztuje o 4 mniej.',source:'Echo Żupy'},
+    {id:'leaf',name:'Liść pradziada',effect:'Kontra przywraca 8 PŻ.',source:'Echo Kniei'}
   ];
   const RELIC_LIMIT=3;
   const bossRelic=WOOD?'heart':SALT?'tear':'fang';
   // Infer past victories for pre-relic saves, keeping standalone chapters separate.
   function ownsRelic(id,s){
+    if(s.memories.includes(id))return true;
     if(practice || id==='rosary' || (s.bossDead && id===bossRelic))return true;
     if(id==='fang')return SAVE_KEY===MINE_KEY || SAVE_KEY===FOREST_KEY;
     return id==='tear' && WOOD && location.hash!=='#knieja';
   }
   const wearing=id=>save.equipped.includes(id);
+  const pathsOfPenance=[
+    ['Kat','Ostrze','Trzeci szybki cios zadaje o 25% więcej obrażeń.','Wyrok','Egzekucja odnawia 16 wytrzymałości.','Ostatni sąd','Egzekucja bossa jest możliwa od 15% jego zdrowia.'],
+    ['Pokutnik','Równy oddech','Wytrzymałość wraca o 6 punktów szybciej na sekundę.','Żelazna wola','Po trafieniu nietykalność trwa o 0,15 s dłużej.','Kamienna skóra','Ciosy wrogów zadają o 12% mniej obrażeń.'],
+    ['Pielgrzym','Jasny knot','Gromnica leczy 55% zamiast 45% zdrowia.','Ciepło dłoni','Leczenie odnawia też 30 wytrzymałości.','Ostatni płomień','Śmiertelny cios zużywa gromnicę i zostawia 1 PŻ, raz na odpoczynek.']
+  ];
+  const giftCost=[100,240,480];
+  const gift=(branch,rank)=>save.gifts[branch]>=rank;
   function freshSave() {
     return {
       shrine: 0,
@@ -735,6 +746,7 @@
       up: {hp:WOOD?2:SALT?1:0,dmg:WOOD?2:SALT?1:0,flask:WOOD||SALT?1:0,stamina:0},
       bossDead: false,
       equipped: [],
+      gifts:[0,0,0],memories:[],mercyUsed:false,
       shade: null,
       deaths: 0,
       time: 0,
@@ -748,6 +760,8 @@
       if (!raw) return null;
       const data=JSON.parse(raw);
       const s = Object.assign(freshSave(), data);
+      s.gifts=[0,1,2].map(i=>Number.isInteger(data.gifts?.[i])?clamp(data.gifts[i],0,3):0);
+      s.memories=['dove','vial','leaf'].filter(id=>Array.isArray(data.memories)&&data.memories.includes(id));
       s.equipped=Array.isArray(data.equipped)
         ? [...new Set(data.equipped)].filter(id=>RELICS.some(r=>r.id===id)&&ownsRelic(id,s)).slice(0,RELIC_LIMIT)
         : [];
@@ -785,7 +799,15 @@
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) setT(x, y, v);
   };
   const plat = (x0, x1, y) => fill(x0, y, x1, y, 2);
+  let echoRoom=null;
   function T(x, y) {
+    if(echoRoom){
+      if(x<0 || x>=30)return 1;
+      if(echoRoom.index===2 && !echoRoom.broken && x===14)return 1;
+      if(echoRoom.index===0 && y===8 && x>=14 && x<=23)return 2;
+      if(echoRoom.index===1 && x>=9 && x<18)return 0;
+      return y>=14?1:0;
+    }
     if (x < 0 || x >= LW) return 1;
     if (y < 0 || y >= LH) return 0;
     return tiles[y * LW + x];
@@ -2894,6 +2916,7 @@
     banner('Droga wolna',a.name);
   }
   function startRun(fresh) {
+    echoRoom=null;
     if(practice){
       save={...freshSave(),equipped:save.equipped};
       save.wheels[0]=true;
@@ -2970,7 +2993,8 @@
   ];
   const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
   const HEAVY = { wind:.40, act:.12, rec:.43, dmg:30, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
-  const COST={light:[10,12,16],heavy:32,air:14,dodge:22,parry:8};
+  const COST={light:[10,12,16],heavy:32,get air(){return wearing('dove')?9:14},
+    get dodge(){return wearing('vial')?18:22},parry:8};
   function spend(p,cost,buffer){
     // Charge once when an action actually begins. A denied action must not
     // postpone regeneration or fire unexpectedly once the bar refills.
@@ -2988,7 +3012,7 @@
     p.staminaFlash=Math.max(0,p.staminaFlash-dt);
     const rest=Math.min(dt,p.staminaDelay);
     p.staminaDelay-=rest;
-    if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+32*(dt-rest));
+    if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+(gift(1,1)?38:32)*(dt-rest));
   }
   const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
   const PARRY_WIN = 0.2;
@@ -3002,12 +3026,20 @@
       return 'parry';
     }
     if (p.inv > 0 || p.dodging) return null;
-    p.hp -= dmg;
-    p.inv = 0.9;
+    p.hp -= gift(1,3)?Math.round(dmg*.88):dmg;
+    p.inv = gift(1,2)?1.05:0.9;
     emit(p.x + p.w / 2, p.y + 18, 16, { colors: BLOOD, spread: 90, vy: -60, life: 0.8, stick: true });
     shake(5);
     game.hitstop = 0.07;
     sfx.hurt();
+    if(p.hp<=0 && gift(2,3) && !save.mercyUsed && p.flasks>0){
+      save.mercyUsed=true;
+      p.flasks--;
+      p.hp=1;
+      float(pcx(),p.y-12,'Ostatni płomień','#ffda7c');
+      sfx.heal();
+      writeSave();
+    }
     if (p.hp <= 0) {
       killPlayer();
       return 'hit';
@@ -3058,6 +3090,7 @@
       mult = e.type === 'boss' ? 2.5 : 3;
       rip = true;
       player.stamina=Math.min(maxStamina(),player.stamina+15);
+      if(wearing('leaf'))player.hp=Math.min(maxHp(),player.hp+8);
       e.riposte = false;
       e.stun = Math.min(e.stun, 0.3);
     }
@@ -3151,7 +3184,7 @@
     });
     const reward=RELICS.find(r=>r.id===bossRelic).name;
     banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
-      reward+'  ·  '+(WOOD?'Pociągnij za sznur':SALT?'Uderz w dzwon przy kaplicy':'Uderz w dzwon na krańcu uroczyska'),true);
+      reward+'  ·  '+ECHOES.find(r=>r.key===bossRelic).power+'  ·  Uderz w dzwon',true);
     sfx.bell();
     boss = null;
     writeSave();
@@ -3159,12 +3192,13 @@
 
   // ---------------------------------------------------------------- player
   function nearShrine() {
-    if(practice)return null;
+    if(practice||echoRoom)return null;
     const p = player;
     for (const s of SHRINES) if (Math.abs(p.x + p.w / 2 - (s.x + 8)) < 22 && Math.abs(p.y + p.h - s.y) < 4) return s;
     return null;
   }
   function nearBell() {
+    if(echoRoom)return false;
     const p = player;
     return save.bossDead && Math.abs(p.x + p.w / 2 - (BELL.x + 8)) < 26 && Math.abs(p.y + p.h - BELL.y) < 4;
   }
@@ -3178,7 +3212,7 @@
       if(!e || !e.alive || e.hp<=0 || e.arrive>0 || ETYPES[e.type].fly ||
           (gathering&&!e.bound) || distY(e)>14)return;
       if(e===boss){
-        if(e.phase!==2 || e.hp>e.maxHp*.1 || !['stun','recover'].includes(e.state))return;
+        if(e.phase!==2 || e.hp>e.maxHp*(gift(0,3)?.15:.1) || !['stun','recover'].includes(e.state))return;
       }else if(e.hp>e.maxHp*.35 || ['hidden','kneel','rise','strike'].includes(e.state))return;
       const gap=(e.x+e.w/2-pcx())*p.dir;
       if(gap<0 || gap>e.w/2+31 || gap>=nearest)return;
@@ -3211,6 +3245,7 @@
       const x=e.x+e.w/2, y=e.y+e.h-[24,21,46,74][row];
       e.hp=0;
       killEnemy(e);
+      if(gift(0,2))p.stamina=Math.min(maxStamina(),p.stamina+16);
       if(wearing('fang') && p.hp<maxHp()){
         const heal=Math.min(12,maxHp()-p.hp);
         p.hp+=heal;
@@ -3321,7 +3356,17 @@
           });
         }
       }
-      if (p.dodgeBuf > 0 && p.onGround && p.dodgeCd <= 0 && spend(p,COST.dodge,'dodgeBuf')) {
+      else if(p.jumpBuf>0 && !p.onGround && !p.secondJump && ownsRelic('fang',save)){
+        p.jumpBuf=0;p.secondJump=true;
+        p.vy=-350;p.takeoff=p.anim;
+        sfx.jump();
+        emit(pcx(),p.y+PH,14,{colors:EMBER,spread:62,vy:16,life:.36,glow:true,grav:60});
+      }
+      if(p.dodgeBuf>0 && !p.onGround && !p.airDodge && p.dodgeCd<=0 && ownsRelic('tear',save) && spend(p,COST.dodge,'dodgeBuf')){
+        p.airDodge=true;p.state='dash';p.t=0;
+        p.vy=grav=0;p.vx=p.dir*320;
+        sfx.dodge();
+      } else if (p.dodgeBuf > 0 && p.onGround && p.dodgeCd <= 0 && spend(p,COST.dodge,'dodgeBuf')) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
@@ -3409,6 +3454,14 @@
         p.state = p.onGround ? 'idle' : 'air';
         p.hitbox = null;
       }
+    } else if(p.state==='dash'){
+      p.vy=grav=0;
+      p.vx=p.dir*320;
+      emit(pcx(),p.y+PH*.55,2,{colors:['#b8e4ed','#9eb9e1'],spread:42,life:.23,glow:true,grav:65});
+      if(p.t>=.27 || p.hitWall){
+        p.vx=p.dir*100;
+        p.state='air';p.dodgeCd=.12;
+      }
     } else if (p.state === 'dodge') {
       const k = p.t / 0.34;
       p.vx = p.dir * (250 * (1 - k * 0.7));
@@ -3425,7 +3478,8 @@
       p.vx *= 0.7;
       if (p.t > 0.55 && !p.healed) {
         p.healed = true;
-        p.hp = Math.min(maxHp(), p.hp + Math.round(maxHp() * 0.45));
+        p.hp = Math.min(maxHp(), p.hp + Math.round(maxHp() * (gift(2,1)?.55:.45)));
+        if(gift(2,2))p.stamina=Math.min(maxStamina(),p.stamina+30);
         sfx.heal();
         emit(p.x + p.w / 2, p.y + 16, 24, { colors: EMBER, spread: 40, vy: -40, life: 0.9, glow: true, grav: -60 });
       }
@@ -3444,9 +3498,10 @@
         p.stepT = 0.3;
       }
     } else p.stepT = 0.08;
-    const dodgeInv = p.state === 'dodge' && p.t > 0.02 && p.t < 0.3;
+    const dodgeInv = (p.state === 'dodge' && p.t > 0.02 && p.t < 0.3) || p.state==='dash';
     p.dodging = dodgeInv;
     physics(p, dt, grav);
+    if(p.onGround){p.airDodge=false;p.secondJump=false}
     const cut=p.cuts[p.cuts.length-1];
     if(cut&&cut.id===p.atkId&&cut.age<.075&&p.state==='attack'){
       cut.x=p.x+p.w/2;cut.y=p.y+p.h;
@@ -3483,7 +3538,8 @@
           const y=clamp(hb.y+hb.h/2,e.y,e.y+e.h);
           strikeFx(p,x,y,false);
         }
-        damageEnemy(e, hb.dmg * dmgMul(), p.dir, hb.kb, hb.fin);
+        const third=gift(0,1)&&p.combo===2&&!p.heavy&&!p.air;
+        damageEnemy(e, hb.dmg * dmgMul() * (third?1.25:1), p.dir, hb.kb, hb.fin);
         if(p.heavy&&e.flash>0){
           game.hitstop=Math.max(game.hitstop,.105);
           shake(5);
@@ -3500,6 +3556,7 @@
       banner('Kapliczka rozpalona', s.name, true);
     }
     save.shrine = s.id;
+    save.mercyUsed=false;
     p.hp = maxHp();
     p.stamina=maxStamina();
     p.staminaDelay=p.staminaFlash=0;
@@ -4117,6 +4174,7 @@
   // where the road sits on screen; higher on phones, where buttons cover the bottom
   const feetLine = () => (SALT||WOOD)&&game.bossActive?.72:(touchMode ? 0.72 : 0.79);
   function camTarget() {
+    if(echoRoom)return {x:0,y:0};
     const p = player;
     let x = p.x + p.w / 2 - W / 2 + p.dir * 28;
     let y = p.y + p.h - H * feetLine();
@@ -4157,6 +4215,7 @@
     save.time += dt;
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
+    if(echoRoom){updateEcho(dt);return}
     if(player.rite)return;
     updateEnemies(dt);
     if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
@@ -4260,12 +4319,43 @@
           game.menu = 0;
           break;
         }
-        if (!practice && pressed.map && player.state !== 'dead') {
+        if (!practice && !echoRoom && pressed.map && player.state !== 'dead') {
           openMap('play');
           break;
         }
         updatePlay(dt);
         break;
+      case 'story':
+        if(back||conf)leaveEcho();
+        break;
+      case 'penance': {
+        const dx=Number(!!pressed.right)-Number(!!pressed.left);
+        const dy=Number(!!pressed.down)-Number(!!pressed.up);
+        if(dx||dy){
+          const x=(game.menu%3+3+dx)%3,y=(Math.floor(game.menu/3)+3+dy)%3;
+          game.menu=y*3+x;
+          sfx.menu();
+        }
+        if(back){game.state='shrine';game.menu=UPGRADES.length+2}
+        else if(conf){
+          const col=game.menu%3,rank=Math.floor(game.menu/3);
+          if(save.gifts[col]===rank && save.ash>=giftCost[rank]){
+            save.ash-=giftCost[rank];
+            save.gifts[col]++;
+            writeSave();sfx.buy();
+          }else sfx.deny();
+        }
+        break;
+      }
+      case 'memories': {
+        if(pressed.up||pressed.down)game.menu=(game.menu+(pressed.up?3:1))%4;
+        if(back || (conf&&game.menu===3)){game.state='shrine';game.menu=UPGRADES.length+3}
+        else if(conf){
+          if(ownsRelic(ECHOES[game.menu].key,save))enterEcho(game.menu);
+          else sfx.deny();
+        }
+        break;
+      }
       case 'relics': {
         const n=RELICS.length;
         if(pressed.up || pressed.down){
@@ -4293,18 +4383,20 @@
           if(practice&&!boss)startRun(false);
           else game.state = 'play';
         }
-        else if (!practice && pressed.map) openMap('pause');
+        else if (!practice && !echoRoom && pressed.map) openMap('pause');
         else if (conf) {
           if(game.menu===4)openRelics();
           else if(practice && game.menu===5) location.replace(boss?'proby.html':'index.html');
           else if(practice && !boss && game.menu===1) location.replace('proby.html');
           else if(practice && (game.menu===1 || (!boss && game.menu===0))) startRun(false);
           else if (game.menu === 0) game.state = 'play';
+          else if (game.menu === 1 && echoRoom) leaveEcho();
           else if (game.menu === 1) openMap('pause');
           else if (game.menu === 2) toggleMute();
           else if (game.menu === 3) toggleMusic();
           else {
             writeSave();
+            if(echoRoom)leaveEcho();
             game.state = 'title';
             game.menu = 0;
           }
@@ -4313,7 +4405,7 @@
       }
       case 'shrine': {
         updateParticles(dt);
-        const rows = UPGRADES.length + 3;
+        const rows = UPGRADES.length + 5;
         if (pressed.up) game.menu = (game.menu + rows - 1) % rows;
         if (pressed.down) game.menu = (game.menu + 1) % rows;
         if (pressed.up || pressed.down) sfx.menu();
@@ -4324,6 +4416,8 @@
         } else if (conf) {
           if (game.menu === UPGRADES.length) openMap('shrine');
           else if(game.menu===UPGRADES.length+1)openRelics();
+          else if(game.menu===UPGRADES.length+2){game.state='penance';game.menu=0}
+          else if(game.menu===UPGRADES.length+3){game.state='memories';game.menu=0}
           else if (game.menu === rows - 1) {
             player.state = 'idle';
             game.state = 'play';
@@ -4395,7 +4489,8 @@
     }
   }
   function nextChapterSave(){
-    return {...freshSave(),up:{...save.up},equipped:[...save.equipped],ash:save.ash,deaths:save.deaths,time:save.time};
+    return {...freshSave(),up:{...save.up},equipped:[...save.equipped],gifts:[...save.gifts],
+      memories:[...save.memories],ash:save.ash,deaths:save.deaths,time:save.time};
   }
   function openRelics(){
     game.relicFrom=game.state;
@@ -4874,6 +4969,7 @@
         glints.push({x,y,s:k*4,col:'#ffe195'});
       }
     } else if (p.state === 'dodge') frame = phase(24,8,t/.34);
+    else if(p.state==='dash')frame=phase(24,8,t/.27);
     else if (p.state === 'parry') frame = t < PARRY_WIN ? phase(72,2,t/PARRY_WIN) : phase(74,2,(t-PARRY_WIN)/.28);
     else if (p.state === 'pray') frame = 88;
     else if (p.state === 'heal') frame = phase(85,5,t/.85);
@@ -5303,19 +5399,7 @@
   let glints = [];
   const lights = [];
   const addLight = (x, y, r, a, col) => lights.push({ x, y, r, a, col });
-  function render() {
-    const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
-    const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
-    const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
-    const cy = hdReady ? snap(game.camY + sy) : Math.round(game.camY + sy);
-    flames = [];
-    glints = [];
-    lights.length = 0;
-    g.setTransform(RS, 0, 0, RS, 0, 0);
-    g.imageSmoothingEnabled = hdReady;
-    g.imageSmoothingQuality = 'high';
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = 1;
+  function drawRegion(cx,cy){
     if(WOOD)forestBackdrop(cx,cy);
     else if(SALT)paintMine(cx,cy);
     else if (hdReady) drawBackgroundHD(cx, cy);
@@ -5376,6 +5460,26 @@
       if(player&&heroWhite)for(const cut of player.cuts)drawCut(cut);
       if (player && !spritePlayer()) drawPlayer();
     }
+  }
+  function render() {
+    const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
+    const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
+    const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
+    const cy = hdReady ? snap(game.camY + sy) : Math.round(game.camY + sy);
+    flames = [];
+    glints = [];
+    lights.length = 0;
+    g.setTransform(RS, 0, 0, RS, 0, 0);
+    g.imageSmoothingEnabled = hdReady;
+    g.imageSmoothingQuality = 'high';
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    if(echoRoom){
+      g.save();
+      drawEchoRoom();
+      for(const cut of player.cuts)drawCut(cut);
+      if(!spritePlayer())drawPlayer();
+    }else drawRegion(cx,cy);
     for (const q of parts)
       if (!q.glow) {
         g.globalAlpha = Math.min(1, q.life / q.max + 0.2);
@@ -5404,7 +5508,7 @@
       for (const p of projs) addLight(p.x, p.y, 34, 0.9, p.friendly ? 'rgba(255,200,100,' : 'rgba(80,230,210,');
       for (const h of hazards)
         if (h.t > 0) addLight(h.x, h.gy - 30, h.t >= h.warn ? 110 : 40, 0.9, 'rgba(140,255,220,');
-      if (save.shade) addLight(save.shade.x + 6, save.shade.y + PH - 20, 50, 0.7, 'rgba(150,90,255,');
+      if (!echoRoom && save.shade) addLight(save.shade.x + 6, save.shade.y + PH - 20, 50, 0.7, 'rgba(150,90,255,');
     }
     dctx.globalCompositeOperation = 'source-over';
     dctx.clearRect(0, 0, W, H);
@@ -5669,7 +5773,7 @@
     if(e.pointerType!=='mouse')return;
     const z=targetAt(e);
     view.style.cursor=z?'pointer':'default';
-    if(z && z.choice!=null)game.menu=z.choice;
+    if(z && z.choice!=null && z.action!=='inspect')game.menu=z.choice;
   });
   function chooseAt(e){
     if(e.button!==0)return;
@@ -5813,7 +5917,7 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=['pause','shrine','relics'].includes(game.state)?'direct':game.state;
+      const mode=['pause','shrine','relics','penance','memories','story'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
     }
     if (game.state === 'title') {
@@ -5823,7 +5927,7 @@
     // signs and prompts in the world
     const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));
     const sign = SIGNS.reduce((a, b) => (toSign(b) < toSign(a) ? b : a)); // only the nearest one speaks
-    for (const s of game.state === 'play'&&!gathering ? [sign] : []) {
+    for (const s of game.state === 'play'&&!gathering&&!echoRoom ? [sign] : []) {
       const wx = s.tx * TS + 8;
       const wy = surfaceRow(s.tx) * TS - 28;
       const d = toSign(s);
@@ -5841,7 +5945,8 @@
       lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
     const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
-    if(victim){
+    if(echoRoom && game.state==='play')drawEchoHint();
+    else if(victim){
       const key=touchMode?'Mocny':navigator.getGamepads?.().some(Boolean)?'U / RB':'U';
       prompt(key,'Egzekucja',pcx()-cx,Math.max(81,player.y-cy-18));
     }else if (game.state === 'play' && player.onGround && player.state !== 'dead' && !player.rite) {
@@ -5872,6 +5977,9 @@
     if (game.state === 'shrine') drawShrineMenu();
     if (game.state === 'pause') drawPause();
     if (game.state === 'relics') drawRelics();
+    if (game.state === 'penance') drawPenance();
+    if (game.state === 'memories') drawMemories();
+    if (game.state === 'story') drawStory();
     if (game.state === 'map') drawMap();
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
@@ -5892,6 +6000,143 @@
     }
     if (game.state === 'ending') drawEnding();
   }
+  const ECHOES=[
+    {key:'fang',name:'Kaplica bez dachu',power:'Drugi skok',hint:'Przytrzymaj skok i skocz ponownie w najwyższym punkcie.',x:316,y:128,
+      story:['Nad trumną Strzygi matka wypuściła dwa ptaki.','Jeden wrócił pod wieczór. Drugi czekał tu na siostrę.']},
+    {key:'tear',name:'Zatopiony szyb',power:'Unik w locie',hint:'Skocz z krawędzi i wykonaj unik w stronę ołtarza.',x:365,y:224,
+      story:['Wdowa co noc wynosiła z szybu garść soli.','Tyle zostało z morza, które obiecał jej mąż.']},
+    {key:'heart',name:'Dąb przysięgi',power:'Łamanie klątw',hint:'Rozbij splątane korzenie mocnym ciosem.',x:365,y:224,
+      story:['Na tym dębie Kat wyciął imię niewinnego.','Od tamtej wiosny każdy liść nosi jego rysy.']}
+  ];
+  const echoArt=new Image(),echoBeam=roadBeams||new Image();
+  echoArt.src='assets/hd/echa.webp';
+  if(!roadBeams)echoBeam.src='assets/hd/pomosty.png';
+  function echoIcon(i,c,x,y,w,h){
+    if(ready(echoArt))c.drawImage(echoArt,i%3*512,i<3?0:424,512,i<3?424:600,x-w/2,y-h/2,w,h);
+  }
+  function enterEcho(index){
+    const backdrop=new Image();
+    backdrop.src='assets/hd/echo_'+index+'.webp';
+    echoRoom={index,backdrop,broken:false};
+    enemies=[];boss=null;projs=[];hazards=[];corpses=[];
+    parts.length=floaters.length=0;
+    game.state='play';game.camX=game.camY=0;game.banner=null;game.menu=0;
+    player=makePlayer(65,224-PH);
+    game.fade=.55;
+  }
+  function leaveEcho(){
+    startRun(false);
+    player.state='pray';game.state='shrine';game.menu=7;game.fade=0;
+  }
+  function updateEcho(dt){
+    updateParticles(dt);
+    const p=player,i=echoRoom.index,room=ECHOES[i];
+    if(p.y+PH>290){
+      player=makePlayer(65,224-PH);game.fade=.4;
+      return;
+    }
+    if(i===2&&!echoRoom.broken&&p.state==='attack'&&p.heavy&&p.hitbox&&aabb(p.hitbox,{x:224,y:0,w:16,h:224})){
+      echoRoom.broken=true;shake(4);sfx.bell();
+      emit(232,154,56,{colors:EMBER,spread:110,life:.8,glow:true});
+    }
+    if(!p.onGround)return;
+    if(pcx()<52&&(pressed.up||pressed.interact)){leaveEcho();return}
+    if(Math.abs(pcx()-room.x)<20&&Math.abs(p.y+PH-room.y)<2){
+      const id=RELICS[i+4].id;
+      if(!save.memories.includes(id)){save.memories.push(id);writeSave()}
+      game.state='story';sfx.bell();
+    }
+  }
+  function drawEchoRoom(){
+    const {index:i,backdrop,broken}=echoRoom,room=ECHOES[i];
+    g.fillStyle='#100b11';g.fillRect(0,0,W,H);
+    if(ready(backdrop))g.drawImage(backdrop,0,0,W,H);
+    function ledge(x,y,w,solid){
+      if(solid){g.fillStyle='#0c080a';g.fillRect(x,y,w,H-y)}
+      g.fillStyle='#765234';g.fillRect(x,y,w,2);
+      if(ready(echoBeam))g.drawImage(echoBeam,6,38,1762,301,x,y-3,w,solid?32:21);
+    }
+    if(i===1){ledge(0,224,144,true);ledge(288,224,192,true)}
+    else {ledge(0,224,240,true);ledge(240,224,240,true)}
+    if(i===0)ledge(224,128,160,false);
+    if(i===2&&!broken){
+      echoIcon(4,g,232,112,91,232);
+      addLight(230,153,62,.9,'rgba(255,98,37,');
+    }
+    echoIcon(3,g,38,184,68,84);
+    echoIcon(5,g,room.x,room.y-25,75,56);
+    echoIcon(i,g,room.x,room.y-66+Math.sin(game.t*3)*2,35,31);
+    addLight(room.x,room.y-50,86,1,'rgba(255,184,93,');
+  }
+  function drawEchoHint(){
+    const room=ECHOES[echoRoom.index];
+    const dy=touchMode?28:0;
+    fadeBand(96,5+dy,288,44,'6,3,7',.84);
+    lettering(room.name,240,18+dy,14,'#ffdea4','center',HEAD);
+    lettering(pcx()<52?'Wróć do kapliczki   ·   '+(touchMode?'Gałka w górę':'E'):room.hint,240,34+dy,9,'#f1dec3');
+  }
+  function drawMemories(){
+    const y=touchMode?25:13;
+    box(0,0,W,H,'rgba(6,3,7,.82)');panel(55,y,370,236);
+    lettering('Echa krain',240,y+22,23,'#ffe2ac','center',HEAD);
+    ornament(240,y+39,306);
+    ECHOES.forEach((room,i)=>{
+      const open=ownsRelic(room.key,save),found=save.memories.includes(RELICS[i+4].id),cy=y+69+i*50;
+      if(game.menu===i)selection(76,cy,328,46);
+      if(found)echoIcon(i,vctx,108,cy,41,36);
+      else jewel(open?'star':'urn',108,cy,21);
+      lettering(room.name,136,cy-8,15,open?'#ffdea4':'#bf9e86','left',HEAD);
+      lettering(open?room.power+'   ·   '+(found?'Wspomnienie odzyskane':'Wejdź do echa'):RELICS[i+1].source,136,cy+10,10,'#dec4a5','left');
+      area(76,cy-23,328,46,i);
+    });
+    if(game.menu===3)selection(164,y+211,152,23);
+    lettering('Wróć do kapliczki',240,y+211,12,'#ffdea4');
+    area(164,y+198,152,26,3);
+  }
+  function drawStory(){
+    const i=echoRoom.index,room=ECHOES[i],item=RELICS[i+4];
+    box(0,0,W,H,'rgba(6,3,7,.7)');panel(59,31,362,214);
+    echoIcon(i,vctx,240,69,75,64);
+    lettering(item.name,240,111,21,'#ffe2ac','center',HEAD);
+    lettering(item.effect,240,133,11,'#ebc584');
+    ornament(240,148,266);
+    room.story.forEach((line,n)=>lettering(line,240,166+16*n,11,'#f4dfc3'));
+    selection(147,216,186,25);
+    lettering('Wróć do kapliczki',240,216,12,'#ffdea4');
+    area(147,201,186,30,null);
+  }
+  function drawPenance(){
+    const y=touchMode?25:12;
+    box(0,0,W,H,'rgba(6,3,7,.82)');panel(45,y,390,238);
+    lettering('Droga Pokuty',240,y+22,23,'#ffe2ac','center',HEAD);
+    jewel('urn',365,y+21,13);
+    lettering(String(save.ash),377,y+21,12,'#ffd491','left');
+    lettering('‹  Wróć',86,y+21,11,'#ecd1ad');
+    area(56,y+8,62,26,null,'dodge');
+    ornament(240,y+38,308);
+    pathsOfPenance.forEach((path,c)=>{
+      const x=117+c*123;
+      lettering(path[0],x,y+52,15,'#edc68d','center',HEAD);
+      for(let j=0;j<3;j++){
+        const n=j*3+c,cy=y+77+33*j,active=game.menu===n,owned=save.gifts[c]>j,open=save.gifts[c]===j;
+        if(j)box(x-.5,cy-21,1,10,save.gifts[c]>=j?'#dc9c4e':'#553b32');
+        box(x-56,cy-12,112,24,active?'#632319':owned?'#3a2718':'#140e11');
+        frameRect(x-56,cy-12,112,24,active?1:.5,active?'#f3c477':owned?'#b98244':'#603e30');
+        if(owned)jewel('star',x-45,cy,12);
+        else diamond(x-45,cy,2.4,open?'#dca456':'#5e4740');
+        lettering(path[j*2+1],x+4,cy,10.8,owned||active?'#ffe3ab':open?'#e4c6a9':'#aa9084');
+        area(x-57,cy-15,114,30,n,'inspect');
+      }
+    });
+    const c=game.menu%3,r=Math.floor(game.menu/3),done=save.gifts[c]>r,locked=save.gifts[c]<r;
+    lettering(pathsOfPenance[c][2*r+2],240,y+171,10.5,'#f5dfc4');
+    const cost=giftCost[r],ok=!done&&!locked&&save.ash>=cost;
+    const label=done?'Opanowano':locked?'Najpierw odblokuj poprzedni dar':ok?'Odblokuj za '+cost+' popiołu':'Brakuje '+(cost-save.ash)+' popiołu';
+    if(ok)selection(143,y+198,194,23);
+    lettering(label,240,y+198,12,ok?'#ffdb8d':'#ccae93');
+    area(141,y+185,198,26,null);
+    lettering(touchMode?'Wybierz dar i dotknij ceny, by go odblokować':'Strzałki   Wybór      Enter   Odblokuj      K   Wróć',240,y+222,8.5,'#dbbd9b');
+  }
   const relicIcons=new Image(),relicHero=new Image();
   relicIcons.src='assets/hd/relikwie.webp';
   relicHero.src='assets/hd/kat_wzor.webp';
@@ -5911,6 +6156,7 @@
     vctx.restore();
     lettering('Kat Pokutnik',121,y+181,16,'#ffe1ac','center',HEAD);
     function icon(i,x,cy,size){
+      if(i>=4){echoIcon(i-4,vctx,x,cy,size,size);return}
       if(ready(relicIcons))vctx.drawImage(relicIcons,i*192,0,192,192,x-size/2,cy-size/2,size,size);
     }
     for(let i=0;i<RELIC_LIMIT;i++){
@@ -5924,20 +6170,20 @@
     lettering('Relikwie',313,y+22,23,'#ffe2ac','center',HEAD);
     ornament(313,y+38,188);
     RELICS.forEach((r,i)=>{
-      const yy=y+61+37*i,sel=game.menu===i,on=wearing(r.id),owned=ownsRelic(r.id,save);
-      if(sel)selection(201,yy,224,35);
-      if(i)fadeBand(202,yy-18,221,.4,'210,149,88',.55);
+      const yy=y+51+24*i,sel=game.menu===i,on=wearing(r.id),owned=ownsRelic(r.id,save);
+      if(sel)selection(201,yy,224,23);
+      if(i)fadeBand(202,yy-12,221,.4,'210,149,88',.55);
       vctx.save();
       if(!owned)vctx.globalAlpha=.48;
-      icon(i,226,yy,31);
+      icon(i,226,yy,22);
       vctx.restore();
       lettering(r.name,246,yy-6,11.8,owned?'#ffe1a6':'#c6ad99','left');
       lettering(r.effect,246,yy+7,9.3,owned?'#f0d7bf':'#c2a897','left');
       const label=on?'Założono':!owned?r.source:save.equipped.length===RELIC_LIMIT?'Brak miejsca':'Załóż';
       lettering(label,418,yy-6,8.2,on?'#ffc261':'#d8b799','right');
-      area(201,yy-18,224,36,i);
+      area(201,yy-12,224,24,i);
     });
-    const yy=y+210;
+    const yy=y+219;
     if(game.menu===RELICS.length)selection(201,yy,65,21);
     lettering('Wróć',232,yy,11,'#ffdea4');
     area(201,yy-13,65,26,RELICS.length);
@@ -5965,11 +6211,12 @@
       lettering(lvl===3?'Maksimum':cost+' popiołu',x+w-7,yy,9.3,ok?'#ffdc96':'#c09986','right');
       area(x,yy-13,w,26,i);
     });
-    ['Mapa i podróż','Relikwie','Powstań i ruszaj dalej'].forEach((label,i)=>{
-      const choice=UPGRADES.length+i,yy=y+169+i*20,sel=game.menu===choice;
-      if(sel)selection(x,yy,w,20);
-      lettering(label,x+19,yy,11,sel?'#ffe2a9':'#e3cfb6','left');
-      area(x,yy-10,w,20,choice);
+    ['Mapa i podróż','Relikwie','Droga Pokuty','Echa krain','Powstań i ruszaj dalej'].forEach((label,i)=>{
+      const choice=UPGRADES.length+i,yy=y+170+Math.floor(i/2)*20,sel=game.menu===choice;
+      const xx=x+(i%2)*107,width=i===4?w:105;
+      if(sel)selection(xx,yy,width,19);
+      lettering(label,xx+16,yy,11,sel?'#ffe2a9':'#e3cfb6','left');
+      area(xx,yy-10,width,20,choice);
     });
     jewel('urn',111,y+218,13);
     lettering(String(save.ash),123,y+219,13,'#ffe5ae','left');
@@ -5982,6 +6229,7 @@
     lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
+    if(echoRoom)opts[1]='Wróć do kapliczki';
     if(practice){
       opts[0]=boss?'Wznów':'Jeszcze raz';
       opts[1]=boss?'Od początku':'Wybierz próbę';
@@ -6001,7 +6249,7 @@
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
     const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Unik i parowanie','Unik / Paruj'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Parowanie','L / V'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
-    if(practice)keys.splice(touchMode?5:6,2);
+    if(practice||echoRoom)keys.splice(touchMode?5:6,2);
     keys.forEach(([label,key],i)=>{
       const yy=y+75+i*(touchMode?13.5:10.6);
       lettering(label,240,yy,8.8,'#d4b69d','left');

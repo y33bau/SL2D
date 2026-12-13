@@ -87,6 +87,11 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — „Droga Pokuty” na codex/droga-pokuty-relikwie. W głównej grze przy kapliczce działa dziewięć darów, trzy Echa krain z opowieściami i trzy nowe relikwie (łącznie siedem). Stałe zdolności z postępu kampanii obejmują drugi skok, unik w locie i łamanie korzeni w Echu Kniei. Powroty prowadzą do osobnych komnat. Zapis gifts, memories, mercyUsed. Źródła i pakuj.cjs w art_src/hd/echa/. Opis w CZYTAJ.md.
+
+Edge na klawiaturze i w emulacji poziomego telefonu, z ustawionym postępem i popiołem. Sprawdzono blokady, zakup dziewięciu darów, przejście trzech komnat sterowane klawiaturą, odczyt po odświeżeniu, dotykowe menu, skok, unik i powrót z pauzy. Kontrolowane testy kosztów, obrażeń, kontry, Ostatniego płomienia i danych następnej krainy. Bez pełnej kampanii, fizycznego telefonu i pada. Zmiany lokalne, bez publikacji.
+
+
 2026-12-13 — „Droga Pokuty”, pierwszy etap na lokalnej gałęzi codex/droga-pokuty-relikwie. Relikwie w pauzie i przy kapliczce, trzy miejsca. Pęknięty różaniec od początku, Ząb Strzygi, Łza Wdowy i Serce Leszego po bossach. Dostęp wynika z rozdziału i bossDead, save.equipped przechowuje wybór. W próbach wszystkie dostępne bez zapisu. Ikony w art_src/hd/relikwie/. Sprawdzono w Edge klawiaturę, emulację telefonu, trzy miejsca, zapis, starszą kampanię, przeniesienie wyboru dzwonami i cztery efekty w kontrolowanych starciach. Bez pełnego przejścia, fizycznego telefonu i pada. Do oceny, bez zmiany main.
 
 2026-12-13 — Wersja WWW trzech rozdziałów jest w katalogu głównym. Zmiany gry wprowadzaj w głównych plikach index.html, game.js i assets/. Podglad-Gromnica-Zupa/ zostaje jako wcześniejsza kopia. Strony dodatkowe to proby.html, kat.html, szlak.html, zupa.html i knieja.html. Aktualny opis w CZYTAJ.md i README.md. Starsze wpisy o wersji wyłącznie w podfolderze są historyczne.
