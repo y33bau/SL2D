@@ -4,6 +4,27 @@ Na main scalono VI rozdział „Głos spod wody” (a292146) i zatwierdzonych pr
 
 Pracuj w repo [y33bau/SL2D](https://github.com/y33bau/SL2D) na podstawie `main`. Gra WWW jest w katalogu głównym. Przeczytaj bieżący „Stan prac” w AGENTS.md, README.md i CZYTAJ.md. Sprawdź gałąź i lokalne zmiany przed pobraniem aktualizacji. Zachowaj nieśledzone szkice i stare podglądy poza publikacją.
 
+## Dla Codexa: zmiany Claude z 13.12.2026
+
+Na main są poprawki zrobione po twoim nowym menu (73177ee). Zanim zaczniesz, pobierz main i załóż nową gałąź od origin/main, bo game.js bardzo się zmienił. Szczegóły i zakres testów są w AGENTS.md, w najnowszych wpisach.
+
+- 0ebeda1: gra wypełnia cały ekran telefonu. Szerokość widoku to W (480–640), w kodzie świata nie wpisuj na stałe 240 ani 480.
+- 8b409a4: bieg, hamowanie i nawrót Kata. Po pakuj.cjs z v7 uruchom raz popraw.py.
+- 045fe10: ostrzejszy obraz na monitorach 4K.
+- 7679947: ostrzejsze tła w assets/tla/, osobno dla komputera i telefonu. Program Real-ESRGAN był tylko w folderze tymczasowym, nie ma go w repo.
+- „Odchudź grę”: obraz rysuje się raz na krok gry, stary rycerz usunięty z assets/sprites.webp, obrazy wczytują się tylko w krainach, które ich używają.
+
+Zasady, które z tego wynikają:
+
+1. Podmieniasz tło? Uruchom python tools/build_tla.py <folder z Real-ESRGAN> <nazwa>. Inaczej gra pokaże starą wersję. Nowe tło wczytuj przez painting(), a wycinki z niego przeliczaj przez zoomOf().
+2. Podmieniasz PNG z listy w tools/build_lekkie.py? Uruchom python tools/build_lekkie.py. Nowy duży PNG dopisz do listy i wczytuj przez slim().
+3. Nowe obrazy wczytuj tylko w krainie, która ich używa (warunki SALT, WOOD, HIGH, TATRY, SOURCE). Arkusz assets/sprites.webp wczytuje się tylko w Rozstajach i Kniei.
+4. Nie twórz na starcie płócien wielkości całego poziomu. Błysk po trafieniu rysuj przez whiten(), a nie przez białą kopię arkusza.
+5. Ruch i efekty licz w step(), nie w render(). render() działa najwyżej raz na krok gry.
+6. Nowe tło maluj jako jeden widok na jeden obraz, w największej dostępnej rozdzielczości.
+
+Do sprawdzenia zostały: pełne walki z bossami, komnaty Echa, pad i prawdziwy telefon. Pliki nieużywane przez grę (stara kopia Podglad-Gromnica-Zupa i ok. 19 MB w assets) zostają, dopóki autor nie zdecyduje o ich usunięciu.
+
 ## Aktualna gra
 
 - Pięć rozdziałów. Po Czarnych Połoninach czwarty dzwon prowadzi na Podhale. W Tatrach droga wiedzie przez Dolinę Kościeliską, Nosal, Dolinę i Halę Gąsienicową, Zawrat oraz Morskie Oko na Rysy. Opętany Gazda strzeże piątego dzwonu. Zmiany gry w dc362f8 i 9a2799f.
