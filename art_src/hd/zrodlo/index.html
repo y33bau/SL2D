@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gromnica · VI · Głos spod wody</title>
+<style>
+@font-face{font-family:Kat;src:url(../../../assets/fonts/grenze-gotisch-latin-ext.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:Kat;src:url(../../../assets/fonts/grenze-gotisch-latin.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}
+body{background:#121314;color:#e5d7bf;margin:0 auto;max-width:1550px;font:18px/1.5 Georgia,serif}
+header,article,footer{margin:0 4%;padding:1em 0}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2{font:normal clamp(32px,4vw,60px)/1.1 Kat,Georgia;margin:0;color:#ffdea2}
+h2{font-size:clamp(28px,3vw,42px)}
+small,footer,button{font:14px/1.5 system-ui;color:#d4ad78}
+small{letter-spacing:.16em}
+figure{position:relative;margin:0;border-block:1px solid #816441}
+img{width:100%;display:block}
+button{cursor:pointer;background:transparent;border:0;padding:10px}
+figure button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ffd58a;background:#211914ed;border-radius:50%;width:36px;height:36px;padding:0;box-shadow:0 0 0 4px #120f0a77}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #604b34}
+nav button{min-height:50px}
+button:hover,button[aria-pressed=true]{background:#e5bc7b;color:#221711}
+article{display:grid;grid-template-columns:1fr 2fr;gap:4%}
+p{margin:0 0 .6em}
+footer{border-top:1px solid #604b34}
+@media(max-width:700px){body{font-size:16px}article{display:block}nav button{font-size:12px;padding:3px}figure button{width:28px;height:28px}h2{margin-bottom:10px}}
+</style>
+<header><h1>Głos spod wody</h1><small>GROMNICA · VI / SZKIC SZLAKU</small></header>
+<figure><img src="szlak.png" alt="Od dzwonnicy na Rysach przez torfowiska i Babią Górę ku osadzie nad Sołą i dwóm potokom na Baraniej Górze"></figure>
+<nav aria-label="Odcinki szlaku"></nav>
+<article aria-live="polite">
+<div><small id="step"></small><h2></h2></div>
+<div><p></p><p></p></div>
+</article>
+<footer>Wybierz punkt na obrazie lub użyj strzałek ← →. Zachód jest po prawej. Panorama pokazuje kolejność krain i zmiany wysokości. Przebieg rzek jest umowny.</footer>
+<script>
+const route=[
+ ['Tatry',5,33,'Pod piątym dzwonem',
+ 'Ostatnie uderzenie dzwonu niesie się nad chmurami. Kat schodzi za dzwonnicę. Z krawędzi żlebu widzi daleko w dole ciemną taflę stawu.',
+ 'Pierwszy lot prowadzi na szeroką półkę nad wodą. Niżej śnieg zostaje już tylko w szczelinach. Za wodospadem kosodrzewina ustępuje świerkom.'],
+ ['Podhale i Orawa',30,67,'Czarny Dunajec',
+ 'Z lasu wychodzimy na otwarte torfowiska. Tatry długo widać za plecami. W bezwietrznej dolinie słychać uderzenia luźnych desek na moście.',
+ 'Niski brzeg prowadzi między kępami traw, górą biegną kładki. Obie drogi spotykają się przy ostatniej chacie. Nad dachem widać już kopułę Babiej Góry.'],
+ ['Babia Góra',50,29,'Przez Krowiarki',
+ 'Ścieżka wspina się między korzeniami. Las rzednie, aż na Diablaku zostają tylko kamienie i wiatr. Po raz pierwszy można zobaczyć obie kotliny naraz.',
+ 'Po drugiej stronie grani Kat szybuje od polany do polany. W dole zapalają się okna Żywca. Dzwon z miasta słychać dopiero pod osłoną lasu.'],
+ ['Żywiec',70,60,'Most na Sole',
+ 'Po zejściu z gór droga prostuje się między domami. Pod mostem widać odbicie Kata bez maski. Gdy staje nad wodą, twarz znika.',
+ 'Proponowany szlak boczny prowadzi z rynku przez Małą Austrię na północ, ku wapiennym bramom Jury. Tam Kat odnajduje ślad dawnego wyroku. Skrót przez kapliczkę sprowadza go z powrotem nad Sołę.'],
+ ['Barania Góra',94,68,'Dwie Wisełki',
+ 'Za ostatnimi zabudowaniami szlak znów wchodzi w las. Można wspiąć się po mokrych progach Białej Wisełki lub przejść po korzeniach nad ciemnymi wykapami Czarnej.',
+ 'Obie ścieżki prowadzą pod starą jodłę. Tu zaczyna się legenda Gromnicy. Spod korzeni bije trzecie źródło. Głos wypowiada imię, które Kat wyciął w dębie w Kniei.']
+];
+let current=0;
+const buttons=[];
+function show(i){
+ current=(i+route.length)%route.length;
+ const s=route[current];
+ document.querySelector('#step').textContent='0'+(current+1)+' / 05';
+ document.querySelector('h2').textContent=s[3];
+ document.querySelectorAll('p').forEach((p,j)=>p.textContent=s[j+4]);
+ buttons.forEach(([b,j])=>b.setAttribute('aria-pressed',String(j===current)));
+}
+route.forEach(([label,x,y],i)=>{
+ for(const tag of ['figure','nav']){
+  const b=document.createElement('button');
+  b.textContent=tag==='figure'?i+1:label;
+  b.setAttribute('aria-label',label);
+  b.style.left=x+'%'; b.style.top=y+'%';
+  b.onclick=()=>show(i);
+  document.querySelector(tag).append(b);
+  buttons.push([b,i]);
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  show(current+(e.key==='ArrowRight'?1:-1));
+  buttons[current*2+1][0].focus({preventScroll:true});
+ }
+});
+show(0);
+</script>
+</html>
