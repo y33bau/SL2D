@@ -3140,6 +3140,67 @@
     const p = player;
     return save.bossDead && Math.abs(p.x + p.w / 2 - (BELL.x + 8)) < 26 && Math.abs(p.y + p.h - BELL.y) < 4;
   }
+  const rites = new Image();
+  if(window.RITE_FRAMES)rites.src='assets/hd/egzekucje.webp';
+  function executionTarget(p){
+    if(!p.onGround || !['idle','run','air'].includes(p.state) ||
+       !heroWhite || !saltReady(rites))return null;
+    let best=null, nearest=Infinity;
+    function consider(e){
+      if(!e || !e.alive || e.hp<=0 || e.arrive>0 || ETYPES[e.type].fly ||
+          (gathering&&!e.bound) || distY(e)>14)return;
+      if(e===boss){
+        if(e.phase!==2 || e.hp>e.maxHp*.1 || !['stun','recover'].includes(e.state))return;
+      }else if(e.hp>e.maxHp*.35 || ['hidden','kneel','rise','strike'].includes(e.state))return;
+      const gap=(e.x+e.w/2-pcx())*p.dir;
+      if(gap<0 || gap>e.w/2+31 || gap>=nearest)return;
+      for(let d=6;d<gap;d+=6)if(solidAt(pcx()+p.dir*d,p.y+p.h-20))return;
+      nearest=gap;
+      best=e;
+    }
+    consider(boss);
+    for(const e of enemies)consider(e);
+    return best;
+  }
+  function startExecution(p,e){
+    const row=e!==boss?0:WOOD?3:SALT?2:1;
+    p.rite={e,row,contact:[.29,.56,.63,.58][row],done:false};
+    p.state='execution';
+    p.t=p.vx=p.vy=p.glow=0;
+    p.atkBuf=p.heavyBuf=p.dodgeBuf=p.jumpBuf=p.parryBuf=0;
+    p.hitbox=null;
+    p.cuts.length=p.impacts.length=0;
+    e.flash=0;
+    play('armor',.8,.72);
+  }
+  // Hold combat until the last pose. The normal death path owns rewards and progression.
+  function stepExecution(p,dt){
+    const r=p.rite,{e,row,contact}=r;
+    p.t+=dt;
+    const t=p.t-contact;
+    if(!r.done && t>=0){
+      r.done=true;
+      const x=e.x+e.w/2, y=e.y+e.h-[24,21,46,74][row];
+      e.hp=0;
+      killEnemy(e);
+      if(row){
+        roots=[];echoes=[];e.double=null;
+        game.flash=.2;
+      }
+      if(row===3)sfx.bell();
+      else if(row===2)sfx.heal();
+      else sfx.hit(true);
+      shake(row===2?2:row?6:3);
+      emit(x,y,row?38:14,{colors:row===2?['#c4f7ff','#91c1db','#fff5dc']:SPARK,
+        spread:row?122:84,vy:-48,life:.65,glow:true,grav:row===2?-75:125});
+    }
+    updateParticles(dt);
+    if(t>(row ? .55 : .31)){
+      p.rite=null;
+      p.state='idle';
+      p.t=0;
+    }
+  }
   function startAttack(air,heavy=false) {
     const p = player;
     p.state = 'attack';
@@ -3233,6 +3294,8 @@
         if (ix) p.dir = ix;
         sfx.dodge();
       } else if(p.heavyBuf>0 && p.onGround && p.jumpBuf<=0 && p.vy>=0 && spend(p,COST.heavy,'heavyBuf')){
+        const target=executionTarget(p);
+        if(target){startExecution(p,target);return}
         p.combo=2;
         startAttack(false,true);
       } else if (p.atkBuf > 0 && spend(p,p.onGround?COST.light[0]:COST.air,'atkBuf')) {
@@ -4058,7 +4121,9 @@
       return;
     }
     save.time += dt;
+    if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
+    if(player.rite)return;
     updateEnemies(dt);
     if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
     else if(SALT){mineStep();wavesStep(dt);if(boss)widowStep(boss,dt)}
@@ -4699,6 +4764,33 @@
     // light comes from the lantern at the belt
     p.flameX = cx + p.dir * 3;
     p.flameY = by - (p.state === 'idle' || p.state === 'pray' || p.state === 'heal' ? 34 : 26);
+    if(p.rite){
+      const {row,contact,e}=p.rite,age=t-contact;
+      const i=t<contact*.47?0:age<0?1:age<(row ? .27 : .15)?2:3;
+      if(row===2){
+        const k=Math.min(1,t/contact);
+        addLight(cx+p.dir*(6+17*k),by-36,45+55*k,.88,'rgba(255,176,77,');
+      }else if(row===3 && age>=0){
+        const bell=e.x+e.w/2, pulse=Math.max(0,1-age*2);
+        addLight(bell,by-74,108,pulse,'rgba(255,174,55,');
+        g.save();
+        g.strokeStyle='#ffdc8c';
+        for(const delay of [0,.12]){
+          const k=(age-delay)/.39;
+          if(k<0 || k>=1)continue;
+          g.globalAlpha=.85*(1-k);
+          g.lineWidth=1.6-k;
+          g.beginPath();
+          g.ellipse(bell,by-74,11+55*k,7+34*k,0,0,Math.PI*2);
+          g.stroke();
+        }
+        g.restore();
+      }else if(row<2 && age>=-.04 && age<.26){
+        drawCut({x:cx,y:by,dir:p.dir,age,life:.26,kind:row?4:1,id:p.atkId||1});
+      }
+      drawPose(rites,window.RITE_FRAMES[row*4+i],cx,by,p.dir,0);
+      return;
+    }
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
     let frame;
@@ -5684,7 +5776,11 @@
       fadeBand(x - w / 2, y - 2 + lines.length * 11, w, 0.6, '201,154,91', 0.6);
       lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
-    if (game.state === 'play' && player.onGround && player.state !== 'dead') {
+    const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
+    if(victim){
+      const key=touchMode?'Mocny':navigator.getGamepads?.().some(Boolean)?'U / RB':'U';
+      prompt(key,'Egzekucja',pcx()-cx,Math.max(81,player.y-cy-18));
+    }else if (game.state === 'play' && player.onGround && player.state !== 'dead' && !player.rite) {
       const s = nearShrine();
       const key = touchMode ? 'Gałka w górę' : 'E';
       if(WOOD){

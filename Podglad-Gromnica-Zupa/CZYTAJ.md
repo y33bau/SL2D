@@ -4,7 +4,15 @@ Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
-- kat.html pokazuje 16 animacji Kata w kapturze. Wybierz ruch i użyj strzałek, żeby obejrzeć kolejne klatki. W grze po udanym parowaniu podejdź do ogłuszonego wroga i wykonaj lekki atak, żeby zobaczyć kontrę.
+- kat.html pokazuje 20 animacji Kata w kapturze. Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
+
+## Egzekucje
+
+Stań na ziemi blisko osłabionego wroga, twarzą do niego. Gdy pojawi się „Egzekucja”, naciśnij U, RB lub dotknij „Mocny”. Koszt wynosi 32 punkty wytrzymałości. Lekki atak po parowaniu nadal wykonuje kontrę.
+
+Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dobić w trakcie uderzenia. Boss musi być w drugiej fazie, mieć najwyżej 10% zdrowia i dochodzić do siebie po ataku lub po parowaniu. Każdego bossa nadal możesz pokonać zwykłymi atakami.
+
+## Kampania
 
 - index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
 - zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
