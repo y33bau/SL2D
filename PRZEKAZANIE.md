@@ -23,7 +23,7 @@ Zasady, które z tego wynikają:
 5. Ruch i efekty licz w step(), nie w render(). render() działa najwyżej raz na krok gry.
 6. Nowe tło maluj jako jeden widok na jeden obraz, w największej dostępnej rozdzielczości.
 
-Do sprawdzenia zostały: pełne walki z bossami, komnaty Echa, pad i prawdziwy telefon. Pliki nieużywane przez grę (stara kopia Podglad-Gromnica-Zupa i ok. 19 MB w assets) zostają, dopóki autor nie zdecyduje o ich usunięciu.
+Do sprawdzenia zostały: pełne walki z bossami, komnaty Echa, pad i prawdziwy telefon. Stara kopia gry i nieużywane grafiki są usunięte, w razie potrzeby są w historii gita przy 1e0b3db. Nie twórz nowych kopii gry w repo.
 
 ## Aktualna gra
 

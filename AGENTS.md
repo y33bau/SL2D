@@ -62,8 +62,8 @@ Repo **wyprawa** to osobny projekt (NightBrand). Nie zmieniaj go. Bierzemy z nie
 - Czysty JavaScript i Canvas, bez bibliotek i bez budowania. Pliki: `index.html` i `game.js`. Uruchomienie: otwórz `index.html` albo wpisz `python3 -m http.server` i wejdź na `localhost:8000`. Dźwięki z plików działają w pełni tylko przez serwer.
 - **Świat:** ekran logiczny 480×270, kafelki 16 px, poziom ma 220 kafelków szerokości. Stały krok gry 1/60 s. Obraz jest skalowany w górę bez rozmywania.
 - **Tło:** `assets/tlo1_*.png`, budowane z `art_src/tlo1/` komendą `python tools/build_backgrounds.py`. Rysuje je `drawBackground`. Wersja z kodu (`buildSky`, `layers`) to zapas, gdy obraz się nie wczyta.
-- **Bohater:** `assets/bohater.png`, budowany z `art_src/bohater/bohater_A..E.png` komendą `python tools/build_hero.py`. Klatki opisuje `HERO`, a stany mapuje `spriteHero()` w `game.js`.
-- **Interfejs:** `assets/ui.png` i `assets/ui_ramki.png`, komenda `python tools/build_ui.py <folder assets z NightBrand>`. Czcionki i ich licencja są w `assets/fonts/`.
+- **Bohater:** `assets/hd/kat_rys.webp` z opisem w `assets/hd/kat_rys.js` i `assets/hd/kat_bieg.js`. Źródła i odbudowa w `art_src/hd/bohater/rys/v7/`. Skrypty `tools/build_hero.py` i `tools/build_hero_hd.py` tworzą dawne wersje, których gra nie używa.
+- **Interfejs:** `assets/ui.png`, komenda `python tools/build_ui.py <folder assets z NightBrand>`. Czcionki i ich licencja są w `assets/fonts/`.
 - **Sprite'y:** atlas `assets/sprites.webp` i `assets/sprites.js` budowane z arkuszy NightBrand. Komenda: `python3 tools/build_sprites.py /ścieżka/do/wyprawa`.
 - **Dźwięki i muzyka:** `assets/audio/`, kopiowane z NightBrand. Komenda: `python3 tools/copy_audio.py /ścieżka/do/wyprawa`.
 - **Zapis gry:** w pamięci przeglądarki (localStorage) pod kluczem `gromnica_save_v1`. Ustawienia dźwięku: `gromnica_ustawienia_v1`.
@@ -86,6 +86,10 @@ Zadanie agenta:
 Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
+
+2026-12-13 — Na polecenie autora usunięto z repo starą kopię gry Podglad-Gromnica-Zupa i 16 nieużywanych plików z assets (dawne wersje Kata, stare podglądy i tła). Wszystko można odzyskać z historii gita, commit 1e0b3db. Starsze wpisy poniżej, które odsyłają do tego folderu, są historyczne.
+
+Osobna przeglądarka Edge: wszystkie strony HTML z katalogu głównego i start sześciu krain, bez brakujących plików i błędów.
 
 2026-12-13 — Odchudzenie gry bez zmiany wyglądu i rozgrywki. Obraz rysuje się 60 razy na sekundę, tyle ile liczy się ruch (frame w game.js), a nie tyle, ile odświeża monitor. Zapasowa wersja pikselowa (levelCanvas, layers, tlo1) powstaje dopiero, gdy brakuje plików HD. Z assets/sprites.webp usunięto dawnego rycerza, pozostałe 37 klatek ma te same piksele. Tła Rozstajów, arkusz wrogów i Popielnik wczytują się tylko w krainach, które ich używają. Szesnaście plików PNG ma obok bezstratną kopię .webp i to ją bierze gra przez slim(). Po każdej podmianie PNG z listy w tools/build_lekkie.py uruchom ten skrypt, bo inaczej gra pokaże starą wersję.
 

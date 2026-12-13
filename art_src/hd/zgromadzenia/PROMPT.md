@@ -1,6 +1,6 @@
 # Pieczęcie zgromadzeń
 
-Arkusz `zgromadzenia.png` powstał we wbudowanym imagegen. Ma rozmiar 1536 × 1024 px i kanał alfa. Gra wyświetla kolejno popiół, sól i korzenie z trzech kolumn po 512 px. Identyczną kopię umieść w `Podglad-Gromnica-Zupa/assets/`.
+Arkusz `zgromadzenia.png` powstał we wbudowanym imagegen. Ma rozmiar 1536 × 1024 px i kanał alfa. Gra wyświetla kolejno popiół, sól i korzenie z trzech kolumn po 512 px. Po podmianie pliku w `assets/` uruchom `python tools/build_lekkie.py`.
 
 ## Prompt
 

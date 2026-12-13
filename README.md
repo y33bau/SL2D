@@ -8,7 +8,7 @@ Po Leszym uderz w dzwon i zatwierdź przejście. Plik [poloniny.html](poloniny.h
 
 ## Wersja WWW
 
-Gra jest statyczna. Użyj gałęzi `main`, katalogu głównego `/` i pliku startowego `index.html`. Nie wymaga budowania. Do osobnego hostingu wystarczą pliki HTML z katalogu głównego, `game.js` i cały katalog `assets/`. Folder `Podglad-Gromnica-Zupa/` zawiera starszą kopię roboczą.
+Gra jest statyczna. Użyj gałęzi `main`, katalogu głównego `/` i pliku startowego `index.html`. Nie wymaga budowania. Do osobnego hostingu wystarczą pliki HTML z katalogu głównego, `game.js` i cały katalog `assets/`.
 
 Lokalnie uruchom `python -m http.server 8000 --bind 127.0.0.1` w katalogu głównym i otwórz http://127.0.0.1:8000/.
 
