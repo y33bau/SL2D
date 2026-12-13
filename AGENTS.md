@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Autor doprecyzował zakres jako Jura i Pieniny. Lokalna próba jura.html i pieniny.html bez zapisu, siedem ekranów w game.js (passageRooms), Kantor i Flisak z jedną pozą i dwiema fazami fal. E lub gałka w górę przy świetle. Grafiki przez node art_src/hd/jura/pakuj.cjs z sharp. Kampania nadal bez nowych rozdziałów. Pełne animacje, wspomnienia V i VI, balans i rozbudowa szlaków pozostają do zrobienia.
+
+Edge, siedem ekranów, walki klawiaturą z teleportacją, nietykalnością i odnawianiem wytrzymałości, śpiewnik, list i powrót do menu bez zapisu. Start Pienin i skok dotykiem w emulacji 844×390. Bez pełnego przejścia skokami, fizycznego telefonu, pada i odsłuchu.
+
 2026-12-13 — Podhale i Jura na codex/gromnica-fabula. Za kapliczką Morskie Oko (530) kręgi na brzegu otwierają widzenie szafotu. W Echu Jury z Żywca pergamin pokazuje spalony klasztor. Tekst zależy od sealFound, zamknięcie zapisuje verdict i przywraca rynek. Obrazy szafot i klasztor przez tools/build_tla.py --wosk. Układ kampanii bez zmian. Pełna Jura z Kantorem nadal w planach.
 
 Edge, klawiatura i emulacja dotyku 844×390. Obie sceny, pieczęć w Tatrach, przejście przez Małą Austrię, dwa warianty tekstu i powrót na rynek. Teleportacja, wyłączeni wrogowie, ustawione sealFound w Żywcu. Bez pełnego przejścia, fizycznego telefonu, pada i odsłuchu. Lokalnie do oceny.

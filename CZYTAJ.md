@@ -177,3 +177,7 @@ Na polanie obserwuj złote szczeliny. Leszy budzi korzenie w ten sam sposób. Mo
 ## Wersja lokalna
 
 Zapisy należą do przeglądarki i lokalizacji plików. Tryb prywatny może je usunąć. W kampanii nowa pokuta rozpoczyna rozdział od początku. Bezpośrednie wejście do Żupy ma oddzielny postęp. Dźwięki przy otwieraniu lokalnych plików zależą od ustawień przeglądarki.
+
+## Próba Jury i Pienin
+
+[Jura](jura.html) prowadzi przez ruiny i jaskinię do Kantora. [Pieniny](pieniny.html) zaczynają się od spotkania z Flisakiem na Dunajcu. Próba nie zapisuje postępów. Przy świetle po prawej naciśnij E lub przesuń gałkę w górę. Przeskakuj fale, a przy połowie życia przeciwnika wypatruj drugiej. Po zbadaniu śpiewnika lub listu ponów gest, żeby ruszyć dalej.

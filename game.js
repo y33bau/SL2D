@@ -14,6 +14,7 @@
   const trial = new URLSearchParams(location.search).get('proba');
   const practice = trial==='1' || trial==='2';
   const SALT = ['#zupa','#szyb'].includes(location.hash);
+  const passage=!practice&&['#jura','#pieniny'].includes(location.hash);
   const SOURCE=['#zrodlo','#wisla','#wisla-proba'].includes(location.hash);
   const SOURCE_KEY='gromnica_wisla_v1';
   const SOURCE_TRIAL='gromnica_wisla_od_tatr';
@@ -21,7 +22,7 @@
   const TATRY=SOURCE||['#tatry','#turnie','#turnie-proba'].includes(location.hash);
   const HIGH=TATRY||['#poloniny','#berdo','#berdo-proba'].includes(location.hash);
   const HIGH_KEY='gromnica_poloniny_v1';
-  const WOOD=HIGH||['#knieja','#bor','#bor-proba'].includes(location.hash);
+  const WOOD=passage||HIGH||['#knieja','#bor','#bor-proba'].includes(location.hash);
   const castleTrial=location.hash==='#lancut'&&!practice;
   const castleRoute=!practice&&!WOOD&&!SALT;
   const LW = HIGH?900:WOOD ? 720 : SALT ? 416 : 620;
@@ -831,7 +832,7 @@
     };
   }
   function loadSave() {
-    if(practice)return null;
+    if(practice||passage)return null;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
@@ -856,7 +857,7 @@
     }
   }
   function writeSave() {
-    if(practice)return;
+    if(practice||passage)return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (err) {
@@ -887,6 +888,10 @@
        ledges.some(([l,r,row])=>y===row&&x>=565+l&&x<565+r))return 2;
     if(echoRoom){
       if(x<0 || x>=30)return 1;
+      if(passage){
+        const slab=echoRoom.floor.find(([l,r,h])=>x>=l&&x<r&&y>=h);
+        return slab?(slab[2]===14?1:y===slab[2]?2:0):0;
+      }
       if(echoRoom.market){
         if(echoRoom.index===3&&y===9&&x>=17&&x<=25)return 2;
         if(echoRoom.index===4&&x>=10&&x<16)return 0;
@@ -5514,6 +5519,7 @@
     updateCamera(dt);
   }
   function respawn() {
+    if(passage)return enterPassage(echoRoom.index);
     if(practice){startRun(false);return}
     const p = player;
     save.deaths++;
@@ -5655,7 +5661,7 @@
           else if (game.menu === 3) toggleMusic();
           else {
             writeSave();
-            if(castleTrial){location.replace('index.html');break}
+            if(castleTrial||passage){location.replace('index.html');break}
             if(echoRoom)leaveEcho();
             game.state = 'title';
             game.menu = 0;
@@ -7582,7 +7588,7 @@
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
-    if (game.state==='play'&&!echoRoom?.market) drawHUD();
+    if (game.state==='play'&&!echoRoom?.market&&!passage) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
@@ -7652,6 +7658,112 @@
   function echoIcon(i,c,x,y,w,h){
     if(ready(echoArt))c.drawImage(echoArt,i%3*512,i<3?0:424,512,i<3?424:600,x-w/2,y-h/2,w,h);
   }
+  // Próba Jury i Pienin. Podesty w kaflach [początek, koniec wyłączny, wysokość].
+  const passageRooms=[
+    ['ruiny','Jura · Pod zamkiem',[[0,8,14],[10,15,12],[17,22,10],[24,30,14]]],
+    ['grota','Jaskinia pod warownią',[[0,6,14],[8,12,11],[14,18,13],[20,24,11],[25,30,14]]],
+    ['klasztor','Spalony klasztor',[[0,10,14],[13,17,12],[20,30,14]]],
+    ['nawa','Kantor · Strażnik ostatniej zwrotki',[[0,30,14]],'kantor'],
+    ['dunajec','Przełom Dunajca · Flisak',[[0,30,14]],'flisak'],
+    ['sokolica','Pieniny · Sokolica',[[0,7,14],[9,13,12],[15,19,10],[21,25,8],[26,30,10]]],
+    ['korony','Trzy Korony',[[0,7,14],[9,14,11],[16,21,9],[23,30,12]]]
+  ];
+  function enterPassage(index){
+    const [name,title,floor,foe]=passageRooms[index];
+    const art=n=>painting(new Image(),'proba_'+n,'assets/'+(n==='klasztor'?'wosk':'jura')+'/'+n+'.webp');
+    if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
+    echoRoom={index,title,floor,backdrop:art(name),foe:foe&&art(foe),hp:foe?300:0,
+      t:0,dir:-1,waves:[],lock:0,reading:false};
+    enemies=[];boss=null;projs=[];hazards=[];corpses=[];
+    parts.length=floaters.length=0;
+    Object.assign(game,{state:'play',camX:-UX,camY:0,banner:null,menu:0,fade:.55});
+    player=makePlayer(36,224-PH);
+  }
+  function passageStep(dt){
+    const r=echoRoom,p=player;
+    if(p.state==='dead')return;
+    if(p.y>244)return enterPassage(r.index);
+    const action=p.onGround&&(pressed.interact||pressed.up);
+    if(!r.hp){
+      if(!action||pcx()<405)return;
+      if(!r.reading&&[3,6].includes(r.index)){r.reading=true;sfx.bell();return}
+      if(r.index===6){location.replace('index.html');return}
+      sfx.menu();return enterPassage(r.index+1);
+    }
+    r.lock-=dt;
+    if(!p.hitbox)r.struck=false;
+    if(!r.struck&&p.hitbox&&aabb(p.hitbox,{x:298,y:138,w:45,h:86})){
+      r.struck=true;r.lock=.16;
+      r.hp=Math.max(0,r.hp-p.hitbox.dmg);
+      shake(2);sfx.clang();
+      if(!r.hp){r.waves=[];sfx.bell();return}
+    }
+    const river=r.index===4,fast=r.hp<=150;
+    r.t+=dt;
+    if(r.t>(fast?2.45:3.1)){
+      r.t=0;
+      const launch=dir=>({dir,x:dir>0?-15:495,delay:0});
+      r.waves.push(launch(r.dir));
+      if(fast)r.waves.push({...launch(river?-r.dir:r.dir),delay:1.05});
+      if(river||fast)r.dir*=-1;
+    }
+    for(const w of r.waves){
+      if((w.delay-=dt)>0)continue;
+      w.x+=w.dir*dt*(river?186:155);
+      if(!w.hit&&Math.abs(pcx()-w.x)<19&&p.y+PH>201){
+        w.hit=true;hitPlayer(24,w.x,true);
+      }
+    }
+    r.waves=r.waves.filter(w=>w.delay>0||w.x>=-16&&w.x<=496);
+  }
+  function passageDraw(ledge){
+    const r=echoRoom,river=r.index===4;
+    for(const [a,b,h] of r.floor)ledge(a*16,h*16,(b-a)*16,h===14&&!river);
+    if(!r.hp){
+      const y=r.floor.at(-1)[2]*16;
+      echoIcon(r.foe||r.index===6?5:3,g,438,y-27,51,60);
+      addLight(438,y-24,65,1,'rgba(255,182,89,');return;
+    }
+    g.save();
+    if(ready(r.foe)){
+      g.globalAlpha=r.lock>0?.42:1;
+      g.drawImage(r.foe,283,116,72,108);
+      g.globalAlpha=1;
+    }
+    const color=river?'#9ae2ee':'#ffc784';
+    g.fillStyle=color;
+    if(r.t>(r.hp<=150?1.45:2.1)){
+      const x=r.dir>0?18:462;
+      for(let j=0;j<7;j++)g.fillRect(x+r.dir*j*6,211-j*3,4,7);
+    }
+    for(const w of r.waves){
+      if(w.delay>0)continue;
+      g.save();g.translate(w.x,224);g.scale(w.dir,1);
+      g.shadowColor=color;g.shadowBlur=9;
+      g.beginPath();g.moveTo(-37,0);g.quadraticCurveTo(-14,-4,2,-27);
+      g.quadraticCurveTo(16,-12,10,0);g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+  function passageHint(){
+    const r=echoRoom,y=touchMode?43:14,key=touchMode?'Gałka w górę':'E';
+    fadeBand(45,y-12,390,49,'6,3,7',.88);
+    lettering(r.title,240,y,14,'#ffe0a6','center',HEAD);
+    let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
+    if(r.hp){
+      box(117,y+11,246,4,'#291411');box(117,y+11,246*r.hp/300,4,'#ba4f34');
+      const dir=r.waves.find(w=>!w.hit&&(w.x-pcx())*w.dir<0)?.dir??r.dir;
+      hint=(r.index===4?'Nurt':'Popiół')+(dir>0?' z lewej':' z prawej')+(r.hp<=150?'  ·  Dwie fale':'  ·  Przeskocz falę');
+      box(154,246,172,5,'#291411');box(154,246,172*player.hp/maxHp(),5,'#cf4535');
+      box(154,253,172*player.stamina/maxStamina(),3,'#acc885');
+    }else if(pcx()>=405){
+      if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do Pienin':key+'  ·  Otwórz śpiewnik';
+      if(r.index===4)hint='„Od lat nie mogę ich przewieźć”.  ·  '+key;
+      if(r.index===6)hint=r.reading?'„Przynieś ją z powrotem”.  ·  '+key+' do menu':key+'  ·  Rozprostuj list';
+    }
+    lettering(hint,240,y+24,9,'#fff0d4');
+  }
   function enterEcho(index){
     if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
     const backdrop=new Image();
@@ -7676,6 +7788,7 @@
     sfx.bell();
   }
   function leaveEcho(){
+    if(passage)return enterPassage(echoRoom.index);
     if(echoRoom.market){
       ({player,enemies,boss,projs,hazards,corpses}=echoRoom.market);
       echoRoom=null;game.state='play';game.menu=0;game.fade=.5;
@@ -7687,6 +7800,7 @@
   }
   function updateEcho(dt){
     updateParticles(dt);
+    if(passage)return passageStep(dt);
     const p=player,i=echoRoom.index,room=ECHOES[i];
     if(echoRoom.market){
       if(p.y+PH>290){enterMarketMemory(i,echoRoom.market);return}
@@ -7731,6 +7845,7 @@
       g.fillStyle='#765234';g.fillRect(x,y,w,2);
       if(ready(echoBeam))g.drawImage(echoBeam,6,38,1762,301,x,y-3,w,solid?32:21);
     }
+    if(passage)return passageDraw(ledge);
     if(echoRoom.market){
       if(i===3){ledge(0,224,240,true);ledge(240,224,240,true);ledge(272,144,144,false)}
       else{ledge(0,224,160,true);ledge(256,224,224,true)}
@@ -7759,6 +7874,7 @@
     }
   }
   function drawEchoHint(){
+    if(passage)return passageHint();
     const room=ECHOES[echoRoom.index];
     const dy=touchMode?28:0;
     fadeBand(96,5+dy,288,44,'6,3,7',.84);
@@ -7955,7 +8071,7 @@
     lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
-    if(echoRoom)opts[1]=echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
+    if(echoRoom)opts[1]=passage?'Ponów odcinek':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
     if(practice){
       opts[0]=boss?'Wznów':'Jeszcze raz';
       opts[1]=boss?'Od początku':'Wybierz próbę';
@@ -8282,11 +8398,13 @@
   game.fade = 1;
   requestAnimationFrame(frame);
   view.focus();
-  if(practice||SALT||WOOD||castleTrial)startRun(!hasSave);
+  if(passage)enterPassage(location.hash==='#jura'?0:4);
+  else if(practice||SALT||WOOD||castleTrial)startRun(!hasSave);
   if(castleTrial&&save.bossDead){game.state='castleChoice';game.menu=0}
 
   // hooks for automated tests
   window.gromnica = {
+    get passage(){return passage&&{room:echoRoom.index,hp:echoRoom.hp}},
     get castleRoom(){return castleRoom},
     game,
     get player() {
