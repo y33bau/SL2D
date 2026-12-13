@@ -6,6 +6,17 @@ Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
 - kat.html pokazuje 20 animacji Kata w kapturze. Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
 
+## Relikwie
+
+W pauzie lub przy kapliczce wybierz „Relikwie”. Wybierz przedmiot strzałkami i naciśnij Enter albo dotknij jego wiersza. Powtórz, żeby go zdjąć. Kat może nosić trzy relikwie. Gdy zabraknie miejsca, zdejmij jedną z założonych.
+
+- Pęknięty różaniec jest dostępny od początku. Zwiększa obrażenia ciosów o 20%, gdy Kat ma najwyżej 30% zdrowia.
+- Ząb Strzygi przywraca 12 PŻ przy egzekucji.
+- Łza Wdowy przywraca 12 punktów wytrzymałości za udane parowanie, również przy odbiciu pocisku.
+- Serce Leszego pozwala dokończyć mocny cios mimo trafienia. Kat nadal otrzymuje obrażenia i może zginąć.
+
+Trzy ostatnie relikwie otrzymasz po pokonaniu odpowiednich bossów. Wyposażenie zapisuje się po każdej zmianie i przechodzi z Katem do kolejnego rozdziału przy pierwszym przejściu dzwonem. W Próbach bossów od razu masz wszystkie cztery do wyboru. Wybór pozostaje na rewanż i znika po opuszczeniu próby.
+
 ## Egzekucje
 
 Stań na ziemi blisko osłabionego wroga, twarzą do niego. Gdy pojawi się „Egzekucja”, naciśnij U, RB lub dotknij „Mocny”. Koszt wynosi 32 punkty wytrzymałości. Lekki atak po parowaniu nadal wykonuje kontrę.

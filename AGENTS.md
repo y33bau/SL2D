@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — „Droga Pokuty”, pierwszy etap na lokalnej gałęzi codex/droga-pokuty-relikwie. Relikwie w pauzie i przy kapliczce, trzy miejsca. Pęknięty różaniec od początku, Ząb Strzygi, Łza Wdowy i Serce Leszego po bossach. Dostęp wynika z rozdziału i bossDead, save.equipped przechowuje wybór. W próbach wszystkie dostępne bez zapisu. Ikony w art_src/hd/relikwie/. Sprawdzono w Edge klawiaturę, emulację telefonu, trzy miejsca, zapis, starszą kampanię, przeniesienie wyboru dzwonami i cztery efekty w kontrolowanych starciach. Bez pełnego przejścia, fizycznego telefonu i pada. Do oceny, bez zmiany main.
+
 2026-12-13 — Wersja WWW trzech rozdziałów jest w katalogu głównym. Zmiany gry wprowadzaj w głównych plikach index.html, game.js i assets/. Podglad-Gromnica-Zupa/ zostaje jako wcześniejsza kopia. Strony dodatkowe to proby.html, kat.html, szlak.html, zupa.html i knieja.html. Aktualny opis w CZYTAJ.md i README.md. Starsze wpisy o wersji wyłącznie w podfolderze są historyczne.
 
 2026-12-13 — W Podglad-Gromnica-Zupa/ Kat ma 112 klatek. U, RB lub Mocny za 32 punkty wytrzymałości uruchamia egzekucję w zwarciu na ziemi. Próg 35% dla naziemnych wrogów poza uderzeniem, dla bossów 10% w II fazie podczas recover lub stun. Wyrok, Strzyga, Wdowa i Leszy w kat.html#egzekucje. Źródła w art_src/hd/bossowie/egzekucje.*. W Edge z ustawionymi stanami walk sprawdzono 4 finały, zwykłe U poza warunkami, brak sił, nagrody i zakończenie prób. Klawiatura i emulacja telefonu, bez pada, fizycznego telefonu i pełnego przejścia. Pakiet Gromnica-Egzekucje.zip do oceny.

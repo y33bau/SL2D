@@ -711,6 +711,21 @@
   // ---------------------------------------------------------------- save
   const SAVE_KEY = WOOD ? (location.hash==='#bor'?FOREST_KEY:location.hash==='#bor-proba'?'gromnica_knieja_od_zupy':'gromnica_knieja_test') :
     SALT ? (location.hash==='#szyb'?MINE_KEY:'gromnica_zupa_trening_v1') : 'gromnica_kampania_v1';
+  const RELICS = [
+    {id:'rosary',name:'Pęknięty różaniec',effect:'+20% obrażeń przy 30% zdrowia lub mniej.'},
+    {id:'fang',name:'Ząb Strzygi',effect:'Egzekucja przywraca 12 PŻ.',source:'Pokonaj Strzygę'},
+    {id:'tear',name:'Łza Wdowy',effect:'Parowanie przywraca 12 wytrzymałości.',source:'Pokonaj Wdowę'},
+    {id:'heart',name:'Serce Leszego',effect:'Trafienie nie przerywa mocnego ciosu.',source:'Pokonaj Leszego'}
+  ];
+  const RELIC_LIMIT=3;
+  const bossRelic=WOOD?'heart':SALT?'tear':'fang';
+  // Infer past victories for pre-relic saves, keeping standalone chapters separate.
+  function ownsRelic(id,s){
+    if(practice || id==='rosary' || (s.bossDead && id===bossRelic))return true;
+    if(id==='fang')return SAVE_KEY===MINE_KEY || SAVE_KEY===FOREST_KEY;
+    return id==='tear' && WOOD && location.hash!=='#knieja';
+  }
+  const wearing=id=>save.equipped.includes(id);
   function freshSave() {
     return {
       shrine: 0,
@@ -719,6 +734,7 @@
       paths:[false,false],loop:false,wax:false,gatherings:{},
       up: {hp:WOOD?2:SALT?1:0,dmg:WOOD?2:SALT?1:0,flask:WOOD||SALT?1:0,stamina:0},
       bossDead: false,
+      equipped: [],
       shade: null,
       deaths: 0,
       time: 0,
@@ -732,6 +748,9 @@
       if (!raw) return null;
       const data=JSON.parse(raw);
       const s = Object.assign(freshSave(), data);
+      s.equipped=Array.isArray(data.equipped)
+        ? [...new Set(data.equipped)].filter(id=>RELICS.some(r=>r.id===id)&&ownsRelic(id,s)).slice(0,RELIC_LIMIT)
+        : [];
       // Older saves can already have a shrine or shortcut beyond a seal.
       if(!data.gatherings)s.gatherings=null;
       s.up.stamina ??= 0; // Older campaigns predate the fourth blessing.
@@ -1952,7 +1971,8 @@
   const maxHp = () => 100 + 20 * save.up.hp;
   const maxStamina = () => 100 + 10 * save.up.stamina;
   const maxFlasks = () => 3 + save.up.flask;
-  const dmgMul = () => 1 + 0.25 * save.up.dmg;
+  const dmgMul = () => (1 + 0.25 * save.up.dmg) *
+    (wearing('rosary') && player.hp<=.3*maxHp() ? 1.2 : 1);
 
   const PH = 50; // player height, up to the visor; the sprite is 56
   function makePlayer(x, y) {
@@ -2875,7 +2895,7 @@
   }
   function startRun(fresh) {
     if(practice){
-      save=freshSave();
+      save={...freshSave(),equipped:save.equipped};
       save.wheels[0]=true;
     }else if (fresh) {
       save = freshSave();
@@ -2977,7 +2997,10 @@
     const p = player;
     if (!p || p.state === 'dead' || game.state !== 'play') return null;
     const side = srcX >= p.x + p.w / 2 ? 1 : -1;
-    if (p.state === 'parry' && p.t < PARRY_WIN && parryable && side === p.dir) return 'parry';
+    if (p.state === 'parry' && p.t < PARRY_WIN && parryable && side === p.dir) {
+      if(wearing('tear'))p.stamina=Math.min(maxStamina(),p.stamina+12);
+      return 'parry';
+    }
     if (p.inv > 0 || p.dodging) return null;
     p.hp -= dmg;
     p.inv = 0.9;
@@ -2987,6 +3010,10 @@
     sfx.hurt();
     if (p.hp <= 0) {
       killPlayer();
+      return 'hit';
+    }
+    if(p.state==='attack' && p.heavy && wearing('heart')){
+      float(pcx(),p.y-9,'Serce Leszego','#f6cc89');
       return 'hit';
     }
     p.state = 'hurt';
@@ -3122,8 +3149,9 @@
       glow: true,
       grav: -40
     });
-    if(WOOD)banner('Las ucichł','Pociągnij za sznur na końcu polany',true);
-    else banner(SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju', SALT?'Uderz w dzwon przy kaplicy':'Uderz w dzwon na krańcu uroczyska', true);
+    const reward=RELICS.find(r=>r.id===bossRelic).name;
+    banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
+      reward+'  ·  '+(WOOD?'Pociągnij za sznur':SALT?'Uderz w dzwon przy kaplicy':'Uderz w dzwon na krańcu uroczyska'),true);
     sfx.bell();
     boss = null;
     writeSave();
@@ -3183,6 +3211,12 @@
       const x=e.x+e.w/2, y=e.y+e.h-[24,21,46,74][row];
       e.hp=0;
       killEnemy(e);
+      if(wearing('fang') && p.hp<maxHp()){
+        const heal=Math.min(12,maxHp()-p.hp);
+        p.hp+=heal;
+        p.hpTrail=Math.max(p.hpTrail,p.hp);
+        float(pcx(),p.y-12,'+'+heal+' PŻ','#ffdb95');
+      }
       if(row){
         roots=[];echoes=[];e.double=null;
         game.flash=.2;
@@ -4232,9 +4266,28 @@
         }
         updatePlay(dt);
         break;
+      case 'relics': {
+        const n=RELICS.length;
+        if(pressed.up || pressed.down){
+          game.menu=(game.menu+(pressed.up?n:1))%(n+1);
+          sfx.menu();
+        }
+        if(back || (conf && game.menu===n)){
+          game.state=game.relicFrom;
+          game.menu=game.relicMenu;
+        }else if(conf){
+          const id=RELICS[game.menu].id, index=save.equipped.indexOf(id);
+          if(index>=0)save.equipped.splice(index,1);
+          else if(ownsRelic(id,save) && save.equipped.length<RELIC_LIMIT)save.equipped.push(id);
+          else {sfx.deny();break}
+          writeSave();
+          sfx.menu();
+        }
+        break;
+      }
       case 'pause': {
-        if (pressed.up) game.menu = (game.menu + 4) % 5;
-        if (pressed.down) game.menu = (game.menu + 1) % 5;
+        if (pressed.up) game.menu = (game.menu + 5) % 6;
+        if (pressed.down) game.menu = (game.menu + 1) % 6;
         if (pressed.up || pressed.down) sfx.menu();
         if (pressed.pause || pressed.dodge) {
           if(practice&&!boss)startRun(false);
@@ -4242,7 +4295,8 @@
         }
         else if (!practice && pressed.map) openMap('pause');
         else if (conf) {
-          if(practice && game.menu===4) location.replace(boss?'proby.html':'index.html');
+          if(game.menu===4)openRelics();
+          else if(practice && game.menu===5) location.replace(boss?'proby.html':'index.html');
           else if(practice && !boss && game.menu===1) location.replace('proby.html');
           else if(practice && (game.menu===1 || (!boss && game.menu===0))) startRun(false);
           else if (game.menu === 0) game.state = 'play';
@@ -4259,7 +4313,7 @@
       }
       case 'shrine': {
         updateParticles(dt);
-        const rows = UPGRADES.length + 2; // the gifts, the map, and leaving
+        const rows = UPGRADES.length + 3;
         if (pressed.up) game.menu = (game.menu + rows - 1) % rows;
         if (pressed.down) game.menu = (game.menu + 1) % rows;
         if (pressed.up || pressed.down) sfx.menu();
@@ -4269,6 +4323,7 @@
           game.state = 'play';
         } else if (conf) {
           if (game.menu === UPGRADES.length) openMap('shrine');
+          else if(game.menu===UPGRADES.length+1)openRelics();
           else if (game.menu === rows - 1) {
             player.state = 'idle';
             game.state = 'play';
@@ -4320,14 +4375,14 @@
             const campaign=location.hash==='#szyb';
             const key=campaign?FOREST_KEY:'gromnica_knieja_od_zupy';
             if(!save.sent){
-              const next={...freshSave(),up:{...save.up},ash:save.ash,deaths:save.deaths,time:save.time};
+              const next=nextChapterSave();
               try{localStorage.setItem(key,JSON.stringify(next));save.sent=true}catch{}
             }
             writeSave();chapter(campaign?'#bor':'#bor-proba');break;
           }
           if(!WOOD){
             if(!save.sent){
-              const next={...freshSave(),up:{...save.up},ash:save.ash,deaths:save.deaths,time:save.time};
+              const next=nextChapterSave();
               try{localStorage.setItem(MINE_KEY,JSON.stringify(next));save.sent=true;}catch{}
             }
             writeSave();chapter('#szyb');break;
@@ -4338,6 +4393,15 @@
         }
         break;
     }
+  }
+  function nextChapterSave(){
+    return {...freshSave(),up:{...save.up},equipped:[...save.equipped],ash:save.ash,deaths:save.deaths,time:save.time};
+  }
+  function openRelics(){
+    game.relicFrom=game.state;
+    game.relicMenu=game.menu;
+    game.state='relics';
+    game.menu=0;
   }
   const litShrines = () => SHRINES.filter(s => save.lit[s.id]);
   // the map opens from the road, the pause menu or a shrine; only a shrine
@@ -5749,7 +5813,7 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=['pause','shrine'].includes(game.state)?'direct':game.state;
+      const mode=['pause','shrine','relics'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
     }
     if (game.state === 'title') {
@@ -5807,6 +5871,7 @@
     }
     if (game.state === 'shrine') drawShrineMenu();
     if (game.state === 'pause') drawPause();
+    if (game.state === 'relics') drawRelics();
     if (game.state === 'map') drawMap();
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
@@ -5826,6 +5891,57 @@
       if (game.deathT > 2.6) game.fade = Math.max(game.fade, (game.deathT - 2.6) / 0.6);
     }
     if (game.state === 'ending') drawEnding();
+  }
+  const relicIcons=new Image(),relicHero=new Image();
+  relicIcons.src='assets/hd/relikwie.webp';
+  relicHero.src='assets/hd/kat_wzor.webp';
+  function drawRelics(){
+    const y=touchMode?25:13;
+    box(0,0,W,H,'rgba(6,3,7,.8)');
+    panel(43,y,394,236);
+    const halo=vctx.createRadialGradient(122,y+99,4,122,y+99,83);
+    halo.addColorStop(0,'#a24e27');halo.addColorStop(1,'#45131000');
+    box(46,y+6,161,178,halo);
+    vctx.save();
+    vctx.strokeStyle='#ad7742';vctx.lineWidth=.45;
+    for(const radius of [59,62]){
+      vctx.beginPath();vctx.arc(121,y+95,radius,0,Math.PI*2);vctx.stroke();
+    }
+    if(ready(relicHero))vctx.drawImage(relicHero,69,y+12,106,159);
+    vctx.restore();
+    lettering('Kat Pokutnik',121,y+181,16,'#ffe1ac','center',HEAD);
+    function icon(i,x,cy,size){
+      if(ready(relicIcons))vctx.drawImage(relicIcons,i*192,0,192,192,x-size/2,cy-size/2,size,size);
+    }
+    for(let i=0;i<RELIC_LIMIT;i++){
+      const x=85+36*i,cy=y+208,id=save.equipped[i];
+      diamond(x,cy,17,id?'#edb265':'#825935');
+      diamond(x,cy,16,'#130d10');
+      if(id)icon(RELICS.findIndex(r=>r.id===id),x,cy,22);
+      else jewel('star',x,cy,10,.5);
+    }
+    box(196,y+21,.45,194,'#75462c');
+    lettering('Relikwie',313,y+22,23,'#ffe2ac','center',HEAD);
+    ornament(313,y+38,188);
+    RELICS.forEach((r,i)=>{
+      const yy=y+61+37*i,sel=game.menu===i,on=wearing(r.id),owned=ownsRelic(r.id,save);
+      if(sel)selection(201,yy,224,35);
+      if(i)fadeBand(202,yy-18,221,.4,'210,149,88',.55);
+      vctx.save();
+      if(!owned)vctx.globalAlpha=.48;
+      icon(i,226,yy,31);
+      vctx.restore();
+      lettering(r.name,246,yy-6,11.8,owned?'#ffe1a6':'#c6ad99','left');
+      lettering(r.effect,246,yy+7,9.3,owned?'#f0d7bf':'#c2a897','left');
+      const label=on?'Założono':!owned?r.source:save.equipped.length===RELIC_LIMIT?'Brak miejsca':'Załóż';
+      lettering(label,418,yy-6,8.2,on?'#ffc261':'#d8b799','right');
+      area(201,yy-18,224,36,i);
+    });
+    const yy=y+210;
+    if(game.menu===RELICS.length)selection(201,yy,65,21);
+    lettering('Wróć',232,yy,11,'#ffdea4');
+    area(201,yy-13,65,26,RELICS.length);
+    lettering(touchMode?'Dotknij relikwii, by ją założyć lub zdjąć':'W / S   Wybór     Enter   Załóż lub zdejmij',418,yy,8.7,'#dec29d','right');
   }
   function drawShrineMenu(){
     box(0,0,W,H,'rgba(8,3,7,.65)');
@@ -5849,16 +5965,15 @@
       lettering(lvl===3?'Maksimum':cost+' popiołu',x+w-7,yy,9.3,ok?'#ffdc96':'#c09986','right');
       area(x,yy-13,w,26,i);
     });
-    ['Mapa i podróż','Powstań i ruszaj dalej'].forEach((label,i)=>{
-      const choice=UPGRADES.length+i,yy=y+173+i*21,sel=game.menu===choice;
+    ['Mapa i podróż','Relikwie','Powstań i ruszaj dalej'].forEach((label,i)=>{
+      const choice=UPGRADES.length+i,yy=y+169+i*20,sel=game.menu===choice;
       if(sel)selection(x,yy,w,20);
       lettering(label,x+19,yy,11,sel?'#ffe2a9':'#e3cfb6','left');
       area(x,yy-10,w,20,choice);
     });
     jewel('urn',111,y+218,13);
     lettering(String(save.ash),123,y+219,13,'#ffe5ae','left');
-    fadeBand(170,y+207,213,.4,'195,143,84',.65);
-    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+220,8.4,'#dbbd9b');
+    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+226,8.4,'#dbbd9b');
   }
   function drawPause(){
     box(0,0,W,H,'rgba(6,3,6,.68)');
@@ -5866,21 +5981,21 @@
     panel(57,y,366,199);
     lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
-    const opts=['Wznów','Mapa','Dźwięk','Muzyka','Wyjdź do menu'];
+    const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
     if(practice){
       opts[0]=boss?'Wznów':'Jeszcze raz';
       opts[1]=boss?'Od początku':'Wybierz próbę';
-      opts[4]=boss?'Wybierz próbę':'Kampania';
+      opts[5]=boss?'Wybierz próbę':'Kampania';
     }
     opts.forEach((name,i)=>{
-      const yy=y+64+i*23,sel=game.menu===i;
-      if(sel)selection(74,yy,143,21);
+      const yy=y+57+i*20,sel=game.menu===i;
+      if(sel)selection(74,yy,143,19);
       lettering(name,93,yy,11.8,sel?'#ffe1a7':'#ead4b5','left');
       if(i===2||i===3){
         const enabled=i===2?!muted:musicOn;
         lettering(enabled?'Wł.':'Wył.',204,yy,10,enabled?'#ffd494':'#b39685','right');
       }
-      area(74,yy-11,143,22,i);
+      area(74,yy-10,143,20,i);
     });
     box(224,y+54,.45,110,'#75462c');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
@@ -6104,7 +6219,7 @@
   }
 
   function chooseMusic() {
-    const st = game.state;
+    const st = game.state==='relics'?game.relicFrom:game.state;
     if (st === 'title' || st === 'ending') setMusic('title', 1);
     else if (game.bossActive || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
     else setMusic('explore', st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
