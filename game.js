@@ -1050,10 +1050,10 @@
       ['niawka',44],['bladnik',65],['wypalony',79],['weglarz',99],
       ['niawka',137],['wypalony',193],['bladnik',211],['weglarz',232],
       ['czuhajster',254],['niawka',275],['wypalony',312],['bladnik',330],
-      ['weglarz',350],['czuhajster',381],['niawka',444],['bladnik',462],
-      ['wypalony',481],['weglarz',512],['niawka',584],['bladnik',599],
-      ['weglarz',627],['czuhajster',647],['wypalony',664],['bladnik',688],
-      ['niawka',701],['wypalony',760],['bladnik',775],['weglarz',785]
+      ['jedza',350],['czuhajster',381],['jedza',444],['bladnik',462],
+      ['wypalony',481],['weglarz',512],['skazaniec',584],['bladnik',599],
+      ['skazaniec',627],['czuhajster',647],['wislanica',664],['bladnik',688],
+      ['wislanica',701],['wypalony',760],['bladnik',775],['weglarz',785]
     ].map(([type,x])=>[type,x,surfaceRow(x)-(type==='bladnik'?6:0)]);
     const SIGNS=[
       [16,'Piąty dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
@@ -1061,10 +1061,13 @@
       [143,'Przy brodzie wiszą mokre kaptury.','Żaden z nich nie rzuca cienia.'],
       [241,'Na Orawie mówili o kacie,','który umiał pisać, lecz milczał na sądzie.'],
       [296,'Za Krowiarkami wiatr znów chwyta płaszcz.','Trzymaj się korzeni lub idź górą.'],
+      [328,'Babia Jędza przyzywa kruki.','Zejdź z fioletowego kręgu, nim padnie klątwa.'],
       [432,'Z Diablaka widać ognie Żywca.','Pod nimi srebrzy się Soła.'],
-      [534,'Na moście Kat ujrzał twarz bez maski.','Znał ją z dnia wyroku.'],
+      [517,'Na moście Kat ujrzał twarz bez maski.','Znał ją z dnia wyroku.'],
+      [534,'Skazaniec ciągnie za sobą kajdany.','Paruj, gdy wyprostuje rękę.'],
       [602,'„To twoje pismo, Kacie.','Czyja ręka dopisała moje imię?”'],
       [639,'Biała Wisełka szumi nad progami.','Czarna sączy się między korzeniami.'],
+      [653,'Wiślanica znika pod wodą.','Wypatruj kręgów i przeskocz falę.'],
       [752,'Dwa potoki. Trzeci głos.','Pod jodłą woda płynie pod górę.'],
       [802,'Przeskocz falę, gdy rozbłyśnie woda.','Paruj własny zamach.'],
       [875,'„Na dębie wyciąłem imię niewinnego.','Wcześniej dopisałem je do wyroku.”']
@@ -1179,9 +1182,9 @@
   // shortcut endpoint, wheel, spike pit or drop without a way back.
   const gatherings=SOURCE?[
     {id:'brod',name:'Pusty bród',left:153,right:180,waves:[['niawka','bladnik'],['weglarz','wypalony']]},
-    {id:'diablak',name:'Sąd na Diablaku',left:399,right:426,waves:[['wypalony','bladnik'],['czuhajster','niawka']]},
-    {id:'most',name:'Świadkowie z mostu',left:540,right:567,waves:[['weglarz','weglarz'],['bladnik','wypalony']]},
-    {id:'korzenie',name:'Zapomniane imiona',left:724,right:748,waves:[['niawka','bladnik'],['czuhajster','wypalony']]}
+    {id:'diablak',name:'Sąd na Diablaku',left:399,right:426,waves:[['wypalony','jedza'],['czuhajster','niawka']]},
+    {id:'most',name:'Świadkowie z mostu',left:540,right:567,waves:[['weglarz','skazaniec'],['bladnik','wypalony']]},
+    {id:'korzenie',name:'Zapomniane imiona',left:724,right:748,waves:[['niawka','wislanica'],['czuhajster','wypalony']]}
   ]:TATRY?[
     {id:'hala',name:'Głuche dzwonki',left:85,right:111,waves:[['niawka','bladnik'],['wypalony','niawka']]},
     {id:'redyk',name:'Ostatni redyk',left:356,right:388,waves:[['weglarz','bladnik'],['weglarz','wypalony']]},
@@ -2294,6 +2297,7 @@
   ];
   const hills={};
   if(SOURCE){
+    hills.moby=new Image();hills.moby.src='assets/zrodlo/moby.webp';
     for(let i=0;i<9;i++){
       const view=hills['szlak'+i]=new Image();
       view.src='assets/zrodlo/szlak'+i+'.webp';
@@ -2498,7 +2502,56 @@
     }
     g.restore();
   }
+  // The atlas uses a common pivot, with extra space to the right for the lash.
+  function drawBeskidMob(e){
+    const row=ETYPES[e.type].row,x=e.x+e.w/2,y=e.y+e.h;
+    const wind=e.state==='windup',strike=e.state==='strike',dive=e.state==='dive';
+    const frame=wind?2:strike?3:Math.abs(e.vx)>1?Math.floor(e.anim*6)%2:0;
+    const color=row===0?'#d18bff':row===1?'#ffc47a':'#9efaff';
+    g.save();
+    function ring(cx,by,r){
+      g.beginPath();g.ellipse(cx,by-2,r,r*.18,0,0,Math.PI*2);
+      g.strokeStyle=color;g.lineWidth=1.3;g.stroke();
+    }
+    if(dive){
+      ring(e.pool,y,15+e.t*20);ring(e.pool,y,8+e.t*12);
+      addLight(e.pool,y-10,46,.8,'rgba(81,219,253,');
+    }
+    if(e.move==='curse'&&(wind||strike)){
+      ring(e.mark,e.floor,30);ring(e.mark,e.floor,wind?29*(1-e.t/.95):28);
+      addLight(e.mark,e.floor-15,58,.8,'rgba(173,72,255,');
+      if(strike){
+        g.fillStyle='#bd62ff55';g.fillRect(e.mark-30,e.floor-49,60,49);
+      }
+    }
+    if(strike&&e.move==='lash'){
+      g.save();g.translate(x,y-44);g.scale(e.dir,1);
+      for(let j=0;j<3;j++)g.drawImage(hills.moby,1505,1100,291,80,31+j*29,-5,31,9);
+      g.restore();
+    }
+    if(strike&&(e.move==='flock'||e.move==='wave')){
+      for(const q of mobMissiles(e)){
+        if(e.move==='flock')addLight(q.x,q.y,29,.75,'rgba(169,94,255,');
+        g.save();g.translate(q.x,q.y);g.scale(e.dir,1);
+        if(e.move==='wave')g.drawImage(hills.moby,1015,995,318,252,-22,-15,44,36);
+        else g.drawImage(hills.moby,55+480*(Math.floor(e.t*10)%2),962,303,310,-18,-17,36,34);
+        g.restore();
+      }
+    }
+    if(e.state==='stun')stunMark(x,e.y-12);
+    if(wind){
+      glints.push({x:x+e.dir*15,y:y-42,s:5,col:color});
+      if(e.move==='flock')ring(x,y-83,13);
+    }
+    g.translate(x,y);g.scale(e.dir,1);
+    g.globalAlpha=e.arrive>0?.55:dive?Math.max(.15,1-e.t*2):1;
+    if(e.flash>0)g.filter='brightness(180%)';
+    const scale=(e.h+9)/290;
+    g.drawImage(hills.moby,480*frame,320*row,480,320,-210*scale,-312*scale,480*scale,320*scale);
+    g.restore();
+  }
   function highEnemy(e){
+    if(ETYPES[e.type].row!=null&&saltReady(hills.moby))return drawBeskidMob(e);
     const fly=e.type==='bladnik',giant=e.type==='czuhajster',x=e.x+e.w/2,y=e.y+e.h;
     const row=giant?3:e.type==='niawka'?2:e.type==='wypalony'?1:0;
     const i=fly?4+Math.floor(e.anim*6)%4:4*row+(TATRY?(e.state==='windup'?1:e.state==='strike'?2:e.flash>0?3:0):e.state==='windup'?2:e.state==='strike'?3:Math.floor(e.anim*5)%2);
@@ -2663,7 +2716,77 @@
     }
     roots=roots.filter(r=>r.t<r.delay+.48);
   }
+  // Positions shared by rendering and collision. Attacks end with their caster.
+  function mobMissiles(e){
+    const x=e.x+e.w/2,y=e.y+e.h;
+    if(e.move==='wave'){
+      const wx=x+e.dir*(16+e.t*205);
+      if(e.waveEnded)return [];
+      return [{x:wx,y:y-14,w:32,h:28}];
+    }
+    const birds=[];
+    for(const delay of [0,.3]){
+      const t=e.t-delay;
+      if(t<0||t>1.18)continue;
+      const u=Math.min(1,t/.75);
+      birds.push({x:x+(e.mark-x)*t/.75,y:y-80+(e.floor-y+54)*u-28*Math.sin(Math.PI*u),w:23,h:16});
+    }
+    return birds;
+  }
+  function beskidWalker(e,dt){
+    if(walkerCommon(e,dt))return;
+    const row=ETYPES[e.type].row,x=e.x+e.w/2,y=e.y+e.h;
+    function change(state){e.state=state;e.t=0;e.vx=0}
+    if(e.state==='chase'){
+      e.dir=dirTo(e);
+      if(!pAlive()||(!e.bound&&(distX(e)>300||distY(e)>98))){change('patrol');return}
+      const reach=[192,119,188][row];
+      if(e.cd<=0&&distX(e)<reach&&distY(e)<(row===0?90:48)){
+        e.move=row===0?(e.combo++%2?'flock':'curse'):row===1?'lash':'wave';
+        e.mark=pcx();e.floor=surfaceRow(Math.floor(e.mark/TS))*TS;
+        change('windup');sfx.rise();
+      }else e.vx=distX(e)>reach*.58&&groundAhead(e)&&!wallAhead(e)?e.dir*(row===1?52:32):0;
+    }else if(e.state==='windup'){
+      if(e.t<[.95,.74,.8][row])return;
+      change('strike');e.atkHit=false;e.waveEnded=false;
+      if(row===1)sfx.swingE();else sfx.bell();
+    }else if(e.state==='strike'){
+      if(e.move==='wave'&&surfaceRow(Math.floor((x+e.dir*(16+e.t*205))/TS))*TS!==y)e.waveEnded=true;
+      if(e.move==='lash'){
+        e.atk={...front(e,108,24,e.h-53),dmg:27,parry:true};
+      }else if(e.move==='curse'){
+        if(!e.atkHit&&aabb({x:e.mark-30,y:e.floor-49,w:60,h:49},player)){
+          const hit=hitPlayer(12,x,false);
+          if(hit==='hit'){player.curse=4;float(pcx(),player.y-8,'KLĄTWA','#e6acff')}
+          e.atkHit=!!hit;
+        }
+      }else if(!e.atkHit){
+        for(const q of mobMissiles(e)){
+          if(!aabb({x:q.x-q.w/2,y:q.y-q.h/2,w:q.w,h:q.h},player))continue;
+          if(hitPlayer(row===0?18:22,x,false)){e.atkHit=true;break}
+        }
+      }
+      if(e.t<({curse:.26,flock:1.48,lash:.24,wave:1.08})[e.move])return;
+      if(row===2){
+        // Pick a second spring on the same terrace, inside the current seal.
+        const tx=Math.floor(e.hx/TS);
+        const pools=[];
+        for(let i=tx-11;i<=tx+11;i++){
+          if(e.bound&&(i<=gathering.left||i>=gathering.right-1))continue;
+          if(surfaceRow(i)*TS===y&&surfaceRow(i+1)*TS===y)pools.push((i+1)*TS);
+        }
+        e.pool=pools.reduce((best,p)=>Math.abs(p-x)>Math.abs(best-x)?p:best,x);
+        change('dive');
+      }else change('recover');
+    }else if(e.state==='dive'&&e.t>.55){
+      e.x=e.pool-e.w/2;e.dir=dirTo(e);change('recover');
+      emit(e.pool,y,16,{colors:GHOST,spread:48,vy:-70,life:.45,grav:180});
+    }else if(e.state==='recover'&&e.t>.7){
+      e.cd=.55;change('chase');
+    }
+  }
   function highWalker(e,dt){
+    if(ETYPES[e.type].row!=null)return beskidWalker(e,dt);
     if(e.type==='niawka'){woodWalker(e,dt);return}
     if(walkerCommon(e,dt))return;
     const giant=e.type==='czuhajster',fast=e.type==='wypalony',reach=giant?76:fast?34:65;
@@ -3384,6 +3507,8 @@
     if(wind)addLight(x,y+20,80,.95,'rgba(139,217,243,');
   }
   const ETYPES = {
+    jedza:{w:23,h:55,hp:85,ash:85,row:0},skazaniec:{w:27,h:62,hp:112,ash:90,row:1},
+    wislanica:{w:22,h:54,hp:78,ash:85,row:2},
     weglarz:{w:29,h:56,hp:93,ash:73},wypalony:{w:20,h:51,hp:62,ash:55},
     niawka:{w:21,h:54,hp:79,ash:68},czuhajster:{w:46,h:79,hp:315,ash:370},
     bartnik:{w:23,h:54,hp:64,ash:61},bladnik:{w:19,h:25,hp:32,ash:40,fly:true},mamuna:{w:23,h:54,hp:70,ash:65},
@@ -3606,11 +3731,12 @@
     return true;
   }
   function recoverStamina(p,dt){
+    if(p.curse>0)p.curse=Math.max(0,p.curse-dt);
     p.staminaFlash=Math.max(0,p.staminaFlash-dt);
     const rest=Math.min(dt,p.staminaDelay);
     p.staminaDelay-=rest;
     if(p.state==='guard')return;
-    if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+(gift(1,1)?38:32)*(dt-rest));
+    if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+(gift(1,1)?38:32)*(dt-rest)*(p.curse>0?.5:1));
   }
   const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
   const PARRY_WIN = 0.2;
@@ -3730,8 +3856,8 @@
       killEnemy(e);
       return;
     }
-    const light = ['niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
-    const heavyHit = ['weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
+    const light = ['jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
+    const heavyHit = ['skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
     if ((light || heavyHit) && e.state !== 'stun') {
       e.state = 'stagger';
       e.t = 0;
@@ -4196,6 +4322,7 @@
     }
     save.shrine = s.id;
     save.mercyUsed=false;
+    p.curse=0;
     p.hp = maxHp();
     p.stamina=maxStamina();
     p.staminaDelay=p.staminaFlash=0;
@@ -6556,6 +6683,7 @@
     box(0,0,192,178,shadow);vctx.restore();
     rail(36,14,w,6.6,p.hp/mh,p.hpTrail/mh);
     drawStamina(p);
+    if(p.curse>0)lettering('Klątwa  '+Math.ceil(p.curse)+' s',103,36,9,'#ebb2ff','left');
     jewel('sun',23,20,34);
     lettering(Math.ceil(Math.max(0,p.hp))+' / '+mh,49+w,17,9.8,'#ffe7c2','left');
     for(let i=0;i<n;i++){

@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Grywalny prototyp na codex/beskidy-moby. W VI Babia Jędza (350, 444, Diablak), Skazaniec (584, 627, Most) i Wiślanica (664, 701, Korzenie) zastępują dziewięciu przeciwników. Pozostałych 35 i boss bez zmian. Po cztery pozy i wspólne efekty z art_src/hd/zrodlo/moby.png. Odbudowa przez node art_src/hd/zrodlo/pakuj.cjs --moby z sharp.
+
+Edge bez błędów JS, klawiatura i skok dotykiem w emulacji poziomego telefonu. Po przeniesieniu postaci sprawdzono klątwę, kruki, odnowę wytrzymałości, parowanie łańcucha, falę, zmianę miejsca i skład trzech zgromadzeń. Zgromadzenia ukończone z nietykalnością i skryptowymi obrażeniami. Bez pełnego przejścia, fizycznego telefonu, pada i oceny balansu. Lokalnie do oceny.
+
 2026-12-13 — Na main scalono VI „Głos spod wody” (a292146). Gra ma sześć rozdziałów. W VI jest 28 przeciwników na szlaku i 16 w czterech zgromadzeniach. Brakuje unikatowych zwykłych mobów dla tej krainy. Pięć typów korzysta z zachowań i grafik poprzednich rozdziałów. Nowy boss Odbicie Kata używa animacji bohatera. Autor wskazał, że każda kraina powinna mieć własnych przeciwników.
 
 2026-12-13 — VI „Głos spod wody” grywalny lokalnie na codex/rozdzial-vi. Uruchom zrodlo.html lub wybierz Źródło Wisły w menu Rozstajów. Piąty dzwon prowadzi do #wisla w kampanii lub #wisla-proba z próbnych Tatr. Samodzielne #zrodlo ma osobny zapis. 900 pól, 14 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. W Żywcu przy polu 613 są drzwi do wspomnień Małej Austrii i Jury. Odbicie Kata korzysta z atlasu v7, walki górskiej i dwóch kierunków fali. Źródła i odbudowa 11 obrazów przez node art_src/hd/zrodlo/pakuj.cjs (sharp).

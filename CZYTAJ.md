@@ -84,6 +84,12 @@ Po piątym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zaczą�
 - Za miastem wejdź na Baranią Górę. Idź dołem wzdłuż Czarnej Wisełki lub górą po kładkach nad Białą. Obie drogi spotykają się przed ostatnim zgromadzeniem.
 - Przy źródle paruj ciosy Odbicia Kata. Błękitne kręgi zapowiadają wodę. W pierwszej fazie fala rozchodzi się od środka, w drugiej rusza z obu stron ku środkowi. Przeskocz ją. Po walce idź w prawo do szóstego dzwonu.
 
+### Przeciwnicy Beskidów
+
+- **Babia Jędza** rzuca klątwę i przywołuje dwa kruki. Wyjdź z fioletowego kręgu, zanim się zamknie. Po trafieniu przez cztery sekundy odzyskujesz wytrzymałość o połowę wolniej.
+- **Skazaniec** w Żywcu uderza zerwanym łańcuchem. Paruj przy wyproście ręki, a potem rusz z kontrą.
+- **Wiślanica** na Baraniej Górze wysyła niską falę. Przeskocz ją. Błękitne kręgi zdradzają, gdzie przeciwniczka wynurzy się za chwilę.
+
 ## Sterowanie
 
 A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyżej. J wykonuje atak, K unik, L parowanie, F leczenie. E uruchamia mechanizm, kapliczkę lub dzwon. Tab otwiera mapę. Przy kapliczce można podróżować do innych zapalonych kapliczek. Esc otwiera pauzę.
