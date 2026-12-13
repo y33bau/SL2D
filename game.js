@@ -157,7 +157,7 @@
     // Only the current pose needs a flash mask, especially on mobile.
     heroWhite = mk(320,320);
   };
-  if (window.KAT_FRAMES) heroImg.src = 'assets/hd/kat_kaptur.webp';
+  if (window.KAT_FRAMES) heroImg.src = 'assets/hd/kat_rys.webp';
   function drawHero(n, x, by, dir, flash, alpha) {
     drawPose(heroImg,window.KAT_FRAMES[n],x,by,dir,flash,alpha);
   }
@@ -895,8 +895,8 @@
     },
     {
       tx: 39,
-      lines: ['L: parowanie, tuż przed ciosem wroga', 'po udanym parowaniu tnij: kontra zadaje potrójne rany'],
-      touch: ['Paruj: tuż przed ciosem wroga', 'po udanym parowaniu tnij: kontra zadaje potrójne rany']
+      lines: ['L tuż przed ciosem: paruj. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany'],
+      touch: ['Paruj tuż przed ciosem. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany']
     },
     {
       tx: 49,
@@ -2076,7 +2076,7 @@
       cuts: [],
       impacts: [],
       dodgeBuf: 0,
-      parryBuf: 0,
+      parryBuf: 0, shieldHit: 0, shieldStep: 0, stride: 0,
       dodgeCd: 0,
       combo: 0,
       atkId: 0,
@@ -3318,6 +3318,7 @@
     p.staminaFlash=Math.max(0,p.staminaFlash-dt);
     const rest=Math.min(dt,p.staminaDelay);
     p.staminaDelay-=rest;
+    if(p.state==='guard')return;
     if(dt>rest)p.stamina=Math.min(maxStamina(),p.stamina+(gift(1,1)?38:32)*(dt-rest));
   }
   const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
@@ -3328,10 +3329,29 @@
     if (!p || p.state === 'dead' || game.state !== 'play') return null;
     const side = srcX >= p.x + p.w / 2 ? 1 : -1;
     if (p.state === 'parry' && p.t < PARRY_WIN && parryable && side === p.dir) {
+      p.shieldHit=.16;
       if(wearing('tear'))p.stamina=Math.min(maxStamina(),p.stamina+12);
       return 'parry';
     }
     if (p.inv > 0 || p.dodging) return null;
+    // Only front-facing, parryable attacks hit the shield. Holding never reflects.
+    if(p.state==='guard' && p.onGround && parryable && side===p.dir){
+      const cost=Math.ceil(dmg*1.25);
+      p.staminaDelay=.65;
+      if(p.stamina>=cost){
+        p.stamina-=cost;
+        p.shieldHit=.16;
+        const x=pcx()+side*14;
+        emit(x,p.y+22,10,{colors:SPARK,spread:85,life:.24,grav:180});
+        sfx.clang();
+        game.hitstop=Math.max(game.hitstop,.045);
+        shake(2);
+        return 'block';
+      }
+      p.stamina=0;
+      p.staminaFlash=.4;
+      float(pcx(),p.y-12,'PRZEŁAMANIE','#ffb984');
+    }
     p.hp -= gift(1,3)?Math.round(dmg*.88):dmg;
     p.inv = gift(1,2)?1.05:0.9;
     emit(p.x + p.w / 2, p.y + 18, 16, { colors: BLOOD, spread: 90, vy: -60, life: 0.8, stick: true });
@@ -3376,7 +3396,7 @@
     const cx = p.x + p.w / 2 + p.dir * 10;
     emit(cx, p.y + 18, 24, { colors: SPARK, spread: 140, life: 0.4, glow: true, grav: 200 });
     float(cx, p.y - 14, 'SPAROWANO', '#fff0c0');
-    p.state = 'idle';
+    p.state = held('parry') && p.stamina>0 ? 'guard' : 'idle';
     p.t = 0;
     p.glow = 0.6;
   }
@@ -3509,11 +3529,10 @@
     const p = player;
     return save.bossDead && Math.abs(p.x + p.w / 2 - (BELL.x + 8)) < 26 && Math.abs(p.y + p.h - BELL.y) < 4;
   }
-  const rites = new Image();
-  if(window.RITE_FRAMES)rites.src='assets/hd/egzekucje.webp';
+  const RITE_START=144;
   function executionTarget(p){
     if(!p.onGround || !['idle','run','air'].includes(p.state) ||
-       !heroWhite || !saltReady(rites))return null;
+       !heroWhite)return null;
     let best=null, nearest=Infinity;
     function consider(e){
       if(!e || !e.alive || e.hp<=0 || e.arrive>0 || ETYPES[e.type].fly ||
@@ -3627,6 +3646,7 @@
     }
     p.dodgeBuf -= dt;
     p.parryBuf -= dt;
+    p.shieldHit=Math.max(0,p.shieldHit-dt);
     bufferActions(p);
     p.t += dt;
     const ix = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
@@ -3689,6 +3709,7 @@
         startAttack(!p.onGround);
       } else if (p.parryBuf > 0 && p.onGround && spend(p,COST.parry,'parryBuf')) {
         p.state = 'parry';
+        p.shieldHit=p.shieldStep=0;
         p.t = 0;
         p.parryBuf = 0;
         p.vx = 0;
@@ -3742,7 +3763,7 @@
       }
       if(!p.swung&&hit>=(p.heavy?-.075:-.045)){
         p.swung=true;
-        p.cuts.push({age:hit,life:p.heavy?.30:.20,kind:p.heavy?4:p.air?3:p.counter?1:p.combo,
+        p.cuts.push({age:hit,life:p.heavy?.30:.20,kind:p.heavy?4:p.air?3:p.counter?2:p.combo,
           id:p.atkId,dir:p.dir,x:p.x+p.w/2,y:p.y+p.h});
       }
       if (p.t >= a.wind && p.t < a.wind + a.act) {
@@ -3785,7 +3806,21 @@
       }
     } else if (p.state === 'parry') {
       p.vx *= 0.7;
-      if (p.t >= 0.48) p.state = 'idle';
+      if(p.t>=PARRY_WIN && p.t<PARRY_WIN+dt && held('parry') && p.onGround && p.stamina>0){
+        p.state='guard';
+        p.t=0;
+      }else if(p.t>=.48)p.state='idle';
+    } else if(p.state==='guard'){
+      p.vx=ix*40;
+      p.shieldStep+=Math.abs(p.vx)*dt;
+      if(!p.onGround || !held('parry') || p.atkBuf>0 || p.heavyBuf>0 || p.jumpBuf>0 || p.dodgeBuf>0){
+        p.state=p.onGround?'stow':'air';
+        if(p.jumpBuf>0)p.jumpBuf=Math.max(p.jumpBuf,.14);
+        p.t=0;
+      }
+    } else if(p.state==='stow'){
+      p.vx*=.6;
+      if(p.t>=.079)p.state=p.onGround?'idle':'air';
     } else if (p.state === 'heal') {
       p.vx *= 0.7;
       if (p.t > 0.55 && !p.healed) {
@@ -3803,13 +3838,12 @@
       p.vx = 0;
     }
 
-    if (p.state === 'run' && p.onGround && Math.abs(p.vx) > 60) {
-      p.stepT = (p.stepT || 0) - dt;
-      if (p.stepT <= 0) {
-        sfx.step();
-        p.stepT = 0.3;
-      }
-    } else p.stepT = 0.08;
+    // Tie footfalls and animation to distance, including changes in speed.
+    if(p.state==='run'&&p.onGround){
+      const next=p.stride+Math.abs(p.vx)*dt*16/70.8;
+      if(Math.floor(p.stride/8)!==Math.floor(next/8))sfx.step();
+      p.stride=next%16;
+    }else p.stride=0;
     const dodgeInv = (p.state === 'dodge' && p.t > 0.02 && p.t < 0.3) || p.state==='dash';
     p.dodging = dodgeInv;
     physics(p, dt, grav);
@@ -4844,7 +4878,7 @@
   }
   const UPGRADES = [
     { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => 120 + l * 130 },
-    { key: 'dmg', name: 'Naostrz miecz', desc: '+25% obrażeń', cost: l => 150 + l * 160 },
+    { key: 'dmg', name: 'Naostrz topór', desc: '+25% obrażeń', cost: l => 150 + l * 160 },
     { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
@@ -4866,11 +4900,11 @@
   // Bézier paths in hero space, relative to the feet. The tip passes the
   // target on the first active tick, including when a hit freezes simulation.
   const strokes=[
-    [-23,-70, 24,-78, 64,-44, 32,-2],
-    [-25,-19, 13,-42, 60,-39, 43,-24],
-    [-9,-76, 33,-78, 65,-35, 34,0],
-    [-32,-49, 35,-95, 78,-5, 6,6],
-    [-13,-76, 41,-94, 70,-28, 34,0]
+    [-6,-58, 24,-65, 46,-31, 31,-9],
+    [11,-38, 29,-32, 44,-24, 42,-12],
+    [-9,-56, 23,-65, 48,-28, 31,0],
+    [-11,-51, 24,-64, 48,-16, 23,1],
+    [-14,-58, 30,-72, 53,-29, 34,0]
   ];
   function strikeFx(p,x,y,floor){
     const strong=p.state==='attack'&&p.heavy, r=mulberry32(31*p.atkId+Math.floor(x));
@@ -5243,7 +5277,7 @@
     if (e.state === 'stun') stunMark(cx, e.y - 12);
     return true;
   }
-  // the player as Hadraen the Knight
+  // Rysi Kat
   function spriteHero() {
     const p = player;
     const cx = p.x + p.w / 2;
@@ -5254,7 +5288,7 @@
     p.flameY = by - (p.state === 'idle' || p.state === 'pray' || p.state === 'heal' ? 34 : 26);
     if(p.rite){
       const {row,contact,e}=p.rite,age=t-contact;
-      const i=t<contact*.47?0:age<0?1:age<(row ? .27 : .15)?2:3;
+      const i=row===1 ? Math.min(3,Math.floor(t*3/contact)) : t<contact*.47?0:age<0?1:age<(row ? .27 : .15)?2:3;
       if(row===2){
         const k=Math.min(1,t/contact);
         addLight(cx+p.dir*(6+17*k),by-36,45+55*k,.88,'rgba(255,176,77,');
@@ -5276,41 +5310,50 @@
       }else if(row<2 && age>=-.04 && age<.26){
         drawCut({x:cx,y:by,dir:p.dir,age,life:.26,kind:row?4:1,id:p.atkId||1});
       }
-      drawPose(rites,window.RITE_FRAMES[row*4+i],cx,by,p.dir,0);
+      drawHero(RITE_START+row*4+i,cx,by,p.dir,0);
       return;
     }
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
     let frame;
-    if (p.state === 'dead') frame = phase(90,6,t/1.16);
+    if (p.state === 'dead') frame = phase(136,8,t/1.16);
     else if (p.state === 'attack') {
       const a = attackData(p), hit = t - a.wind;
       // Keep contact locked to the active hitbox, even during hitstop.
-      const [start,wind,active,recover] = p.heavy ? [56,5,2,3] :
-        p.air ? [66,3,2,1] : p.counter ? [76,2,2,2] :
-        p.combo===2 ? [48,5,2,1] : [32+8*p.combo,3,2,3];
+      const [start,wind,active,recover] = p.heavy ? [80,4,2,2] :
+        p.air ? [88,3,3,2] : p.counter ? [112,4,2,2] :
+        p.combo===2 ? [72,3,2,3] : [56+8*p.combo,3,2,3];
       frame = hit < 0 ? phase(start,wind,t/a.wind) :
         hit < a.act ? phase(start+wind,active,hit/a.act) :
         phase(start+wind+active,recover,(hit-a.act)/a.rec);
       if (p.heavy && hit < -.064) {
-        const k=t/a.wind, x=cx-11*p.dir, y=by-75;
+        const k=t/a.wind, x=cx-11*p.dir, y=by-57;
         addLight(x,y,24+k*48,k,'rgba(255,150,30,');
         glints.push({x,y,s:k*4,col:'#ffe195'});
       }
-    } else if (p.state === 'dodge') frame = phase(24,8,t/.34);
-    else if(p.state==='dash')frame=phase(24,8,t/.27);
-    else if (p.state === 'parry') frame = t < PARRY_WIN ? phase(72,2,t/PARRY_WIN) : phase(74,2,(t-PARRY_WIN)/.28);
-    else if (p.state === 'pray') frame = 88;
-    else if (p.state === 'heal') frame = phase(85,5,t/.85);
-    else if (p.state === 'hurt') frame = phase(82,3,t/.35);
-    else if (!p.onGround) {
+    } else if (p.state === 'dodge') frame = phase(48,8,t/.34);
+    else if(p.state==='dash')frame=phase(44,4,t/.27);
+    else if(p.shieldHit>0 && ['idle','guard','parry'].includes(p.state))
+      frame=phase(104,4,1-p.shieldHit/.16);
+    else if(p.state==='parry'){
+      frame=t<.10?phase(96,4,t/.10):t<PARRY_WIN?phase(100,4,(t-.10)/.10):
+        t<.34?phase(104,4,(t-.20)/.14):phase(108,4,(t-.34)/.14);
+    }else if(p.state==='guard'){
+      const step=Math.floor(p.shieldStep/5)%4;
+      frame=Math.abs(p.vx)>1?124+(p.vx*p.dir<0?3-step:step):[100,101,102,103,102,101][Math.floor(t*6)%6];
+    }else if(p.state==='stow')frame=phase(108,4,t/.084);
+    else if(p.state==='pray')frame=131;
+    else if(p.state==='heal')frame=phase(128,8,t/.85);
+    else if(p.state==='hurt')frame=phase(120,4,t/.35);
+    else if(!p.onGround){
       const lift=p.anim-p.takeoff;
-      frame = lift < .07 && p.vy<0 ? phase(6,2,lift/.07) :
-        p.vy < -100 ? 16 : p.vy < 0 ? 17 : p.vy < 160 ? 18 : 19;
-    } else if (p.anim-p.landed < (p.state==='run' ? .05 : .18)) frame = phase(20,4,(p.anim-p.landed)/.18);
-    else if (p.state === 'run') frame = 8+Math.floor(p.anim*17)%8;
-    else if (p.stamina < COST.light[0]) frame = 6;
-    else frame = Math.floor(p.anim*4)%6;
+      frame=lift<.067&&p.vy<0?phase(8,4,lift/.067):
+        p.vy<0?phase(32,4,1+p.vy/300):phase(36,4,p.vy/280);
+    }else if(p.anim-p.landed<(p.state==='run'?.083:.18))
+      frame=phase(40,4,(p.anim-p.landed)/(p.state==='run'?.083:.18));
+    else if(p.state==='run')frame=16+Math.floor(p.stride)%16;
+    else if(p.stamina<COST.light[0])frame=12+Math.floor(p.anim*6)%4;
+    else frame=Math.floor(p.anim*5)%8;
     drawHero(frame,cx,by,p.dir,p.glow > .3 ? .4 : 0);
   }
   function spritePlayer() {
@@ -5658,7 +5701,7 @@
     const by = s.y + PH;
     const a = 0.55 + Math.sin(game.t * 3) * 0.15;
     if (heroWhite || hasSprite('rycerz')) {
-      if (heroWhite) drawHero(88, cx, by + 1, 1, 0, a * 0.6);
+      if (heroWhite) drawHero(131, cx, by + 1, 1, 0, a * 0.6);
       else drawSprite('rycerz', 'kneel', 1, cx, by + 1, 1, 0, a * 0.6);
       g.fillStyle = 'rgba(90,40,160,' + a * 0.35 + ')';
       g.beginPath();
@@ -6058,7 +6101,7 @@
   const painted = {};
   for (const id of ['okucia','pokutnik','kapliczka']) {
     const img = painted[id] = new Image();
-    img.src = 'assets/interfejs/' + (id === 'pokutnik' ? 'rozeta' : id) + '.png';
+    img.src = id==='pokutnik'?'assets/hd/rys_menu.webp':'assets/interfejs/'+id+'.png';
   }
   const fittings = {
     sun: [32,0,580,615], urn: [711,0,456,600],
@@ -6484,7 +6527,7 @@
   }
   const relicIcons=new Image(),relicHero=new Image();
   relicIcons.src='assets/hd/relikwie.webp';
-  relicHero.src='assets/hd/kat_wzor.webp';
+  relicHero.src='assets/hd/rys_wzor.webp';
   function drawRelics(){
     const y=touchMode?25:13;
     box(0,0,W,H,'rgba(6,3,7,.8)');
@@ -6592,11 +6635,11 @@
     });
     box(224,y+54,.45,110,'#75462c');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
-    const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Unik i parowanie','Unik / Paruj'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
-      [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Parowanie','L / V'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
-    if(practice||echoRoom)keys.splice(touchMode?5:6,2);
+    const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Trzymaj Paruj'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
+      [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Paruj / blok','L / V (trzymaj)'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
+    if(practice||echoRoom)keys.splice(6,2);
     keys.forEach(([label,key],i)=>{
-      const yy=y+75+i*(touchMode?13.5:10.6);
+      const yy=y+75+i*(touchMode?12:10.6);
       lettering(label,240,yy,8.8,'#d4b69d','left');
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });
@@ -6693,7 +6736,8 @@
         vctx.save();
         vctx.beginPath();
         vctx.rect(X(far),my,mx+mw-X(far),mh);vctx.clip();
-        vctx.drawImage(painted.pokutnik,0,84,1020,247,mx,my,mw,mh);
+        const art=painted.pokutnik;
+        vctx.drawImage(art,0,art.height*.46,art.width*.62,art.height*.27,mx,my,mw,mh);
         vctx.restore();
       }
       const fog = vctx.createLinearGradient(X(far - 10), 0, X(far + 3), 0);

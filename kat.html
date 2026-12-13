@@ -19,29 +19,29 @@ main{width:98%}section{display:grid;grid-template-columns:58% 42%}figure{min-hei
 header{margin:6px 0}article{padding:10px 6%}h1{font-size:36px;margin:6px 0}p{font-size:14px;margin-bottom:8px}#actions{margin:4px 0 10px;gap:5px}button{padding:5px}.row{padding-top:8px}
 }
 @media(min-width:650px) and (max-height:520px) and (orientation:landscape){
-#actions{grid-template-columns:repeat(3,1fr);gap:3px;margin:2px 0 4px}#actions button:last-child{grid-column:span 3}button{font-size:clamp(11px,1.55vw,14px);line-height:1.1;height:min(10.5svh,44px)}.row{padding-top:4px}
+#actions{grid-template-columns:repeat(3,1fr);gap:3px;margin:2px 0 4px}button{font-size:clamp(11px,1.55vw,14px);line-height:1.1;height:min(10.5svh,44px)}.row{padding-top:4px}
 }
 #mode{color:#ffd695;border-color:#a56536}
 @media(min-width:650px) and (max-height:520px) and (orientation:landscape){
-button{height:9svh}
+button{height:7.3svh}#actions button{height:7.1svh}
 }
+@media(min-width:751px) and (min-height:521px){article{padding:10px 4%}#actions{gap:4px}#actions button{padding:3px 4px}figure{align-items:center}}
 </style>
 <main><header><b>Gromnica</b><nav><a href="index.html">Kampania　→</a><a href="proby.html">Próby bossów　→</a></nav></header>
 <section><figure><canvas width="840" height="680" aria-label="Podgląd ruchu Kata"></canvas><figcaption id="status"></figcaption></figure>
 <article><small>Studium postaci　/　Ciężar pokuty</small><h1>Kat Pokutnik</h1>
-<p>Pod czerwonym kapturem widać tylko stal. Gdy Kat klęka do modlitwy, przyciska gromnicę do serca.</p>
+<p>Pod rysim kapturem skrywa twarz z bukowych korzeni. Do walki rusza z toporem. Gdy nadchodzi cios, zdejmuje z pleców tarczę.</p>
 <button id="mode"></button><div id="actions"></div>
 <div class="row"><button id="prev" aria-label="Poprzednia klatka">←</button><button id="play">Pauza</button><button id="next" aria-label="Następna klatka">→</button><button id="flip">Obróć</button></div>
-</article></section><footer>112 klatek　/　20 ruchów <a href="assets/hd/kat_wzor.webp">Otwórz wzór HD　↗</a></footer></main>
-<script src="assets/hd/egzekucje.js"></script>
-<script src="assets/hd/kat_kaptur.js"></script>
+</article></section><footer>160 klatek　/　26 ruchów <a href="assets/hd/rys_wzor.webp">Otwórz wzór HD　↗</a></footer></main>
+<script src="assets/hd/kat_rys.js"></script>
 <script>
 const el=id=>document.getElementById(id),img=new Image,ctx=document.querySelector('canvas').getContext('2d');
 const rites=location.hash==='#egzekucje';
 el('mode').textContent=rites?'← Podstawowe ruchy':'Egzekucje →';
 el('mode').onclick=()=>{location.hash=rites?'ruchy':'egzekucje'};
 onhashchange=()=>location.reload();
-const seq=rites?[['Wyrok',0,4,150],['Strzyga',4,4,265],['Wdowa',8,4,290],['Leszy',12,4,280]]:[['Oddech',0,6,250],['Bieg',8,8,74],['Wybicie',6,2,130],['Lot',16,4,125],['Lądowanie',20,4,110],['Przewrót',24,8,86],['Cięcie I',32,8,98],['Cięcie II',40,8,98],['Cios z góry',48,8,105],['Mocny cios',56,10,112],['Atak w locie',66,6,98],['Parowanie',72,4,145],['Kontra',76,6,90],['Zranienie',82,3,155],['Modlitwa',85,5,205],['Śmierć',90,6,210]];
+const seq=rites?[["Wyrok",144,4,150],["Strzyga",148,4,265],["Wdowa",152,4,290],["Leszy",156,4,280]]:[["Oddech",0,8,200],["Bieg",16,16,38],["Zmęczenie",12,4,166],["Wybicie",8,4,55],["Lot",32,8,77],["Lądowanie",40,4,55],["Unik w locie",44,4,68],["Przewrót",48,8,64],["Cięcie I",56,8,54],["Cięcie II",64,8,54],["Cios z góry",72,8,71],["Mocny cios",80,8,120],["Atak w locie",88,8,55],["Tarcza",96,4,60],["Blok",100,4,145],["Parowanie",104,4,70],["Schowanie",108,4,60],["Krok w gardzie",124,4,124],["Kontra",112,8,55],["Zranienie",120,4,88],["Modlitwa",128,8,106],["Śmierć",136,8,145]];
 let action=0,i=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,dir=1;
 function render(){
 clearTimeout(timer);const [name,n,k,time]=seq[action],num=n+i;
@@ -51,8 +51,8 @@ if(img.naturalWidth){
 ctx.clearRect(0,0,840,680);ctx.save();ctx.translate(420,589);ctx.scale(dir,1);
 ctx.imageSmoothingQuality='high';
 const z=6.2;
-const [sx,sy,sw,sh,x,y,w,h]=(rites?window.RITE_FRAMES:window.KAT_FRAMES)[num];ctx.drawImage(img,sx,sy,sw,sh,x*z,y*z,w*z,h*z);ctx.restore();
-if(playing)timer=setTimeout(()=>{i=(i+1)%k;render()},time+(i===k-1&&action>1?360:0))
+const [sx,sy,sw,sh,x,y,w,h]=window.KAT_FRAMES[num];ctx.drawImage(img,sx,sy,sw,sh,x*z,y*z,w*z,h*z);ctx.restore();
+if(playing)timer=setTimeout(()=>{i=(i+1)%k;render()},time+(i===k-1&&(rites||action>2&&action!==14&&action!==17)?360:0))
 }}
 function choose(n){action=n;i=0;[...el('actions').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n));render()}
 seq.forEach(([name],j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(j);el('actions').append(b)});
@@ -60,5 +60,5 @@ el('flip').onclick=()=>{dir*=-1;render()};el('play').onclick=()=>{playing=!playi
 function step(n){playing=false;let k=seq[action][2];i=(i+n+k)%k;render()}
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
 onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
-img.onload=()=>choose(0);img.src=rites?'assets/hd/egzekucje.webp':'assets/hd/kat_kaptur.webp';
+img.onload=()=>choose(0);img.src='assets/hd/kat_rys.webp';
 </script></html>

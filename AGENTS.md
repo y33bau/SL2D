@@ -87,6 +87,24 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Lokalna gałąź codex/rysi-kat. W grze i kat.html jest Rysi Kat v7, 26 ruchów w 160 klatkach. Nowe menu i portret. L/V, Paruj lub przycisk pada po przytrzymaniu przechodzi z parowania do bloku od przodu. Opis w CZYTAJ.md. Źródła i odbudowa w art_src/hd/bohater/rys/v7/README.md. Wcześniejszy atlas 176 klatek zastąpiony.
+
+Edge, klawiatura i emulacja poziomego telefonu. Sprawdzono start czterech rozdziałów, wszystkie klatki w podglądzie, atak, mocny cios, gardę i jej puszczenie. Kontrolowane trafienia z przodu, z tyłu, przełamanie, zagrożenie bez parowania i pociski. Bez pełnej kampanii, pada i fizycznego telefonu. 10 arkuszy PNG sprawdzonych pod kątem alfy i marginesów. Do oceny w ruchu, między pozami widać różnice w detalach topora i stroju. Bez publikacji.
+
+2026-12-13 — Autor zatwierdził kierunek Kata z siwą brodą i poprosił o bardziej zaniedbaną. Obecny wzór kat_baza_v7.png w art_src/hd/bohater/rys/. Gotowe 160 klatek w v7/, z toporem malowanym w dłoni. Nie używać poprzedniego pakuj.cjs z nakładanym toporem.
+
+2026-12-13 — Najnowszy wzór do oceny art_src/hd/bohater/rys/kat_baza_v6.png ma siwą brodę do kołnierza. Wariant v5 ma krótszą brodę. Bez zmian gry i animacji.
+
+2026-12-13 — Wariant do oceny art_src/hd/bohater/rys/kat_baza_v4.png. Półmaska zakrywa nos, żuchwa jest bardziej kwadratowa. Bez zmian gry i animacji.
+
+2026-12-13 — Wariant do oceny art_src/hd/bohater/rys/kat_baza_v3.png z krótką drewnianą półmaską, odsłoniętymi ustami i zarostem. Wzór v2 zachowany. Bez zmian gry i animacji.
+
+2026-12-13 — Nowa baza do oceny w art_src/hd/bohater/rys/kat_baza_v2.png oraz tarcza_pieczec.png. Szare futro rysia, znak ze skroni na froncie tarczy. W animacjach topór musi zachowywać stały kształt i trafiać ostrzem zwróconym do przeciwnika. Autor zatrzymał poprzednią próbę z doklejanym toporem. Lokalny atlas i zmiany gry na codex/rysi-kat są odrzuconą próbą, nie publikować. Nowe wzory nie są podpięte do gry.
+
+2026-12-13 — Gromnica (SL2D) — autor wybrał dla Kata długą maskę z ciemnego drewna pod czerwonym kapturem, częściowo ludzką, częściowo zwierzęcą, smutną, nieruchomą i niepokojącą. Bez hełmu i zachodniej zbroi płytowej. Motyw rysia, znak Welesa zamiast rozety. Stałe inspiracje dla świata gry to słowiański folklor, Bieszczady, Podkarpacie, Karpaty, Roztocze, Jura Krakowsko-Częstochowska i legendy świętokrzyskie. Nowy wzór do oceny w art_src/hd/bohater/rys/kat_maska.png. Poprzedni kat_weles.png z hełmem jest nieaktualny. Atlas gry bez zmian.
+
+2026-12-13 — Autor wybrał karpacki kierunek Kata z motywem rysia i znakiem Welesa zamiast rozety. Wzór do oceny w art_src/hd/bohater/rys/kat_weles.png (1024×1536, alfa). W grze nadal działa poprzedni atlas. Nowy wygląd czeka na ocenę przed zmianą animacji.
+
 2026-12-13 — Na main scalono panoramy i IV rozdział Czarne Połoniny (23cbc7a). Wersja WWW w katalogu głównym obejmuje cztery krainy. Strona poloniny.html otwiera IV rozdział z osobnym zapisem. Materiały robocze i zdjęcia autora nie są potrzebne do hostingu.
 
 2026-12-13 — IV rozdział „Czarne Połoniny” na codex/czarne-poloniny. Wejście przez dzwon Leszego (#berdo w kampanii, #berdo-proba z próbnej Kniei), osobny zapis w poloniny.html. 900 pól, 9 odcinków, 6 kapliczek, 14 urn, 2 skróty, 3 zgromadzenia, 39 wrogów, Ostap, Czuhajster, wiatr i dwufazowa Pani Połonin. Po bossie szybowanie i czwarty dzwon. Księga dróg i Próby rozszerzone. Październikowe Bieszczady ze zdjęć autora, malowane źródła i pakuj.cjs (sharp) w art_src/hd/poloniny/. Lokalnie, bez publikacji.

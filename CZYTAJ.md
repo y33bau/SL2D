@@ -4,7 +4,7 @@ Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
-- kat.html pokazuje 20 animacji Kata w kapturze. Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
+- kat.html pokazuje 26 animacji Rysiego Kata (160 klatek). Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
 
 ## Droga Pokuty
 
@@ -72,6 +72,8 @@ A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyż
 Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, aby skorzystać z mechanizmu lub kapliczki. Mapę otworzysz z pauzy.
 
 Gdy Błędny Ognik lub Błądnik wystrzeli, stań na ziemi przodem do nadlatującej kuli. Gdy zobaczysz wokół niej złoty krąg, naciśnij L lub dotknij „Paruj”. Odbity pocisk wróci do duszka i zgasi go jednym trafieniem, nawet jeśli duszek zdążył przelecieć za twoje plecy. Parowanie kosztuje 8 punktów wytrzymałości.
+
+Przytrzymaj L, V, Paruj lub przycisk parowania na padzie. Po 0,2 s Kat przechodzi do bloku. Możesz powoli iść z tarczą. Blok działa od przodu na ciosy, które można sparować. Kosztuje 1,25 punktu wytrzymałości za każdy punkt obrażeń, po zaokrągleniu w górę. Podczas bloku siły się nie odnawiają. Gdy ich zabraknie, przyjmiesz pełny cios. Tylko parowanie pozwala odbić pocisk lub wyprowadzić kontrę.
 
 Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
 

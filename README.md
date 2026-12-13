@@ -21,7 +21,7 @@ Lokalnie uruchom `python -m http.server 8000 --bind 127.0.0.1` w katalogu głów
 | Atak (combo ×3) | J, X | X |
 | Unik (nietykalność) | K, Shift, C | B, RT |
 | Mocny cios lub egzekucja | U | RB |
-| Parowanie | L, V | LB, LT |
+| Parowanie / blok po przytrzymaniu | L, V | LB, LT |
 | Gromnica (leczenie) | F, R | Y |
 | Modlitwa przy kapliczce | E, W | krzyżak w górę |
 | Pauza, wycisz | Esc, M | Start |
@@ -48,7 +48,7 @@ W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi. „Mapa i pod
 
 ## Grafika postaci
 
-Kat Pokutnik ma 112 klatek w plikach `assets/hd/kat_kaptur.webp` i `assets/hd/egzekucje.webp`. Źródła są w `art_src/hd/bohater/ciezar_pokuty/` i `art_src/hd/bossowie/`. Poniższe narzędzia dotyczą pierwotnych materiałów. Ponowne zbudowanie starego atlasu nadpisze późniejsze modyfikacje.
+Rysi Kat ma 160 klatek w `assets/hd/kat_rys.webp`. Współrzędne przechowuje `assets/hd/kat_rys.js`. Źródła i skrypt pakowania są w `art_src/hd/bohater/rys/v7/`. Poniższe narzędzia dotyczą pierwotnych materiałów. Ponowne zbudowanie starego atlasu nadpisze późniejsze modyfikacje.
 
 Rycerz Hadræn (`gra/assets/bohaterowie/`, klatki z boku), utopiec, bies, błędny ognik i Strzyga (obie fazy, `gra/assets/wrogowie/`) pochodzą z arkuszy gry NightBrand (repo `y33bau/wyprawa`). Skok rycerza używa klatek chodu, bo arkusze nie mają osobnej animacji skoku. Narzędzie `tools/build_sprites.py` wycina z nich klatki, przycina je, skaluje i składa w atlas `assets/sprites.webp` z opisem w `assets/sprites.js`:
 
