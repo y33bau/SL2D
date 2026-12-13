@@ -2239,6 +2239,8 @@
       impacts: [],
       dodgeBuf: 0,
       parryBuf: 0, shieldHit: 0, shieldStep: 0, stride: run.start,
+      // only for the drawing: when he last braked, turned or left the ground
+      landed: -9, takeoff: -9, braked: -9, turned: -9, slideDir: 1, leap: false,
       dodgeCd: 0,
       combo: 0,
       atkId: 0,
@@ -4113,6 +4115,12 @@
         game.deathT = 0;
       }
     } else if (free) {
+      const slide=Math.sign(p.vx);
+      if(p.state==='run'&&p.onGround&&Math.abs(p.vx)>90&&slide===p.dir&&ix!==slide){
+        p[ix?'turned':'braked']=p.anim;
+        p.slideDir=slide;
+        emit(pcx()+slide*8,p.y+PH-1,4,{colors:['#5a4a50','#3a3038'],spread:20,vy:-9,life:.3,grav:0});
+      }
       const accel = p.onGround ? 1500 : 950;
       const target = ix * run.speed;
       if (p.vx < target) p.vx = Math.min(target, p.vx + accel * dt);
@@ -4126,6 +4134,7 @@
         else {
           p.vy = -365;
           p.takeoff = p.anim;
+          p.leap = Math.abs(p.vx) > 60;
           sfx.jump();
           emit(p.x + p.w / 2, p.y + p.h, 5, {
             colors: ['#5a4a50', '#3a3038'],
@@ -4138,7 +4147,7 @@
       }
       else if(p.jumpBuf>0 && !p.onGround && !p.secondJump && ownsRelic('fang',save)){
         p.jumpBuf=0;p.secondJump=true;
-        p.vy=-350;p.takeoff=p.anim;
+        p.vy=-350;p.takeoff=p.anim;p.leap=false;
         sfx.jump();
         emit(pcx(),p.y+PH,14,{colors:EMBER,spread:62,vy:16,life:.36,glow:true,grav:60});
       }
@@ -5825,7 +5834,7 @@
     }
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
-    let frame;
+    let frame, dir = p.dir, lean = 0;
     if (p.state === 'dead') frame = phase(136,8,t/1.16);
     else if (p.state === 'attack') {
       const a = attackData(p), hit = t - a.wind;
@@ -5857,13 +5866,34 @@
     else if(p.state==='hurt')frame=phase(120,4,t/.35);
     else if(!p.onGround){
       const lift=p.anim-p.takeoff;
-      frame=lift<.067&&p.vy<0?phase(8,4,lift/.067):
-        p.vy<0?phase(32,4,1+p.vy/300):phase(36,4,p.vy/280);
+      // The lantern swings at the belt in a run. He takes it to his chest
+      // near the top of the leap. A standing jump starts with it there.
+      frame=p.vy>=0?phase(36,4,p.vy/280):
+        p.leap?(lift<.034?9:p.vy<-190?10:p.vy<-70?11:35):
+        lift<.05?41:phase(32,4,1+p.vy/300);
+    }else if(p.state==='run'&&p.anim-p.turned<.15){
+      // heels in while he still slides, then a low push the other way
+      const slides=p.vx*p.slideDir>0;
+      frame=slides?123:41;
+      dir=slides?p.slideDir:p.dir;
+      lean=slides?-.12:.07;
     }else if(p.state==='run'&&p.vx!==0)frame=run.at(p.stride);
+    else if(p.anim-p.braked<.2&&p.braked>p.landed){
+      const k=p.anim-p.braked;
+      frame=k<.084?123:k<.15?42:43;
+      lean=k<.084?-.1:0;
+    }
     else if(p.anim-p.landed<.18)frame=phase(40,4,(p.anim-p.landed)/.18);
     else if(p.stamina<COST.light[0])frame=12+Math.floor(p.anim*6)%4;
     else frame=Math.floor(p.anim*5)%8;
-    drawHero(frame,cx,by,p.dir,p.glow > .3 ? .4 : 0);
+    g.save();
+    if(lean){
+      // tilt over the front foot
+      const x=cx+dir*8;
+      g.translate(x,by);g.rotate(lean*dir);g.translate(-x,-by);
+    }
+    drawHero(frame,cx,by,dir,p.glow > .3 ? .4 : 0);
+    g.restore();
   }
   function spritePlayer() {
     if (heroWhite) {

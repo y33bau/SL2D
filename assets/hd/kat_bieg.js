@@ -1,10 +1,11 @@
 // Rysi Kat v7. Two foot contacts per cycle. Share the timing with kat.html.
 window.KAT_RUN = (() => {
   const speed = 118;
-  // [atlas frame, ticks at full speed]. Each half starts at heel strike.
+  // [atlas frame, ticks at full speed]. Each half starts at heel strike:
+  // first the near leg, then the far one, painted in shade (popraw.py).
   const poses = [
-    [31,5],[17,4],[18,3],[19,3],[20,2],[21,3],
-    [23,3],[24,5],[25,4],[26,3],[28,2],[16,3]
+    [31,5],[17,5],[18,3],[19,3],[20,2],[21,2],
+    [29,3],[24,4],[25,5],[26,3],[27,2],[16,3]
   ];
   const ticks = poses.flatMap(([frame, count]) => Array(count).fill(frame));
   const length = speed * ticks.length / 60;

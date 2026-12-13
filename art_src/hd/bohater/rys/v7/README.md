@@ -4,6 +4,8 @@ Wzór z potarganą brodą znajduje się w `../kat_baza_v7.png`, a pieczęć w `.
 
 Wymagany jest Node.js z dostępnym modułem sharp. Z katalogu głównego uruchom `node art_src/hd/bohater/rys/v7/pakuj.cjs`. Parametr `--inspect` pokazuje liczbę i rozmiary wykrytych sylwetek bez zapisu. Alternatywnie podaj ścieżkę istniejącego folderu, aby podczas budowania zapisać tam również dziesięć przezroczystych PNG 1536 × 1536. Komórki mają 384 × 384, punkt odniesienia (172, 340).
 
+Po każdym pakowaniu uruchom raz `python art_src/hd/bohater/rys/v7/popraw.py` (Pillow, numpy, opencv-python). Skrypt łata dziurki po usuniętym tle i poprawia klatki biegu. Dalsza noga trafia do cienia, w 25 bliższa przechodzi przed podporową, a tułów lekko się kołysze. Po zmianie rysunków w s1 popraw w nim obrysy nóg.
+
 Pliki s0–s9 są surowymi źródłami, niektóre z jasnym tłem. Skrypt izoluje sylwetki według kanału alfa i usuwa jasne tło tam, gdzie jest to konieczne. W pozy.json każda para oznacza wysokość w jednostkach gry i położenie osi postaci w procentach szerokości kadru. Pakowanie zachowuje proporcje. Pliki gry są w assets/hd. Podgląd ruchu w kat.html.
 
 | Źródło | Klatki od zera | Ruchy w kolejności czytania |

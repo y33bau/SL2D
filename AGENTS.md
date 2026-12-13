@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Claude poprawił ruch Kata z istniejących rysunków. W biegu nogi naprawdę się zmieniają: w drugim kroku dalsza noga jest w cieniu i niesie ciężar, a bliższa przechodzi przed nią. Druga połowa cyklu to teraz klatki 29, 24, 25, 26, 27, 16, z płynniejszym ruchem ręki. Dodano hamowanie (klatki 123, 42, 43), nawrót (123, 41) i wybicie z biegu (9, 10, 11, 35), z latarnią przenoszoną w locie od pasa do piersi. Załatano dziurki w futrze, dłoni i toporze. Prędkości, skok, unik i czasy walki bez zmian. Po pakuj.cjs uruchom raz python art_src/hd/bohater/rys/v7/popraw.py (Pillow, numpy, opencv-python).
+
+Wbudowana przeglądarka. Porównanie klatka po klatce ze starą wersją dało te same prędkości w biegu, zatrzymaniu, nawrocie i skoku. Sprawdzono ataki, unik i gardę prosto z hamowania i nawrotu, start sześciu rozdziałów, kat.html#bieg i gałkę w emulacji dotyku 844×390. Bez fizycznego telefonu, pada i pełnej rozgrywki. Lokalnie do oceny.
+
 2026-12-13 — Gra wypełnia cały ekran telefonu. Przy dotyku szerokość widoku W rośnie z 480 do najwyżej 640 jednostek, zależnie od proporcji ekranu, a H pozostaje 270. Na komputerze W nadal wynosi 480. W kodzie świata używaj W zamiast stałych 240 i 480. Menu rysuj na 480 jednostkach przez page(), które je wyśrodkuje i przesunie strefy dotyku, a przyciemnienie tła przez dim(). safeL i safeR odsuwają paski od wcięcia na aparat. Przyciski omijają wcięcie i dolny pasek systemu. Na iPhonie bez obsługi pełnego ekranu przycisk znika, a gra dodana do ekranu początkowego ma działać bez pasków przeglądarki.
 
 Wbudowana przeglądarka, emulacja dotyku 667×375, 844×390, 900×380, 932×360 i 1024×768 oraz komputer 1440×810. Po przeniesieniu postaci sprawdzono sześć krain, areny bossów, zgromadzenie, Echo, menu, mapę, śmierć i zakończenie. Bez fizycznego telefonu, w tym bez sprawdzenia płynności i ekranu początkowego. Lokalnie do oceny.
