@@ -15,6 +15,8 @@ A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyż
 
 Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, aby skorzystać z mechanizmu lub kapliczki. Mapę otworzysz z pauzy.
 
+Gdy Błędny Ognik lub Błądnik wystrzeli, stań na ziemi przodem do nadlatującej kuli. Gdy zobaczysz wokół niej złoty krąg, naciśnij L lub dotknij „Paruj”. Odbity pocisk wróci do duszka i zgasi go jednym trafieniem, nawet jeśli duszek zdążył przelecieć za twoje plecy. Parowanie kosztuje 8 punktów wytrzymałości.
+
 Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
 
 Mocny cios zadaje 30 obrażeń przed ulepszeniami. Automatyczny krok podczas zamachu zatrzymuje się przed bossem.

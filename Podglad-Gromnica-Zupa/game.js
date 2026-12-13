@@ -2808,6 +2808,8 @@
   }
   const sealColors=WOOD?['#c1ad65','#92401a','#f7cb7f']:SALT?['#e1ebff','#7992ab','#fff5d5']:['#e97932','#ffd28b','#968178'];
   function clearArenaEffects(){
+    // Honour a successful parry even if the player just crossed a seal.
+    for(const shot of projs)if(shot.friendly&&shot.source.alive)finishReflection(shot);
     projs=[];hazards=[];swarms=[];echoes=[];
   }
   function gatheringStep(dt){
@@ -3041,7 +3043,7 @@
     sfx.edie(e.type);
     if(!SALT)corpses.push({ type: e.type, x: cx, by: e.y + e.h, dir: e.dir, t: 0 });
     emit(cx, cy, 30, {
-      colors: e.type === 'ognik' ? ['#9fffe8', '#4ad0c0', '#fff'] : BLOOD,
+      colors: ETYPES[e.type].fly ? ['#9fffe8', '#4ad0c0', '#fff'] : BLOOD,
       spread: 130,
       vy: -80,
       life: 0.9,
@@ -3619,6 +3621,7 @@
       if (e.state === 'charge' && e.t > 0.55) {
         const a = Math.atan2(py - (e.y + e.h / 2), e.aim - cx);
         projs.push({
+          source: e,
           x: cx,
           y: e.y + e.h / 2,
           vx: Math.cos(a) * 137,
@@ -3833,14 +3836,59 @@
       checkEnemyAttack(e);
     }
   }
+  // Show the cue only if the bolt will enter the standing player's hitbox
+  // within the existing parry window. Use the same box as the damage check.
+  const BOLT_RADIUS=3;
+  const boltHits=(p,x,y)=>Math.abs(x-p.x-p.w/2)<p.w/2+BOLT_RADIUS&&
+    Math.abs(y-p.y-p.h/2)<p.h/2+BOLT_RADIUS;
+  function parryCue(shot){
+    if(!player||player.state==='dead')return 0;
+    for(let ticks=1;ticks*DT<=PARRY_WIN;ticks++){
+      const t=ticks*DT;
+      if(boltHits(player,shot.x+shot.vx*t,shot.y+shot.vy*t))return t/PARRY_WIN;
+    }
+    return 0;
+  }
+  function finishReflection(p){
+    const e=p.source;
+    p.dead=true;
+    if(!e.alive)return;
+    const x=e.x+e.w/2,y=e.y+e.h/2;
+    e.hp=0;
+    killEnemy(e);
+    strikeFx(player,x,y,false);
+    emit(x,y,15,{colors:SPARK,spread:85,vy:-15,life:.32,glow:true});
+    game.hitstop=Math.max(game.hitstop,.055);
+  }
+  function returnToSpirit(p,dt){
+    const e=p.source;
+    if(!e.alive){
+      p.dead=true;
+      emit(p.x,p.y,6,{colors:SPARK,spread:30,life:.2,glow:true});
+      return;
+    }
+    // Follow this particular moving spirit along a short arc. The returning
+    // light passes through scenery and cannot be intercepted by another enemy.
+    const u=Math.min(1,(p.elapsed+=dt)/p.duration);
+    const x=p.startX+(e.x+e.w/2-p.startX)*u;
+    const y=p.startY+(e.y+e.h/2-p.startY)*u-4*u*(1-u)*p.lift;
+    p.trail.push({x:p.x,y:p.y});
+    if(p.trail.length>8)p.trail.shift();
+    p.x=x;p.y=y;
+    if(u>=1)finishReflection(p);
+  }
   function updateProjectiles(dt) {
     for (const p of projs) {
+      if(p.friendly){
+        returnToSpirit(p,dt);
+        continue;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.life -= dt;
       if (Math.random() < 0.7)
         emit(p.x, p.y, 1, {
-          colors: p.friendly ? ['#ffe8a0', '#ffb040'] : ['#9fffe8', '#4ad0c0'],
+          colors: ['#9fffe8', '#4ad0c0'],
           spread: 10,
           life: 0.35,
           glow: true,
@@ -3851,27 +3899,21 @@
         emit(p.x, p.y, 8, { colors: ['#9fffe8', '#ffffff'], spread: 60, life: 0.3, glow: true });
         continue;
       }
-      const box = { x: p.x - 3, y: p.y - 3, w: 6, h: 6 };
-      if (!p.friendly && aabb(box, player)) {
+      if (boltHits(player,p.x,p.y)) {
         const r = hitPlayer(p.dmg, p.x, true);
         if (r === 'parry') {
+          const d=Math.hypot(p.source.x+p.source.w/2-p.x,p.source.y+p.source.h/2-p.y);
           p.friendly = true;
-          p.vx *= -1.7;
-          p.vy *= -1.7;
-          p.life = 3;
+          p.startX=p.x;p.startY=p.y;p.elapsed=0;
+          p.duration=clamp(d/310,.18,.48);
+          p.lift=Math.min(27,d*.24);
+          p.trail=[];
+          strikeFx(player,p.x,p.y,false);
           sfx.deflect();
-          game.hitstop = 0.08;
+          game.hitstop = Math.max(game.hitstop,.08);
           game.flash = 0.2;
           float(p.x, p.y - 10, 'ODBITE', '#fff0c0');
         } else if (r) p.dead = true;
-      } else if (p.friendly) {
-        const all = boss ? enemies.concat([boss]) : enemies;
-        for (const e of all)
-          if (e.alive && (!gathering||e.bound) && e.state !== 'hidden' && aabb(box, e)) {
-            damageEnemy(e, 30, Math.sign(p.vx), 60, false);
-            p.dead = true;
-            break;
-          }
       }
     }
     projs = projs.filter(p => !p.dead);
@@ -4215,7 +4257,7 @@
     [-13,-76, 41,-94, 70,-28, 34,0]
   ];
   function strikeFx(p,x,y,floor){
-    const strong=p.heavy, r=mulberry32(31*p.atkId+Math.floor(x));
+    const strong=p.state==='attack'&&p.heavy, r=mulberry32(31*p.atkId+Math.floor(x));
     const shards=[];
     for(let i=0;i<(strong?18:9);i++){
       const a=floor?-r()*Math.PI:(r()-.5)*3.9+(i%4?0:Math.PI);
@@ -5193,6 +5235,24 @@
       for (const c of corpses) if (c.type === 'ognik') drawCorpse(c);
     }
     for (const p of projs) {
+      if(p.friendly){
+        g.save();
+        g.lineCap='round';
+        g.globalCompositeOperation='lighter';
+        for(let i=0;i<p.trail.length;i++){
+          const u=(i+1)/p.trail.length, a=p.trail[i], b=p.trail[i+1]||p;
+          g.strokeStyle='rgba(255,131,32,'+(.65*u)+')';g.lineWidth=6*u;
+          g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+          g.strokeStyle='rgba(255,228,154,'+u+')';g.lineWidth=1.6*u;g.stroke();
+        }
+        g.restore();
+      }else{
+        const cue=parryCue(p);
+        if(cue>0){
+          g.strokeStyle='#ffda87';g.lineWidth=1.1;
+          g.beginPath();g.arc(p.x,p.y,5+cue*7,0,Math.PI*2);g.stroke();
+        }
+      }
       g.fillStyle = p.friendly ? '#ffcf70' : '#7ff0dc';
       g.beginPath();
       g.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
