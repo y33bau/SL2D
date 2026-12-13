@@ -52,7 +52,7 @@ W menu kapliczki gałka wybiera, Atak zatwierdza, a Unik wychodzi. „Mapa i pod
 
 Rysi Kat ma 160 klatek w `assets/hd/kat_rys.webp`. Współrzędne przechowuje `assets/hd/kat_rys.js`. Źródła i skrypt pakowania są w `art_src/hd/bohater/rys/v7/`. Poniższe narzędzia dotyczą pierwotnych materiałów. Ponowne zbudowanie starego atlasu nadpisze późniejsze modyfikacje.
 
-Rycerz Hadræn (`gra/assets/bohaterowie/`, klatki z boku), utopiec, bies, błędny ognik i Strzyga (obie fazy, `gra/assets/wrogowie/`) pochodzą z arkuszy gry NightBrand (repo `y33bau/wyprawa`). Skok rycerza używa klatek chodu, bo arkusze nie mają osobnej animacji skoku. Narzędzie `tools/build_sprites.py` wycina z nich klatki, przycina je, skaluje i składa w atlas `assets/sprites.webp` z opisem w `assets/sprites.js`:
+Utopiec, bies, błędny ognik i Strzyga (obie fazy, `gra/assets/wrogowie/`) pochodzą z arkuszy gry NightBrand (repo `y33bau/wyprawa`). Narzędzie `tools/build_sprites.py` wycina z nich klatki, przycina je, skaluje i składa w atlas `assets/sprites.webp` z opisem w `assets/sprites.js`:
 
 ```
 python3 tools/build_sprites.py /ścieżka/do/wyprawa

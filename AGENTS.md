@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Odchudzenie gry bez zmiany wyglądu i rozgrywki. Obraz rysuje się 60 razy na sekundę, tyle ile liczy się ruch (frame w game.js), a nie tyle, ile odświeża monitor. Zapasowa wersja pikselowa (levelCanvas, layers, tlo1) powstaje dopiero, gdy brakuje plików HD. Z assets/sprites.webp usunięto dawnego rycerza, pozostałe 37 klatek ma te same piksele. Tła Rozstajów, arkusz wrogów i Popielnik wczytują się tylko w krainach, które ich używają. Szesnaście plików PNG ma obok bezstratną kopię .webp i to ją bierze gra przez slim(). Po każdej podmianie PNG z listy w tools/build_lekkie.py uruchom ten skrypt, bo inaczej gra pokaże starą wersję.
+
+Osobna przeglądarka Edge, 3840×2160, monitor 240 Hz. Obciążenie karty z około 91% do 26%, procesora z około 60% do 35%, pobieranie przy starcie mniejsze o 5 do 13 MB. Na ekranie 60 Hz zysk z rysowania będzie mały. Pamięć karty na komputerze nie spadła wyraźnie. Porównano 243 ujęcia w sześciu krainach z poprzednią wersją przy tych samych klawiszach, a w emulacji telefonu cztery krainy. Różnice są niewidoczne, stan gry ten sam. Sprawdzono też brak wybranych plików. Bez walk z bossami od początku do końca, komnat Echa, pada i fizycznego telefonu. Lokalnie do oceny.
+
 2026-12-13 — Wszystkie malowane tła sześciu krain, wspomnień, komnat Echa i menu mają ostrzejsze wersje w assets/tla/ (duze dla komputera, telefon dla telefonu, spis w tla.js). Powiększył je program Real-ESRGAN. Budowa: python tools/build_tla.py <folder programu> [nazwy]. Wczytuje je painting() w game.js, a gdy wersji brakuje, gra bierze dotychczasowy plik. Wycinki z powiększonych obrazów przeliczaj przez zoomOf(). Po każdej podmianie tła w assets lub art_src uruchom skrypt dla tej nazwy, bo inaczej gra pokaże starą wersję. Pliki źródłowe bez zmian.
 
 Sprawdzono wczytanie sześciu krain w zestawie dla komputera i telefonu bez błędów oraz zrzuty w 3840×2160. Nie zmierzono przycięć przy wejściu na nowy widok ani zużycia pamięci na fizycznym telefonie. Lokalnie do oceny.

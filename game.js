@@ -57,7 +57,9 @@
   const dctx = dark.getContext('2d');
   let K = 1;
   let touchMode = false; // set when on-screen controls are shown
+  let stale = true; // the picture has to be drawn again
   function resize() {
+    stale = true;
     const wide = touchMode ? 2 * Math.round((H * innerWidth) / innerHeight / 2) : 480;
     W = Math.min(W_MAX, Math.max(480, wide));
     UX = (W - 480) / 2;
@@ -94,6 +96,17 @@
 
   const snap = v => Math.round(v * RS) / RS;
 
+  // The same pixels in a smaller file (tools/build_lekkie.py)
+  function slim(im, png) {
+    const other = im.onerror;
+    im.onerror = () => {
+      im.onerror = other;
+      im.src = png;
+    };
+    im.src = png.replace('.png', '.webp');
+    return im;
+  }
+
   // Larger versions of the paintings (tools/build_tla.py), a lighter set for
   // phones. Without one the game loads the plain file.
   const FINE = (window.GROMNICA_TLA || {})[
@@ -101,6 +114,7 @@
   const FINE_DIR = window.GROMNICA_TLA && FINE === window.GROMNICA_TLA.telefon ? 'telefon' : 'duze';
   function painting(im, name, plain) {
     if (!FINE[name]) {
+      if (plain.endsWith('.png')) return slim(im, plain);
       im.src = plain;
       return im;
     }
@@ -119,13 +133,15 @@
 
   // ---------------------------------------------------------------- HD art
   // Painted backgrounds, ground textures and props (tools/build_hd.py). Until
-  // all of them load, or if one is missing, the older pixel art is used.
+  // all of them load nothing is shown; if one is missing, the older pixel art is used.
   const HD = window.GROMNICA_HD || null;
   const hdImg = {};
   let hdReady = false;
+  let hdLost = !HD;
   let hdShade = null; // the props as dark shapes, for the distance
   if (HD) {
-    const names = ['tlo_niebo', 'tlo_daleko', 'tlo_srodek', 'tlo_blisko', 'ziemia', 'skala', 'popiol', 'drewno', 'rekwizyty'];
+    const names = ['ziemia', 'skala', 'popiol', 'drewno', 'rekwizyty'];
+    if (!SALT && !WOOD) names.push('tlo_niebo', 'tlo_daleko', 'tlo_srodek', 'tlo_blisko'); // the other lands have their own views
     let left = names.length;
     for (const n of names) {
       const im = (hdImg[n] = new Image());
@@ -140,8 +156,9 @@
         c.fillRect(0, 0, at.width, at.height);
         hdReady = true;
       };
+      im.onerror=()=>{hdLost=true};
       const layer=['tlo_daleko','tlo_srodek','tlo_blisko'].includes(n);
-      if(layer)im.onerror=()=>{im.onerror=null;im.src='assets/hd/'+n+'.webp'};
+      if(layer)im.onerror=()=>{im.onerror=()=>{hdLost=true};im.src='assets/hd/'+n+'.webp'};
       const file = 'assets/hd/' + (layer?n.replace('tlo_', 'pan_'):n) + '.webp';
       if (n.startsWith('tlo_')) painting(im, n.slice(4), file);
       else im.src = file;
@@ -164,20 +181,25 @@
   // Without the atlas the game falls back to the shapes drawn in code.
   const SPR = window.GROMNICA_SPRITES || null;
   let sprImg = null;
-  let sprWhite = null;
   let sprReady = false;
-  if (SPR) {
+  if (SPR && !SALT && !HIGH) {
     sprImg = new Image();
     sprImg.onload = () => {
-      sprWhite = mk(sprImg.width, sprImg.height);
-      const c = sprWhite.getContext('2d');
-      c.drawImage(sprImg, 0, 0);
-      c.globalCompositeOperation = 'source-in';
-      c.fillStyle = '#ffffff';
-      c.fillRect(0, 0, sprWhite.width, sprWhite.height);
       sprReady = true;
     };
     sprImg.src = 'assets/sprites.webp';
+  }
+  // One small canvas holds the white flash of whichever pose needs it.
+  const flashCut = mk(384, 384);
+  function whiten(sheet, sx, sy, sw, sh) {
+    const c = flashCut.getContext('2d');
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, 384, 384);
+    c.drawImage(sheet, sx, sy, sw, sh, 0, 0, sw, sh);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, sw, sh);
+    return flashCut;
   }
   function hasSprite(type) {
     return sprReady && !!SPR.types[type];
@@ -198,7 +220,7 @@
     g.drawImage(sprImg, f[0], f[1], f[2], f[3], f[4] / k, f[5] / k, f[2] / k, f[3] / k);
     if (flash > 0) {
       g.globalAlpha *= flash;
-      g.drawImage(sprWhite, f[0], f[1], f[2], f[3], f[4] / k, f[5] / k, f[2] / k, f[3] / k);
+      g.drawImage(whiten(sprImg, f[0], f[1], f[2], f[3]), 0, 0, f[2], f[3], f[4] / k, f[5] / k, f[2] / k, f[3] / k);
     }
     g.restore();
     return true;
@@ -206,11 +228,10 @@
 
   // Kat Pokutnik HD. The atlas stores body anchors in world units.
   const heroImg = new Image();
-  let heroWhite = null;
-  heroImg.onload = () => {
-    // Only the current pose needs a flash mask, especially on mobile.
-    heroWhite = mk(320,320);
-  };
+  let heroReady = false;
+  let heroLost = !window.KAT_FRAMES;
+  heroImg.onload = () => { heroReady = true; };
+  heroImg.onerror = () => { heroLost = true; };
   if (window.KAT_FRAMES) heroImg.src = 'assets/hd/kat_rys.webp';
   function drawHero(n, x, by, dir, flash, alpha) {
     drawPose(heroImg,window.KAT_FRAMES[n],x,by,dir,flash,alpha);
@@ -227,14 +248,7 @@
     put(sheet);
     if (flash > 0) {
       g.globalAlpha *= flash;
-      const c = heroWhite.getContext('2d');
-      c.clearRect(0,0,320,320);
-      c.globalCompositeOperation = 'source-over';
-      c.drawImage(sheet,sx,sy,sw,sh,0,0,sw,sh);
-      c.globalCompositeOperation = 'source-in';
-      c.fillStyle = '#fff';
-      c.fillRect(0,0,sw,sh);
-      g.drawImage(heroWhite,0,0,sw,sh,dx,dy,w,h);
+      g.drawImage(whiten(sheet,sx,sy,sw,sh),0,0,sw,sh,dx,dy,w,h);
     }
     g.restore();
   }
@@ -1260,17 +1274,18 @@
     for(const a of gatherings)if(save.bossDead||reached>=a.right)save.gatherings[a.id]=true;
   }
   const sealArt=new Image();
-  sealArt.src='assets/zgromadzenia.png';
+  slim(sealArt,'assets/zgromadzenia.png');
   let gathering=null,opening=null;
   const mill = new Image();
-  if(!SALT&&!WOOD)mill.src='assets/interfejs/mlyn.png';
+  if(!SALT&&!WOOD)slim(mill,'assets/interfejs/mlyn.png');
   function surfaceRow(tx) {
     for (let y = 0; y < LH; y++) if (T(tx, y) === 1) return y;
     return LH;
   }
 
   // ---------------------------------------------------------------- prerender: level
-  const levelCanvas = mk(LW * TS, LH * TS);
+  // The older pixel version of the level, painted only when HD art is missing.
+  let levelCanvas = null;
   // Solid ground: turf on top, then packed earth with fieldstones that sinks
   // into black. Shaded with a short palette and ordered dithering, like the
   // painted background.
@@ -1445,8 +1460,9 @@
   }
   const candles = [];
   const decor = []; // what stands on the ground, for the HD version
-  (function buildLevel() {
-    const c = levelCanvas.getContext('2d');
+  function buildLevel(cv) {
+    const c = cv.getContext('2d');
+    candles.length = decor.length = 0;
     const r = mulberry32(1337);
     const R = (x, y, w, h, col) => {
       c.fillStyle = col;
@@ -1519,6 +1535,7 @@
       R(x - 3, y - 17, 1, 5, '#3a2218');
       for (const [i, w] of [[0, 9], [1, 11], [2, 6]]) R(x, y - 17 + i * 3 - (i === 2 ? 1 : 0), w, 1, '#1b0e0a');
     }
+    if (cv !== levelCanvas) return;
     paintGround(c);
     // planks and spikes
     for (let ty = 0; ty < LH; ty++)
@@ -1547,7 +1564,8 @@
           }
         }
       }
-  })();
+  }
+  buildLevel(mk(1, 1)); // only lists what stands on the ground
 
   // ---------------------------------------------------------------- HD level
   // The ground is painted from textures in strips, the first time each one
@@ -1557,7 +1575,7 @@
   const roadSoil = SALT ? null : new Image();
   if (roadSoil) {
     roadSoil.onload = () => strips.clear();
-    roadSoil.src = 'assets/hd/grunt.png';
+    slim(roadSoil, 'assets/hd/grunt.png');
   }
   // Keep the painted lip anchored to each ledge across cached strip boundaries.
   function paintRoadSoil(c,x0,x1,groundOf) {
@@ -1590,7 +1608,7 @@
   const roadBeams = SALT ? null : new Image();
   if (roadBeams) {
     roadBeams.onload = () => strips.clear();
-    roadBeams.src = 'assets/hd/pomosty.png';
+    slim(roadBeams, 'assets/hd/pomosty.png');
   }
   function paintRoadBeam(c,l,r,row) {
     // The bright walking edge sits below the rope or chain at the ends.
@@ -1934,8 +1952,11 @@
   }
 
   // ---------------------------------------------------------------- prerender: sky & parallax
-  const sky = mk(W, H);
-  (function buildSky() {
+  // Kept for the case when the painted files are missing; drawn at first use.
+  let sky = null;
+  let layers = null;
+  function buildSky() {
+    sky = mk(W, H);
     const c = sky.getContext('2d');
     const gr = c.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, '#0c0410');
@@ -1966,7 +1987,7 @@
       c.fillStyle = 'rgba(255,220,200,' + (0.2 + r() * 0.5) + ')';
       c.fillRect((r() * W) | 0, (r() * 90) | 0, 1, 1);
     }
-  })();
+  }
   function buildLayer(f, seed, draw) {
     const w = W_MAX + Math.ceil(LW * TS * f) + 4;
     const c = mk(w, H + 160);
@@ -2008,7 +2029,7 @@
     for (let i = 0; i < n; i++)
       tree(c, x2, y2, len * (0.6 + r() * 0.2), ang + (r() - 0.5) * 1.3, Math.max(1, wdt * 0.65), depth - 1, r);
   }
-  const layers = [
+  const buildLayers = () => [
     buildLayer(0.08, 3, (c, w, h, r) => {
       const a = r() * 10;
       const b = r() * 10;
@@ -2080,7 +2101,9 @@
   ];
   const bgSky = new Image();
   let bgReady = false;
-  (function loadBackground() {
+  function loadBackground() {
+    buildSky();
+    layers = buildLayers();
     let left = bgLayers.length + 1;
     const load = (im, name) => {
       im.onload = () => {
@@ -2090,8 +2113,9 @@
     };
     load(bgSky, 'niebo');
     for (const L of bgLayers) load((L.im = new Image()), L.src);
-  })();
+  }
   function drawBackground(cx, cy) {
+    if (!layers) loadBackground();
     if (!bgReady) {
       g.drawImage(sky, 0, 0, W, H);
       for (const L of layers) g.drawImage(L.c, -Math.round(cx * L.f), Math.round(-((cy - 300) * L.f * 0.6)) - 10);
@@ -3150,7 +3174,7 @@
       b.state==='pursue'&&distX(b)>64?Math.floor(b.t*3)%2:0;
     const h=[152,152,152,140,146,144][i];
     const pose=leszyPose(b);
-    if(saltReady(bossArt) && heroWhite)
+    if(saltReady(bossArt) && heroReady)
       drawPose(bossArt,window.BOSS_FRAMES[16+pose],x,by+2,-b.dir,b.flash>0?.62:0);
     else blitSalt('leszy'+i,grove.leszy,i%3*512,i>=3?512:0,512,i>=3?465:490,
       x+b.dir*(i===3?28:10),by+2,h,-b.dir,1,b.flash>0);
@@ -3545,7 +3569,7 @@
     const frame=b.state==='dying'||b.state==='stun'?3:b.state==='strike'||wind&&b.t>.57?cast:b.state==='phase'?1:0;
     const pose=widowPose(b);
     function spirit(i,xx,dir,opacity,flash,n){
-      if(n!==null && saltReady(bossArt) && heroWhite){
+      if(n!==null && saltReady(bossArt) && heroReady){
         drawPose(bossArt,window.BOSS_FRAMES[n],xx,y+1,dir,flash?.62:0,opacity);
         return;
       }
@@ -4016,7 +4040,7 @@
   const RITE_START=144;
   function executionTarget(p){
     if(!p.onGround || !['idle','run','air'].includes(p.state) ||
-       !heroWhite)return null;
+       !heroReady)return null;
     let best=null, nearest=Infinity;
     function consider(e){
       if(!e || !e.alive || e.hp<=0 || e.arrive>0 || ETYPES[e.type].fly ||
@@ -5685,8 +5709,8 @@
     g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     g.fill();
   }
-  const ashMan=SALT ? null : new Image();
-  if(ashMan)ashMan.src='assets/hd/popielnik.png';
+  const ashMan=SALT||HIGH ? null : new Image();
+  if(ashMan)slim(ashMan,'assets/hd/popielnik.png');
   // Source x, y, width, height and horizontal adjustment to the planted foot.
   const ashFrames=[
     [44,190,368,237,0],[488,44,321,384,0],[960,0,298,431,0],[1408,7,294,425,0],
@@ -5925,63 +5949,11 @@
     g.restore();
   }
   function spritePlayer() {
-    if (heroWhite) {
+    if (heroReady) {
       spriteHero();
       return true;
     }
-    if (!hasSprite('rycerz')) return false;
-    const p = player;
-    const cx = p.x + p.w / 2;
-    const by = p.y + p.h + 1;
-    p.flameX = cx + p.dir * 2;
-    p.flameY = by - 34;
-    if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return true;
-    let anim = 'idle';
-    let i = p.anim * 5;
-    const t = p.t;
-    if (p.state === 'dead') {
-      anim = 'death';
-      i = Math.min(7, t / 0.14);
-    } else if (p.state === 'attack') {
-      const a = p.air ? AIR : ATK[p.combo];
-      anim = p.air ? 'air' : 'atk' + (p.combo + 1);
-      i = t < a.wind ? 0 : t < a.wind + a.act ? 1 : t < a.wind + a.act + a.rec * 0.5 ? 2 : 3;
-      const prog = clamp((t - a.wind) / (a.act + 0.05), 0, 1);
-      const alpha = t < a.wind + a.act + 0.08 ? 0.75 : Math.max(0, 0.75 - (t - a.wind - a.act - 0.08) * 6);
-      swoosh(
-        cx + p.dir * 4,
-        by - 16,
-        p.dir,
-        p.combo === 2 && !p.air ? 26 : 22,
-        a.a0,
-        a.a1,
-        prog,
-        alpha,
-        'rgba(255,220,170,A)',
-        4
-      );
-    } else if (p.state === 'dodge') {
-      anim = 'roll';
-      i = (t / 0.34) * 4;
-    } else if (p.state === 'parry') {
-      anim = 'parry';
-      i = t < 0.05 ? 0 : t < 0.2 ? 1 : t < 0.34 ? 2 : 3;
-      if (t < 0.2) glints.push({ x: cx + p.dir * 10, y: by - 30, s: 3, col: '#ffffff' });
-    } else if (p.state === 'heal' || p.state === 'pray') {
-      anim = 'kneel';
-      i = t < 0.15 ? 0 : 1;
-    } else if (p.state === 'hurt') {
-      anim = 'hurt';
-      i = t < 0.15 ? 0 : 1;
-    } else if (!p.onGround) {
-      anim = p.vy < 0 ? 'jump' : 'fall';
-      i = 0;
-    } else if (p.state === 'run') {
-      anim = 'run';
-      i = p.anim * 8;
-    }
-    drawSprite('rycerz', anim, i, cx, by, p.dir, p.glow > 0.3 ? 0.4 : 0);
-    return true;
+    return !heroLost; // shapes drawn in code only when the sheet is missing
   }
   function drawCorpse(c) {
     const a = c.t > 1.1 ? Math.max(0, (1.8 - c.t) / 0.7) : 1;
@@ -6056,7 +6028,7 @@
         anim = two ? 'leap' : 'slash';
       } else anim = two ? 'raise' : 'scream';
     } else if (st === 'recover' && b.move === 'sweep' && b.t < 0.25) anim = two ? 'land' : 'slash';
-    const pose = souls.complete && souls.naturalWidth && heroWhite ? soulPose(b) : null;
+    const pose = souls.complete && souls.naturalWidth && heroReady ? soulPose(b) : null;
     const paint = (x,flash,opacity) => {
       if (pose===null) drawSprite(type,anim,i,x,by,b.dir,flash,opacity);
       else drawPose(souls,window.STRZYGA_FRAMES[pose+(two?16:0)],x,by,b.dir,flash,opacity);
@@ -6268,9 +6240,8 @@
     const cx = s.x + 6;
     const by = s.y + PH;
     const a = 0.55 + Math.sin(game.t * 3) * 0.15;
-    if (heroWhite || hasSprite('rycerz')) {
-      if (heroWhite) drawHero(131, cx, by + 1, 1, 0, a * 0.6);
-      else drawSprite('rycerz', 'kneel', 1, cx, by + 1, 1, 0, a * 0.6);
+    if (heroReady) {
+      drawHero(131, cx, by + 1, 1, 0, a * 0.6);
       g.fillStyle = 'rgba(90,40,160,' + a * 0.35 + ')';
       g.beginPath();
       g.ellipse(cx, by - 14, 14, 20, 0, 0, Math.PI * 2);
@@ -6340,6 +6311,7 @@
   const lights = [];
   const addLight = (x, y, r, a, col) => lights.push({ x, y, r, a, col });
   function drawRegion(cx,cy){
+    if(!hdReady&&!hdLost){g.fillStyle='#0c0709';g.fillRect(0,0,W,H);return}
     if(HIGH)highBackdrop(cx,cy);
     else if(WOOD)forestBackdrop(cx,cy);
     else if(SALT)paintMine(cx,cy);
@@ -6354,7 +6326,10 @@
     g.fillRect(0, 120 - (cy - 300) * 0.4, W, 110);
     if(SALT){g.save();g.translate(-cx,-cy);drawMineProps(cx,cy);g.restore()}else if(!WOOD)drawLandmarks(cx,cy);
     if (hdReady) drawLevelHD(cx, cy);
-    else g.drawImage(levelCanvas, -cx, -cy);
+    else {
+      if (!levelCanvas) buildLevel((levelCanvas = mk(LW * TS, LH * TS)));
+      g.drawImage(levelCanvas, -cx, -cy);
+    }
     g.save();
     g.translate(-cx, -cy);
     for (const s of SHRINES) drawShrine(s);
@@ -6400,7 +6375,7 @@
         }
       }
       if(boss&&HIGH)paintLady(boss);else if(boss&&WOOD)paintLeszy(boss);else if(boss&&SALT)widowPaint(boss);else if (boss && !spriteBoss(boss)) drawBoss(boss);
-      if(player&&heroWhite)for(const cut of player.cuts)drawCut(cut);
+      if(player&&heroReady)for(const cut of player.cuts)drawCut(cut);
       if (player && !spritePlayer()) drawPlayer();
     }
   }
@@ -6510,7 +6485,7 @@
       g.fillStyle = '#fff2c0';
       g.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 2);
     }
-    if (player && player.state !== 'dead' && game.state !== 'title' && !heroWhite && !hasSprite('rycerz')) {
+    if (player && player.state !== 'dead' && game.state !== 'title' && heroLost) {
       const fx = Math.round(player.flameX);
       const fy = Math.round(player.flameY);
       const fl = Math.floor(game.t * 12) % 3;
@@ -6684,7 +6659,8 @@
   }
   for (const id of ['okucia','pokutnik','kapliczka']) {
     const img = painted[id] = new Image();
-    img.src = id==='pokutnik'?'assets/hd/rys_menu.webp':'assets/interfejs/'+id+'.png';
+    if(id==='pokutnik')img.src='assets/hd/rys_menu.webp';
+    else slim(img,'assets/interfejs/'+id+'.png');
   }
   const fittings = {
     sun: [32,0,580,615], urn: [711,0,456,600],
@@ -7013,11 +6989,11 @@
   ];
   const echoArt=new Image(),echoBeam=roadBeams||new Image();
   echoArt.src='assets/hd/echa.webp';
-  if(!roadBeams)echoBeam.src='assets/hd/pomosty.png';
   function echoIcon(i,c,x,y,w,h){
     if(ready(echoArt))c.drawImage(echoArt,i%3*512,i<3?0:424,512,i<3?424:600,x-w/2,y-h/2,w,h);
   }
   function enterEcho(index){
+    if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
     const backdrop=new Image();
     painting(backdrop,'echo_'+index,'assets/hd/echo_'+index+'.webp');
     echoRoom={index,backdrop,broken:false};
@@ -7613,7 +7589,12 @@
       n++;
     }
     if (n === 6) acc = 0;
-    render();
+    // The world moves 60 times a second. A faster screen would only get
+    // copies of the same picture, so they are not drawn.
+    if (n || stale) {
+      stale = false;
+      render();
+    }
     requestAnimationFrame(frame);
   }
   game.fade = 1;

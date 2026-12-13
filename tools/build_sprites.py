@@ -46,28 +46,6 @@ SPEC = {
         'anims': {'walk': [(0, 0), (1, 0)], 'scream': [(0, 1)], 'slash': [(1, 1)], 'burst': [(0, 2)],
                   'death': [(0, 2), (1, 2)]},
     },
-    # spare player, used only when assets/bohater.png is missing; px = its own,
-    # coarser atlas scale. Frames may name another sheet as
-    # (sheet, column, row); those sheets have 4 square columns.
-    'rycerz': {
-        'key': 'knight_d', 'grid': (4, 6), 'h': 56, 'px': 3, 'faces': 1,
-        'ref': [(0, 1), (1, 1), (2, 1), (3, 1)],
-        'anims': {
-            'idle': [(0, 1), (1, 1), (2, 1), (3, 1)],
-            'run': [(0, 4), (1, 4), (2, 4), (3, 4)],
-            'jump': [(1, 4)],
-            'fall': [(3, 4)],
-            'atk1': [('knight_db', c, 0) for c in range(4)],
-            'atk2': [('knight_db', c, 1) for c in range(4)],
-            'atk3': [('knight_dc', c, 3) for c in range(4)],
-            'air': [('knight_db', c, 2) for c in range(4)],
-            'parry': [('knight_def', c, 0) for c in range(4)],
-            'roll': [('knight_dd', c, 4) for c in range(4)],
-            'hurt': [('knight_dd', 0, 5), ('knight_dd', 1, 5)],
-            'kneel': [('knight_dd', 1, 5), ('knight_dd', 2, 5)],
-            'death': [('knight_death', c, 0) for c in range(4)] + [('knight_death', c, 1) for c in range(4)],
-        },
-    },
     'strzyga2': {
         'key': 'strzyga_b', 'grid': (2, 3), 'scale_of': 'strzyga', 'faces': 1,
         'ref': [(0, 0), (1, 0)],
