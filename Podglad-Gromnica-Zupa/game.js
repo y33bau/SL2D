@@ -5,6 +5,8 @@
   const W = 480;
   const H = 270;
   const TS = 16;
+  const trial = new URLSearchParams(location.search).get('proba');
+  const practice = trial==='1' || trial==='2';
   const SALT = ['#zupa','#szyb'].includes(location.hash);
   const WOOD=['#knieja','#bor','#bor-proba'].includes(location.hash);
   const LW = WOOD ? 720 : SALT ? 416 : 620;
@@ -724,6 +726,7 @@
     };
   }
   function loadSave() {
+    if(practice)return null;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
@@ -743,6 +746,7 @@
     }
   }
   function writeSave() {
+    if(practice)return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (err) {
@@ -2870,14 +2874,31 @@
     banner('Droga wolna',a.name);
   }
   function startRun(fresh) {
-    if (fresh) {
+    if(practice){
+      save=freshSave();
+      save.wheels[0]=true;
+    }else if (fresh) {
       save = freshSave();
       writeSave();
       hasSave = true;
     }
     const s = SHRINES[save.shrine];
-    player = makePlayer(s.x + 20, s.y - PH);
+    player = practice ? makePlayer((WOOD?643:SALT?380:592)*TS,30*TS-PH) : makePlayer(s.x + 20, s.y - PH);
     spawnWorld();
+    if(practice){
+      enemies=[];
+      game.hitstop=game.shake=game.flash=0;
+      game.banner=null;
+      game.menu=0;
+      if(trial==='2'){
+        boss.hp=boss.maxHp/2;
+        boss.round=0;
+        // Let the original transformation place the second Strzyga on the ground.
+        boss.state='phase';
+        if(SALT||WOOD)boss.phase=2;
+        game.bossActive=true;
+      }
+    }
     parts.length = 0;
     floaters.length = 0;
     game.state = 'play';
@@ -2914,6 +2935,7 @@
     floaters.push({ x, y, text, col: col || '#e8d8a8', t: 0 });
   }
   function banner(title, sub, big) {
+    if(practice && game.bossActive)return;
     game.banner = { title, sub: sub || '', t: 0, big: !!big };
   }
   function shake(a) {
@@ -3081,6 +3103,15 @@
     emit(p.x + p.w / 2, p.y + 18, 40, { colors: BLOOD, spread: 140, vy: -90, life: 1.2, stick: true });
   }
   function finishBoss() {
+    if(practice){
+      game.bossActive=false;
+      game.fade=0;
+      boss=null;
+      game.state='pause';
+      game.menu=0;
+      sfx.bell();
+      return;
+    }
     save.bossDead = true;
     game.bossActive = false;
     gainAsh(ETYPES.boss.ash, boss.x + boss.w / 2, boss.y);
@@ -3100,6 +3131,7 @@
 
   // ---------------------------------------------------------------- player
   function nearShrine() {
+    if(practice)return null;
     const p = player;
     for (const s of SHRINES) if (Math.abs(p.x + p.w / 2 - (s.x + 8)) < 22 && Math.abs(p.y + p.h - s.y) < 4) return s;
     return null;
@@ -4031,6 +4063,7 @@
     if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
     else if(SALT){mineStep();wavesStep(dt);if(boss)widowStep(boss,dt)}
     else if (boss) updateBoss(boss, dt);
+    if(practice && !boss)return;
     updateProjectiles(dt);
     updateHazards(dt);
     gatheringStep(dt);
@@ -4073,6 +4106,7 @@
     updateCamera(dt);
   }
   function respawn() {
+    if(practice){startRun(false);return}
     const p = player;
     save.deaths++;
     const ash = save.ash;
@@ -4127,7 +4161,7 @@
           game.menu = 0;
           break;
         }
-        if (pressed.map && player.state !== 'dead') {
+        if (!practice && pressed.map && player.state !== 'dead') {
           openMap('play');
           break;
         }
@@ -4137,10 +4171,16 @@
         if (pressed.up) game.menu = (game.menu + 4) % 5;
         if (pressed.down) game.menu = (game.menu + 1) % 5;
         if (pressed.up || pressed.down) sfx.menu();
-        if (pressed.pause || pressed.dodge) game.state = 'play';
-        else if (pressed.map) openMap('pause');
+        if (pressed.pause || pressed.dodge) {
+          if(practice&&!boss)startRun(false);
+          else game.state = 'play';
+        }
+        else if (!practice && pressed.map) openMap('pause');
         else if (conf) {
-          if (game.menu === 0) game.state = 'play';
+          if(practice && game.menu===4) location.replace(boss?'proby.html':'index.html');
+          else if(practice && !boss && game.menu===1) location.replace('proby.html');
+          else if(practice && (game.menu===1 || (!boss && game.menu===0))) startRun(false);
+          else if (game.menu === 0) game.state = 'play';
           else if (game.menu === 1) openMap('pause');
           else if (game.menu === 2) toggleMute();
           else if (game.menu === 3) toggleMusic();
@@ -5728,9 +5768,14 @@
     box(0,0,W,H,'rgba(6,3,6,.68)');
     const y=touchMode?40:32;
     panel(57,y,366,199);
-    lettering('Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
+    lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Wyjdź do menu'];
+    if(practice){
+      opts[0]=boss?'Wznów':'Jeszcze raz';
+      opts[1]=boss?'Od początku':'Wybierz próbę';
+      opts[4]=boss?'Wybierz próbę':'Kampania';
+    }
     opts.forEach((name,i)=>{
       const yy=y+64+i*23,sel=game.menu===i;
       if(sel)selection(74,yy,143,21);
@@ -5745,13 +5790,14 @@
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
     const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Unik i parowanie','Unik / Paruj'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Parowanie','L / V'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
+    if(practice)keys.splice(touchMode?5:6,2);
     keys.forEach(([label,key],i)=>{
       const yy=y+75+i*(touchMode?13.5:10.6);
       lettering(label,240,yy,8.8,'#d4b69d','left');
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });
     fadeBand(94,y+169,292,.4,'204,140,80',.75);
-    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór       Enter   Zatwierdź       Esc   Wznów',240,y+181,8.6,'#dec29d');
+    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(practice&&!boss?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
   }
 
   // ink on parchment; txt() outlines letters in black, which would smudge here
@@ -5992,7 +6038,7 @@
   game.fade = 1;
   requestAnimationFrame(frame);
   view.focus();
-  if(SALT||WOOD)startRun(!hasSave);
+  if(practice||SALT||WOOD)startRun(!hasSave);
 
   // hooks for automated tests
   window.gromnica = {

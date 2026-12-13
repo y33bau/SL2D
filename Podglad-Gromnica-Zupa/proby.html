@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gromnica · Próby bossów</title>
+<style>
+@font-face{font-family:gr;src:url(assets/fonts/grenze-gotisch-latin.woff2)}
+@font-face{font-family:gr;src:url(assets/fonts/grenze-gotisch-latin-ext.woff2);unicode-range:U+0100-024F}
+*{box-sizing:border-box}
+body{margin:0;color:#eadac8;background:radial-gradient(ellipse at 50% 30%,#301b1a,#0d090b 75%);font:16px/1.45 Georgia,serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(1120px,94%);padding:3vh 0;text-align:center}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #774c32;padding-bottom:8px}
+b,h1,h2{font:normal 32px/1.1 gr;color:#ffda99;margin:0}
+h1{font-size:clamp(36px,6vw,68px);margin:3vh 0 0}
+p{margin:10px auto 3vh;color:#d4beab}
+a{color:#f1d8b7;text-decoration:none}
+article{flex:1;background:linear-gradient(#130b1099,transparent 42%,#0d070a 78%),var(--bg) center/cover;border:1px solid #7e5437;padding:15px;min-width:0}
+article:nth-child(1){--bg:url(assets/interfejs/mlyn.png)}
+article:nth-child(2){--bg:url(assets/interfejs/zupa.png)}
+article:nth-child(3){--bg:url(assets/knieja/polana.png)}
+canvas{width:100%;height:clamp(130px,32svh,360px);object-fit:contain;filter:drop-shadow(0 6px 6px #000)}
+small,footer{font:12px Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#f1cc98}
+footer{margin-top:3vh;letter-spacing:.8px;color:#bf9d82}
+nav{margin-top:18px;gap:8px}
+nav a{flex:1;border:1px solid #906442;padding:12px 0;background:#31191a}
+a:hover,a:focus-visible{color:#fff3bd;outline:2px solid #ffca7b;outline-offset:3px}
+nav a:hover,nav a:focus-visible{background:#702e1b}
+@media(max-height:570px) and (orientation:landscape){
+header b{visibility:hidden}
+main{padding:1vh 0;width:97%}header{padding:0;border:0}b,h2{font-size:23px}h1{font-size:28px;margin:-24px auto 0;width:40%}p{font-size:13px;margin:6px 0}article{padding:6px}canvas{height:36svh;min-height:0}nav{margin-top:6px}nav a{padding:8px 0;font-size:14px}small,footer{font-size:10px}footer{margin-top:2vh}
+}
+@media(max-width:650px) and (orientation:portrait){section{display:grid;grid-template-columns:1fr}canvas{height:165px}header{font-size:13px}b{font-size:23px}}
+</style>
+<main>
+<header><a href="index.html">← Kampania</a><b>Gromnica</b><a href="kat.html">Ruchy Kata →</a></header>
+<h1>Próby bossów</h1>
+<p>Wybierz pełną walkę lub zacznij od drugiej fazy. Próby nie zmieniają zapisu kampanii.</p>
+<section>
+<article><small>Rozstaje Popiołów</small><canvas width="640" height="540"></canvas><h2>Strzyga</h2>
+<nav aria-label="Strzyga"><a href="index.html?proba=1">Cała walka</a><a href="index.html?proba=2">Faza II</a></nav></article>
+<article><small>Żupa Łez</small><canvas width="640" height="540"></canvas><h2>Słona Wdowa</h2>
+<nav aria-label="Słona Wdowa"><a href="index.html?proba=1#zupa">Cała walka</a><a href="index.html?proba=2#zupa">Faza II</a></nav></article>
+<article><small>Knieja Zabłąkanych</small><canvas width="640" height="540"></canvas><h2>Leszy</h2>
+<nav aria-label="Leszy"><a href="index.html?proba=1#knieja">Cała walka</a><a href="index.html?proba=2#knieja">Faza II</a></nav></article>
+</section>
+<footer>Po śmierci wracasz na arenę · W pauzie możesz zmienić przeciwnika</footer>
+</main>
+<script src="assets/hd/dwie_dusze.js"></script>
+<script src="assets/hd/bossowie.js"></script>
+<script>
+const cards=document.querySelectorAll('canvas');
+function portrait(i,atlas,frame){
+  const [x,y,w,h]=frame, im=new Image(), k=Math.min(620/w,528/h);
+  im.onload=()=>cards[i].getContext('2d').drawImage(im,x,y,w,h,320-w*k/2,536-h*k,w*k,h*k);
+  im.src='assets/hd/'+atlas+'.webp';
+}
+portrait(0,'dwie_dusze',STRZYGA_FRAMES[14]);
+portrait(1,'bossowie',BOSS_FRAMES[15]);
+portrait(2,'bossowie',BOSS_FRAMES[27]);
+</script>
+</html>
