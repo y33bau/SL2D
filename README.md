@@ -1,8 +1,8 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych i Czarne Połoniny. Na końcu każdej krainy czeka pojedynek ze Strzygą, Słoną Wdową, Leszym lub Panią Połonin.
+Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny oraz Podhale i Tatry. Na końcu każdej krainy czeka pojedynek ze Strzygą, Słoną Wdową, Leszym, Panią Połonin lub Opętanym Gazdą.
 
-Po Leszym uderz w dzwon i zatwierdź przejście. Plik [poloniny.html](poloniny.html) uruchamia IV rozdział z osobnym zapisem. [Księga dróg](szlak.html) zawiera opis szlaku, a [Próby bossów](proby.html) pozwalają przećwiczyć obie fazy pojedynku.
+Po Leszym uderz w dzwon i zatwierdź przejście. Plik [poloniny.html](poloniny.html) uruchamia IV rozdział z osobnym zapisem. Po Pani Połonin uderz w czwarty dzwon i wybierz Enter lub Atak, aby przejść do V rozdziału. [Tatry](tatry.html) otwierają go z osobnym zapisem. [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IV.
 
 ## Wersja WWW
 

@@ -1,6 +1,22 @@
-# Przekazanie pracy: Gromnica
+# Gromnica — przekazanie 13.12.2026
 
-**Aktualizacja 13.12.2026** — Wersja WWW w katalogu głównym obejmuje cztery krainy (w tym Czarne Połoniny), próby bossów i egzekucje. Zacznij od sekcji Stan prac w AGENTS.md i instrukcji w README.md oraz CZYTAJ.md. Dalsze notatki w tym pliku opisują wcześniejsze wersje.
+Pracuj w repo [y33bau/SL2D](https://github.com/y33bau/SL2D) na podstawie `main`. Gra WWW jest w katalogu głównym. Przeczytaj bieżący „Stan prac” w AGENTS.md, README.md i CZYTAJ.md. Sprawdź gałąź i lokalne zmiany przed pobraniem aktualizacji. Zachowaj nieśledzone szkice i stare podglądy poza publikacją.
+
+## Aktualna gra
+
+- Pięć rozdziałów. Po Czarnych Połoninach czwarty dzwon prowadzi na Podhale. W Tatrach droga wiedzie przez Dolinę Kościeliską, Nosal, Dolinę i Halę Gąsienicową, Zawrat oraz Morskie Oko na Rysy. Opętany Gazda strzeże piątego dzwonu. Zmiany gry w dc362f8 i 9a2799f.
+- [tatry.html](tatry.html) otwiera V z osobnym zapisem. Kampania używa #turnie, przejście z próbnego IV używa #turnie-proba. Źródła HD i pakuj.cjs są w art_src/hd/tatry/. Zachowaj pojedyncze panoramy z przejściem we mgle.
+- Obowiązuje Rysi Kat v7 z commitu 222926d. Ma szare futro rysia, drewnianą maskę, siwą brodę, topór i tarczę. 160 klatek, 26 ruchów. [Instrukcja atlasu](art_src/hd/bohater/rys/v7/README.md).
+- Autor zlecił wysłanie V na main. Stan GitHub potwierdzaj przez git ls-remote origin refs/heads/main. Adres hostingu WWW nie został potwierdzony.
+- Do sprawdzenia pozostają pełne przejście i balans, fizyczny telefon i pad. Księga dróg i Próby bossów obejmują I–IV. Szczegóły testów w AGENTS.md.
+
+## Dalszy kierunek
+
+Autor zostawia Jurę Krakowsko-Częstochowską, Małą Austrię i mistyczne źródło Wisły na VI rozdział. Tam Kat ma poznać odpowiedzi dotyczące swojej przeszłości. VI pozostaje pomysłem. Przed rozpoczęciem sprawdź najnowsze polecenie autora.
+
+## Archiwum wcześniejszej wersji
+
+Poniższe zapiski dokumentują dawny prototyp. Instrukcje inicjalizacji repozytorium i dawny wzór bohatera są nieaktualne.
 
 Dla agenta, który przejmuje projekt, najlepiej w sesji lokalnej na komputerze autora. Przeczytaj też `AGENTS.md`: tam jest opis gry, zasady pracy i stan prac.
 

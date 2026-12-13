@@ -87,9 +87,11 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
-2026-12-13 — Rysi Kat 222926d wysłany na main. Lokalnie na codex/tatry dodano V rozdział Podhale i Tatry. Uruchom tatry.html lub wybierz Tatry w menu Rozstajów. Kampania po IV przechodzi do #turnie, próba po IV do #turnie-proba, #tatry ma osobny zapis. 900 pól, 15 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. Opętany Gazda korzysta z mechaniki IV i własnych piorunów. Grafiki i pakowanie przez Node z sharp w art_src/hd/tatry/pakuj.cjs. Jura, Mała Austria i źródło Wisły dopiero w VI.
+2026-12-13 — Aktualna wersja na main obejmuje pięć rozdziałów i Rysiego Kata v7. Boss V to Opętany Gazda (9a2799f). Starsze wpisy poniżej opisują historię prac. Księga dróg oraz osobne Próby bossów obejmują I–IV.
 
-Edge, klawiatura i emulacja telefonu w poziomie. Wejście przez menu i skok, skryptowy bieg do areny z nietykalnością i wyłączaniem wrogów, dwa skróty, wymuszona II faza i zwycięstwo, piąty dzwon, przeniesienie 789 popiołu z ustawionego finału IV. Bez pełnej rozgrywki, fizycznego telefonu, pada i oceny balansu. V czeka na ocenę przed scaleniem.
+2026-12-13 — Rysi Kat 222926d wysłany na main. Na gałęzi codex/tatry przygotowano V rozdział Podhale i Tatry. Uruchom tatry.html lub wybierz Tatry w menu Rozstajów. Kampania po IV przechodzi do #turnie, próba po IV do #turnie-proba, #tatry ma osobny zapis. 900 pól, 15 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. Opętany Gazda korzysta z mechaniki IV i własnych piorunów. Grafiki i pakowanie przez Node z sharp w art_src/hd/tatry/pakuj.cjs. Jura, Mała Austria i źródło Wisły dopiero w VI.
+
+Edge, klawiatura i emulacja telefonu w poziomie. Wejście przez menu i skok, skryptowy bieg do areny z nietykalnością i wyłączaniem wrogów, dwa skróty, wymuszona II faza i zwycięstwo, piąty dzwon, przeniesienie 789 popiołu z ustawionego finału IV. Bez pełnej rozgrywki, fizycznego telefonu, pada i oceny balansu. Autor zlecił scalenie V z main. Aktualny opis i dalsze plany w PRZEKAZANIE.md.
 
 2026-12-13 — Lokalna gałąź codex/rysi-kat. W grze i kat.html jest Rysi Kat v7, 26 ruchów w 160 klatkach. Nowe menu i portret. L/V, Paruj lub przycisk pada po przytrzymaniu przechodzi z parowania do bloku od przodu. Opis w CZYTAJ.md. Źródła i odbudowa w art_src/hd/bohater/rys/v7/README.md. Wcześniejszy atlas 176 klatek zastąpiony.
 
