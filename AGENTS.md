@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Autor zatwierdził Babią Jędzę, Skazańca i Wiślanicę. Na main scalono 055c0ee. Rozdział VI ma 9 spotkań z nowymi mobami i 35 przeciwników z wcześniejszych krain. Kod i atlas są identyczne z testowaną wersją.
+
 2026-12-13 — Grywalny prototyp na codex/beskidy-moby. W VI Babia Jędza (350, 444, Diablak), Skazaniec (584, 627, Most) i Wiślanica (664, 701, Korzenie) zastępują dziewięciu przeciwników. Pozostałych 35 i boss bez zmian. Po cztery pozy i wspólne efekty z art_src/hd/zrodlo/moby.png. Odbudowa przez node art_src/hd/zrodlo/pakuj.cjs --moby z sharp.
 
 Edge bez błędów JS, klawiatura i skok dotykiem w emulacji poziomego telefonu. Po przeniesieniu postaci sprawdzono klątwę, kruki, odnowę wytrzymałości, parowanie łańcucha, falę, zmianę miejsca i skład trzech zgromadzeń. Zgromadzenia ukończone z nietykalnością i skryptowymi obrażeniami. Bez pełnego przejścia, fizycznego telefonu, pada i oceny balansu. Lokalnie do oceny.
