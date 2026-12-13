@@ -1972,6 +1972,8 @@
       atkBuf: 0,
       heavyBuf: 0,
       heavy: false,
+      heavyRest: 0,
+      heavyPenalty: 0,
       cuts: [],
       impacts: [],
       dodgeBuf: 0,
@@ -2772,7 +2774,9 @@
     { wind: 0.14, act: 0.11, rec: 0.32, dmg: 22, w: 40, h: 46, kb: 220, a0: -2.6, a1: 1.1 }
   ];
   const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
-  const HEAVY = { wind:.40, act:.12, rec:.43, dmg:36, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
+  const HEAVY = { wind:.40, act:.12, rec:.43, dmg:30, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
+  const HEAVY_REST=.9, HEAVY_STEP=.32;
+  const heavyCycle = p => HEAVY.wind+HEAVY.act+HEAVY.rec+p.heavyPenalty+HEAVY_REST;
   const attackData = p => p.heavy ? HEAVY : p.air ? AIR : ATK[p.combo];
   const PARRY_WIN = 0.2;
 
@@ -2945,6 +2949,10 @@
     p.atkBuf = 0;
     p.hitbox = null;
     if(heavy){
+      // Count actual swings, never queued key presses. Only heavy attacks
+      // refresh fatigue, so a light combo can cover the rest interval.
+      p.heavyPenalty=p.heavyRest>0?Math.min(2*HEAVY_STEP,p.heavyPenalty+HEAVY_STEP):0;
+      p.heavyRest=heavyCycle(p);
       p.vx=0;
       play('armor',.83,.78);
     }else sfx.swing(air ? 1 : p.combo);
@@ -2960,6 +2968,7 @@
     p.jumpBuf -= dt;
     p.atkBuf -= dt;
     p.heavyBuf -= dt;
+    p.heavyRest=p.heavyRest>dt+1e-8?p.heavyRest-dt:0;
     for(let i=p.cuts.length-1;i>=0;i--){
       const cut=p.cuts[i];
       cut.age+=dt;
@@ -3046,6 +3055,12 @@
       const hit=p.t-a.wind;
       if(p.heavy){
         p.vx=hit<-.075?0:hit<.06?p.dir*104:p.vx*.65;
+        // The automatic step must not walk the player into a boss's blind spot.
+        // Running and rolling through the boss are still deliberate options.
+        if(boss&&game.bossActive&&p.y<boss.y+boss.h&&p.y+p.h>boss.y){
+          const ahead=p.dir*(boss.x+boss.w/2-pcx());
+          if(ahead>=0)p.vx=p.dir*Math.min(Math.abs(p.vx),Math.max(0,ahead-(boss.w+p.w)/2)/dt);
+        }
         if(hit>=-.075&&!p.swung)play('swing3',1,.76);
         if(hit>=.05&&!p.slammed){
           p.slammed=true;
@@ -3078,14 +3093,14 @@
       } else if (p.atkBuf > 0 && !p.air && p.combo < 2 && p.t >= done && p.onGround) {
         p.combo++;
         startAttack(false);
-      } else if (p.dodgeBuf > 0 && p.t >= done+(p.heavy?.13:0) && p.onGround) {
+      } else if (p.dodgeBuf > 0 && p.t >= done+(p.heavy?.13+p.heavyPenalty:0) && p.onGround) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
         p.hitbox = null;
         if (ix) p.dir = ix;
         sfx.dodge();
-      } else if (p.t >= done + a.rec) {
+      } else if (p.t >= done + a.rec + (p.heavy?p.heavyPenalty:0)) {
         p.state = p.onGround ? 'idle' : 'air';
         p.hitbox = null;
       }
@@ -3180,6 +3195,7 @@
     }
     save.shrine = s.id;
     p.hp = maxHp();
+    p.heavyRest = p.heavyPenalty = 0;
     p.hpTrail = p.hp;
     p.flasks = maxFlasks();
     sfx.bell();
@@ -4368,7 +4384,7 @@
         if(hit>=-.032&&hit<.012)anim='atk1';
       }
       if(p.heavy){
-        i=t<.14?0:hit<.023?1:hit<.32?2:3;
+        i=t<.14?0:hit<.023?1:hit<.32+p.heavyPenalty?2:3;
         if(hit>=-.064&&hit<.023)anim='atk1';
         if(hit<-.064){
           const x=cx+(i===0?0:-11)*p.dir, y=by-(i===0?85:75);
@@ -5195,6 +5211,25 @@
     lettering(label,left+kw+9,y,10,'#ffe7bd','left');
     area(left,y-11,w,22,null,'interact');
   }
+  // A small executioner's sword fills as the next unpenalised swing approaches.
+  function drawHeavyRest(p,x){
+    if(p.heavyRest<=0||p.state==='dead')return;
+    const fill=1-p.heavyRest/heavyCycle(p);
+    vctx.save();
+    vctx.translate(x,34);
+    fadeBand(-6,-6,57,12,'12,4,8',.72);
+    box(0,-1.2,10,2.4,'#29100e');
+    for(let i=1;i<9;i+=2)box(i,-1,.85,2,'#ac5837');
+    diamond(0,0,2.3,'#b58449');
+    box(9,-2.5,32,5,'#301711');
+    box(10,-2,30,4,'#947153');
+    box(10,-1.4,29.5,2.8,'#26191d');
+    box(10,-1.4,29.5*fill,2.8,grad(-1.4,2.8,['#fff4c2','#f6b451','#ad4624']));
+    diamond(10+29.5*fill,0,1.35,'#fff5ce');
+    box(8.5,-4.5,1.5,9,'#d0a362');
+    jewel('star',9.25,0,7);
+    vctx.restore();
+  }
   function drawHUD(){
     const p=player,mh=maxHp(),n=maxFlasks();
     const w=93+.33*(mh-100);
@@ -5217,6 +5252,7 @@
       if(hdReady)prop(vctx,lit?'gromnica1':'gromnica0',x,44,19);
       else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,26,6,17);
     }
+    drawHeavyRest(p,48+n*10);
     const ash=save.ash.toLocaleString('pl-PL');
     vctx.font='15px '+BODY;
     const width=Math.max(45,vctx.measureText(ash).width+31);

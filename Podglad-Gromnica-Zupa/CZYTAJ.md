@@ -17,6 +17,8 @@ Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, 
 
 Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
 
+Mocny cios zadaje 30 obrażeń przed ulepszeniami. Kiedy obok świec widać mały miecz, kolejny mocny cios wydłuży powrót do gardy i opóźni możliwość uniku. Drugi cios w serii kosztuje dodatkowe 0,32 s, a trzeci i każdy kolejny 0,64 s. Po 0,9 s od zakończenia pełnego ruchu miecz znika i kara się zeruje. W tym czasie możesz walczyć szybkimi cięciami. Automatyczny krok przy mocnym ciosie zatrzymuje się przed bossem.
+
 ## Droga przez Żupę
 
 Górą idź po drewnianych kładkach i obróć kołowrót w warzelni. Dołem zamknij obie śluzy. Wystarczy spełnić jeden z tych dwóch warunków, żeby przejść do Chóru. Za pierwszym Żupnikiem wespnij się po deskach zygzakiem. Na końcu szlaku obserwuj odbicie Wdowy.
