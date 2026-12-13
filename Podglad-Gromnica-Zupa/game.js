@@ -153,7 +153,10 @@
   };
   if (window.KAT_FRAMES) heroImg.src = 'assets/hd/kat_kaptur.webp';
   function drawHero(n, x, by, dir, flash, alpha) {
-    const [sx,sy,sw,sh,dx,dy,w,h] = window.KAT_FRAMES[n];
+    drawPose(heroImg,window.KAT_FRAMES[n],x,by,dir,flash,alpha);
+  }
+  function drawPose(sheet,frame,x,by,dir,flash,alpha=1) {
+    const [sx,sy,sw,sh,dx,dy,w,h] = frame;
     const put = im => g.drawImage(im,sx,sy,sw,sh,dx,dy,w,h);
     g.save();
     g.translate(snap(x), snap(by));
@@ -161,13 +164,13 @@
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
     g.globalAlpha = alpha === undefined ? 1 : alpha;
-    put(heroImg);
+    put(sheet);
     if (flash > 0) {
       g.globalAlpha *= flash;
       const c = heroWhite.getContext('2d');
       c.clearRect(0,0,320,320);
       c.globalCompositeOperation = 'source-over';
-      c.drawImage(heroImg,sx,sy,sw,sh,0,0,sw,sh);
+      c.drawImage(sheet,sx,sy,sw,sh,0,0,sw,sh);
       c.globalCompositeOperation = 'source-in';
       c.fillStyle = '#fff';
       c.fillRect(0,0,sw,sh);
@@ -3631,6 +3634,10 @@
     });
     sfx.ray();
   }
+  function strzygaWind(b) {
+    const base = { sweep:.62, dash:.72, rays:.7 }[b.move];
+    return base / (b.phase === 2 ? 1.3 : 1) * (b.combo ? .55 : 1);
+  }
   function updateBoss(b, dt) {
     const sp = b.phase === 2 ? 1.3 : 1;
     b.flash = Math.max(0, b.flash - dt);
@@ -3684,8 +3691,7 @@
         break;
       }
       case 'windup': {
-        const base = { sweep: 0.62, dash: 0.72, rays: 0.7 }[b.move];
-        const wt = (base / sp) * (b.combo ? 0.55 : 1);
+        const wt = strzygaWind(b);
         if (b.t < wt * 0.6) b.dir = dirTo(b);
         b.vx = 0;
         if (b.t >= wt) {
@@ -4709,6 +4715,37 @@
     if (!hasSprite(c.type)) return;
     drawSprite(c.type, 'death', c.t < 0.3 ? 0 : 1, c.x, c.type === 'ognik' ? c.by + 4 : c.by + 1, c.dir, 0, a);
   }
+  const souls = new Image();
+  if (!WOOD && !SALT && window.STRZYGA_FRAMES) souls.src = 'assets/hd/dwie_dusze.webp';
+
+  // Four poses each for movement, claws, rush and invocation.
+  function soulPose(b) {
+    const t=b.t, two=b.phase===2;
+    switch (b.state) {
+      case 'dormant': return 0;
+      case 'intro': return [12,13,14,15,14,13][Math.min(5,Math.floor(t*3))];
+      case 'phase': return t < .66 ? 12+Math.floor(t*6) : t > 1.32 ? 16+11 : null;
+      case 'dying': return t < .42 ? 11 : null;
+      case 'stun': return 11;
+      case 'windup': {
+        const k=t/strzygaWind(b);
+        if (b.move==='sweep') return k<.48 ? 4 : 5;
+        if (b.move==='dash') return k<.85 ? 8 : 9;
+        return k<.35 ? 12 : k<.7 ? 13 : 14;
+      }
+      case 'strike':
+        if (b.move==='sweep') return t<.1 ? 6 : 7;
+        if (b.move==='dash') return t<.09 ? 9 : 10;
+        return t < .72 ? 15 : 14;
+      case 'recover':
+        if (b.move==='rays') return t < .18 ? 13 : 12;
+        if (b.move==='dash') return t < .46 ? 11 : 8;
+        return t < .25 ? 7 : 0;
+      default:
+        return b.vx ? Math.floor(b.anim*(two?9:5))%4 : [0,1,0,3][Math.floor(b.anim*2)%4];
+    }
+  }
+
   function spriteBoss(b) {
     if (!hasSprite('strzyga') || !hasSprite('strzyga2')) return false;
     const cx = b.x + b.w / 2;
@@ -4742,23 +4779,25 @@
       if (b.move === 'sweep') anim = two ? 'land' : 'slash';
       else if (b.move === 'dash') {
         anim = two ? 'leap' : 'slash';
-        for (let k = 1; k <= 3; k++) drawSprite(type, anim, 0, cx - b.dir * k * 12, by, b.dir, 0, 0.25 / k);
       } else anim = two ? 'raise' : 'scream';
     } else if (st === 'recover' && b.move === 'sweep' && b.t < 0.25) anim = two ? 'land' : 'slash';
-    drawSprite(type, anim, i, cx, by, b.dir, fl, alpha);
-    if (b.state === 'strike' && b.move === 'sweep')
-      swoosh(
-        cx + b.dir * 6,
-        by - (two ? 24 : 42),
-        b.dir,
-        54,
-        -2.2,
-        1.0,
-        clamp(b.t / 0.17, 0, 1),
-        0.85,
-        'rgba(255,200,190,A)',
-        6
-      );
+    const pose = souls.complete && souls.naturalWidth && heroWhite ? soulPose(b) : null;
+    const paint = (x,flash,opacity) => {
+      if (pose===null) drawSprite(type,anim,i,x,by,b.dir,flash,opacity);
+      else drawPose(souls,window.STRZYGA_FRAMES[pose+(two?16:0)],x,by,b.dir,flash,opacity);
+    };
+    if (dash && st==='strike') {
+      for(let k=3;k>0;k--) paint(cx-b.dir*k*12,0,.25/k);
+    }
+    paint(cx,fl,alpha);
+    if (st === 'strike' && b.move === 'sweep') {
+      // Start at the outstretched fingers and sweep down with the hand.
+      const k = clamp(b.t/.17,0,1);
+      for (let j=0;j<3;j++) {
+        swoosh(cx+b.dir*5,by-(two?27:46)+j*2,b.dir,(two?58:54)-j*3,
+          two ? -.47 : -.65,two ? .37 : .64,k,.76-j*.15,'rgba(255,135,105,A)',3);
+      }
+    }
     if (st === 'stun') stunMark(cx, b.y - 10);
     return true;
   }
