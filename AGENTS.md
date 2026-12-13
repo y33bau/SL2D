@@ -87,7 +87,7 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
-2026-12-13 — Rysi Kat 222926d wysłany na main. Lokalnie na codex/tatry dodano V rozdział Podhale i Tatry. Uruchom tatry.html lub wybierz Tatry w menu Rozstajów. Kampania po IV przechodzi do #turnie, próba po IV do #turnie-proba, #tatry ma osobny zapis. 900 pól, 15 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. Płanetnik z Rys korzysta z mechaniki IV i własnych piorunów. Grafiki i pakowanie przez Node z sharp w art_src/hd/tatry/pakuj.cjs. Jura, Mała Austria i źródło Wisły dopiero w VI.
+2026-12-13 — Rysi Kat 222926d wysłany na main. Lokalnie na codex/tatry dodano V rozdział Podhale i Tatry. Uruchom tatry.html lub wybierz Tatry w menu Rozstajów. Kampania po IV przechodzi do #turnie, próba po IV do #turnie-proba, #tatry ma osobny zapis. 900 pól, 15 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia. Opętany Gazda korzysta z mechaniki IV i własnych piorunów. Grafiki i pakowanie przez Node z sharp w art_src/hd/tatry/pakuj.cjs. Jura, Mała Austria i źródło Wisły dopiero w VI.
 
 Edge, klawiatura i emulacja telefonu w poziomie. Wejście przez menu i skok, skryptowy bieg do areny z nietykalnością i wyłączaniem wrogów, dwa skróty, wymuszona II faza i zwycięstwo, piąty dzwon, przeniesienie 789 popiołu z ustawionego finału IV. Bez pełnej rozgrywki, fizycznego telefonu, pada i oceny balansu. V czeka na ocenę przed scaleniem.
 

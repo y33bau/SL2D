@@ -73,7 +73,7 @@ Droga Kata łączy miejsca z różnych części Tatr w fikcyjny szlak. Od Dunajc
 
 - Patrz na śnieg, żeby rozpoznać kierunek halnego. Przytrzymaj skok podczas opadania, by szybować.
 - Odblokuj skróty od dalszego końca. Naciśnij E lub wychyl gałkę w górę, a potem powtórz, by przejść.
-- Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Płanetnik wzywa ich siedem. Po zwycięstwie idź w prawo do piątego dzwonu.
+- Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Opętany Gazda wzywa ich siedem. Po zwycięstwie idź w prawo do piątego dzwonu.
 
 ## Sterowanie
 

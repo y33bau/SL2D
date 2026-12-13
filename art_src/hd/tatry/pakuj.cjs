@@ -7,9 +7,9 @@ async function build(){
   const {width,height}=await src(n).metadata(),mid=Math.floor(height/2);
   for(let j=0;j<2;j++)await src(n).extract({left:0,top:j*mid+3,width,height:mid-6}).webp({quality:93}).toFile(out('widok'+(i*2+j+1)));
  }
- for(const n of ['planetnik','wrogowie']){
-  const rows=n==='planetnik'?[0,304,630,941,1254]:[0,312,599,899,1254];
-  const cols=n==='planetnik'?[[0,300,603,945,1254],[0,291,593,950,1254],[0,286,599,899,1254],[0,278,558,844,1254]]:
+ for(const n of ['gazda','wrogowie']){
+  const rows=n==='gazda'?[0,304,630,941,1254]:[0,312,599,899,1254];
+  const cols=n==='gazda'?[[0,300,603,945,1254],[0,291,593,950,1254],[0,286,599,899,1254],[0,278,558,844,1254]]:
    [[0,300,597,976,1254],[0,300,597,976,1254],[0,300,597,976,1254],[0,300,608,963,1254]];
   const frames=[];
   for(let i=0;i<16;i++){

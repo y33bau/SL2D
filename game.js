@@ -1050,7 +1050,7 @@
       [335,'Na hali zostały tylko dzwonki.','Nocą schodzą do doliny, jeden za drugim.'],
       [456,'Za Zawratem policz stawy.','Jeśli zobaczysz szósty, zamknij oczy.'],
       [530,'W Morskim Oku Kat ujrzał szafot.','Po raz pierwszy stał na nim sam.'],
-      [715,'Śnieg tu pada od ziemi ku chmurom.','Płanetnik ciągnie burzę na grań.'],
+      [715,'Śnieg tu pada od ziemi ku chmurom.','Opętany Gazda ciągnie burzę na grań.'],
       [801,'Odejdź od miejsca, gdzie bieleje skała.','Piorun uderzy tam, gdzie stałeś.']
     ].map(([tx,...lines])=>({tx,lines}));
     const AREAS=[[0,'Podhale · Siwa Polana','Polana'],[36,'Nad Dunajcem','Dunajec'],
@@ -2221,7 +2221,7 @@
     [559,0,201],[604,0,268]
   ];
   const hills={};
-  if(TATRY)for(const n of ['dunajec','hale','widok1','widok2','widok3','widok4','widok5','widok6','planetnik','wrogowie']){
+  if(TATRY)for(const n of ['dunajec','hale','widok1','widok2','widok3','widok4','widok5','widok6','gazda','wrogowie']){
     const im=hills[n]=new Image();
     im.src='assets/tatry/'+n+'.webp';
   }
@@ -2386,7 +2386,7 @@
       case 'dying':i=Math.min(15,12+Math.floor(t*2.5));break;
     }
     const by=i===11?462:480;
-    highSprite(TATRY?hills.planetnik:hills.pani,i,x-(!TATRY&&i<8?13:0)*b.dir,TATRY?480:by,128,b.dir,b.state==='dying'?clamp((2.6-t)*1.5,0,1):1,b.flash>0);
+    highSprite(TATRY?hills.gazda:hills.pani,i,x-(!TATRY&&i<8?13:0)*b.dir,TATRY?480:by,128,b.dir,b.state==='dying'?clamp((2.6-t)*1.5,0,1):1,b.flash>0);
     if(storm||b.state==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
     if(b.state==='warn')glints.push({x:x+23*b.dir,y:434,s:5,col:'#fff2bd'});
     if(storm&&b.state!=='dying'){
@@ -2522,7 +2522,7 @@
     if(b.state==='dormant'){
       if(pcx()>814*TS&&player.onGround&&pAlive()){
         game.bossActive=true;b.round=0;sfx.bell();change('intro');
-        if(TATRY)banner('Płanetnik z Rys','Ten, który wiąże chmury',true);
+        if(TATRY)banner('Opętany Gazda','Ten, który wiąże chmury',true);
         else banner('Pani Połonin','Ta, której wiatr niesie imię',true);
       }
       return;
@@ -6404,7 +6404,7 @@
     if(game.bossActive && boss && boss.state!=='dormant'){
       const y=touchMode?59:SALT?36:252, len=touchMode?178:SALT?151:233;
       fadeBand(SALT&&!touchMode?164:72,y-24,SALT&&!touchMode?168:336,32,'10,3,6',.72);
-      lettering(TATRY?'Płanetnik z Rys':HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o Dwóch Duszach',240,y-11,14,'#ffe1ac','center',HEAD);
+      lettering(TATRY?'Opętany Gazda':HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o Dwóch Duszach',240,y-11,14,'#ffe1ac','center',HEAD);
       rail(240-len/2,y,len,4.6,boss.hp/boss.maxHp,0,true);
     }
   }
