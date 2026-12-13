@@ -35,6 +35,18 @@ Trafienie kontrą po parowaniu przywraca 15 punktów. Po 0,65 s od ostatniego wy
 
 Modlitwa odnawia wytrzymałość. Ulepszenie „Pogłęb oddech” zwiększa jej zapas o 10 punktów, maksymalnie do 130. Kolejne poziomy kosztują 120, 250 i 380 popiołu.
 
+## Przeklęte zgromadzenia
+
+Dzwon oznacza, że droga się zamknęła. Złote romby pod nazwą zgromadzenia pokazują, ilu wrogów pozostało w obu falach. Kiedy pierwsza grupa padnie, masz chwilę na leczenie albo odzyskanie sił. Po drugiej fali pieczęcie znikają i gra zapamiętuje zwycięstwo. Modlitwa i śmierć nie przywracają pokonanego zgromadzenia. Jeśli zginiesz w trakcie, wrócisz do kapliczki, a starcie zacznie się od pierwszej fali.
+
+| Kraina | Pierwsze zgromadzenie | Drugie zgromadzenie |
+| --- | --- | --- |
+| Rozstaje | Pogrzeb bez księdza na Gościńcu Biesów | Procesja potępionych za kapliczką Żałobnic |
+| Żupa | Ostatnia szychta za pierwszą kapliczką | Chór zasolonych nad kładkami za kratą |
+| Knieja | Puste kołyski za pętlą w Brzezinie | Sabat pod barciami za jarem pełnym korzeni |
+
+W starszych zapisach zgromadzenia na już przebytych odcinkach pozostają pokonane. Żeby przetestować je od początku bez utraty dotychczasowego zapisu, otwórz grę w oknie prywatnym. Wskazówki dotyczące nowych zachowań przeciwników znajdziesz w szlak.html.
+
 ## Droga przez Żupę
 
 Górą idź po drewnianych kładkach i obróć kołowrót w warzelni. Dołem zamknij obie śluzy. Wystarczy spełnić jeden z tych dwóch warunków, żeby przejść do Chóru. Za pierwszym Żupnikiem wespnij się po deskach zygzakiem. Na końcu szlaku obserwuj odbicie Wdowy.

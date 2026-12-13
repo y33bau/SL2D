@@ -743,7 +743,7 @@
       shrine: 0,
       lit: [true, false, false, false, false], urns: [], wheels:[false,false,false],
       ash: 0,
-      paths:[false,false],loop:false,wax:false,
+      paths:[false,false],loop:false,wax:false,gatherings:{},
       up: {hp:WOOD?2:SALT?1:0,dmg:WOOD?2:SALT?1:0,flask:WOOD||SALT?1:0,stamina:0},
       bossDead: false,
       shade: null,
@@ -756,7 +756,10 @@
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
-      const s = Object.assign(freshSave(), JSON.parse(raw));
+      const data=JSON.parse(raw);
+      const s = Object.assign(freshSave(), data);
+      // Older saves can already have a shrine or shortcut beyond a seal.
+      if(!data.gatherings)s.gatherings=null;
       s.up.stamina ??= 0; // Older campaigns predate the fourth blessing.
       // saves from when the player was 30 high: keep the shade's feet on the ground
       if (s.shade && !s.shade.h) {
@@ -931,7 +934,7 @@
       ['zupnik',239,25],['wozak',275,16],['solnica',295,19],
       ['warzelnik',313,22],['zupnik',329,25]];
     const SIGNS=[
-      {tx:15,lines:['Wózek słychać na długo przed uderzeniem.','Przeskocz go albo przetocz się za plecy Wozaka.']},
+      {tx:12,lines:['Wózek słychać na długo przed uderzeniem.','Przeskocz go albo przetocz się za plecy Wozaka.']},
       {tx:62,lines:['Górą do kołowrotu. Dołem do dwóch śluz.','Jedna z tych dróg otworzy kratę do Chóru.']},
       {tx:77,lines:['Przy obu śluzach pociągnij za koło.','W połowie jeziora możesz wrócić na górę.']},
       {tx:201,lines:['Kratę zwalnia kołowrót nad tobą','albo obie śluzy przy jeziorze.']},
@@ -988,6 +991,26 @@
   }
   const {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS} = WOOD?forest():SALT ? mine() : roads();
   for(const s of SHRINES){s.x=s.tx*TS;s.y=s.ty*TS}
+  // Both routes converge before each seal. These spans contain no shrine,
+  // shortcut endpoint, wheel, spike pit or drop without a way back.
+  const gatherings=WOOD?[
+    {id:'kolyski',name:'Puste kołyski',left:145,right:161,waves:[['popielnik','bladnik'],['mamuna']]},
+    {id:'sabat',name:'Sabat pod barciami',left:464,right:480,waves:[['popielnik','bartnik'],['mamuna','bladnik']]}
+  ]:SALT?[
+    {id:'szychta',name:'Ostatnia szychta',left:13,right:31,waves:[['wozak'],['warzelnik','wozak']]},
+    {id:'chor',name:'Chór zasolonych',left:264,right:286,waves:[['solnica','wozak'],['zupnik','warzelnik']]}
+  ]:[
+    {id:'pogrzeb',name:'Pogrzeb bez księdza',left:204,right:225,waves:[['popielnik','ognik'],['popielnik']]},
+    {id:'procesja',name:'Procesja potępionych',left:376,right:401,waves:[['popielnik','popielnik'],['bies','ognik']]}
+  ];
+  if(!save.gatherings){
+    save.gatherings={};
+    const reached=Math.max(save.far,...SHRINES.filter(s=>save.lit[s.id]).map(s=>s.tx));
+    for(const a of gatherings)if(save.bossDead||reached>=a.right)save.gatherings[a.id]=true;
+  }
+  const sealArt=new Image();
+  sealArt.src='assets/zgromadzenia.png';
+  let gathering=null,opening=null;
   const mill = new Image();
   if(!SALT&&!WOOD)mill.src='assets/interfejs/mlyn.png';
   function surfaceRow(tx) {
@@ -1846,6 +1869,10 @@
   // ---------------------------------------------------------------- physics
   function collideX(e) {
     e.hitWall = false;
+    if(gathering&&(e===player||e.bound)){
+      const x=clamp(e.x,gathering.left*TS,gathering.right*TS-e.w);
+      if(x!==e.x){e.x=x;e.hitWall=true;e.vx=0}
+    }
     if (e.x < 0) e.x = 0;
     if (e.x + e.w > LW * TS) e.x = LW * TS - e.w;
     const top = Math.floor(e.y / TS);
@@ -2143,30 +2170,44 @@
     }
     roots=roots.filter(r=>r.t<r.delay+.65);
     for(const s of swarms){
-      s.t+=dt;s.x+=s.dir*111*dt;
+      s.t+=dt;
+      // Track height only until the player gets behind the swarm.
+      if(s.t<1.6&&s.dir*(pcx()-s.x)>0)s.y+=clamp(p.y+23-s.y,-62*dt,62*dt);
+      s.x+=s.dir*126*dt;
       if(!s.hit&&aabb({x:s.x-15,y:s.y-10,w:30,h:20},p))s.hit=hitPlayer(17,s.x,false);
     }
-    swarms=swarms.filter(s=>s.t<1.85&&!s.hit&&!solidAt(s.x,s.y));
+    swarms=swarms.filter(s=>s.t<2.25&&!s.hit&&!solidAt(s.x,s.y));
   }
   function woodWalker(e,dt){
     if(walkerCommon(e,dt))return;
     const bee=e.type==='bartnik',d=distX(e);
     if(e.state==='chase'){
       e.dir=dirTo(e);
-      if(!pAlive()||d>275||distY(e)>76){e.state='patrol';return}
-      if(d<(bee?158:76)&&distY(e)<35&&e.cd<=0){
+      if(!pAlive()||(!e.bound&&d>275)||distY(e)>86){e.state='patrol';return}
+      const leap=!bee&&d>63&&d<122&&groundAhead(e)&&!wallAhead(e);
+      if(d<(bee?170:122)&&distY(e)<(bee?52:46)&&e.cd<=0&&(bee||leap||d<=63)){
+        e.move=bee?'swarm':leap?'leap':'swipe';
         e.vx=e.t=0;e.state='windup';sfx.rise();
-      }else e.vx=groundAhead(e)&&!wallAhead(e)&&d>(bee?55:23)?(bee?31:55)*e.dir:0;
-    }else if(e.state==='windup'&&e.t>(bee?.93:.67)){
+      }else e.vx=groundAhead(e)&&!wallAhead(e)&&d>(bee?55:23)?(bee?36:78)*e.dir:0;
+    }else if(e.state==='windup'){
+      if(e.t<.26)e.dir=dirTo(e);
+      if(e.t<(bee?.93:e.move==='leap'?.72:.51))return;
       e.t=0;e.state='strike';e.atkHit=false;sfx.swingE();
+      if(e.move==='leap')e.vy=-197;
       if(bee)swarms.push({x:e.x+10+e.dir*14,y:e.y+23,t:0,dir:e.dir});
     }else if(e.state==='strike'){
       if(!bee){
-        e.vx=groundAhead(e)&&!wallAhead(e)?e.dir*185:0;
+        e.vx=e.move==='leap'?e.dir*214:groundAhead(e)&&!wallAhead(e)?e.dir*150:0;
         e.atk={...front(e,39,32,14),dmg:24,parry:true};
       }
-      if(e.t>.29){e.t=e.vx=0;e.state='recover';e.atk=null}
-    }else if(e.state==='recover'&&e.t>.75){e.cd=bee?1.35:.52;e.state='chase'}
+      if(e.t>(e.move==='leap'?.4:.29)){e.t=e.vx=0;e.state='recover';e.atk=null}
+    }else if(e.state==='recover'){
+      if(!bee&&e.t>.18&&e.t<.59){
+        e.dir=dirTo(e);
+        e.vx=groundAhead(e)&&!wallAhead(e)&&d>41?e.dir*50:0;
+      }else e.vx=0;
+      if(e.t>.75){e.cd=bee?1.35:.52;e.state='chase'}
+    }
   }
   function leszyStep(b,dt){
     const x=b.x+b.w/2;
@@ -2224,7 +2265,7 @@
     const warn=e.state==='windup',hit=e.state==='strike',hurt=e.state==='stun'||e.state==='stagger';
     const flash=e.flash>0||(warn&&e.t>.5&&Math.floor(e.t*14)%2);
     if(e.type==='mamuna'){
-      const i=warn?4:hit?5:hurt?6:e.vx?Math.floor(e.anim*6)%4:0;
+      const i=warn?4:hit||e.state==='recover'&&e.t<.59?5:hurt?6:e.vx?Math.floor(e.anim*6)%4:0;
       blitSalt('mam'+i,grove.mamuna_arkusz,i%4*384,i>=4?512:0,384,460,x+(hit?12*e.dir:0),y+1,136,e.dir,1,flash);
     }else{
       const fly=e.type==='bladnik';
@@ -2506,24 +2547,37 @@
     const d=miners[e.type],blind=e.type==='zupnik',cart=e.type==='wozak';
     const inLane=distY(e)<58&&pAlive();
     const audible=(player.onGround&&Math.abs(player.vx)>42)||game.t<(player.landingNoise||0)||player.state==='attack'||player.state==='dodge';
-    const aggro=inLane&&distX(e)<185&&(!blind||audible||distX(e)<33);
-    if(aggro){e.noise=1.1;e.heard=pcx()}
+    const landing=blind&&game.t<(player.landingNoise||0);
+    const aggro=inLane&&distX(e)<(landing?246:185)&&(!blind||audible||distX(e)<33);
+    if(aggro){e.noise=landing?1.8:1.1;e.heard=pcx()}
     e.noise=(e.noise||0)-dt;
     e.atk=null;
     if(e.state==='stagger'||e.state==='stun'){walkerCommon(e,dt);return}
     const stop=()=>{e.vx=0;e.state='recover';e.t=0};
     if(e.state==='windup'){
+      if(blind&&e.t<.38&&audible)e.dir=dirTo(e);
       if(e.t>=d.prep){
         e.state='strike';e.t=0;e.atkHit=false;sfx.swingE();
-        if(e.type==='solnica')saltWave(e.x+e.w/2,e.y+e.h,e.dir,0,17);
-        if(e.type==='warzelnik')hazards.push({x:e.aim,gy:e.y+e.h,t:0,warn:.28,strike:.26,fire:true});
+        if(e.type==='solnica'){
+          saltWave(e.x+e.w/2,e.y+e.h,e.dir,0,17);
+          saltWave(e.x+e.w/2,e.y+e.h,e.dir,.86,13);
+        }
+        if(e.type==='warzelnik')hazards.push({x:e.aim,gy:e.aimY,t:0,warn:.28,strike:.55,fire:true});
         if(blind)shake(4);
       }
     }else if(e.state==='strike'){
       if(cart){
-        e.vx=e.dir*216;
+        e.vx=e.dir*Math.min(275,114+e.t*440);
         e.atk={x:e.x-2,y:e.y+12,w:e.w+4,h:29,dmg:21,parry:false};
-        if(!groundAhead(e)||wallAhead(e))stop();
+        const crash=wallAhead(e)||e.hitWall;
+        if(crash||!groundAhead(e)){
+          stop();
+          if(crash){
+            e.state='stun';e.stun=1.42;shake(2);sfx.clang();
+            emit(e.x+(e.dir>0?e.w:0),e.y+24,14,{colors:SPARK,spread:85,vy:-42,life:.42,glow:true});
+          }
+          return;
+        }
       }else if(blind){
         e.atk=Object.assign(front(e,50,48,14),{dmg:30,parry:true});
       }else e.atk=Object.assign(front(e,28,34,10),{dmg:14,parry:true});
@@ -2537,6 +2591,12 @@
       e.dir=e.heard>e.x+e.w/2?1:-1;
       if(Math.abs(e.heard-e.x-e.w/2)<d.range&&e.cd<=0){
         e.state='windup';e.t=0;e.aim=e.heard;
+        if(e.type==='warzelnik'){
+          e.aim=clamp(pcx()+clamp(player.vx*.83,-93,93),
+            gathering?gathering.left*TS+12:3*TS,gathering?gathering.right*TS-12:(LW-5)*TS);
+          const ground=surfaceRow(Math.floor(e.aim/TS))*TS;
+          e.aimY=Math.abs(ground-e.y-e.h)<64?ground:e.y+e.h;
+        }
         if(blind||cart)sfx.growl();else sfx.ray();
       }else if(groundAhead(e)&&!wallAhead(e))e.vx=d.speed*e.dir;
     }
@@ -2632,11 +2692,15 @@
     if(frame===2){
       addLight(x,y-30,65,.93,row===2?'rgba(130,234,255,':'rgba(255,87,35,');
       if(row===1){
-        g.fillStyle='#ffb456';g.fillRect(e.aim-12,y-2,24,2);
-        addLight(e.aim,y,40,.8,'rgba(255,127,30,');
+        g.fillStyle='#ffb456';g.fillRect(e.aim-12,e.aimY-2,24,2);
+        addLight(e.aim,e.aimY,40,.8,'rgba(255,127,30,');
       }
     }
     if(row===1)addLight(x+e.dir*15,y-20,44,.8,'rgba(255,165,83,');
+    if(e.state==='stun')stunMark(x,e.y-8);
+    if(row===3&&e.state==='patrol'&&e.noise>0){
+      g.strokeStyle='#ffcf91';g.lineWidth=.85;g.beginPath();g.arc(x,y-58,8+e.anim*14%9,-2.5,-.6);g.stroke();
+    }
     blitSalt(e.type+frame,saltImages.ruch,frame*313,top,313,base-top,x+off*e.dir,y+1,[55,57,57,69][row],e.dir,1,e.flash>0);
   }
   function widowPaint(b){
@@ -2710,7 +2774,10 @@
   }
   function spawnWorld() {
     echoes=[];
-    enemies = SPAWNS.map(s => makeEnemy(s[0], s[1], s[2]));
+    gathering=opening=null;
+    // Replace local patrols with the gathering, never double their numbers.
+    enemies = SPAWNS.filter(([,tx])=>!gatherings.some(a=>tx>=a.left&&tx<a.right))
+      .map(s => makeEnemy(...s));
     corpses = [];
     projs = [];
     hazards = [];
@@ -2718,6 +2785,73 @@
     boss = save.bossDead ? null : makeEnemy('boss', WOOD?649:SALT?387:600, 30);
     if (boss) boss.state = 'dormant';
     game.bossActive = false;
+  }
+  function summonWave(a){
+    const wave=a.waves[a.wave];
+    const fromRight=pcx()<(a.left+a.right)*TS/2;
+    wave.forEach((type,i)=>{
+      const nearRight=i===0?fromRight:!fromRight;
+      let tx=nearRight?a.right-3:a.left+2;
+      if(i&&Math.abs(tx*TS-pcx())<65)tx=Math.floor((a.left+a.right)/2);
+      const row=surfaceRow(tx);
+      const e=makeEnemy(type,tx,row-(ETYPES[type].fly?4:0));
+      e.bound=true;
+      e.dir=dirTo(e);
+      e.state=ETYPES[type].fly?'hunt':type==='popielnik'?'rise':'chase';
+      e.cd=.55+i*.52;
+      e.arrive=.42+i*.18;
+      enemies.push(e);
+      emit(e.x+e.w/2,row*TS-2,24,{colors:sealColors,spread:48,vy:-74,life:.8,grav:32,glow:true});
+    });
+    a.leftAlive=wave.length;
+    a.pause=0;
+  }
+  const sealColors=WOOD?['#c1ad65','#92401a','#f7cb7f']:SALT?['#e1ebff','#7992ab','#fff5d5']:['#e97932','#ffd28b','#968178'];
+  function clearArenaEffects(){
+    projs=[];hazards=[];swarms=[];echoes=[];
+  }
+  function gatheringStep(dt){
+    if(opening&&(opening.t+=dt)>.75)opening=null;
+    if(!pAlive()||game.state!=='play'||game.bossActive)return;
+    if(!gathering){
+      const tx=pcx()/TS;
+      const a=gatherings.find(a=>!save.gatherings[a.id]&&tx>=a.left+1&&tx<=a.right-1);
+      if(!a)return;
+      gathering={...a,t:0,wave:0};
+      game.banner=null;
+      // Pursuers retreat to their own stretch of road. Do not resume a
+      // frozen strike on top of the player as soon as the seal breaks.
+      for(const e of enemies){
+        if(!e.alive||e.bound||e.x<a.left*TS-210||e.x>a.right*TS+210)continue;
+        if(['hidden','kneel'].includes(e.state))continue;
+        e.x=e.hx;e.y=e.hy;e.vx=e.vy=0;e.atk=null;e.t=0;
+        e.state=ETYPES[e.type].fly?'idle':'patrol';
+        e.noise=0;e.cd=.9;e.riposte=false;
+      }
+      clearArenaEffects();
+      sfx.bell();shake(2);
+      summonWave(gathering);
+      return;
+    }
+    const a=gathering;
+    a.t+=dt;
+    a.leftAlive=0;
+    for(const e of enemies)if(e.bound&&e.alive)a.leftAlive++;
+    if(a.leftAlive)return;
+    clearArenaEffects();
+    if(a.wave+1<a.waves.length){
+      a.pause+=dt;
+      if(a.pause>=1.15){a.wave++;sfx.rise();summonWave(a)}
+      return;
+    }
+    save.gatherings[a.id]=true;
+    opening={...a,t:0};
+    gathering=null;
+    writeSave();sfx.bell();
+    for(const tx of [a.left,a.right]){
+      emit(tx*TS,surfaceRow(tx)*TS-65,44,{colors:sealColors,spread:70,vy:-62,grav:100,life:.85,glow:true});
+    }
+    banner('Droga wolna',a.name);
   }
   function startRun(fresh) {
     if (fresh) {
@@ -3191,7 +3325,7 @@
       const hb = p.hitbox;
       const all = boss ? enemies.concat([boss]) : enemies;
       for (const e of all) {
-        if (!e.alive || e.state === 'hidden' || e.lastHit === p.atkId || !aabb(hb, e)) continue;
+        if (!e.alive || (gathering&&!e.bound) || e.state === 'hidden' || e.lastHit === p.atkId || !aabb(hb, e)) continue;
         e.lastHit = p.atkId;
         if(!invulnerable(e)){
           const x=clamp(e.x+e.w/2,hb.x,hb.x+hb.w);
@@ -3266,7 +3400,7 @@
       if (!groundAhead(e) || wallAhead(e) || (Math.abs(e.x - e.hx) > 56 && Math.sign(e.x - e.hx) === e.dir))
         e.dir *= -1;
       e.vx = e.dir * sp;
-      if (pAlive() && distX(e) < 150 && distY(e) < 48) e.state = 'chase';
+      if (pAlive() && distX(e) < (e.bound?400:164) && distY(e) < 74) e.state = 'chase';
       return true;
     }
     return false;
@@ -3274,7 +3408,7 @@
   function updateAmbusher(e, dt) {
     if (e.state === 'kneel') {
       e.vx=0;
-      if (pAlive() && distX(e)<90 && distY(e)<40) {
+      if (pAlive() && distX(e)<144 && distY(e)<70) {
         e.state='rise';
         e.t=0;
         e.dir=dirTo(e);
@@ -3296,7 +3430,14 @@
           life: 0.6,
           grav: 0
         });
-      if (pAlive() && distX(e) < 90 && distY(e) < 40) {
+      if (pAlive() && distX(e) < 134 && distY(e) < 66) {
+        // Move the tell only along the same flooded bank, before surfacing.
+        if(Math.abs(player.vx)>60&&player.vx*dirTo(e)<0){
+          const row=(e.hy+e.h)/TS;
+          const ahead=e.hx+Math.sign(player.vx)*24;
+          if(surfaceRow(Math.floor(ahead/TS))===row&&surfaceRow(Math.floor((ahead+e.w)/TS))===row)
+            e.x=e.hx=ahead;
+        }
         e.state = 'rise';
         e.t = 0;
         e.dir = dirTo(e);
@@ -3312,37 +3453,40 @@
     }
     if (e.state === 'rise') {
       e.vx = 0;
-      if (e.t > 0.7) {
+      if (e.t > (e.type==='popielnik'?.52:.6)) {
         e.state = 'chase';
-        e.cd = 0.3;
+        e.cd = .06;
       }
       return;
     }
     if (walkerCommon(e, dt)) return;
     if (e.state === 'chase') {
       e.dir = dirTo(e);
-      if (distX(e) > 260 || distY(e) > 90 || !pAlive()) {
+      if ((!e.bound&&distX(e)>260) || distY(e)>98 || !pAlive()) {
         e.state = 'patrol';
         return;
       }
-      if (distX(e) < 37 && e.cd <= 0 && distY(e) < 30) {
+      const runningIn=player.vx*e.dir< -65;
+      if (distX(e)<(runningIn?74:45) && e.cd<=0 && distY(e)<(runningIn?70:36)) {
+        e.move=runningIn?'grab':'swipe';
         e.state = 'windup';
         e.t = 0;
         e.vx = 0;
         return;
       }
-      e.vx = distX(e) > 26 && groundAhead(e) && !wallAhead(e) ? e.dir * 44 : 0;
+      e.vx=distX(e)>26&&groundAhead(e)&&!wallAhead(e)?e.dir*(distX(e)>75?84:52):0;
     } else if (e.state === 'windup') {
       e.vx = 0;
-      if (e.t > 0.55) {
+      if (e.t > (e.move==='grab'?.36:.5)) {
         e.state = 'strike';
         e.t = 0;
         e.atkHit = false;
         sfx.swingE();
       }
     } else if (e.state === 'strike') {
-      e.vx = groundAhead(e) ? e.dir * 40 : 0;
-      e.atk = Object.assign(front(e, 28, 26, 10), { dmg: 18, parry: true });
+      const grab=e.move==='grab';
+      e.vx=groundAhead(e)&&!wallAhead(e)?e.dir*(grab?94:40):0;
+      e.atk = Object.assign(grab?front(e,37,44,-9):front(e,28,26,10), { dmg: 18, parry: true });
       if (e.t > 0.14) {
         e.atk = null;
         e.state = 'recover';
@@ -3360,9 +3504,12 @@
     if (walkerCommon(e, dt)) return;
     if (e.state === 'chase') {
       e.dir = dirTo(e);
-      if (distX(e) > 280 || distY(e) > 90 || !pAlive()) {
+      if ((!e.bound&&distX(e)>280) || distY(e)>90 || !pAlive()) {
         e.state = 'patrol';
         return;
+      }
+      if(e.cd<=0&&!player.onGround&&player.vy<140&&player.y<e.y&&distX(e)<82&&distY(e)<78){
+        e.move='horns';e.state='windup';e.t=0;e.vx=0;sfx.growl();return;
       }
       if (e.cd <= 0 && distY(e) < 40) {
         if (distX(e) < 54) {
@@ -3373,7 +3520,7 @@
           e.vx = 0;
           return;
         }
-        if (distX(e) < 130 && Math.random() < 0.012) {
+        if (distX(e) < 130 && (player.vx*e.dir< -65||Math.random() < 0.012)) {
           e.move = 'heavy';
           sfx.growl();
           e.state = 'windup';
@@ -3385,15 +3532,19 @@
       e.vx = distX(e) > 36 && groundAhead(e) && !wallAhead(e) ? e.dir * 36 : 0;
     } else if (e.state === 'windup') {
       e.vx = 0;
-      if (e.t < 0.3) e.dir = dirTo(e);
-      if (e.t > (e.move === 'heavy' ? 0.75 : 0.6)) {
+      if(e.t<(e.move==='horns'?.13:.3))e.dir=dirTo(e);
+      if (e.t > (e.move==='horns'?.34:e.move === 'heavy' ? 0.75 : 0.6)) {
         e.state = 'strike';
         e.t = 0;
         e.atkHit = false;
         sfx.swingE();
       }
     } else if (e.state === 'strike') {
-      if (e.move === 'swipe') {
+      if(e.move==='horns'){
+        e.vx=0;
+        e.atk={x:e.x+(e.dir>0?-4:-22),y:e.y-31,w:e.w+26,h:42,dmg:21,parry:false};
+        if(e.t>.16){e.state='recover';e.t=0;e.rec=.82}
+      }else if (e.move === 'swipe') {
         e.vx = groundAhead(e) ? e.dir * 50 : 0;
         e.atk = Object.assign(front(e, 34, 40, 8), { dmg: 24, parry: true });
         if (e.t > 0.15) {
@@ -3416,6 +3567,7 @@
       if (e.state === 'recover') e.atk = null;
     } else if (e.state === 'recover') {
       e.vx *= 0.8;
+      if(e.t>.36&&dirTo(e)!==e.dir)e.dir=dirTo(e);
       if (e.t > e.rec) {
         e.state = 'chase';
         e.cd = 0.5 + Math.random() * 0.5;
@@ -3447,35 +3599,42 @@
     let tx = e.hx;
     let ty = e.hy + Math.sin(e.anim * 1.5) * 6;
     if (e.state === 'idle') {
-      if (dist < 210 && pAlive()) e.state = 'hunt';
+      if ((dist < 210||e.bound) && pAlive()) e.state = 'hunt';
     } else {
-      if (dist > 330 || !pAlive()) e.state = 'idle';
+      if ((!e.bound&&dist>330) || !pAlive()) e.state = 'idle';
       const side = cx < px ? -1 : 1;
-      tx = clamp(px + side * 95, e.hx - 170, e.hx + 170);
-      ty = clamp(py - 46 + Math.sin(e.anim * 2) * 8, e.hy - 90, e.hy + 90);
+      const spirit=e.type==='bladnik';
+      e.shift=Math.max(0,(e.shift||0)-dt);
+      const offset=e.shift>0?e.relocate:side*88;
+      tx=clamp(px+offset,e.hx-170,e.hx+170);
+      ty=clamp(py-(e.shift>0?18:43)+Math.sin(e.anim*2)*8,e.hy-90,e.hy+90);
       e.dir = side > 0 ? -1 : 1;
-      if (e.state === 'hunt' && e.cd <= 0 && dist < 240) {
+      if (e.state === 'hunt' && e.cd <= 0 && dist < 240 && e.shift<=0) {
         if(e.type==='bladnik')sfx.bell();
+        e.aim=px+clamp(player.vx*(spirit?.28:.49),-54,54);
         e.state = 'charge';
         e.t = 0;
       }
+      if(e.state==='charge'&&e.t<.39)e.aim=px+clamp(player.vx*.65,-78,78);
       if (e.state === 'charge' && e.t > 0.55) {
-        const a = Math.atan2(py - (e.y + e.h / 2), px - cx);
+        const a = Math.atan2(py - (e.y + e.h / 2), e.aim - cx);
         projs.push({
           x: cx,
           y: e.y + e.h / 2,
-          vx: Math.cos(a) * 105,
-          vy: Math.sin(a) * 105,
+          vx: Math.cos(a) * 137,
+          vy: Math.sin(a) * 137,
           life: 4,
           friendly: false,
           dmg: 16
         });
         sfx.shoot();
         e.state = 'hunt';
-        e.cd = 2.3 + Math.random() * 0.6;
+        e.shift=spirit?1.18:.82;
+        e.relocate=spirit?-side*95:side*47;
+        e.cd = spirit?1.65:2.35;
       }
     }
-    e.x += (tx - e.w / 2 - e.x) * Math.min(1, 1.4 * dt);
+    e.x += (tx - e.w / 2 - e.x) * Math.min(1,(e.shift>0?2.45:1.4)*dt);
     e.y += (ty - e.y) * Math.min(1, 1.4 * dt);
   }
   function spawnRays(b) {
@@ -3645,13 +3804,23 @@
   }
   function updateEnemies(dt) {
     for (const e of enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || (gathering&&!e.bound)) continue;
+      if(e.arrive>0){
+        e.arrive-=dt;
+        if(e.state!=='stagger')continue;
+        e.arrive=0;
+      }
       e.t += dt;
       e.cd -= dt;
       e.anim += dt;
       e.flash = Math.max(0, e.flash - dt);
       if (e.type === 'ognik'||e.type==='bladnik') {
         updateOgnik(e, dt);
+        if(e.bound&&gathering){
+          e.x=clamp(e.x,gathering.left*TS+4,gathering.right*TS-e.w-4);
+          const ground=surfaceRow(Math.floor((e.x+e.w/2)/TS))*TS;
+          e.y=clamp(e.y,ground-100,ground-e.h-5);
+        }
         continue;
       }
       if(WOOD&&(e.type==='bartnik'||e.type==='mamuna'))woodWalker(e,dt);
@@ -3698,7 +3867,7 @@
       } else if (p.friendly) {
         const all = boss ? enemies.concat([boss]) : enemies;
         for (const e of all)
-          if (e.alive && e.state !== 'hidden' && aabb(box, e)) {
+          if (e.alive && (!gathering||e.bound) && e.state !== 'hidden' && aabb(box, e)) {
             damageEnemy(e, 30, Math.sign(p.vx), 60, false);
             p.dead = true;
             break;
@@ -3759,6 +3928,13 @@
     let y = p.y + p.h - H * feetLine();
     let minX = 0;
     let maxX = LW * TS - W;
+    if(gathering){
+      const a=gathering;
+      x=(a.left+a.right)*TS/2-W/2;
+      if(touchMode)x+=clamp((pcx()-x-245)*.57,0,85);
+      const floor=surfaceRow(a.right-1)*TS;
+      y=touchMode?Math.min(floor-158,p.y-40):Math.min(floor-H*feetLine(),Math.max(y,floor-H+23));
+    }
     if (game.bossActive) {
       minX = (WOOD?630:SALT?360:565)*TS;
       maxX = (WOOD?716:SALT?412:616)*TS-W;
@@ -3792,6 +3968,7 @@
     else if (boss) updateBoss(boss, dt);
     updateProjectiles(dt);
     updateHazards(dt);
+    gatheringStep(dt);
     updateParticles(dt);
     // shade of the pilgrim: lost ash
     if (save.shade && player.state !== 'dead') {
@@ -4285,6 +4462,33 @@
     g.drawImage(ashMan,sx,sy,w,h,shift-w*k/2,-h*k,w*k,h*k);
     g.restore();
   }
+  function drawSeals(){
+    const a=gathering||opening;
+    if(!a)return;
+    const reveal=opening?1-clamp(a.t/.7,0,1):clamp(a.t/.42,0,1);
+    const h=184*(1-(1-reveal)**3);
+    for(const side of [-1,1]){
+      const tx=side<0?a.left:a.right;
+      const x=tx*TS+side*17, y=surfaceRow(side<0?tx:tx-1)*TS+4;
+      g.save();g.translate(x,y);g.scale(-side,1);
+      g.globalAlpha=Math.min(1,2*reveal);
+      if(saltReady(sealArt)){
+        const col=WOOD?2:SALT?1:0;
+        g.drawImage(sealArt,col*512,0,512,1024,-46,-h,92,h);
+      }else{
+        g.fillStyle=sealColors[1];g.fillRect(-6,-h,12,h);
+      }
+      const r=mulberry32(tx);
+      for(let j=0;j<26;j++){
+        const u=(game.t*.36+r())%1;
+        g.globalAlpha=reveal*Math.sin(Math.PI*u);
+        g.fillStyle=sealColors[j%3];
+        g.beginPath();g.arc((r()-.5)*53+6*Math.sin(game.t*2+j),-u*h,.4+r(),0,Math.PI*2);g.fill();
+      }
+      g.restore();
+      addLight(x,y-48,62,.58*reveal,SALT?'rgba(152,176,255,':'rgba(248,124,39,');
+    }
+  }
   function spritePopielnik(e){
     if(!saltReady(ashMan))return drawUtopiec(e);
     const x=e.x+e.w/2, by=e.y+e.h;
@@ -4294,7 +4498,7 @@
     else if(e.state==='windup')frame=4;
     else if(e.state==='strike'||(e.state==='recover'&&e.t<.25))frame=5;
     else if(e.state==='stagger'||e.state==='stun')frame=6;
-    paintAshMan(frame,x,by,e.dir,e.flash>0?.8:frame===4?tele(e,.4):0);
+    paintAshMan(frame,x,by,e.dir,e.flash>0?.8:frame===4?tele(e,e.move==='grab'?.17:.32):0);
     if(e.state==='stun')stunMark(x,e.y-12);
   }
   function millRipples(e){
@@ -4329,7 +4533,7 @@
       i = e.t < 0.35 ? 0 : 1;
     } else if (e.state === 'windup') {
       anim = 'attack';
-      fl = Math.max(fl, tele(e, 0.4));
+      fl = Math.max(fl, tele(e, e.move==='grab'?.17:.32));
     } else if (e.state === 'strike' || (e.state === 'recover' && e.t < 0.25)) {
       anim = 'attack';
       i = 1;
@@ -4347,6 +4551,7 @@
     const by = e.y + e.h;
     const heavy = e.move === 'heavy' && (e.state === 'windup' || e.state === 'strike');
     if (heavy) redAura(cx, by - 32, 34, 36, e.t);
+    if(e.move==='horns'&&['windup','strike'].includes(e.state))redAura(cx+e.dir*9,e.y-4,23,26,e.t);
     let anim = 'walk';
     let i = e.vx !== 0 ? e.anim * 6 : 0;
     let fl = e.flash > 0 ? 0.8 : 0;
@@ -4877,10 +5082,11 @@
     if (save.shade && game.state !== 'title') drawShade(save.shade);
     for (const c of candles) flames.push({ x: hdReady ? c.hx : c.x, y: hdReady ? c.hy : c.y, s: 0.8, ph: c.ph });
     if (game.state !== 'title') {
+      drawSeals();
       if(!SALT)for(const e of enemies)if(e.type==='utopiec')millRipples(e);
       for (const c of corpses) if (c.type !== 'ognik') drawCorpse(c);
       for (const e of enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || (gathering&&!e.bound)) continue;
         if(WOOD&&['mamuna','bartnik','bladnik'].includes(e.type))groveEnemy(e);
         else if(SALT)minerPaint(e);
         else if(e.type==='popielnik')spritePopielnik(e);
@@ -4913,7 +5119,7 @@
     }
     if (game.state !== 'title') {
       for (const e of enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || (gathering&&!e.bound)) continue;
         if (e.type === 'ognik') addLight(e.x + e.w / 2, e.y + e.h / 2, 66, 0.9, 'rgba(80,230,210,');
         if (e.type === 'bies' && e.move === 'heavy' && (e.state === 'windup' || e.state === 'strike'))
           addLight(e.x + e.w / 2, e.y + 28, 76, 0.7, 'rgba(255,40,20,');
@@ -4983,7 +5189,7 @@
       g.fillRect(fx, fy, 1, 1);
     }
     if (game.state !== 'title') {
-      for (const e of enemies) if (e.alive && e.type === 'ognik' && !spriteOgnik(e)) drawOgnik(e);
+      for (const e of enemies) if (e.alive && (!gathering||e.bound) && e.type === 'ognik' && !spriteOgnik(e)) drawOgnik(e);
       for (const c of corpses) if (c.type === 'ognik') drawCorpse(c);
     }
     for (const p of projs) {
@@ -5285,6 +5491,21 @@
     fadeBand(465-width,30,width+20,.5,'196,137,69',.9);
     lettering(ash,446,18,15,'#ffdfaa','right');
     jewel('urn',460,17,17);
+    if(gathering){
+      const a=gathering,y=touchMode?47:22;
+      fadeBand(149,y-14,182,32,'10,3,6',.82);
+      lettering(a.name,240,y-3,14.5,'#ffdea4','center',HEAD);
+      const total=a.waves[0].length+a.waves[1].length;
+      const remaining=a.leftAlive+(a.wave===0?a.waves[1].length:0);
+      const gap=total*5+2;
+      fadeBand(180,y+8,60-gap,.6,'211,150,82',.92);
+      fadeBand(240+gap,y+8,60-gap,.6,'211,150,82',.92);
+      for(let i=0;i<total;i++){
+        const x=240+(i-(total-1)/2)*10;
+        diamond(x,y+8,3.2,'#ac804d');
+        diamond(x,y+8,2.4,i<remaining?'#ffd992':'#28151b');
+      }
+    }
     if(game.bossActive && boss && boss.state!=='dormant'){
       const y=touchMode?59:SALT?36:252, len=touchMode?178:SALT?151:233;
       fadeBand(SALT&&!touchMode?164:72,y-24,SALT&&!touchMode?168:336,32,'10,3,6',.72);
@@ -5308,7 +5529,7 @@
     // signs and prompts in the world
     const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));
     const sign = SIGNS.reduce((a, b) => (toSign(b) < toSign(a) ? b : a)); // only the nearest one speaks
-    for (const s of game.state === 'play' ? [sign] : []) {
+    for (const s of game.state === 'play'&&!gathering ? [sign] : []) {
       const wx = s.tx * TS + 8;
       const wy = surfaceRow(s.tx) * TS - 28;
       const d = toSign(s);
@@ -5341,7 +5562,7 @@
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     if (game.state==='play') drawHUD();
-    if (game.banner && game.state === 'play') {
+    if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
       const y = (b.big ? H * 0.33 : H * 0.25) + (touchMode && game.bossActive ? 34 : 0);
