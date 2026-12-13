@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Lokalnie na codex/gromnica-fabula. Osiem rozdziałów. Po IV kampania przechodzi przez #doliny, #przelom do #turnie. Próby z IV mają końcówkę -proba, osobne wejścia jura.html i pieniny.html mają własne zapisy. Nowe klucze gromnica_<hash bez kratki>_v1. Istniejące Tatry zachowują postęp. V i VI po 900 pól, 12 obszarów, 6 kapliczek, 14 urn, 2 skróty, 4 zgromadzenia, po 31 wrogów na drodze i 16 w falach. Chórzysta i Topielica to lokalne warianty węglarza i wypalonego. Sekret przy ósmej urnie (trailSecret). Od 849 arena w echoRoom.arena, pełne zdrowie przy wejściu i po ponowieniu. Po walce dwa gesty przy świetle, powrót na pole 856, dzwon na 888. Pamięć wosku V i VI (fifthFlame, sixthFlame). Źródła w art_src/hd/jura, odbudowa przez node art_src/hd/jura/pakuj.cjs z sharp. Księga dróg i osobne próby bossów nadal I–IV. Bez publikacji.
+
+Edge, klawiatura i emulacja 844×390. Obie drogi przebiegnięte skryptem do aren bez teleportacji, z nietykalnością i wyłączaniem wrogów w zgromadzeniach. Osobno po teleportacji skrypt wygrał obie walki bez ułatwień w walce. Testy z ustawionymi stanami obejmowały śmierć i ponowienie, skróty, sekret, odczyt, menu, przejścia IV–VII, zachowanie starego zapisu Tatr i powtórki V–VI. Dotykiem m.in. skok i gest. Bez ręcznego przejścia od początku do końca, oceny balansu, fizycznego telefonu, pada i odsłuchu.
+
 2026-12-13 — Autor chce, by Jura i Pieniny dorównywały długością wcześniejszym mapom lub były dłuższe. Cel roboczy to dwie osobne przewijane krainy po minimum 900 pól każda, z kapliczkami, skrótami, przeciwnikami i własnym bossem. Siedem ekranów pozostaje wyłącznie próbą. Pełne szlaki i wspomnienia V–VI nadal do wykonania.
 
 W próbie po sześć póz Kantora i Flisaka z arkuszy *_ruch.png, odbudowa przez node art_src/hd/jura/pakuj.cjs. Kartki i echo Kantora, rozpryski i przeciwne nurty Flisaka. Edge bez błędów, Kantor klawiaturą i Flisak dotykiem w emulacji 844×390, oba zwycięstwa z teleportacją, nietykalnością i odnawianiem wytrzymałości. Bez testu balansu, fizycznego telefonu, pada i odsłuchu. Lokalnie do oceny.

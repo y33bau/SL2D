@@ -14,15 +14,17 @@
   const trial = new URLSearchParams(location.search).get('proba');
   const practice = trial==='1' || trial==='2';
   const SALT = ['#zupa','#szyb'].includes(location.hash);
-  const passage=!practice&&['#jura','#pieniny'].includes(location.hash);
+  const pieniny=['#pieniny','#przelom','#przelom-proba'].includes(location.hash);
+  const passage=!practice&&(pieniny||['#jura','#doliny','#doliny-proba'].includes(location.hash));
+  const arena=()=>passage&&echoRoom?.arena;
   const SOURCE=['#zrodlo','#wisla','#wisla-proba'].includes(location.hash);
   const SOURCE_KEY='gromnica_wisla_v1';
   const SOURCE_TRIAL='gromnica_wisla_od_tatr';
   // VI shares the mountain movement, enemies and arena geometry of V.
   const TATRY=SOURCE||['#tatry','#turnie','#turnie-proba'].includes(location.hash);
-  const HIGH=TATRY||['#poloniny','#berdo','#berdo-proba'].includes(location.hash);
+  const HIGH=passage||TATRY||['#poloniny','#berdo','#berdo-proba'].includes(location.hash);
   const HIGH_KEY='gromnica_poloniny_v1';
-  const WOOD=passage||HIGH||['#knieja','#bor','#bor-proba'].includes(location.hash);
+  const WOOD=HIGH||['#knieja','#bor','#bor-proba'].includes(location.hash);
   const castleTrial=location.hash==='#lancut'&&!practice;
   const castleRoute=!practice&&!WOOD&&!SALT;
   const LW = HIGH?900:WOOD ? 720 : SALT ? 416 : 620;
@@ -785,7 +787,7 @@
   };
 
   // ---------------------------------------------------------------- save
-  const SAVE_KEY = castleTrial?'gromnica_lancut_v1':SOURCE?(location.hash==='#wisla'?SOURCE_KEY:location.hash==='#wisla-proba'?SOURCE_TRIAL:'gromnica_zrodlo_test'):
+  const SAVE_KEY = passage?'gromnica_'+location.hash.slice(1)+'_v1':castleTrial?'gromnica_lancut_v1':SOURCE?(location.hash==='#wisla'?SOURCE_KEY:location.hash==='#wisla-proba'?SOURCE_TRIAL:'gromnica_zrodlo_test'):
     TATRY?(location.hash==='#turnie'?'gromnica_tatry_v1':location.hash==='#turnie-proba'?'gromnica_tatry_od_polonin':'gromnica_tatry_test'):HIGH?(location.hash==='#berdo'?HIGH_KEY:location.hash==='#berdo-proba'?'gromnica_poloniny_od_kniei':'gromnica_poloniny_test'):WOOD ? (location.hash==='#bor'?FOREST_KEY:location.hash==='#bor-proba'?'gromnica_knieja_od_zupy':'gromnica_knieja_test') :
     SALT ? (location.hash==='#szyb'?MINE_KEY:'gromnica_zupa_trening_v1') : 'gromnica_kampania_v1';
   const RELICS = [
@@ -832,7 +834,7 @@
     };
   }
   function loadSave() {
-    if(practice||passage)return null;
+    if(practice)return null;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
@@ -857,7 +859,7 @@
     }
   }
   function writeSave() {
-    if(practice||passage)return;
+    if(practice)return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (err) {
@@ -888,10 +890,7 @@
        ledges.some(([l,r,row])=>y===row&&x>=565+l&&x<565+r))return 2;
     if(echoRoom){
       if(x<0 || x>=30)return 1;
-      if(passage){
-        const slab=echoRoom.floor.find(([l,r,h])=>x>=l&&x<r&&y>=h);
-        return slab?(slab[2]===14?1:y===slab[2]?2:0):0;
-      }
+      if(arena())return y>=14?1:0;
       if(echoRoom.market){
         if(echoRoom.index===3&&y===9&&x>=17&&x<=25)return 2;
         if(echoRoom.index===4&&x>=10&&x<16)return 0;
@@ -1253,7 +1252,34 @@
       .map(([x0,name,short])=>({x0,name,short}));
     return {SHRINES,BELL:{x:888*TS,y:480},URNS,SPAWNS,SIGNS,AREAS};
   }
-  const {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS} = SOURCE?sourceTrail():TATRY?tatry():HIGH?highlands():WOOD?forest():SALT ? mine() : roads();
+  function passageTrail(){
+    const profile=pieniny?
+      [[3,31],[34,29],[51,32],[77,30],[116,27],[135,30],[183,32],[209,29],[232,26],[245,23],[264,26],[288,29],[314,26],[331,23],[352,20],[369,17],[388,20],[410,23],[435,26],[458,23],[475,20],[501,17],[517,20],[539,23],[561,20],[578,17],[596,14],[625,17],[658,20],[680,23],[703,26],[725,29],[758,32],[781,30],[811,27],[834,30]]:
+      [[3,29],[27,26],[48,23],[69,26],[107,23],[132,20],[169,23],[192,26],[215,23],[232,20],[259,17],[277,20],[292,23],[325,26],[351,29],[371,32],[401,29],[426,26],[454,29],[476,32],[509,29],[532,26],[557,23],[571,20],[604,23],[626,26],[661,29],[683,26],[712,23],[752,20],[776,23],[798,26],[829,29],[843,30]];
+    fill(0,0,2,LH-1);fill(896,0,LW-1,LH-1);
+    profile.forEach(([x,y],i)=>fill(x,y,(profile[i+1]?.[0]??896)-1,LH-1));
+    const row=x=>profile.filter(([start])=>start<=x).at(-1)[1];
+    const names=pieniny?
+      ['Przystań umarłych','Zakole Dunajca','Szum pod skałami','Ścieżka flisaków','Sokolica','Sosna nad przepaścią','Siodło łez','Trzy Korony','Okrąglica','Wąwóz milczenia','Ostatni bród','Przeprawa Flisaka']:
+      ['Doliny pod wapieniem','Brama Krakowska','Gniazdo kruków','Mur bez straży','Studnia zamkowa','Grota świateł','Podziemna rzeka','Próg popiołów','Spalony sad','Krużganek','Puste stalle','Ostatnia zwrotka'];
+    const AREAS=[0,77,145,214,309,373,450,552,604,680,763,842].map((x0,i)=>({x0,name:names[i],short:names[i].split(' ')[0]}));
+    const SHRINES=[8,154,320,461,637,821].map((tx,id)=>({tx,ty:row(tx),id,name:names[[0,2,4,6,8,10][id]]}));
+    const URNS=[];
+    // Raised detours. The lower road always remains traversable in both directions.
+    for(const [i,x] of (pieniny?[21,55,123,192,226,265,341,398,481,524,568,663,702,789]:[15,54,112,179,223,267,337,384,445,486,564,667,694,793]).entries()){
+      const y=row(x),rise=Math.max(6,y-row(x+12)+5);
+      plat(x-3,x+1,y-3);plat(x+4,x+9,y-rise);plat(x+12,x+16,row(x+12)-3);
+      URNS.push([x+7,y-rise,95+10*i]);
+    }
+    const roster=pieniny?['niawka','wypalony','bladnik','weglarz','wypalony']:['weglarz','bladnik','niawka','wypalony','weglarz'];
+    const SPAWNS=(pieniny?[30,44,63,118,137,172,198,219,239,254,273,335,355,367,396,417,433,470,490,505,521,569,584,611,627,663,692,714,766,783,806]:[24,39,58,73,114,127,164,188,203,220,241,261,274,339,366,379,397,418,444,478,499,517,568,589,609,651,675,701,766,786,810]).map((x,i)=>{
+      const type=roster[i%roster.length];return [type,x,row(x)-(type==='bladnik'?4:0)];
+    });
+    const SIGNS=(pieniny?[[16,'Przy brzegu stoją puste tratwy.','Zanurzone aż po ostatnią deskę.'],[359,'Sosna trzyma się skały jednym korzeniem.','Pod nią słychać głosy spod wody.'],[615,'Trzy szczyty. Trzy razy wołałem.','Za każdym razem odpowiadała rzeka.'],[830,'Flisak od lat przewozi tych samych ludzi.','Wypatruj kropli przy brzegu.']]:
+      [[14,'Dzwon w czerwonym wosku.','Ten sam znak na bramie w dolinie.'],[353,'Tu chłopiec uczył się pisać.','Na ścianie zostały dwa cienie.'],[650,'Z krużganka wołali o pomoc.','Chór śpiewał dalej.'],[830,'„Śpiewaj, póki nie dam znaku”.','Kartki unoszą się przed falą popiołu.']]).map(([tx,...lines])=>({tx,lines}));
+    return {SHRINES,BELL:{x:888*TS,y:480},URNS,SPAWNS,SIGNS,AREAS};
+  }
+  const {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS} = passage?passageTrail():SOURCE?sourceTrail():TATRY?tatry():HIGH?highlands():WOOD?forest():SALT ? mine() : roads();
   if(castleRoute){
     if(save.shade && save.shade.room==null && save.shade.x>=565*TS)save.shade.room=5;
     SHRINES.push({id:5,tx:576,ty:30,name:'Dziedziniec w Łańcucie'});
@@ -1262,7 +1288,11 @@
   for(const s of SHRINES){s.x=s.tx*TS;s.y=s.ty*TS}
   // Both routes converge before each seal. These spans contain no shrine,
   // shortcut endpoint, wheel, spike pit or drop without a way back.
-  const gatherings=SOURCE?[
+  const gatherings=passage?[[81,104],[293,311],pieniny?[540,560]:[533,555],[729,750]].map(([left,right],i)=>({
+    left,right,id:'szlak'+i,
+    name:(pieniny?['Ci, co czekają','Głosy w jarze','Korona cierni','Zatopiony orszak']:['Straż bramy','Bezsenna warta','Chór spod ziemi','Bracia popielni'])[i],
+    waves:i%2?[['wypalony','bladnik'],['weglarz','niawka']]:[['weglarz','bladnik'],['wypalony','wypalony']]
+  })):SOURCE?[
     {id:'brod',name:'Pusty bród',left:153,right:180,waves:[['niawka','bladnik'],['weglarz','wypalony']]},
     {id:'diablak',name:'Sąd na Diablaku',left:399,right:426,waves:[['wypalony','jedza'],['czuhajster','niawka']]},
     {id:'most',name:'Świadkowie z mostu',left:540,right:567,waves:[['weglarz','skazaniec'],['bladnik','wypalony']]},
@@ -2417,6 +2447,30 @@
     [559,0,201],[604,0,268]
   ];
   const hills={};
+  const trailViews=pieniny?['dunajec','sokolica','korony','dunajec']:['jura','ruiny','grota','klasztor','nawa'];
+  if(passage){
+    for(const n of new Set([...trailViews,pieniny?'topielica':'chorzysta'])){
+      const folder=n==='jura'?'zrodlo':n==='klasztor'?'wosk':'jura';
+      hills[n]=painting(new Image(),n==='jura'?n:'szlak_'+n,'assets/'+folder+'/'+n+'.webp');
+    }
+  }
+  function trailBackdrop(cx,cy){
+    const bounds=pieniny?[0,286,533,751,900]:[0,142,337,565,758,900];
+    const x=(cx+W/2)/TS,i=bounds.findIndex(b=>b>x)-1;
+    g.fillStyle=pieniny?'#152426':'#241b17';g.fillRect(0,0,W,H);
+    function paint(j,a){
+      const im=hills[trailViews[j]];
+      if(!im||!ready(im))return;
+      const t=clamp((x-bounds[j])/(bounds[j+1]-bounds[j]),0,1);
+      const w=Math.max(W+152,662),h=w*im.naturalHeight/im.naturalWidth;
+      g.globalAlpha=a;g.drawImage(im,(W-w)*t,(H-h)*clamp(.42+(cy-190)/620,0,1),w,h);
+    }
+    paint(i,1);
+    if(i>0&&x-bounds[i]<12)paint(i-1,.5-(x-bounds[i])/24);
+    if(i<trailViews.length-1&&bounds[i+1]-x<12)paint(i+1,.5-(bounds[i+1]-x)/24);
+    g.globalAlpha=1;
+    g.fillStyle='rgba(17,12,15,.19)';g.fillRect(0,0,W,H);
+  }
   if(SOURCE){
     hills.moby=new Image();hills.moby.src='assets/zrodlo/moby.webp';
     for(let i=0;i<9;i++){
@@ -2431,7 +2485,7 @@
     const im=hills[n]=new Image();
     painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
   }
-  if(HIGH)for(const n of TATRY?['przedmioty']:['widok0','widok1','widok2','widok3','grzbiet','wrogowie','przedmioty','pani']){
+  if(HIGH)for(const n of passage?['wrogowie','przedmioty']:TATRY?['przedmioty']:['widok0','widok1','widok2','widok3','grzbiet','wrogowie','przedmioty','pani']){
     const im=hills[n]=new Image();
     painting(im,n.replace('widok','poloniny'),'assets/poloniny/'+n+'.webp');
   }
@@ -2547,6 +2601,7 @@
     g.restore();
   }
   function highBackdrop(cx,cy){
+    if(passage)return trailBackdrop(cx,cy);
     if(SOURCE)return sourceBackdrop(cx,cy);
     if(TATRY)return tatryBackdrop(cx,cy);
     g.fillStyle='#32201d';g.fillRect(0,0,W,H);
@@ -2608,11 +2663,18 @@
     g.restore();
   }
   function highFX(cx,cy){
+    if(passage&&!save.trailSecret){
+      const [x,y]=URNS[7];
+      if(Math.abs(x*TS-cx-W/2)<W/2+40){
+        echoIcon(5,g,x*TS+8,y*TS-58,38,35);
+        addLight(x*TS+8,y*TS-54,52,1,'rgba(255,199,89,');
+      }
+    }
     if(SOURCE && Math.abs(613*TS-cx-W/2)<W){
       echoIcon(3,g,613*TS+8,32*TS-40,68,84);
       addLight(613*TS+8,32*TS-46,72,.95,'rgba(250,177,71,');
     }
-    if(TATRY)for(const [a,b] of paths)for(const [x,y] of [a,b])
+    if(TATRY||passage)for(const [a,b] of paths)for(const [x,y] of [a,b])
       highSprite(hills.przedmioty,8,x*TS+8,y*TS,52);
     g.save();
     for(const r of roots){
@@ -2705,6 +2767,20 @@
     g.restore();
   }
   function highEnemy(e){
+    if(passage&&e.type===(pieniny?'wypalony':'weglarz')){
+      const im=hills[pieniny?'topielica':'chorzysta'];
+      if(ready(im)){
+        const frame=e.flash>0||e.state==='stagger'?3:e.state==='strike'?2:e.state==='windup'?1:0;
+        const x=e.x+e.w/2,y=e.y+e.h,w=im.naturalWidth/2,h=im.naturalHeight/2;
+        const size=pieniny?69:75,dy=e.state==='chase'?Math.sin(e.anim*14)*1.6:0;
+        g.save();g.translate(x,y+dy);g.scale(-e.dir,1);
+        g.globalAlpha=e.arrive>0?.55:1;
+        g.drawImage(im,frame%2*w,(frame>>1)*h,w,h,-size*w/h/2,-size,size*w/h,size);
+        g.restore();
+        if(frame===1)addLight(x,y-38,65,1,pieniny?'rgba(130,234,255,':'rgba(255,155,44,');
+        return;
+      }
+    }
     if(ETYPES[e.type].row!=null&&saltReady(hills.moby))return drawBeskidMob(e);
     const fly=e.type==='bladnik',giant=e.type==='czuhajster',x=e.x+e.w/2,y=e.y+e.h;
     const row=giant?3:e.type==='niawka'?2:e.type==='wypalony'?1:0;
@@ -2805,7 +2881,7 @@
       g.fillRect(x,y,1.1,1.1);
     }
   }
-  const paths=SOURCE?[[[189,32],[276,33],'Grobla przez torfowisko','Otwórz skrót'],
+  const paths=passage?[[158,281,pieniny?'Ścieżka nad nurtem':'Furta zamkowa'],[464,619,pieniny?'Perć pod szczytem':'Korytarz pod sadem']].map(([a,b,n])=>[[a,surfaceRow(a)],[b,surfaceRow(b)],n,'Otwórz skrót']):SOURCE?[[[189,32],[276,33],'Grobla przez torfowisko','Otwórz skrót'],
     [[584,35],[678,25],'Ścieżka flisaków','Otwórz skrót']]:TATRY?[[[245,21],[303,24],'Skrót pod Nosalem','Otwórz skrót'],[[408,24],[491,21],'Ścieżka juhasów','Otwórz skrót']]:HIGH?[[[189,27],[349,25],'Ścieżka węglarzy','Otwórz ścieżkę'],[[410,25],[608,22],'Jar pasterzy','Otwórz przejście']]:[
     [[168,26],[353,19],'Drabina bartników','Opuść drabinę'],
     [[385,26],[582,24],'Pień nad jarem','Zwolnij zaczep']
@@ -2819,6 +2895,7 @@
     }
   }
   function mountainWind(){
+    if(passage)return 0;
     const x=pcx()/TS;
     if(SOURCE)return !gathering&&x>311&&x<510?Math.sin(save.time*1.35)*48:0;
     if(TATRY)return !gathering&&((x>171&&x<260)||(x>400&&x<510)||(x>650&&x<800))?Math.sin(save.time*1.35)*52:0;
@@ -2835,6 +2912,11 @@
   const atLake=()=>TATRY&&!SOURCE&&!echoRoom&&player.onGround&&pAlive()&&
     Math.abs(pcx()/TS-530.5)<2&&player.y+PH===27*TS;
   function highAction(){
+    if(passage){
+      const [x,y]=URNS[7];
+      return !save.trailSecret&&player.onGround&&pAlive()&&Math.abs(pcx()-x*TS-8)<23&&player.y+PH===y*TS?
+        (pieniny?'Rozwiąż węzeł':'Odczytaj napis na skale'):'';
+    }
     if(atLake())return 'Spójrz w wodę';
     if(SOURCE&&player.onGround&&pAlive()&&Math.abs(pcx()/TS-613.5)<1.5&&player.y+PH===32*TS)return 'Mała Austria · wspomnienie';
     if(TATRY)return !SOURCE&&!save.sealFound&&player.onGround&&pAlive()&&!echoRoom&&
@@ -2848,6 +2930,9 @@
   }
   function highStep(dt){
     const p=player;
+    if(passage&&!save.bossDead&&pAlive()&&pcx()>=849*TS&&!gathering){
+      enterPassage(pieniny?4:3);return;
+    }
     if(game.bossActive)p.x=SOURCE?clamp(p.x,807*TS,862*TS-p.w):Math.max(807*TS,p.x);
     if(pAlive()&&p.onGround&&game.state==='play'&&(pressed.interact||pressed.up)){
       const pass=nearPass();
@@ -2861,6 +2946,11 @@
           snapCamera();game.fade=1;sfx.menu();
         }
       }else if(highAction()){
+        if(passage){
+          save.trailSecret=true;gainAsh(180,pcx(),p.y-12);writeSave();sfx.bell();
+          banner(pieniny?'Węzeł na linie':'Litery w wapieniu',pieniny?'„Za każdego, kto nie wysiadł, wiążę jeden”.':'„Tato, dziś już napiszę sam”.');
+          return;
+        }
         if(SOURCE){
           const market={player,enemies,boss,projs,hazards,corpses};
           enterMarketMemory(3,market);
@@ -2961,7 +3051,8 @@
     if(ETYPES[e.type].row!=null)return beskidWalker(e,dt);
     if(e.type==='niawka'){woodWalker(e,dt);return}
     if(walkerCommon(e,dt))return;
-    const giant=e.type==='czuhajster',fast=e.type==='wypalony',reach=giant?76:fast?34:65;
+    const giant=e.type==='czuhajster',fast=e.type==='wypalony',chorus=passage&&!pieniny&&e.type==='weglarz',
+      drowned=passage&&pieniny&&fast,reach=giant?76:fast?34:chorus?82:65;
     if(e.state==='chase'){
       e.dir=dirTo(e);
       if(!pAlive()||(!e.bound&&distX(e)>300)||distY(e)>87){e.state='patrol';return}
@@ -2970,12 +3061,12 @@
       }else e.vx=groundAhead(e)&&!wallAhead(e)&&distX(e)>reach*.65?e.dir*(fast?99:giant?66:46):0;
     }else if(e.state==='windup'){
       if(e.t<.23)e.dir=dirTo(e);
-      if(e.t>(fast?.45:giant?.94:.72)){
+      if(e.t>(drowned?.61:chorus?.89:fast?.45:giant?.94:.72)){
         e.t=0;e.state='strike';e.atkHit=false;sfx.swingE();
         if(giant)shake(3);
       }
     }else if(e.state==='strike'){
-      e.vx=fast&&groundAhead(e)&&!wallAhead(e)?e.dir*235:0;
+      e.vx=fast&&groundAhead(e)&&!wallAhead(e)?e.dir*(drowned?290:235):0;
       e.atk={...front(e,reach,giant?55:38,e.h-(giant?55:38)),dmg:giant?34:fast?19:26,parry:!giant};
       if(e.t>(fast?.34:.24)){e.vx=e.t=0;e.state='recover'}
     }else if(e.state==='recover'&&e.t>.8){e.cd=.4;e.state='chase'}
@@ -4005,7 +4096,7 @@
     projs = [];
     hazards = [];
     if(WOOD){roots=[];swarms=[];tolls.clear()}
-    boss = save.bossDead ? null : makeEnemy('boss', HIGH?827:WOOD?649:SALT?387:600, 30);
+    boss = passage||save.bossDead ? null : makeEnemy('boss', HIGH?827:WOOD?649:SALT?387:600, 30);
     if (boss) boss.state = 'dormant';
     game.bossActive = false;
   }
@@ -4383,8 +4474,8 @@
       grav: -40
     });
     const reward=RELICS.find(r=>r.id===bossRelic).name;
-    if(SOURCE)banner('Woda pamięta','Uderz w szósty dzwon.',true);
-    else if(TATRY)banner('Burza ucichła','Uderz w piąty dzwon.',true);
+    if(SOURCE)banner('Woda pamięta','Uderz w ósmy dzwon.',true);
+    else if(TATRY)banner('Burza ucichła','Uderz w siódmy dzwon.',true);
     else if(HIGH)banner('Podmuch Połoniny','Przytrzymaj skok podczas opadania, by szybować. Uderz w dzwon.',true);
     else banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
       reward+'  ·  '+ECHOES.find(r=>r.key===bossRelic).power+'  ·  Uderz w dzwon',true);
@@ -4611,7 +4702,8 @@
         if(castleRoom===6&&!save.firstFlame)openWax(1);
         if(SALT&&!save.secondFlame)openWax(2);
         if(WOOD&&!HIGH&&!practice&&!save.thirdFlame)openWax(3);
-        if(HIGH&&!TATRY&&!practice&&!save.fourthFlame)openWax(4);
+        if(passage){if(!save[pieniny?'sixthFlame':'fifthFlame'])openWax(pieniny?6:5)}
+        else if(HIGH&&!TATRY&&!practice&&!save.fourthFlame)openWax(4);
         game.endT = 0;
         sfx.bell();
         if(!WOOD)setTimeout(sfx.bell, 1800);
@@ -5519,7 +5611,7 @@
     updateCamera(dt);
   }
   function respawn() {
-    if(passage)return enterPassage(echoRoom.index);
+    if(arena())return enterPassage(echoRoom.index);
     if(practice){startRun(false);return}
     const p = player;
     save.deaths++;
@@ -5661,7 +5753,7 @@
           else if (game.menu === 3) toggleMusic();
           else {
             writeSave();
-            if(castleTrial||passage){location.replace('index.html');break}
+            if(castleTrial){location.replace('index.html');break}
             if(echoRoom)leaveEcho();
             game.state = 'title';
             game.menu = 0;
@@ -5763,11 +5855,20 @@
             writeSave();chapter(campaign?'#wisla':'#wisla-proba');break;
           }
           if(HIGH&&!TATRY){
-            const campaign=location.hash==='#berdo',key=campaign?'gromnica_tatry_v1':'gromnica_tatry_od_polonin';
+            const campaign=['#berdo','#doliny','#przelom'].includes(location.hash);
+            const next=(pieniny?'#turnie':passage?'#przelom':'#doliny')+(campaign?'':'-proba');
+            const key=pieniny?(campaign?'gromnica_tatry_v1':'gromnica_tatry_od_polonin'):'gromnica_'+next.slice(1)+'_v1';
             try{
-              if(!save.sent){localStorage.setItem(key,JSON.stringify(nextChapterSave()));save.sent=true}
+              const old=localStorage.getItem(key);
+              if(!old)localStorage.setItem(key,JSON.stringify(nextChapterSave()));
+              else {
+                const prior=JSON.parse(old);
+                for(const k of waxKeys)if(save[k])prior[k]=true;
+                localStorage.setItem(key,JSON.stringify(prior));
+              }
+              save.sent=true;
             }catch{}
-            writeSave();chapter(campaign?'#turnie':'#turnie-proba');break;
+            writeSave();chapter(next);break;
           }
           if(WOOD&&!HIGH){
             const campaign=location.hash==='#bor', key=campaign?HIGH_KEY:'gromnica_poloniny_od_kniei';
@@ -5793,7 +5894,7 @@
   function nextChapterSave(){
     return {...freshSave(),up:{...save.up},equipped:[...save.equipped],gifts:[...save.gifts],
       firstFlame:!!save.firstFlame,secondFlame:!!save.secondFlame,thirdFlame:!!save.thirdFlame,
-      fourthFlame:!!save.fourthFlame,sealFound:!!save.sealFound,
+      fourthFlame:!!save.fourthFlame,fifthFlame:!!save.fifthFlame,sixthFlame:!!save.sixthFlame,sealFound:!!save.sealFound,
       memories:[...save.memories],ash:save.ash,deaths:save.deaths,time:save.time};
   }
   function openRelics(){
@@ -5823,9 +5924,9 @@
     { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
-  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Podhale i Tatry','Źródło Wisły'];
-  const roman=['I','II','III','IV','V','VI'];
-  const regionIndex=SOURCE?5:TATRY?4:HIGH?3:WOOD?2:SALT?1:0;
+  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Źródło Wisły'];
+  const roman=['I','II','III','IV','V','VI','VII','VIII'];
+  const regionIndex=SOURCE?7:TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
     switch(game.titlePage){
@@ -5846,7 +5947,8 @@
       game.titlePage='chapters';game.menu=regionIndex;
       if(!scenes.length)regions.forEach((_,i)=>{
         const im=scenes[i]=new Image();
-        painting(im,'kraina'+(i+1),'assets/interfejs/kraina'+(i+1)+'.webp');
+        if(i===4||i===5)painting(im,'menuSzlak'+i,'assets/jura/'+(i===4?'ruiny':'sokolica')+'.webp');
+        else {const n=i<4?i+1:i-1;painting(im,'kraina'+n,'assets/interfejs/kraina'+n+'.webp')}
       });
       sfx.menu();return;
     }
@@ -5863,7 +5965,8 @@
     if(i===1&&regionIndex===0){chapter(save.sent?'#szyb':'#zupa');return}
     const [key,campaign,trial]={
       1:[MINE_KEY,'#szyb','#zupa'],3:[HIGH_KEY,'#berdo','#poloniny'],
-      4:['gromnica_tatry_v1','#turnie','#tatry'],5:[SOURCE_KEY,'#wisla','#zrodlo']
+      4:['gromnica_doliny_v1','#doliny','#jura'],5:['gromnica_przelom_v1','#przelom','#pieniny'],
+      6:['gromnica_tatry_v1','#turnie','#tatry'],7:[SOURCE_KEY,'#wisla','#zrodlo']
     }[i];
     let h=trial;
     try{if(localStorage.getItem(key))h=campaign}catch{}
@@ -7295,8 +7398,8 @@
   const waxPageSize=5;
   const memoryPages=n=>1+Math.ceil((n-ECHOES.length)/waxPageSize);
   const memoryPage=i=>i<ECHOES.length?0:1+Math.floor((i-ECHOES.length)/waxPageSize);
-  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame'];
-  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć'];
+  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame'];
+  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List'];
   const waxList=()=>waxKeys.map((key,i)=>save[key]&&i+1).filter(Boolean);
   let waxScene;
   // Widzenia na szlaku nie zmieniają kolejności wspomnień po dzwonach.
@@ -7322,7 +7425,7 @@
   }
   function openWax(id,replay=false){
     const home=id===2;
-    const img=id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
+    const img=id>=5?painting(new Image(),'wosk'+id,'assets/jura/'+(id===5?'pismo':'list')+'.webp'):id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
       id===3?painting(new Image(),'ognisko','assets/wosk/ognisko.webp'):
       home?painting(new Image(),'domKata','assets/wosk/dom.webp'):
       castleArt?.memory()||painting(new Image(),'lancut_plomien','assets/lancut/plomien.webp');
@@ -7391,6 +7494,7 @@
       }
     }
     if(!s.done)return;
+    if(s.id>=5&&s.t<(s.id===5?5:10))return;
     if(s.id===4){
       const gaze=clamp(s.t/1.85,0,1);
       s.lift=gaze*gaze*(3-2*gaze);
@@ -7483,6 +7587,22 @@
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
+    if(waxScene.id>=5){
+      const {id,t}=waxScene,letter=id===6;
+      if(img.naturalWidth)vctx.drawImage(img,UX,0,480,H);
+      if(!done)area(0,0,W,H,null,'interact');
+      if(done&&!letter){
+        vctx.save();vctx.translate(302,220);vctx.rotate(-.08);
+        vctx.fillStyle='#452318';vctx.font='italic 29px Georgia';vctx.textAlign='left';
+        vctx.fillText('Jakub'.slice(0,Math.min(5,1+Math.floor(t*2))),0,0);vctx.restore();
+      }
+      const line=!done?(touchMode?'Dotknij':'E')+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
+        !letter?'„Jeszcze raz, Jakubie. Teraz sam”.':
+        t<3?'„Wieczorem siadam w oknie.':t<6?'Stąd pierwsza zobaczę, jak wracasz.':'Posyłam ci gromnicę. Przynieś ją z powrotem”.';
+      fadeBand(UX+34,230,412,38,'7,4,4',.94);
+      lettering(line,W/2,247,13,'#ffe7bd','center',HEAD);
+      return;
+    }
     if(waxScene.id===4)return drawMonk(waxScene);
     if(img?.naturalWidth)vctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
     if(done&&waxScene.sheltered?.naturalWidth){
@@ -7588,7 +7708,7 @@
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
-    if (game.state==='play'&&!echoRoom?.market&&!passage) drawHUD();
+    if (game.state==='play'&&!echoRoom?.market&&!arena()) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
@@ -7658,21 +7778,13 @@
   function echoIcon(i,c,x,y,w,h){
     if(ready(echoArt))c.drawImage(echoArt,i%3*512,i<3?0:424,512,i<3?424:600,x-w/2,y-h/2,w,h);
   }
-  // Próba Jury i Pienin. Podesty w kaflach [początek, koniec wyłączny, wysokość].
-  const passageRooms=[
-    ['ruiny','Jura · Pod zamkiem',[[0,8,14],[10,15,12],[17,22,10],[24,30,14]]],
-    ['grota','Jaskinia pod warownią',[[0,6,14],[8,12,11],[14,18,13],[20,24,11],[25,30,14]]],
-    ['klasztor','Spalony klasztor',[[0,10,14],[13,17,12],[20,30,14]]],
-    ['nawa','Kantor · Strażnik ostatniej zwrotki',[[0,30,14]],'kantor'],
-    ['dunajec','Przełom Dunajca · Flisak',[[0,30,14]],'flisak'],
-    ['sokolica','Pieniny · Sokolica',[[0,7,14],[9,13,12],[15,19,10],[21,25,8],[26,30,10]]],
-    ['korony','Trzy Korony',[[0,7,14],[9,14,11],[16,21,9],[23,30,12]]]
-  ];
+  // Areny korzystają z lokalnych współrzędnych komnat Echa.
   function enterPassage(index){
-    const [name,title,floor,foe]=passageRooms[index];
-    const art=n=>painting(new Image(),'proba_'+n,'assets/'+(n==='klasztor'?'wosk':'jura')+'/'+n+'.webp');
+    const [name,title,foe]=pieniny?['dunajec','Przełom Dunajca · Flisak','flisak']:
+      ['nawa','Kantor · Strażnik ostatniej zwrotki','kantor'];
+    const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
     if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
-    echoRoom={index,title,floor,backdrop:art(name),foe:foe&&art(foe+'_ruch'),hp:foe?300:0,
+    echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),hp:300,
       t:0,period:riverPeriod(index,false),cast:0,dir:-1,waves:[],lock:0,reading:false};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
@@ -7687,9 +7799,12 @@
     const action=p.onGround&&(pressed.interact||pressed.up);
     if(!r.hp){
       if(!action||pcx()<405)return;
-      if(!r.reading&&[3,6].includes(r.index)){r.reading=true;sfx.bell();return}
-      if(r.index===6){location.replace('index.html');return}
-      sfx.menu();return enterPassage(r.index+1);
+      if(!r.reading){r.reading=true;sfx.bell();return}
+      save.bossDead=true;save.ash+=700;writeSave();
+      const {hp,flasks}=player;
+      startRun(false);player.x=856*TS;player.y=480-PH;
+      player.hp=player.hpTrail=hp;player.flasks=flasks;
+      snapCamera();sfx.menu();return;
     }
     r.lock-=dt;
     if(!p.hitbox)r.struck=false;
@@ -7727,11 +7842,11 @@
   }
   function passageDraw(ledge){
     const r=echoRoom,river=r.index===4;
-    for(const [a,b,h] of r.floor)ledge(a*16,h*16,(b-a)*16,h===14&&!river);
+    ledge(0,224,480,!river);
     if(!r.hp){
-      if(r.foe)passageActor(r,5,320,-1,.78);
-      const y=r.floor.at(-1)[2]*16;
-      echoIcon(r.foe||r.index===6?5:3,g,438,y-27,51,60);
+      passageActor(r,5,320,-1,.78);
+      const y=224;
+      echoIcon(5,g,438,y-27,51,60);
       addLight(438,y-24,65,1,'rgba(255,182,89,');return;
     }
     g.save();
@@ -7776,9 +7891,8 @@
       box(154,246,172,5,'#291411');box(154,246,172*player.hp/maxHp(),5,'#cf4535');
       box(154,253,172*player.stamina/maxStamina(),3,'#acc885');
     }else if(pcx()>=405){
-      if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do Pienin':key+'  ·  Otwórz śpiewnik';
-      if(r.index===4)hint='„Od lat nie mogę ich przewieźć”.  ·  '+key;
-      if(r.index===6)hint=r.reading?'„Przynieś ją z powrotem”.  ·  '+key+' do menu':key+'  ·  Rozprostuj list';
+      if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
+      if(r.index===4)hint=r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka';
     }
     lettering(hint,240,y+24,9,'#fff0d4');
   }
@@ -7806,7 +7920,7 @@
     sfx.bell();
   }
   function leaveEcho(){
-    if(passage)return enterPassage(echoRoom.index);
+    if(arena())return startRun(false);
     if(echoRoom.market){
       ({player,enemies,boss,projs,hazards,corpses}=echoRoom.market);
       echoRoom=null;game.state='play';game.menu=0;game.fade=.5;
@@ -7818,7 +7932,7 @@
   }
   function updateEcho(dt){
     updateParticles(dt);
-    if(passage)return passageStep(dt);
+    if(arena())return passageStep(dt);
     const p=player,i=echoRoom.index,room=ECHOES[i];
     if(echoRoom.market){
       if(p.y+PH>290){enterMarketMemory(i,echoRoom.market);return}
@@ -7863,7 +7977,7 @@
       g.fillStyle='#765234';g.fillRect(x,y,w,2);
       if(ready(echoBeam))g.drawImage(echoBeam,6,38,1762,301,x,y-3,w,solid?32:21);
     }
-    if(passage)return passageDraw(ledge);
+    if(arena())return passageDraw(ledge);
     if(echoRoom.market){
       if(i===3){ledge(0,224,240,true);ledge(240,224,240,true);ledge(272,144,144,false)}
       else{ledge(0,224,160,true);ledge(256,224,224,true)}
@@ -7892,7 +8006,7 @@
     }
   }
   function drawEchoHint(){
-    if(passage)return passageHint();
+    if(arena())return passageHint();
     const room=ECHOES[echoRoom.index];
     const dy=touchMode?28:0;
     fadeBand(96,5+dy,288,44,'6,3,7',.84);
@@ -8089,7 +8203,7 @@
     lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
-    if(echoRoom)opts[1]=passage?'Ponów odcinek':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
+    if(echoRoom)opts[1]=arena()?'Wróć do kapliczki':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
     if(practice){
       opts[0]=boss?'Wznów':'Jeszcze raz';
       opts[1]=boss?'Od początku':'Wybierz próbę';
@@ -8198,7 +8312,7 @@
       const x0 = Math.max(3, a.x0);
       if (i && known(a.x0)) for (let y = my + 3; y < my + 24; y += 4) box(X(a.x0), y, 0.6, 2, 'rgba(44,23,18,0.7)');
       if (!known(a.x0)) return;
-      if(TATRY){
+      if(TATRY||passage){
         ink(a.short,(X(x0)+X(end))/2,my+8+(i%2)*10,7,'#33190f',HEAD);
         return;
       }
@@ -8287,7 +8401,7 @@
   }
   function drawTitle(){
     const sub=game.titlePage,chapters=sub==='chapters',home=sub==='home';
-    const current=chapters&&game.menu<6?game.menu:regionIndex;
+    const current=chapters&&game.menu<regions.length?game.menu:regionIndex;
     const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.czuwanie;
     box(0,0,W,H,'#0b1112');
     // a wider view shows the painting larger, cut at the top and bottom
@@ -8331,7 +8445,7 @@
     }
     options.forEach((name,i)=>{
       const sel=game.menu===i;
-      const yy=chapters?(i===6?231:70+i*25):tab==='restart'?175+i*27:
+      const yy=chapters?(i===regions.length?239:65+i*21):tab==='restart'?175+i*27:
         (options.length===4?131:143)+i*27;
       if(sel){
         fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
@@ -8341,7 +8455,7 @@
         }
       }
       const col=sel?'#fff1c8':'#e4d8c2';
-      if(chapters&&i<6){
+      if(chapters&&i<regions.length){
         lettering(roman[i],x-52,yy,11,'#e1b572');
         lettering(name,x-36,yy,13,col,'left');
       }else if(tab==='sound'&&i<2){
@@ -8349,7 +8463,7 @@
         lettering(name,x-54,yy,14,col,'left');
         lettering(on?'Wł.':'Wył.',x+54,yy,12,on?'#ffcf86':'#b8b2a7','right');
       }else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
-      area(x-85,yy-12,170,24,i);
+      area(x-85,yy-(chapters?10:12),170,chapters?21:24,i);
     });
     if(!touchMode){
       const pad=navigator.getGamepads?.().some(Boolean);
@@ -8360,10 +8474,10 @@
   function drawEnding() {
     const a = clamp(game.endT / 2, 0, 1);
     dim('rgba(0,0,0,' + a * 0.85 + ')');
-    txt(SOURCE?'Szósty dzwon':TATRY?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Pierwszy dzwon nad Łańcutem', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
+    txt(SOURCE?'Ósmy dzwon':TATRY?'Siódmy dzwon':pieniny?'Szósty dzwon':passage?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Pierwszy dzwon nad Łańcutem', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
     ornament(240, 97, 240, a);
     txt(
-      SOURCE&&save.verdict?'„Sędzia już podpisał. Potem dopisałem imię”. Woda oddała mu twarz.':SOURCE?'„To ja dopisałem jego imię”. Woda po raz pierwszy oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Pod śniegiem odpowiedział mu piąty dzwon.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Przez Pogórze Dynowskie, potem w górę Sanu. Drugi dzwon wołał spod ziemi.',
+      pieniny?'Za wodą, wysoko nad lasem, zabielały Tatry.':passage?'Karty znieruchomiały. Z dołu dobiegł stuk żerdzi o burtę.':SOURCE&&save.verdict?'„Sędzia już podpisał. Potem dopisałem imię”. Woda oddała mu twarz.':SOURCE?'„To ja dopisałem jego imię”. Woda po raz pierwszy oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Piąty dzwon odezwał się w ruinach klasztoru.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Przez Pogórze Dynowskie, potem w górę Sanu. Drugi dzwon wołał spod ziemi.',
       240,
       114,
       9,
@@ -8374,10 +8488,10 @@
     const mins = Math.floor(save.time / 60);
     const secs = Math.floor(save.time % 60);
     txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, 240, 142, 9, '#b39c88', 'center', a);
-    txt(castleTrial?'Koniec próby':SOURCE?'Koniec szóstego rozdziału':TATRY?'VI  ·  Głos spod wody':HIGH?'V  ·  Tatry':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
+    txt(castleTrial?'Koniec próby':SOURCE?'Koniec ósmego rozdziału':TATRY?'VIII  ·  Głos spod wody':pieniny?'VII  ·  Podhale i Tatry':passage?'VI  ·  Pieniny':HIGH?'V  ·  Doliny i Jura':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
-      txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':HIGH?'  ·  Wejdź na Podhale':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
+      txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {
@@ -8416,13 +8530,12 @@
   game.fade = 1;
   requestAnimationFrame(frame);
   view.focus();
-  if(passage)enterPassage(location.hash==='#jura'?0:4);
-  else if(practice||SALT||WOOD||castleTrial)startRun(!hasSave);
+  if(practice||SALT||WOOD||castleTrial)startRun(!hasSave);
   if(castleTrial&&save.bossDead){game.state='castleChoice';game.menu=0}
 
   // hooks for automated tests
   window.gromnica = {
-    get passage(){return passage&&{room:echoRoom.index,hp:echoRoom.hp}},
+    get passage(){return passage&&{room:echoRoom?.index,hp:echoRoom?.hp,area:game.area,group:gathering?.id}},
     get castleRoom(){return castleRoom},
     game,
     get player() {

@@ -1,10 +1,10 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Podhale i Tatry. W VI rozdziale „Głos spod wody” schodzi z Rysów i dociera przez Beskidy do źródła Wisły.
+Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Jurę, Pieniny, Podhale i Tatry. W VIII rozdziale „Głos spod wody” schodzi z Rysów i dociera przez Beskidy do źródła Wisły.
 
-Po Opętanym Gaździe uderz w piąty dzwon i wybierz Enter lub Atak. [Źródło Wisły](zrodlo.html) uruchamia rozdział VI z osobnym zapisem.
+Po czwartym dzwonie droga prowadzi przez [Doliny i Jurę](jura.html) do spalonego klasztoru, a potem przez [Pieniny](pieniny.html) do Flisaka. Po Opętanym Gaździe uderz w siódmy dzwon i wybierz Enter lub Atak. [Źródło Wisły](zrodlo.html) uruchamia rozdział VIII z osobnym zapisem.
 
-Po Leszym uderz w dzwon i zatwierdź przejście. Plik [poloniny.html](poloniny.html) uruchamia IV rozdział z osobnym zapisem. Po Pani Połonin uderz w czwarty dzwon i wybierz Enter lub Atak, aby przejść do V rozdziału. [Tatry](tatry.html) otwierają go z osobnym zapisem. [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IV.
+Bezpośrednie wejścia do rozdziałów z osobnymi zapisami obejmują też [Połoniny](poloniny.html) i [Tatry](tatry.html). [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IV.
 
 ## Wersja WWW
 

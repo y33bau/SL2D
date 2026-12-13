@@ -1,4 +1,4 @@
-# Gromnica • Sześć rozdziałów
+# Gromnica • Osiem rozdziałów
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
@@ -22,13 +22,13 @@ Na [Czarnych Połoninach](poloniny.html) wysłuchaj Ostapa przy mielerzach. Po d
 
 Kilka kroków w prawo od kapliczki nad Morskim Okiem stań przy kręgach na wodzie. Naciśnij E albo przesuń gałkę w górę. Później w Żywcu przejdź przez Małą Austrię na Jurę i zbadaj wosk na pergaminie za rozpadliną. Widzenie zamkniesz klawiszem E lub dotknięciem ekranu.
 
-Przy kapliczce wybierz „Echa krain”. Strzałkami w lewo i w prawo albo dotknięciem strzałek w nagłówku przejdziesz do „Pamięci wosku”. Możesz powtarzać odkryte wspomnienia „Płomień”, „Dom”, „Maciej” i „Pęknięta pieczęć”. Powtórka wraca do listy i zachowuje postęp kampanii.
+Przy kapliczce wybierz „Echa krain”. Strzałkami w lewo i w prawo albo dotknięciem strzałek w nagłówku przejdziesz do „Pamięci wosku”. Możesz powtarzać odkryte wspomnienia „Płomień”, „Dom”, „Maciej”, „Pęknięta pieczęć”, „Pierwsze litery” i „List”. Powtórka wraca do listy i zachowuje postęp kampanii.
 
 Po ukończeniu próby Łańcuta możesz wybrać „Rozpocznij próbę od nowa” także po ponownym otwarciu lancut.html. Zastąpi to wyłącznie zapis próby.
 
 ## Menu
 
-W index.html wybierz „Wybór rozdziału”, aby zobaczyć sześć krain. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” przełączysz dźwięk i muzykę.
+W index.html wybierz „Wybór rozdziału”, aby zobaczyć osiem krain. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” przełączysz dźwięk i muzykę.
 
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
@@ -80,7 +80,7 @@ Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dob
 - index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
 - zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
 - knieja.html otwiera Knieję Zabłąkanych z osobnym zapisem. Kat zaczyna ze 140 punktami zdrowia, dwoma ulepszeniami obrażeń i czterema gromnicami.
-- tatry.html otwiera Podhale i Tatry z osobnym zapisem. W wyborze rozdziałów „Podhale i Tatry” wczytują kampanię, jeżeli dotarłeś tam po czwartym dzwonie.
+- tatry.html otwiera Podhale i Tatry z osobnym zapisem. W wyborze rozdziałów „Podhale i Tatry” wczytują kampanię, jeżeli dotarłeś tam po szóstym dzwonie.
 
 - poloniny.html otwiera Czarne Połoniny z osobnym zapisem. Kat zaczyna ze 160 PŻ i pięcioma gromnicami.
 - szlak.html zawiera mapę czterech rozdziałów i bestiariusz.
@@ -95,24 +95,38 @@ Po zwycięstwie nad Leszym uderz w dzwon. Po trzech sekundach naciśnij Enter lu
 - Ścieżkę węglarzy i Jar pasterzy otworzysz od dalszego końca. Użyj oznaczenia ponownie, żeby wrócić.
 - W Dolinie Watr uderz w dzwonek na górnej kładce, jeśli chcesz oszczędzić Czuhajstra. Na Sinym Berdzie watra jeden raz odnawia wszystkie gromnice.
 - Na połoninie wiatr zmienia kierunek. Pod wiatr użyj drugiego skoku lub uniku w locie.
-- Na Berdzie Siedmiu Wiatrów przeskakuj falę trawy i paruj szarżę Pani Połonin. Po walce przytrzymaj skok podczas opadania, by szybować. Po czwartym dzwonie poczekaj trzy sekundy i wybierz Enter lub Atak, by ruszyć na Podhale.
+- Na Berdzie Siedmiu Wiatrów przeskakuj falę trawy i paruj szarżę Pani Połonin. Po walce przytrzymaj skok podczas opadania, by szybować. Po czwartym dzwonie poczekaj trzy sekundy i wybierz Enter lub Atak, by zejść w doliny.
 
-## V · Tatry
+## V · Doliny i Jura
+
+[Jura](jura.html) otwiera osobny zapis. W kampanii po IV rozdziale wyrusz spod Połonin. Nad ruinami i w grocie szukaj kładek z urnami. W jaskini zbadaj ślad nad jedną z nich. Furtę zamkową i korytarz pod sadem otworzysz od dalszego końca.
+
+Przed klasztorem odpocznij przy kapliczce. Kiedy Kantor podnosi ręce, wypatruj kartek przy krawędzi ekranu. Z tej strony nadejdzie fala popiołu. W drugiej fazie echo powtarza gest. Po zwycięstwie podejdź do światła po prawej. Naciśnij E albo wychyl gałkę w górę, żeby otworzyć śpiewnik. Powtórz gest i idź w prawo do dzwonu. Poprowadź rękę Jakuba.
+
+## VI · Pieniny
+
+[Pieniny](pieniny.html) mają własny zapis. W kampanii przejdziesz tu po piątym dzwonie. Podążaj wzdłuż Dunajca, przez Sokolicę i Trzy Korony do ostatniej przeprawy. Wysoko nad rzeką znajdziesz linę z węzłem. Ścieżkę nad nurtem i perć pod szczytem otworzysz od dalszego końca.
+
+Krople przy brzegu zapowiadają kierunek fali. Kiedy Flisak straci połowę zdrowia, drugiej fali wypatruj z przeciwnej strony. Po walce podejdź do światła, wysłuchaj Flisaka i ponów gest. Po szóstym dzwonie rozprostuj list. Wybierz Enter lub Atak, by ruszyć na Podhale.
+
+Na obie areny wchodzisz z pełnym zdrowiem i zapasem gromnic. Po śmierci powtarzasz samą walkę. Z pauzy możesz wrócić do kapliczki.
+
+## VII · Tatry
 
 Droga Kata łączy miejsca z różnych części Tatr w fikcyjny szlak. Od Dunajca przejdź przez Dolinę Kościeliską i Nosal na Halę Gąsienicową. Dalej czekają Zawrat, Dolina Pięciu Stawów, Morskie Oko i Rysy.
 
 - Patrz na śnieg, żeby rozpoznać kierunek halnego. Przytrzymaj skok podczas opadania, by szybować.
 - Odblokuj skróty od dalszego końca. Naciśnij E lub wychyl gałkę w górę, a potem powtórz, by przejść.
-- Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Opętany Gazda wzywa ich siedem. Po zwycięstwie idź w prawo do piątego dzwonu.
+- Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Opętany Gazda wzywa ich siedem. Po zwycięstwie idź w prawo do siódmego dzwonu.
 
-## VI · Głos spod wody
+## VIII · Głos spod wody
 
-Po piątym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zacząć z osobnym zapisem, otwórz zrodlo.html i wybierz „Nowa pokuta”.
+Po siódmym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zacząć z osobnym zapisem, otwórz zrodlo.html i wybierz „Nowa pokuta”.
 
 - Przytrzymaj skok podczas opadania z Rysów. Za Czarnym Dunajcem podejdź przez Krowiarki na Babią Górę. Wiatr zmienia kierunek. Z Diablaka szybuj ku Sole.
-- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Małej Austrii wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy szóstym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
+- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Małej Austrii wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy ósmym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
 - Za miastem wejdź na Baranią Górę. Idź dołem wzdłuż Czarnej Wisełki lub górą po kładkach nad Białą. Obie drogi spotykają się przed ostatnim zgromadzeniem.
-- Przy źródle paruj ciosy Odbicia Kata. Błękitne kręgi zapowiadają wodę. W pierwszej fazie fala rozchodzi się od środka, w drugiej rusza z obu stron ku środkowi. Przeskocz ją. Po walce idź w prawo do szóstego dzwonu.
+- Przy źródle paruj ciosy Odbicia Kata. Błękitne kręgi zapowiadają wodę. W pierwszej fazie fala rozchodzi się od środka, w drugiej rusza z obu stron ku środkowi. Przeskocz ją. Po walce idź w prawo do ósmego dzwonu.
 
 ### Przeciwnicy Beskidów
 
@@ -177,7 +191,3 @@ Na polanie obserwuj złote szczeliny. Leszy budzi korzenie w ten sam sposób. Mo
 ## Wersja lokalna
 
 Zapisy należą do przeglądarki i lokalizacji plików. Tryb prywatny może je usunąć. W kampanii nowa pokuta rozpoczyna rozdział od początku. Bezpośrednie wejście do Żupy ma oddzielny postęp. Dźwięki przy otwieraniu lokalnych plików zależą od ustawień przeglądarki.
-
-## Próba Jury i Pienin
-
-[Jura](jura.html) prowadzi przez ruiny i jaskinię do Kantora. [Pieniny](pieniny.html) zaczynają się od spotkania z Flisakiem na Dunajcu. Próba nie zapisuje postępów. Przy świetle po prawej naciśnij E lub przesuń gałkę w górę. Przeskakuj fale, a przy połowie życia przeciwnika wypatruj drugiej. Po zbadaniu śpiewnika lub listu ponów gest, żeby ruszyć dalej.
