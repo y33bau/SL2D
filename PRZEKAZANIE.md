@@ -1,6 +1,6 @@
 # Gromnica — przekazanie 13.12.2026
 
-Aktualizacja lokalna na codex/rozdzial-vi. Autor zatwierdził profil trasy i zlecił grywalny VI rozdział. „Głos spod wody” jest w zrodlo.html oraz w kampanii po piątym dzwonie. Szczegóły w najnowszym wpisie AGENTS.md i CZYTAJ.md. Opis pięciu rozdziałów i plany poniżej dotyczą wcześniejszego main. Bez scalenia i publikacji.
+Na main scalono VI rozdział „Głos spod wody” (a292146). Otwórz zrodlo.html albo kontynuuj kampanię po piątym dzwonie. VI nadal potrzebuje unikatowych zwykłych przeciwników. Szczegóły w AGENTS.md i CZYTAJ.md. Opis pięciu rozdziałów i plany poniżej dotyczą wcześniejszego main.
 
 Pracuj w repo [y33bau/SL2D](https://github.com/y33bau/SL2D) na podstawie `main`. Gra WWW jest w katalogu głównym. Przeczytaj bieżący „Stan prac” w AGENTS.md, README.md i CZYTAJ.md. Sprawdź gałąź i lokalne zmiany przed pobraniem aktualizacji. Zachowaj nieśledzone szkice i stare podglądy poza publikacją.
 
