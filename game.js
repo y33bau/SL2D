@@ -2164,7 +2164,7 @@
     bossActive: false,
     deathT: 0,
     endT: 0,
-    titleCam: 0
+    titlePage: 'home'
   };
   let player = null;
   let enemies = [];
@@ -5065,28 +5065,15 @@
     const back = pressed.dodge || pressed.pause;
     switch (game.state) {
       case 'title': {
-        game.titleCam += dt * 14;
-        game.camX = 40 + ((game.titleCam % 2600) | 0);
-        game.camY = 480 - H * feetLine() - 10 + Math.sin(game.titleCam * 0.01) * 10;
-        const opts = titleOptions();
-        if (pressed.up) game.menu = (game.menu + opts.length - 1) % opts.length;
-        if (pressed.down) game.menu = (game.menu + 1) % opts.length;
-        if (pressed.up || pressed.down) sfx.menu();
-        if (conf) {
+        const opts=titleOptions();
+        if(pressed.up||pressed.down){
+          game.menu=(game.menu+opts.length+(pressed.up?-1:1))%opts.length;
+          sfx.menu();
+        }
+        if(back&&game.titlePage!=='home')returnToTitle();
+        else if(conf){
           audioInit();
-          const o = opts[game.menu];
-          if(o==='Źródło Wisły'){
-            let h='#zrodlo';
-            try{if(localStorage.getItem(SOURCE_KEY))h='#wisla'}catch{}
-            chapter(h);
-          }else if(o==='Tatry'){let h='#tatry';try{if(localStorage.getItem('gromnica_tatry_v1'))h='#turnie'}catch{}chapter(h)}
-          else if(o==='Czarne Połoniny'){let h='#poloniny';try{if(localStorage.getItem(HIGH_KEY))h='#berdo'}catch{}chapter(h)}
-          else if(o==='Knieja Zabłąkanych')chapter(forestEntry());
-          else if(o==='Żupa Łez') chapter(save.sent?'#szyb':'#zupa');
-          else if(o==='Rozstaje') chapter('');
-          else if (o === 'Nowa pokuta') startRun(true);
-          else startRun(false);
-          sfx.bell();
+          selectTitle(opts[game.menu]);
         }
         updateParticles(dt);
         break;
@@ -5327,8 +5314,51 @@
     { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
-  function titleOptions() {
-    return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta',SALT||WOOD?'Rozstaje':'Żupa Łez',...(!WOOD?['Knieja Zabłąkanych']:[]),...(!HIGH?['Czarne Połoniny']:[]),...(!WOOD&&!SALT?['Tatry','Źródło Wisły']:[])];
+  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Podhale i Tatry','Źródło Wisły'];
+  const roman=['I','II','III','IV','V','VI'];
+  const regionIndex=SOURCE?5:TATRY?4:HIGH?3:WOOD?2:SALT?1:0;
+  const scenes=[];
+  function titleOptions(){
+    switch(game.titlePage){
+      case 'chapters':return [...regions,'Wróć'];
+      case 'sound':return ['Dźwięk','Muzyka','Wróć'];
+      case 'restart':return ['Wróć','Zacznij od nowa'];
+      default:return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta','Wybór rozdziału','Ustawienia'];
+    }
+  }
+  function returnToTitle(){
+    const from={chapters:'Wybór rozdziału',sound:'Ustawienia',restart:'Nowa pokuta'};
+    const choice=from[game.titlePage];
+    game.titlePage='home';game.menu=titleOptions().indexOf(choice);sfx.menu();
+  }
+  function selectTitle(choice){
+    if(choice==='Wróć'){returnToTitle();return}
+    if(choice==='Wybór rozdziału'){
+      game.titlePage='chapters';game.menu=regionIndex;
+      if(!scenes.length)regions.forEach((_,i)=>{
+        const im=scenes[i]=new Image();
+        im.src='assets/interfejs/kraina'+(i+1)+'.webp';
+      });
+      sfx.menu();return;
+    }
+    if(choice==='Ustawienia'){game.titlePage='sound';game.menu=0;sfx.menu();return}
+    if(choice==='Dźwięk'){toggleMute();sfx.menu();return}
+    if(choice==='Muzyka'){toggleMusic();sfx.menu();return}
+    if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
+    const i=regions.indexOf(choice);
+    game.titlePage='home';game.menu=0;sfx.bell();
+    if(i<0){startRun(choice!=='Kontynuuj');return}
+    if(i===regionIndex){startRun(!hasSave);return}
+    if(i===0){chapter('');return}
+    if(i===2){chapter(forestEntry());return}
+    if(i===1&&regionIndex===0){chapter(save.sent?'#szyb':'#zupa');return}
+    const [key,campaign,trial]={
+      1:[MINE_KEY,'#szyb','#zupa'],3:[HIGH_KEY,'#berdo','#poloniny'],
+      4:['gromnica_tatry_v1','#turnie','#tatry'],5:[SOURCE_KEY,'#wisla','#zrodlo']
+    }[i];
+    let h=trial;
+    try{if(localStorage.getItem(key))h=campaign}catch{}
+    chapter(h);
   }
 
   // ---------------------------------------------------------------- drawing: actors
@@ -6281,6 +6311,13 @@
     }
   }
   function render() {
+    // The title illustration covers the entire scene.
+    if(game.state==='title'){
+      vctx.setTransform(K,0,0,K,0,0);
+      drawUI(0,0);
+      if(game.fade>0)box(0,0,W,H,'rgba(0,0,0,'+game.fade+')');
+      return;
+    }
     const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
@@ -6543,6 +6580,9 @@
   }
   // Gromnica HD: painted interface elements, drawn in 480 × 270 world units.
   const painted = {};
+  for(const name of ['czuwanie','tytul']){
+    const im=painted[name]=new Image();im.src='assets/interfejs/'+name+'.webp';
+  }
   for (const id of ['okucia','pokutnik','kapliczka']) {
     const img = painted[id] = new Image();
     img.src = id==='pokutnik'?'assets/hd/rys_menu.webp':'assets/interfejs/'+id+'.png';
@@ -6615,17 +6655,28 @@
   function panel(x,y,w,h) {
     vctx.save();
     vctx.shadowColor='#080204';vctx.shadowBlur=9*K;
-    box(x,y,w,h,grad(y,h,['#271717','#150e12','#0e090d']));
+    box(x,y,w,h,grad(y,h,['#172327','#0e1619','#0d0e12']));
     vctx.restore();
-    frameRect(x,y,w,h,.75,'#936235');
-    frameRect(x+2.6,y+2.6,w-5.2,h-5.2,.35,'#68452c');
+    if(ready(painted.czuwanie)){
+      vctx.save();
+      vctx.globalAlpha=.13;
+      vctx.drawImage(painted.czuwanie,0,0,780,860,x,y,w,h);
+      vctx.restore();
+    }
+    frameRect(x,y,w,h,.72,grad(y,h,['#f4cd84','#865c37','#be9056']));
+    frameRect(x+3,y+3,w-6,h-6,.4,'#896535');
+    for(const dy of [0,h]){
+      diamond(x+w/2,y+dy,3,'#b88447');
+      diamond(x+w/2,y+dy,1.8,'#2d1511');
+    }
     for(const mx of [1,-1])for(const my of [1,-1])
       jewel('corner',x+(mx===1?10:w-10),y+(my===1?11:h-11),31,1,mx,my);
   }
   function selection(x,y,w,h) {
-    fadeBand(x,y-h/2,w,h,'158,38,26',.62);
+    fadeBand(x,y-h/2,w,h,'145,44,29',.78);
     for(const dir of [-1,1])fadeBand(x,y+dir*h/2,w,.42,'233,155,78',.72);
-    jewel('star',x+9,y,10);
+    titleGlow(x+9,y,10,.26);
+    jewel('star',x+9,y,11);
   }
   function rail(x,y,w,h,hp,trail,bossBar=false) {
     const bevel=(xx,yy,ww,hh,fill)=>{
@@ -6653,24 +6704,24 @@
     const w=kw+vctx.measureText(label).width+17;
     x=clamp(x,w/2+3,W-w/2-3);
     const left=x-w/2;
-    fadeBand(left-16,y-10,w+32,20,'10,5,8',.95);
+    fadeBand(left-16,y-10,w+32,20,'6,13,16',.96);
     for(const dy of [-10,10])fadeBand(left-10,y+dy,w+20,.4,'222,168,103',.94);
-    box(left+3,y-6,kw,12,'#362019');
+    box(left+3,y-6,kw,12,'#172428');
     frameRect(left+3,y-6,kw,12,.55,'#d7a262');
     lettering(key,left+3+kw/2,y,9.3,'#ffdea2');
     lettering(label,left+kw+9,y,10,'#ffe7bd','left');
     area(left,y-11,w,22,null,'interact');
   }
   function drawStamina(p){
-    const x=36,y=25,h=3.4,w=maxStamina()*.76,fill=p.stamina*.76;
+    const x=33,y=23,h=3.6,w=maxStamina()*.72,fill=p.stamina*.72;
     const warn=p.staminaFlash>0,low=p.stamina<COST.light[0];
     box(x-1,y-1.6,w+2,h+3.2,'#10090b');
     box(x,y-1,w,h+2,grad(y-1,h+2,['#edbd73','#58361e','#b58348']));
     box(x,y-.45,w,h+.9,warn?'#a43d22':'#191912');
-    box(x,y,fill,h,grad(y,h,low||warn?['#ffcc7a','#d87032','#8c3818']:['#eee8a3','#a6b45c','#4e622e']));
+    box(x,y,fill,h,grad(y,h,low||warn?['#ffcc7a','#d87032','#8c3818']:['#d8f6cd','#70c1a8','#23675f']));
     if(fill>.6)box(x+fill-.6,y,.6,h,'#fff2bb');
     for(let n=COST.heavy;n<maxStamina()-3;n+=COST.heavy){
-      const mark=x+n*.76;
+      const mark=x+n*.72;
       box(mark-.35,y,.7,h,'#281909ad');
       diamond(mark,y-.4,1,'#e1ad72');
     }
@@ -6678,37 +6729,38 @@
   }
   function drawHUD(){
     const p=player,mh=maxHp(),n=maxFlasks();
-    const w=93+.33*(mh-100);
-    vctx.save();
-    vctx.scale(1,.32);
-    const shadow=vctx.createRadialGradient(57,41,12,57,41,135);
-    shadow.addColorStop(0,'#090407bd');shadow.addColorStop(1,'#09040700');
-    box(0,0,192,178,shadow);vctx.restore();
-    rail(36,14,w,6.6,p.hp/mh,p.hpTrail/mh);
+    const w=84+.28*(mh-100);
+    const shadow=vctx.createLinearGradient(0,0,0,50);
+    shadow.addColorStop(0,'#060b10ce');shadow.addColorStop(1,'#060b1000');
+    box(0,0,W,50,shadow);
+    rail(33,12,w,6.6,p.hp/mh,p.hpTrail/mh);
     drawStamina(p);
-    if(p.curse>0)lettering('Klątwa  '+Math.ceil(p.curse)+' s',103,36,9,'#ebb2ff','left');
-    jewel('sun',23,20,34);
-    lettering(Math.ceil(Math.max(0,p.hp))+' / '+mh,49+w,17,9.8,'#ffe7c2','left');
-    for(let i=0;i<n;i++){
-      const lit=i<p.flasks,x=45+i*10;
-      if(lit){
-        const halo=vctx.createRadialGradient(x,35,0,x,35,6);
-        halo.addColorStop(0,'rgba(255,154,53,'+(.56+.1*Math.sin(game.t*7+i))+')');
-        halo.addColorStop(1,'rgba(236,85,0,0)');
-        box(x-6,29,12,12,halo);
-      }
-      if(hdReady)prop(vctx,lit?'gromnica1':'gromnica0',x,51,19);
-      else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,33,6,17);
+    jewel('sun',20,19,30);
+    if(p.flasks){
+      titleGlow(20,19,12,.32+.06*Math.sin(game.t*4));
+      vctx.fillStyle=grad(12,13,['#ff8b38','#ffc35b','#fff5ba']);
+      vctx.beginPath();
+      vctx.moveTo(20,25);
+      vctx.bezierCurveTo(13,22,20,16,20+Math.sin(game.t*5)*.8,12);
+      vctx.bezierCurveTo(24,18,25,23,20,25);vctx.fill();
     }
+    lettering(Math.ceil(Math.max(0,p.hp))+' / '+mh,44+w,15,10,'#fff0cc','left');
+    for(let i=0;i<n;i++){
+      const lit=i<p.flasks,x=40+i*10;
+      if(lit)titleGlow(x,32,7,.55+.13*Math.sin(game.t*6+i));
+      if(hdReady)prop(vctx,lit?'gromnica1':'gromnica0',x,45,16);
+      else if(ready(uiImg))vctx.drawImage(uiImg,lit?0:7,0,7,24,x-3,30,6,14);
+    }
+    if(p.curse>0)lettering('Klątwa  '+Math.ceil(p.curse)+' s',44+n*10,36,9,'#ebb2ff','left');
     const ash=save.ash.toLocaleString('pl-PL');
-    vctx.font='15px '+BODY;
-    const width=Math.max(45,vctx.measureText(ash).width+31);
-    const mist=vctx.createRadialGradient(450,17,5,450,17,50);
-    mist.addColorStop(0,'#0e0609ae');mist.addColorStop(1,'#0e060900');
-    box(400,0,80,67,mist);
-    fadeBand(465-width,30,width+20,.5,'196,137,69',.9);
-    lettering(ash,446,18,15,'#ffdfaa','right');
-    jewel('urn',460,17,17);
+    vctx.font='14px '+BODY;
+    const width=Math.max(54,vctx.measureText(ash).width+44);
+    const left=477-width;
+    fadeBand(left-12,5,width+24,22,'6,13,16',.85);
+    for(const yy of [5,27])fadeBand(left-8,yy,width+16,.55,'217,164,94',.88);
+    diamond(left+2,16,1.5,'#c59857');
+    lettering(ash,446,16,14,'#ffebc5','right');
+    jewel('urn',461,16,15);
     if(gathering){
       const a=gathering,y=touchMode?47:22;
       fadeBand(149,y-14,182,32,'10,3,6',.82);
@@ -7069,7 +7121,11 @@
     box(0,0,W,H,'rgba(8,3,7,.65)');
     const y=touchMode?24:14;
     panel(73,y,334,240);
+    titleGlow(125,y+103,76,.24);
     if(ready(painted.kapliczka))vctx.drawImage(painted.kapliczka,73,y+19,104,156);
+    titleGlow(125,y+98,24,.23+.06*Math.sin(game.t*5));
+    ornament(126,y+184,79);
+    lettering('POPIÓŁ',126,y+196,8.5,'#dab67d','center',BODY,1.1);
     lettering(SHRINES[save.shrine].name,273,y+23,19,'#ffdea4','center',HEAD);
     ornament(273,y+37,186);
     lettering('Odzyskano siły i gromnice. Wrogowie powrócili.',273,y+49,8.5,'#d4b99e');
@@ -7091,17 +7147,19 @@
       const choice=UPGRADES.length+i,yy=y+170+Math.floor(i/2)*20,sel=game.menu===choice;
       const xx=x+(i%2)*107,width=i===4?w:105;
       if(sel)selection(xx,yy,width,19);
+      else diamond(xx+8,yy,1.4,'#b38d58');
       lettering(label,xx+16,yy,11,sel?'#ffe2a9':'#e3cfb6','left');
       area(xx,yy-10,width,20,choice);
     });
-    jewel('urn',111,y+218,13);
-    lettering(String(save.ash),123,y+219,13,'#ffe5ae','left');
+    jewel('urn',101,y+214,14);
+    lettering(save.ash.toLocaleString('pl-PL'),115,y+215,13,'#ffe5ae','left');
     lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+226,8.4,'#dbbd9b');
   }
   function drawPause(){
     box(0,0,W,H,'rgba(6,3,6,.68)');
-    const y=touchMode?40:32;
-    panel(57,y,366,199);
+    const y=touchMode?46:36;
+    panel(57,y-14,366,217);
+    lettering(roman[regionIndex]+'   ·   '+regions[regionIndex].toUpperCase(),240,y+1,8.6,'#dfba80','center',BODY,1.15);
     lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
@@ -7121,18 +7179,22 @@
       }
       area(74,yy-10,143,20,i);
     });
-    box(224,y+54,.45,110,'#75462c');
+    box(224,y+54,.45,110,'#956938');
+    for(const yy of [54,109,164])diamond(224,y+yy,1.6,'#e1b572');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
+    const pad=navigator.getGamepads?.().some(Boolean);
     const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Trzymaj Paruj'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
+      pad?[['Ruch','Gałka / krzyżak'],['Skok','A'],['Atak / mocny cios','X / RB'],['Unik','B / RT'],['Paruj / blok','LB / LT'],['Gromnica','Y'],['Modlitwa','Krzyżak w górę'],['Mapa','Back'],['Pauza','Start']]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Paruj / blok','L / V (trzymaj)'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
     if(practice||echoRoom)keys.splice(6,2);
     keys.forEach(([label,key],i)=>{
       const yy=y+75+i*(touchMode?12:10.6);
-      lettering(label,240,yy,8.8,'#d4b69d','left');
+      if(i%2===0)fadeBand(228,yy-5,184,10,'183,156,111',.095);
+      lettering(label,240,yy,9,'#ded1b9','left');
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });
     fadeBand(94,y+169,292,.4,'204,140,80',.75);
-    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(practice&&!boss?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
+    lettering(touchMode?'Dotknij wybranej opcji':pad?'↑ ↓   Wybór       A   Zatwierdź       B   Wróć':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(practice&&!boss?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
   }
 
   // ink on parchment; txt() outlines letters in black, which would smudge here
@@ -7291,40 +7353,75 @@
         help;
     lettering(help,240,ly+29,8.5,'#dfc4a4');
   }
+  function titleGlow(x,y,r,alpha){
+    const glow=vctx.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,'rgba(255,201,97,'+alpha+')');
+    glow.addColorStop(1,'rgba(238,87,9,0)');
+    box(x-r,y-r,2*r,2*r,glow);
+  }
   function drawTitle(){
-    if(SOURCE&&saltReady(hills.szlak1))vctx.drawImage(hills.szlak1,230,0,725,408,0,0,W,H);
-    else if(TATRY&&saltReady(hills.dunajec))vctx.drawImage(hills.dunajec,0,0,W,H);
-    else if(HIGH&&saltReady(hills.widok3))vctx.drawImage(hills.widok3,540,0,900,508,0,0,W,H);
-    else if(WOOD&&saltReady(grove.sztolnia))vctx.drawImage(grove.sztolnia,0,0,W,H);
-    else if(SALT&&saltReady(saltImages.zupa))vctx.drawImage(saltImages.zupa,0,0,W,H);
-    else if(ready(painted.pokutnik))vctx.drawImage(painted.pokutnik,0,0,W,H);
-    else box(0,0,W,H,'#10090c');
-    const shade=vctx.createLinearGradient(0,0,300,0);
-    shade.addColorStop(0,'rgba(6,2,6,.6)');
-    shade.addColorStop(.6,'rgba(9,3,7,.27)');
-    shade.addColorStop(1,'rgba(10,4,8,0)');
-    box(0,0,300,H,shade);
-    for(let i=0;i<60;i++){
-      const t=game.t,sy=(i*57+270-(t*(3+i%7)%270))%270;
-      const sx=(i*271.1)%480+Math.sin(t*.7+i)*5;
-      box(sx,sy,.35+i%3*.13,.5+i%4*.11,'rgba(255,151,72,'+(.24+.21*Math.sin(t*2+i))+')');
+    const page=game.titlePage,chapters=page==='chapters',home=page==='home';
+    const current=chapters&&game.menu<6?game.menu:regionIndex;
+    const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.czuwanie;
+    box(0,0,W,H,'#0b1112');
+    if(ready(scene))vctx.drawImage(scene,0,0,W,H);
+    const shade=vctx.createLinearGradient(0,0,chapters?340:235,0);
+    shade.addColorStop(0,chapters?'#080e10fa':'#080d10a8');
+    shade.addColorStop(.52,chapters?'#080e10eb':'#080d1080');
+    shade.addColorStop(1,'#080d1000');
+    box(0,0,W,H,shade);
+    const t=game.t;
+    if(!chapters){
+      titleGlow(326,151,35,.12+.04*Math.sin(t*7)+.035*Math.cos(t*13));
+      for(const [x,y] of [[225,254],[266,224],[402,233],[436,211],[461,193]])
+        titleGlow(x,y,14,.18+.12*Math.sin(t*5+x));
     }
-    const x=121;
-    const gold=grad(53,66,['#e9b569','#fff3ce','#efc083','#a05a2a']);
-    lettering('Gromnica',x,84,57,gold,'center',LOGO,0,600);
-    ornament(x,119,189);
-    lettering(SOURCE?'VI  ·  GŁOS SPOD WODY':TATRY?'V  ·  TATRY':HIGH?'IV  ·  CZARNE POŁONINY':WOOD?'III  ·  KNIEJA ZABŁĄKANYCH':SALT?'II  ·  ŻUPA ŁEZ':'I  ·  ROZSTAJE POPIOŁÓW',x,134,8.4,'#edc287','center',BODY,1.15);
-    const options=titleOptions();
-    options.forEach((name,i)=>{
-      const sel=game.menu===i,y=options.length===7?147+i*16.5:options.length===6?149+i*19:options.length===5?152+i*20:options.length>3?157+i*22:171+i*24;
-      if(sel){
-        selection(x-65,y,130,options.length===7?16:21);
-        jewel('star',x+56,y,10);
+    for(let i=0;i<56;i++){
+      const sy=H-(i*71+t*(3+i%9))%H,sx=(i*167)%W+Math.sin(t*.7+i)*7;
+      box(sx,sy,.42+i%3*.16,.7+i%4*.19,'rgba(255,193,101,'+(.34+.27*Math.sin(t*1.6+i))+')');
+    }
+    const x=111,options=titleOptions();
+    if(chapters){
+      lettering('Wybór rozdziału',x,32,25,'#ffe7be','center',HEAD);
+      ornament(x,51,162);
+    }else{
+      if(ready(painted.tytul))vctx.drawImage(painted.tytul,17,26,188,63);
+      else lettering('Gromnica',x,57,51,'#f3d9aa','center',LOGO);
+      if(home)titleGlow(151,36,13,.22+.1*Math.sin(t*6));
+      const sub=home?roman[current]+'   ·   '+regions[current].toUpperCase():
+        page==='sound'?'USTAWIENIA':'NOWA POKUTA';
+      lettering(sub,x,102,9.3,'#e1ba7d','center',BODY,1.1);
+      if(page==='restart'){
+        lettering('Zastąpić zapis tego rozdziału?',x,132,12,'#fff0d3');
+        lettering('Utracisz dotychczasowe postępy w tej krainie.',x,146,8.7,'#e5c7a6');
       }
-      lettering(name,x,y,options.length===7?13:15,sel?'#ffebbd':'#d7b894');
-      area(x-65,y-(options.length===7?8:10),130,options.length===7?16.5:20,i);
+    }
+    options.forEach((name,i)=>{
+      const sel=game.menu===i;
+      const yy=chapters?(i===6?231:70+i*25):page==='restart'?175+i*27:
+        (options.length===4?131:143)+i*27;
+      if(sel){
+        fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
+        for(const d of [-1,1]){
+          fadeBand(x-91,yy+d*11,182,.55,'238,178,94',.95);
+          jewel('star',x+d*74,yy,10);
+        }
+      }
+      const col=sel?'#fff1c8':'#e4d8c2';
+      if(chapters&&i<6){
+        lettering(roman[i],x-52,yy,11,'#e1b572');
+        lettering(name,x-36,yy,13,col,'left');
+      }else if(page==='sound'&&i<2){
+        const on=i===0?!muted:musicOn;
+        lettering(name,x-54,yy,14,col,'left');
+        lettering(on?'Wł.':'Wył.',x+54,yy,12,on?'#ffcf86':'#b8b2a7','right');
+      }else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
+      area(x-85,yy-12,170,24,i);
     });
-    lettering(touchMode?'Dotknij opcji, aby rozpocząć':'Enter   Rozpocznij      ·      W / S   Wybór',x,options.length>=6?261:248,8.4,'#ceaf90');
+    if(!touchMode){
+      const pad=navigator.getGamepads?.().some(Boolean);
+      lettering(pad?'↑ ↓   Wybór       A   Zatwierdź':('W / S   Wybór       Enter   Zatwierdź'+(home?'':'       Esc   Wróć')),x,254,8.6,'#cfbda2');
+    }
   }
 
   function drawEnding() {

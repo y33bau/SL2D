@@ -2,6 +2,8 @@
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
+W index.html wybierz „Wybór rozdziału”, aby zobaczyć sześć krain. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” przełączysz dźwięk i muzykę.
+
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
 - kat.html pokazuje 26 animacji Rysiego Kata (160 klatek). Kliknij „Egzekucje”, żeby zobaczyć cztery finały. Strzałkami przejdziesz do kolejnych klatek.
@@ -50,7 +52,7 @@ Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dob
 - index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
 - zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
 - knieja.html otwiera Knieję Zabłąkanych z osobnym zapisem. Kat zaczyna ze 140 punktami zdrowia, dwoma ulepszeniami obrażeń i czterema gromnicami.
-- tatry.html otwiera Podhale i Tatry z osobnym zapisem. W menu Rozstajów „Tatry” wczytują kampanię, jeżeli dotarłeś tam po czwartym dzwonie.
+- tatry.html otwiera Podhale i Tatry z osobnym zapisem. W wyborze rozdziałów „Podhale i Tatry” wczytują kampanię, jeżeli dotarłeś tam po czwartym dzwonie.
 
 - poloniny.html otwiera Czarne Połoniny z osobnym zapisem. Kat zaczyna ze 160 PŻ i pięcioma gromnicami.
 - szlak.html zawiera mapę czterech rozdziałów i bestiariusz.
@@ -106,7 +108,7 @@ Mocny cios zadaje 30 obrażeń przed ulepszeniami. Automatyczny krok podczas zam
 
 ## Ciężar Pokuty — wytrzymałość
 
-Oliwkowy pasek pod zdrowiem pokazuje wytrzymałość. Każda kreska wyznacza koszt jednego mocnego ciosu. Kat zaczyna ze 100 punktami. Bieg i skoki są darmowe.
+Turkusowy pasek pod zdrowiem pokazuje wytrzymałość. Każda kreska wyznacza koszt jednego mocnego ciosu. Kat zaczyna ze 100 punktami. Bieg i skoki są darmowe. Świece poniżej pokazują liczbę pozostałych leczeń. Po zużyciu ostatniego gaśnie też płomień w medalionie.
 
 | Ruch | Koszt |
 | --- | --- |

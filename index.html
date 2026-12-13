@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-    <title>Gromnica · Rozstaje Popiołów, Żupa Łez i Knieja Zabłąkanych</title>
+    <title>Gromnica · Droga Pokuty</title>
     <meta
       name="description"
-      content="Gromnica to malowana platformówka 2D w klimacie polskiego folk-horroru. Poprowadź Kata Pokutnika przez Rozstaje Popiołów, Żupę Łez i Knieję Zabłąkanych. Odnajdź dzwon, który Leszy niesie w piersi."
+      content="Gromnica to malowana platformówka 2D w klimacie polskiego folk-horroru. Poprowadź Kata Pokutnika przez sześć krain od Rozstajów Popiołów do źródła Wisły."
     />
     <style>
       /* OFL fonts, see assets/fonts/OFL.txt */
@@ -201,11 +201,11 @@
           display: flex;
         }
       }
-          /* Painted HUD preview */
+      /* Brass rims and dark glass leave the action visible underneath. */
       #touch .tb {
-        border: .32vmin solid #d5a469;
-        color: #ffe4af;
-        background: radial-gradient(ellipse at 45% 28%,#713323bf,#190f12d9 73%);
+        border: .32vmin solid #dab16e;
+        color: #ffebc1;
+        background: radial-gradient(ellipse at 45% 28%,#293d40c9,#0d1519dc 73%);
         box-shadow: inset 0 0 0 .58vmin #14090ad9, inset 0 0 0 .78vmin #ad75478f,0 .5vmin 2vmin #0008;
       }
       #touch .tb.on {background:#9e4c28de;color:#fff4d7;border-color:#ffe4ab}
@@ -219,6 +219,23 @@
         font-size:3.75vmin;
       }
       #touch #tHeavy:not(.on){background:radial-gradient(ellipse at 50% 30%,#925022dc,#321410ee 78%)}
+      #touch .tb:not(.top) svg {
+        display:block;
+        width:38%;
+        height:38%;
+        margin:0 auto .4vmin;
+        fill:none;
+        stroke:currentColor;
+        stroke-width:1.75;
+        stroke-linecap:round;
+        stroke-linejoin:round;
+        pointer-events:none;
+        filter:drop-shadow(0 1px 1px #000);
+      }
+      #touch .tb:not(.top){font-size:3.3vmin;line-height:1}
+      #touch .tb.big{font-size:4vmin}
+      #touch #tHeal:not(.on){background:radial-gradient(ellipse at 50% 30%,#81582dce,#211613eb 78%)}
+      #touch:not([data-surface=play]) .tb:not(.top) svg{display:none}
       #touch:not([data-surface=play]) #tHeavy{display:none}
       #tStick{border:.35vmin solid #dfb274aa;background:#1a0b0d99;box-shadow:inset 0 0 0 1vmin #1d1112aa,inset 0 0 0 1.2vmin #d4a66999}
       #tKnob {background:radial-gradient(#9d5834,#46251c);border:.4vmin solid #e8b26b}
@@ -244,12 +261,12 @@
     <div id="touch" hidden>
       <div id="tZone"></div>
       <div id="tStick"><div id="tKnob"></div></div>
-      <button class="tb big" id="tJump" data-a="jump">Skok</button>
-      <button class="tb big" id="tAtk" data-a="attack">Atak</button>
-      <button class="tb" id="tHeavy" data-a="heavy">Mocny</button>
-      <button class="tb" id="tDodge" data-a="dodge">Unik</button>
-      <button class="tb" id="tParry" data-a="parry">Paruj</button>
-      <button class="tb" id="tHeal" data-a="heal">Lecz</button>
+      <button class="tb big" id="tJump" data-a="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 12 4l8 8M6 17l6-6 6 6M12 12v9"/></svg>Skok</button>
+      <button class="tb big" id="tAtk" data-a="attack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 18 3M10 6l7-1 1 4 4 2-6 6-2-5-5-3zM3 18l3 3"/></svg>Atak</button>
+      <button class="tb" id="tHeavy" data-a="heavy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5h6l6-2q3 6-1 12l-5-5H9l-5 5Q0 9 3 3zM10 20h4"/></svg>Mocny</button>
+      <button class="tb" id="tDodge" data-a="dodge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7m7-14 7 7-7 7M2 9h5m-6 6h6"/></svg>Unik</button>
+      <button class="tb" id="tParry" data-a="parry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4c0 8-3 13-9 16C6 19 3 14 3 6zM12 6l4 5-4 5-4-5z"/></svg>Paruj</button>
+      <button class="tb" id="tHeal" data-a="heal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10Q6 8 13 1q5 7-1 9ZM8 12h8v9H8zM5 22h14M12 13v3"/></svg>Lecz</button>
       <button class="tb top" id="tPause" data-a="pause" aria-label="Pauza">II</button>
       <button class="tb top" id="tFull" aria-label="Pełny ekran">
         <svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2.4">

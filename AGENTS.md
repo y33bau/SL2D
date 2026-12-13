@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Na lokalnej gałęzi codex/gromnica-menu z poprawką biegu Kata przygotowano nowy ekran tytułowy, wybór sześciu rozdziałów z panoramami, ustawienia dźwięku, potwierdzenie zastąpienia zapisu, HUD, przyciski dotykowe i oprawę paneli, pauzy oraz kapliczki. Źródła w art_src/hd/menu/, odbudowa przez node art_src/hd/menu/pakuj.cjs z sharp. Płomień w medalionie gaśnie po zużyciu ostatniego leczenia. Propozycja do omówienia z autorem — ujawnianie wspomnień w świetle gromnicy. Bez zmiany fabuły.
+
+Edge, klawiatura, mysz oraz emulacja poziomego telefonu. Sprawdzono wejście do sześciu rozdziałów, anulowanie zastąpienia zapisu, kontynuację, ustawienia, pauzę, mapę, kapliczkę, skok i atak dotykiem. Bez fizycznego telefonu, pada, odsłuchu i pełnej rozgrywki. Lokalnie do oceny.
+
 2026-12-13 — Na codex/krok-kata poprawiono bieg Rysiego Kata. Gra i kat.html#bieg korzystają z assets/hd/kat_bieg.js. Z 16 póz atlasu wybrano 12, 40 kroków symulacji na pełny cykl przy 118 jednostkach/s. Faza i odgłosy zależą od drogi przebytej po rozstrzygnięciu kolizji. Atlas i statystyki postaci pozostają bez zmian.
 
 Edge, klawiatura i emulacja telefonu w poziomie. Sprawdzono ruch w obie strony, zatrzymanie przy ścianach, nawrót, skok z lądowaniem w biegu i podgląd klatek. W pomiarze i nagraniu wyłączono przeciwników. Bez fizycznego telefonu, pada i pełnej rozgrywki. Lokalnie do oceny.
