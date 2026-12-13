@@ -144,66 +144,34 @@
     return true;
   }
 
-  // The player, Kat Pokutnik: assets/hd/bohater_rozeta.png, 8 frames
-  // per row, one art pixel per world pixel. If it is missing, the NightBrand
-  // knight from the atlas is used instead.
-  const HERO = {
-    w: 96,
-    h: 128,
-    x: 48, // body axis and feet line inside a frame
-    y: 115,
-    anims: {
-      idle: [0, 1, 2, 3],
-      run: [4, 5, 6, 7],
-      atk1: [8, 9, 10, 11],
-      atk2: [12, 13, 14, 15],
-      atk3: [16, 17, 18, 19],
-      air: [20, 21, 22, 23],
-      roll: [24, 25, 26, 27],
-      jump: [28],
-      fall: [29],
-      parry: [30, 31],
-      hurt: [32, 33],
-      kneel: [34, 35],
-      death: [36, 37, 38, 39]
-    },
-    // the sheet puts the lowest pixel on the feet line; in the air frames that is
-    // the sword, so lower them to keep the body in place
-    drop: { 22: 4, 23: 14 }
-  };
+  // Kat Pokutnik HD. The atlas stores body anchors in world units.
   const heroImg = new Image();
   let heroWhite = null;
   heroImg.onload = () => {
-    const im = mk(heroImg.width, heroImg.height);
-    const c = im.getContext('2d');
-    c.drawImage(heroImg, 0, 0);
-    c.globalCompositeOperation = 'source-in';
-    c.fillStyle = '#ffffff';
-    c.fillRect(0, 0, im.width, im.height);
-    heroWhite = im;
+    // Only the current pose needs a flash mask, especially on mobile.
+    heroWhite = mk(320,320);
   };
-  heroImg.onerror = () => {
-    heroImg.onerror = null;
-    heroImg.src = 'assets/hd/bohater_rozeta.png';
-  };
-  heroImg.src = 'assets/hd/bohater_rozeta.webp'; // same layout, four times larger (art_src/hd/bohater/rozeta/pakuj.cjs)
-  function drawHero(anim, i, x, by, dir, flash, alpha) {
-    const list = HERO.anims[anim];
-    const n = list[Math.min(list.length - 1, Math.max(0, Math.floor(i)))];
-    const k = heroImg.width / (8 * HERO.w);
-    const sx = (n % 8) * HERO.w * k;
-    const sy = Math.floor(n / 8) * HERO.h * k;
-    const put = im => g.drawImage(im, sx, sy, HERO.w * k, HERO.h * k, -HERO.x, (HERO.drop[n] || 0) - HERO.y, HERO.w, HERO.h);
+  if (window.KAT_FRAMES) heroImg.src = 'assets/hd/kat_kaptur.webp';
+  function drawHero(n, x, by, dir, flash, alpha) {
+    const [sx,sy,sw,sh,dx,dy,w,h] = window.KAT_FRAMES[n];
+    const put = im => g.drawImage(im,sx,sy,sw,sh,dx,dy,w,h);
     g.save();
     g.translate(snap(x), snap(by));
     if (dir < 0) g.scale(-1, 1);
-    g.imageSmoothingEnabled = k > 1;
+    g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
     g.globalAlpha = alpha === undefined ? 1 : alpha;
     put(heroImg);
     if (flash > 0) {
       g.globalAlpha *= flash;
-      put(heroWhite);
+      const c = heroWhite.getContext('2d');
+      c.clearRect(0,0,320,320);
+      c.globalCompositeOperation = 'source-over';
+      c.drawImage(heroImg,sx,sy,sw,sh,0,0,sw,sh);
+      c.globalCompositeOperation = 'source-in';
+      c.fillStyle = '#fff';
+      c.fillRect(0,0,sw,sh);
+      g.drawImage(heroWhite,0,0,sw,sh,dx,dy,w,h);
     }
     g.restore();
   }
@@ -3100,6 +3068,10 @@
     p.t = 0;
     p.air = air;
     p.heavy = heavy;
+    const vulnerable = e => e && e.alive && e.riposte && e.stun > 0 &&
+      dirTo(e) === -p.dir && distX(e) < ATK[0].w + (p.w+e.w)/2 &&
+      Math.abs(e.y+e.h/2-p.y-p.h/2) < (e.h+ATK[0].h)/2;
+    p.counter = !air && !heavy && !p.combo && (enemies.some(vulnerable) || vulnerable(boss));
     p.heavyBuf = 0;
     p.swung = false;
     p.slammed = false;
@@ -3165,6 +3137,7 @@
         if (held('down') && onPlank) p.drop = 0.25;
         else {
           p.vy = -365;
+          p.takeoff = p.anim;
           sfx.jump();
           emit(p.x + p.w / 2, p.y + p.h, 5, {
             colors: ['#5a4a50', '#3a3038'],
@@ -3237,7 +3210,7 @@
       }
       if(!p.swung&&hit>=(p.heavy?-.075:-.045)){
         p.swung=true;
-        p.cuts.push({age:hit,life:p.heavy?.30:.20,kind:p.heavy?4:p.air?3:p.combo,
+        p.cuts.push({age:hit,life:p.heavy?.30:.20,kind:p.heavy?4:p.air?3:p.counter?1:p.combo,
           id:p.atkId,dir:p.dir,x:p.x+p.w/2,y:p.y+p.h});
       }
       if (p.t >= a.wind && p.t < a.wind + a.act) {
@@ -3305,6 +3278,7 @@
     }
     if (p.onGround && !p.wasGround && p.state !== 'dead') {
       p.landingNoise=game.t+.2;
+      p.landed = p.anim;
       sfx.land();
       emit(p.x + p.w / 2, p.y + p.h, 4, { colors: ['#5a4a50'], spread: 25, life: 0.25, grav: 0 });
     }
@@ -4635,57 +4609,39 @@
     const t = p.t;
     // light comes from the lantern at the belt
     p.flameX = cx + p.dir * 3;
-    p.flameY = by - 26;
+    p.flameY = by - (p.state === 'idle' || p.state === 'pray' || p.state === 'heal' ? 34 : 26);
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
-    let anim = 'idle';
-    let i = (p.anim * 4) % 4;
-    if (p.state === 'dead') {
-      anim = 'death';
-      i = t / 0.22;
-    } else if (p.state === 'attack') {
-      const a = attackData(p);
-      const hit = t - a.wind;
-      anim = p.air ? 'air' : 'atk' + (p.combo + 1);
-      i = hit < 0 ? 0 : hit < a.act * 0.4 ? 1 : hit < a.act + a.rec * 0.45 ? 2 : 3;
-      // Both first poses of atk3 hold the sword overhead. Pass through the
-      // forward pose before contact so hitstop cannot freeze a raised blade.
-      if(!p.heavy&&!p.air&&p.combo===2){
-        i=hit<-.075?0:hit<.012?1:hit<.254?2:3;
-        if(hit>=-.032&&hit<.012)anim='atk1';
+    const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
+    let frame;
+    if (p.state === 'dead') frame = phase(90,6,t/1.16);
+    else if (p.state === 'attack') {
+      const a = attackData(p), hit = t - a.wind;
+      // Keep contact locked to the active hitbox, even during hitstop.
+      const [start,wind,active,recover] = p.heavy ? [56,5,2,3] :
+        p.air ? [66,3,2,1] : p.counter ? [76,2,2,2] :
+        p.combo===2 ? [48,5,2,1] : [32+8*p.combo,3,2,3];
+      frame = hit < 0 ? phase(start,wind,t/a.wind) :
+        hit < a.act ? phase(start+wind,active,hit/a.act) :
+        phase(start+wind+active,recover,(hit-a.act)/a.rec);
+      if (p.heavy && hit < -.064) {
+        const k=t/a.wind, x=cx-11*p.dir, y=by-75;
+        addLight(x,y,24+k*48,k,'rgba(255,150,30,');
+        glints.push({x,y,s:k*4,col:'#ffe195'});
       }
-      if(p.heavy){
-        i=t<.14?0:hit<.023?1:hit<.32?2:3;
-        if(hit>=-.064&&hit<.023)anim='atk1';
-        if(hit<-.064){
-          const x=cx+(i===0?0:-11)*p.dir, y=by-(i===0?85:75);
-          const k=t/a.wind;
-          addLight(x,y,24+k*48,k,'rgba(255,150,30,');
-          glints.push({x,y,s:k*4,col:'#ffe195'});
-        }
-      }
-    } else if (p.state === 'dodge') {
-      anim = 'roll';
-      i = (t / 0.34) * 4;
-    } else if (p.state === 'parry') {
-      anim = 'parry';
-      i = t < 0.05 || t > PARRY_WIN ? 0 : 1; // the flash marks the parry window
-    } else if (p.state === 'heal' || p.state === 'pray') {
-      anim = 'kneel';
-      i = t < 0.15 ? 0 : 1;
-    } else if (p.state === 'hurt') {
-      anim = 'hurt';
-      i = t < 0.15 ? 0 : 1;
-    } else if (!p.onGround) anim = p.vy < 0 ? 'jump' : 'fall';
-    else if (p.state === 'run') {
-      anim = 'run';
-      i = (p.anim * 9) % 4;
-    } else if(p.stamina<COST.light[0]){
-      anim='atk3'; i=3;
-      drawHero(anim,i,cx,by+Math.sin(p.anim*12)*.85,p.dir,0);
-      return;
-    }
-    if (anim === 'jump' || anim === 'fall') i = 0;
-    drawHero(anim, i, cx, by, p.dir, p.glow > 0.3 ? 0.4 : 0);
+    } else if (p.state === 'dodge') frame = phase(24,8,t/.34);
+    else if (p.state === 'parry') frame = t < PARRY_WIN ? phase(72,2,t/PARRY_WIN) : phase(74,2,(t-PARRY_WIN)/.28);
+    else if (p.state === 'pray') frame = 88;
+    else if (p.state === 'heal') frame = phase(85,5,t/.85);
+    else if (p.state === 'hurt') frame = phase(82,3,t/.35);
+    else if (!p.onGround) {
+      const lift=p.anim-p.takeoff;
+      frame = lift < .07 && p.vy<0 ? phase(6,2,lift/.07) :
+        p.vy < -100 ? 16 : p.vy < 0 ? 17 : p.vy < 160 ? 18 : 19;
+    } else if (p.anim-p.landed < (p.state==='run' ? .05 : .18)) frame = phase(20,4,(p.anim-p.landed)/.18);
+    else if (p.state === 'run') frame = 8+Math.floor(p.anim*17)%8;
+    else if (p.stamina < COST.light[0]) frame = 6;
+    else frame = Math.floor(p.anim*4)%6;
+    drawHero(frame,cx,by,p.dir,p.glow > .3 ? .4 : 0);
   }
   function spritePlayer() {
     if (heroWhite) {
@@ -4999,7 +4955,7 @@
     const by = s.y + PH;
     const a = 0.55 + Math.sin(game.t * 3) * 0.15;
     if (heroWhite || hasSprite('rycerz')) {
-      if (heroWhite) drawHero('kneel', 0, cx, by + 1, 1, 0, a * 0.6);
+      if (heroWhite) drawHero(88, cx, by + 1, 1, 0, a * 0.6);
       else drawSprite('rycerz', 'kneel', 1, cx, by + 1, 1, 0, a * 0.6);
       g.fillStyle = 'rgba(90,40,160,' + a * 0.35 + ')';
       g.beginPath();
