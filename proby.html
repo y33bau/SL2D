@@ -31,6 +31,8 @@ header b{visibility:hidden}
 main{padding:1vh 0;width:97%}header{padding:0;border:0}b,h2{font-size:23px}h1{font-size:28px;margin:-24px auto 0;width:40%}p{font-size:13px;margin:6px 0}article{padding:6px}canvas{height:36svh;min-height:0}nav{margin-top:6px}nav a{padding:8px 0;font-size:14px}small,footer{font-size:10px}footer{margin-top:2vh}
 }
 @media(max-width:650px) and (orientation:portrait){section{display:grid;grid-template-columns:1fr}canvas{height:165px}header{font-size:13px}b{font-size:23px}}
+article:nth-child(4){--bg:url(assets/poloniny/widok3.webp)}
+@media(max-width:940px){section{gap:5px}small{letter-spacing:.4px}nav{gap:3px}nav a{font-size:13px}}
 </style>
 <main>
 <header><a href="index.html">← Kampania</a><b>Gromnica</b><a href="kat.html">Ruchy Kata →</a></header>
@@ -43,6 +45,8 @@ main{padding:1vh 0;width:97%}header{padding:0;border:0}b,h2{font-size:23px}h1{fo
 <nav aria-label="Słona Wdowa"><a href="index.html?proba=1#zupa">Cała walka</a><a href="index.html?proba=2#zupa">Faza II</a></nav></article>
 <article><small>Knieja Zabłąkanych</small><canvas width="640" height="540"></canvas><h2>Leszy</h2>
 <nav aria-label="Leszy"><a href="index.html?proba=1#knieja">Cała walka</a><a href="index.html?proba=2#knieja">Faza II</a></nav></article>
+<article><small>Czarne Połoniny</small><canvas width="640" height="540"></canvas><h2>Pani Połonin</h2>
+<nav aria-label="Pani Połonin"><a href="index.html?proba=1#poloniny">Cała walka</a><a href="index.html?proba=2#poloniny">Faza II</a></nav></article>
 </section>
 <footer>Po śmierci wracasz na arenę · W pauzie możesz zmienić przeciwnika</footer>
 </main>
@@ -58,5 +62,8 @@ function portrait(i,atlas,frame){
 portrait(0,'dwie_dusze',STRZYGA_FRAMES[14]);
 portrait(1,'bossowie',BOSS_FRAMES[15]);
 portrait(2,'bossowie',BOSS_FRAMES[27]);
+const lady=new Image();
+lady.onload=()=>cards[3].getContext('2d').drawImage(lady,384,384,384,384,5,-70,630,620);
+lady.src='assets/poloniny/pani.webp';
 </script>
 </html>

@@ -8,8 +8,10 @@
   const trial = new URLSearchParams(location.search).get('proba');
   const practice = trial==='1' || trial==='2';
   const SALT = ['#zupa','#szyb'].includes(location.hash);
-  const WOOD=['#knieja','#bor','#bor-proba'].includes(location.hash);
-  const LW = WOOD ? 720 : SALT ? 416 : 620;
+  const HIGH=['#poloniny','#berdo','#berdo-proba'].includes(location.hash);
+  const HIGH_KEY='gromnica_poloniny_v1';
+  const WOOD=HIGH||['#knieja','#bor','#bor-proba'].includes(location.hash);
+  const LW = HIGH?900:WOOD ? 720 : SALT ? 416 : 620;
   const FOREST_KEY='gromnica_knieja_v1';
   function forestEntry(){
     if(SALT&&location.hash==='#zupa')return save.sent?'#bor-proba':'#knieja';
@@ -711,7 +713,7 @@
   };
 
   // ---------------------------------------------------------------- save
-  const SAVE_KEY = WOOD ? (location.hash==='#bor'?FOREST_KEY:location.hash==='#bor-proba'?'gromnica_knieja_od_zupy':'gromnica_knieja_test') :
+  const SAVE_KEY = HIGH?(location.hash==='#berdo'?HIGH_KEY:location.hash==='#berdo-proba'?'gromnica_poloniny_od_kniei':'gromnica_poloniny_test'):WOOD ? (location.hash==='#bor'?FOREST_KEY:location.hash==='#bor-proba'?'gromnica_knieja_od_zupy':'gromnica_knieja_test') :
     SALT ? (location.hash==='#szyb'?MINE_KEY:'gromnica_zupa_trening_v1') : 'gromnica_kampania_v1';
   const RELICS = [
     {id:'rosary',name:'Pęknięty różaniec',effect:'+20% obrażeń przy 30% zdrowia lub mniej.'},
@@ -726,6 +728,7 @@
   const bossRelic=WOOD?'heart':SALT?'tear':'fang';
   // Infer past victories for pre-relic saves, keeping standalone chapters separate.
   function ownsRelic(id,s){
+    if(HIGH&&['fang','tear','heart'].includes(id))return true;
     if(s.memories.includes(id))return true;
     if(practice || id==='rosary' || (s.bossDead && id===bossRelic))return true;
     if(id==='fang')return SAVE_KEY===MINE_KEY || SAVE_KEY===FOREST_KEY;
@@ -742,10 +745,10 @@
   function freshSave() {
     return {
       shrine: 0,
-      lit: [true, false, false, false, false], urns: [], wheels:[false,false,false],
+      lit: [true, false, false, false, false, false], urns: [], wheels:[false,false,false],
       ash: 0,
-      paths:[false,false],loop:false,wax:false,gatherings:{},
-      up: {hp:WOOD?2:SALT?1:0,dmg:WOOD?2:SALT?1:0,flask:WOOD||SALT?1:0,stamina:0},
+      paths:[false,false],ostap:false,peace:false,loop:false,wax:false,gatherings:{},
+      up: {hp:HIGH?3:WOOD?2:SALT?1:0,dmg:HIGH?3:WOOD?2:SALT?1:0,flask:HIGH?2:WOOD||SALT?1:0,stamina:0},
       bossDead: false,
       equipped: [],
       gifts:[0,0,0],memories:[],mercyUsed:false,
@@ -1007,11 +1010,58 @@
     const AREAS=[[0,'Wylot sztolni','Sztolnia'],[80,'Brzezina bez echa','Brzezina'],[180,'Topiel kołysek','Barcie i topiel'],[370,'Polana Wiązań','Polana'],[490,'Pusta dzwonnica','Dzwonnica'],[630,'Serce Kniei','Leszy']].map(([x0,name,short])=>({x0,name,short}));
     return {SHRINES,BELL:{x:707*TS,y:480},URNS,SPAWNS,SIGNS,AREAS};
   }
-  const {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS} = WOOD?forest():SALT ? mine() : roads();
+  function highlands(){
+    fill(0,0,2,LH-1);fill(896,0,899,LH-1);
+    const terraces=[[3,26],[28,28],[45,31],[68,28],[84,25],[105,23],[124,26],[152,29],
+      [174,27],[194,25],[240,28],[263,31],[284,28],[302,25],[327,22],[349,25],
+      [370,28],[406,25],[432,22],[449,25],[482,28],[503,31],[522,28],[540,25],
+      [563,22],[579,19],[596,22],[620,25],[647,28],[668,25],[688,22],[725,25],
+      [748,22],[770,25],[789,28],[807,30]];
+    terraces.forEach(([x,y],i)=>fill(x,y,(terraces[i+1]?.[0]??896)-1,LH-1));
+    for(const ledge of [
+      [32,37,25],[40,46,22],[50,56,24],[60,66,26],[91,98,21],[114,119,19],
+      [130,136,23],[140,146,20],[150,157,22],[160,166,25],
+      [246,252,25],[255,261,22],[264,277,19],[280,291,17],[294,302,19],[306,314,21],
+      [337,343,18],[379,385,24],[388,394,21],[397,403,23],[437,442,18],
+      [487,494,24],[497,504,21],[507,513,19],[516,524,21],[527,535,23],
+      [548,554,21],[558,565,18],[569,575,15],[589,595,15],[600,606,18],
+      [658,664,24],[668,676,21],[680,687,19],[731,737,22],[741,747,19],
+      [754,762,18],[777,784,21],[791,798,24]
+    ])plat(...ledge);
+    const SHRINES=[[9,26,'U źródła'],[183,27,'Przy mielerzach'],[356,25,'Krywe'],[534,28,'Pod berdem'],[679,25,'Na połoninie'],[801,28,'Przed wichrem']]
+      .map(([tx,ty,name],id)=>({id,tx,ty,name}));
+    const URNS=[[43,22,80],[94,21,75],[143,20,90],[270,19,90],[298,19,90],[340,18,85],[391,21,90],
+      [440,18,105],[510,19,115],[571,15,120],[592,15,115],[671,21,95],[744,19,105],[780,21,95]];
+    const SPAWNS=[
+      ['niawka',34,28],['bladnik',62,23],['wypalony',96,25],['weglarz',114,23],['bladnik',155,20],
+      ['weglarz',200,25],['wypalony',248,28],['bladnik',259,19],['weglarz',272,31],['wypalony',288,17],
+      ['niawka',313,25],['bladnik',334,17],['weglarz',375,28],['niawka',397,28],['bladnik',421,20],
+      ['wypalony',438,22],['weglarz',494,28],['czuhajster',510,31],['niawka',519,21],
+      ['bladnik',553,17],['wypalony',584,19],['niawka',664,28],['bladnik',683,16],
+      ['niawka',733,25],['bladnik',744,15],['wypalony',758,22],['niawka',784,25]
+    ];
+    const SIGNS=[
+      {tx:13,lines:['Idź w górę potoku, aż poczujesz dym.','Tam jeszcze czuwają węglarze.']},
+      {tx:177,lines:['Ostap znał człowieka, którego straciłeś.','Szukaj go przy ostatnim mielerzu.']},
+      {tx:243,lines:['Po kładkach nad dymem lub dołem przez wypał.','Z drugiego końca otworzysz skrót.']},
+      {tx:484,lines:['Czuhajster strzeże jaru. Daj mu odpocząć.','Uderz w dzwonek przy górnej kładce.']},
+      {tx:643,lines:['Wiatr niesie cię nad trawami.','Skacz z wiatrem. Pod wiatr użyj uniku.']},
+      {tx:796,lines:['Kiedy pod stopami zadrżą trawy, skocz.','Szarżę Pani możesz sparować.']}
+    ];
+    const AREAS=[[0,'Głuchy Zwór','Zwór'],[80,'Buczyna Popielna','Buczyna'],[166,'Czarne Mielerze','Mielerze'],[344,'Krywe','Krywe'],
+      [447,'Dolina Watr','Watry'],[537,'Sine Berdo','Berdo'],[607,'Połonina Żalów','Połonina'],[725,'Przełęcz Umarłych','Przełęcz'],[807,'Berdo Siedmiu Wiatrów','Siedem Wiatrów']]
+      .map(([x0,name,short])=>({x0,name,short}));
+    return {SHRINES,BELL:{x:888*TS,y:480},URNS,SPAWNS,SIGNS,AREAS};
+  }
+  const {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS} = HIGH?highlands():WOOD?forest():SALT ? mine() : roads();
   for(const s of SHRINES){s.x=s.tx*TS;s.y=s.ty*TS}
   // Both routes converge before each seal. These spans contain no shrine,
   // shortcut endpoint, wheel, spike pit or drop without a way back.
-  const gatherings=WOOD?[
+  const gatherings=HIGH?[
+    {id:'wypal',name:'Czarny wypał',left:211,right:236,waves:[['weglarz','bladnik'],['wypalony','weglarz']]},
+    {id:'watra',name:'Ostatnia watra',left:452,right:478,waves:[['niawka','wypalony'],['weglarz','bladnik']]},
+    {id:'wiatr',name:'Żniwo wichru',left:693,right:720,waves:[['niawka','bladnik'],['wypalony','niawka']]}
+  ]:WOOD?[
     {id:'kolyski',name:'Puste kołyski',left:145,right:161,waves:[['popielnik','bladnik'],['mamuna']]},
     {id:'sabat',name:'Sabat pod barciami',left:464,right:480,waves:[['popielnik','bartnik'],['mamuna','bladnik']]}
   ]:SALT?[
@@ -1436,7 +1486,7 @@
     shadeMap = shadeMap || groundShade();
     c.imageSmoothingEnabled = true;
     c.drawImage(shadeMap, 0, 0, LW * TS, LH * TS);
-    if(WOOD){c.fillStyle='rgba(12,37,29,.28)';c.fillRect(X0,0,STRIP,LH*TS)}
+    if(WOOD){c.fillStyle=HIGH?'rgba(75,35,12,.19)':'rgba(12,37,29,.28)';c.fillRect(X0,0,STRIP,LH*TS)}
     if(!SALT&&!WOOD && X1>270*TS && X0<468*TS){
       c.fillStyle='rgba(16,8,12,.44)';
       c.fillRect(270*TS,0,(468-270)*TS,LH*TS);
@@ -1520,7 +1570,7 @@
         if (t === 2) {
           const first = T(tx - 1, ty) !== 2;
           const last = T(tx + 1, ty) !== 2;
-          if ((!WOOD||tx>=172&&tx<=370&&ty<=20)&&(first || last)) {
+          if ((!WOOD||!HIGH&&tx>=172&&tx<=370&&ty<=20)&&(first || last)) {
             const lx = first ? x + 3 : x + 13;
             for (let i = 0; i < 24; i++) {
               c.globalAlpha = 1 - i / 24;
@@ -1538,7 +1588,7 @@
               let l=tx, r=tx;
               while(T(l-1,ty)===2) l--;
               while(T(r+1,ty)===2) r++;
-              if(WOOD&&saltReady(grove.rekwizyty)){
+              if(WOOD&&!HIGH&&saltReady(grove.rekwizyty)){
                 const logs=(r-l+1)>10?2:1, width=(r-l+1)*TS/logs;
                 const hive=l>=172&&l<370&&ty<=20;
                 for(let j=0;j<logs;j++)groveProp(c,hive?4:5,l*TS+(j+.5)*width,y+(hive?25:16),width+4,hive?26:19,!!((l+j)%2));
@@ -2040,7 +2090,7 @@
     };
   }
   const grove={};
-  if(WOOD)for(const name of ['sztolnia','las','polana','brzezina','topiel','moby','leszy','rekwizyty','mamuna_arkusz']){
+  if(WOOD&&!HIGH)for(const name of ['sztolnia','las','polana','brzezina','topiel','moby','leszy','rekwizyty','mamuna_arkusz']){
     const im=grove[name]=new Image();
     if(name==='rekwizyty')im.onload=()=>strips.clear();
     im.src='assets/knieja/'+name+'.png';
@@ -2082,6 +2132,7 @@
       if(name==='sztolnia')y=Math.max(416-cy,205)-h*.77;
       if(name==='topiel')y=-102-(cy-210)*.44;
       if(name==='polana')y=480-cy-h*.76;
+      if(name==='widok3')y=-3;
       if(name==='galeria')y=52-cy;
       if(name==='kopalnia')y=-20-(cy-100)*.24;
       if(name==='zupa')y=480-cy-h*.74;
@@ -2111,6 +2162,134 @@
     [383,1,260],[422,0,270],[462,1,224],[493,0,221],[531,1,262],
     [559,0,201],[604,0,268]
   ];
+  const hills={};
+  if(HIGH)for(const n of ['widok0','widok1','widok2','widok3','grzbiet','wrogowie','przedmioty','pani']){
+    const im=hills[n]=new Image();
+    im.src='assets/poloniny/'+n+'.webp';
+  }
+  const ridgePanels=[
+    ['widok0',-15,730,305],['widok1',730,1330,311,3],
+    ['widok2',1330,1945,303,2],['widok3',1945,3295,286,3]
+  ];
+  function highSprite(sheet,i,x,by,size,dir=1,opacity=1,flash=false){
+    if(!saltReady(sheet)||Math.abs(x-game.camX-W/2)>W/2+size)return;
+    g.save();g.translate(snap(x),snap(by));g.scale(dir,1);
+    g.globalAlpha=opacity;
+    if(flash)g.filter='brightness(180%)';
+    g.drawImage(sheet,i%4*384,(i>>2)*384,384,384,-size/2,-size*.984,size,size);
+    g.restore();
+  }
+  function highBackdrop(cx,cy){
+    g.fillStyle='#32201d';g.fillRect(0,0,W,H);
+    drawPanorama(cx,cy,ridgePanels,hills,.20);
+    if(cx>7600&&saltReady(hills.grzbiet)){
+      const w=590,off=Math.round((cx-7600)*.39),y=H-178-clamp((cy-200)*.1,-15,14);
+      g.save();
+      g.globalAlpha=.88*clamp((cx-7600)/900,0,1);
+      for(let i=Math.floor(off/w);i*w<off+W;i++){
+        g.save();
+        g.translate(i*w-off+(i%2?w:0),y);
+        g.scale(i%2?-1:1,1);
+        g.drawImage(hills.grzbiet,0,0,w,198);
+        g.restore();
+      }
+      g.restore();
+    }
+    const shade=g.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,'rgba(20,14,24,.03)');shade.addColorStop(.8,'rgba(15,9,20,.36)');
+    shade.addColorStop(1,'rgba(14,8,12,.72)');
+    g.fillStyle=shade;g.fillRect(0,0,W,H);
+    g.save();g.translate(-cx,-cy);
+    const art=hills.przedmioty;
+    for(const [tx,id,size] of [[22,14,68],[52,14,83],[71,15,62],[109,12,100],[134,10,57],[165,9,126],
+      [170,10,67],[198,9,97],[208,10,74],[244,9,103],[266,10,79],[308,9,105],[326,15,91],[364,12,89],
+      [385,15,96],[415,15,85],[429,12,94],[452,11,45],[476,15,72],[505,14,75],[540,12,94],
+      [562,14,71],[584,14,79],[604,15,84],[646,12,70],[667,14,66],[695,12,82],[751,15,80],[787,14,60],[811,12,76],[873,14,66]]){
+      const x=tx*TS,y=surfaceRow(tx)*TS;
+      if(Math.abs(x-cx-240)>400)continue;
+      highSprite(art,id,x,y+3,size,tx%2?1:-1);
+      if(id===9||id===11)addLight(x,y-14,58,.68,'rgba(255,113,36,');
+    }
+    for(const [a,b] of paths){
+      for(const [x,y] of [a,b])highSprite(art,8,x*TS+8,y*TS,52);
+    }
+    highSprite(art,8,498*TS,21*TS,55);
+    if(!save.wax)highSprite(art,11,561*TS,18*TS,41);
+    highSprite(art,game.state==='ostap'?game.menu+1:0,173.6*TS,29*TS,70,-1);
+    if(!save.bossDead&&cx>580*TS&&cx<640*TS){
+      const a=clamp(1-Math.abs(cx/TS-611)/14,0,1);
+      highSprite(hills.pani,0,632*TS,25*TS,73,-1,a*.82);
+    }
+    const wind=mountainWind();
+    for(let i=Math.floor(cx/36)-1;i<=(cx+W+60)/36;i++){
+      const x=i*36+Math.sin(i*53)*11,tx=Math.floor(x/TS);
+      if(tx<3||tx>895)continue;
+      const s=(tx<535?14:29)+8*Math.sin(i*23);
+      highSprite(art,13,x+Math.sin(game.t*2+i)*1.5,surfaceRow(tx)*TS+3,s,wind<0?-1:1,.88);
+    }
+    g.restore();
+    g.save();
+    const t=game.t;
+    for(let i=0;i<42;i++){
+      const x=((i*117+Math.sin(t+i)*12+t*(12+i%9)-cx*.68)%520+520)%520-20;
+      const y=(i*41+t*(i%13+7))%290-10;
+      g.fillStyle=i%2?'#ffcd76':'#cc783b';g.globalAlpha=.35+.26*Math.sin(i+t);
+      g.fillRect(x,y,1+Math.cos(i+t)*1.3,1.3);
+    }
+    g.restore();
+  }
+  function highFX(cx,cy){
+    g.save();
+    for(const r of roots){
+      const k=r.t-r.delay;
+      if(k<0){
+        g.fillStyle='rgba(255,201,97,.36)';g.fillRect(r.x-17,476,34,4);
+        g.fillStyle='#fff0bb';g.fillRect(r.x-1,474+k*22,2,6-k*22);
+      }else{
+        highSprite(hills.przedmioty,13,r.x,480,63,1,clamp((.48-k)*6,0,1));
+        addLight(r.x,458,54,1,'rgba(255,193,51,');
+      }
+    }
+    g.restore();
+  }
+  function highEnemy(e){
+    const fly=e.type==='bladnik',giant=e.type==='czuhajster',x=e.x+e.w/2,y=e.y+e.h;
+    const row=giant?3:e.type==='niawka'?2:e.type==='wypalony'?1:0;
+    const i=fly?4+Math.floor(e.anim*6)%4:4*row+(e.state==='windup'?2:e.state==='strike'?3:Math.floor(e.anim*5)%2);
+    highSprite(fly?hills.przedmioty:hills.wrogowie,i,x,y,fly?39:giant?115:row===0?82:78,e.dir,e.arrive>0?.55:1,e.flash>0);
+    if(e.state==='windup'||e.state==='charge'){
+      addLight(x,y-22,53,1,giant?'rgba(255,49,32,':'rgba(255,178,53,');
+      glints.push({x:x+e.dir*12,y:y-26,s:4,col:giant?'#fa402a':'#ffe6ad'});
+    }
+    if(giant&&e.hp<e.maxHp){g.fillStyle='#35110e';g.fillRect(x-29,y-99,58,3);g.fillStyle='#e2aa58';g.fillRect(x-29,y-99,58*e.hp/e.maxHp,2)}
+  }
+  function paintLady(b){
+    const t=b.t,x=b.x+b.w/2,storm=b.phase===2;
+    let i=0;
+    switch(b.state){
+      case 'intro':i=t<.8?0:4;break;
+      case 'pursue':i=Math.floor(t*6)%4;break;
+      case 'warn':i=b.move==='grass'?4:b.move==='rush'?10:5;break;
+      case 'strike':i=b.move==='rush'?11:b.move==='grass'?7:6;break;
+      case 'phase':i=8+Math.floor(t*6)%3;break;
+      case 'recover':i=t<.4?7:13;break;
+      case 'stun':i=t<.3?12:14;break;
+      case 'dying':i=Math.min(15,12+Math.floor(t*2.5));break;
+    }
+    const by=i===11?462:480;
+    highSprite(hills.pani,i,x-(i<8?13:0)*b.dir,by,128,b.dir,b.state==='dying'?clamp((2.6-t)*1.5,0,1):1,b.flash>0);
+    if(storm||b.state==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
+    if(b.state==='warn')glints.push({x:x+23*b.dir,y:434,s:5,col:'#fff2bd'});
+    if(storm&&b.state!=='dying'){
+      g.save();g.fillStyle='#efc071';
+      for(let j=0;j<20;j++){
+        const a=j*7+game.t*5;
+        g.globalAlpha=.55+.3*Math.cos(a);
+        g.fillRect(x+Math.sin(a)*(44+j),475-(j*37+game.t*65)%100,3,1);
+      }
+      g.restore();
+    }
+  }
   function forestBackdrop(cx,cy){
     const center=(cx+240)/TS;
     g.fillStyle='#192623';g.fillRect(0,0,W,H);
@@ -2146,7 +2325,7 @@
       g.fillRect(x,y,1.1,1.1);
     }
   }
-  const paths=[
+  const paths=HIGH?[[[189,27],[349,25],'Ścieżka węglarzy','Otwórz ścieżkę'],[[410,25],[608,22],'Jar pasterzy','Otwórz przejście']]:[
     [[168,26],[353,19],'Drabina bartników','Opuść drabinę'],
     [[385,26],[582,24],'Pień nad jarem','Zwolnij zaczep']
   ];
@@ -2157,6 +2336,132 @@
         if((side||save.paths[i])&&Math.abs(pcx()-x*TS-8)<19&&Math.abs(player.y+PH-y*TS)<3)return {i,side};
       }
     }
+  }
+  function mountainWind(){
+    const x=pcx()/TS;
+    return x>605&&x<790&&!gathering?Math.sin(save.time*1.35)*54:0;
+  }
+  function highAction(){
+    if(!player.onGround||!pAlive()||echoRoom)return '';
+    const x=pcx()/TS,y=(player.y+PH)/TS;
+    if(Math.abs(x-171.5)<1.35&&y===29)return 'Porozmawiaj z Ostapem';
+    if(Math.abs(x-498)<1.6&&y===21&&!save.peace)return 'Ukołysz Czuhajstra';
+    if(Math.abs(x-561)<1.6&&y===18&&!save.wax)return 'Zapal watrę';
+    return '';
+  }
+  function highStep(dt){
+    const p=player;
+    if(game.bossActive)p.x=Math.max(807*TS,p.x);
+    if(pAlive()&&p.onGround&&game.state==='play'&&(pressed.interact||pressed.up)){
+      const pass=nearPass();
+      if(pass){
+        const {i,side}=pass,[start,end,label]=paths[i];
+        if(!save.paths[i]){
+          save.paths[i]=true;writeSave();sfx.bell();banner(label,'Skrót otwarty w obu kierunkach');
+        }else{
+          const [x,y]=side?start:end;
+          p.x=x*TS;p.y=y*TS-PH;p.vx=p.vy=0;p.lastSafe={x:p.x,y:p.y};
+          snapCamera();game.fade=1;sfx.menu();
+        }
+      }else if(highAction()){
+        if(pcx()<200*TS){
+          game.state='ostap';game.menu=0;sfx.menu();
+        }else if(pcx()<520*TS){
+          save.peace=true;
+          for(const e of enemies)if(e.type==='czuhajster')e.alive=false;
+          sfx.bell();banner('Cisza w jarze','Czuhajster odszedł w buczynę.');writeSave();
+        }else{
+          save.wax=true;p.flasks=maxFlasks();sfx.heal();banner('Watra pasterzy','Odzyskano wszystkie gromnice');writeSave();
+        }
+      }
+    }
+    for(const r of roots){
+      r.t+=dt;
+      if(!r.hit&&r.t>r.delay&&r.t<r.delay+.32&&aabb({x:r.x-17,y:435,w:34,h:45},p))
+        r.hit=hitPlayer(24,r.x,false);
+    }
+    roots=roots.filter(r=>r.t<r.delay+.48);
+  }
+  function highWalker(e,dt){
+    if(e.type==='niawka'){woodWalker(e,dt);return}
+    if(walkerCommon(e,dt))return;
+    const giant=e.type==='czuhajster',fast=e.type==='wypalony',reach=giant?76:fast?34:65;
+    if(e.state==='chase'){
+      e.dir=dirTo(e);
+      if(!pAlive()||(!e.bound&&distX(e)>300)||distY(e)>87){e.state='patrol';return}
+      if(e.cd<=0&&distX(e)<reach+(fast?64:13)&&distY(e)<50){
+        e.vx=e.t=0;e.state='windup';sfx.rise();
+      }else e.vx=groundAhead(e)&&!wallAhead(e)&&distX(e)>reach*.65?e.dir*(fast?99:giant?66:46):0;
+    }else if(e.state==='windup'){
+      if(e.t<.23)e.dir=dirTo(e);
+      if(e.t>(fast?.45:giant?.94:.72)){
+        e.t=0;e.state='strike';e.atkHit=false;sfx.swingE();
+        if(giant)shake(3);
+      }
+    }else if(e.state==='strike'){
+      e.vx=fast&&groundAhead(e)&&!wallAhead(e)?e.dir*235:0;
+      e.atk={...front(e,reach,giant?55:38,e.h-(giant?55:38)),dmg:giant?34:fast?19:26,parry:!giant};
+      if(e.t>(fast?.34:.24)){e.vx=e.t=0;e.state='recover'}
+    }else if(e.state==='recover'&&e.t>.8){e.cd=.4;e.state='chase'}
+  }
+  function ladyStep(b,dt){
+    b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+    function change(state){b.state=state;b.atk=null;b.t=0;b.atkHit=false}
+    const storm=b.phase===2;
+    if(b.state==='dormant'){
+      if(pcx()>814*TS&&player.onGround&&pAlive()){
+        game.bossActive=true;b.round=0;sfx.bell();change('intro');
+        banner('Pani Połonin','Ta, której wiatr niesie imię',true);
+      }
+      return;
+    }
+    if(b.state==='dying'){
+      roots=[];
+      if(b.t>2.6)finishBoss();
+      return;
+    }
+    if(!storm&&b.hp<=b.maxHp/2){
+      b.phase=2;b.round=0;roots=[];change('phase');shake(4);sfx.bell();
+      banner('Siedem wiatrów','Przeskocz falę traw. Sparuj szarżę.');
+      return;
+    }
+    if(b.state==='intro'||b.state==='phase'){
+      if(b.t>1.85)change('pursue');
+      return;
+    }
+    if(b.state==='stun'){
+      b.stun-=dt;
+      if(b.stun<=0){b.riposte=false;change('pursue')}
+      return;
+    }
+    if(b.state==='pursue'){
+      b.dir=dirTo(b);
+      if(distX(b)>59)b.x+=b.dir*(storm?108:78)*dt;
+      if((distX(b)<67&&b.t>.3)||b.t>1.65){
+        b.move=b.round++%3===1?'grass':storm||distX(b)>75?'rush':'sweep';
+        change('warn');sfx.rise();
+      }
+    }else if(b.state==='warn'){
+      if(b.t<.36)b.dir=dirTo(b);
+      if(b.t>(b.move==='grass'?.85:storm?.63:.76)){
+        change('strike');
+        if(b.move==='grass'){
+          const target=pcx();
+          for(let j=storm?-3:-1;j<=(storm?3:1);j++)
+            roots.push({x:target+j*51,t:0,delay:.72+Math.abs(j)*.105});
+          sfx.bell();
+        }else sfx.swingE();
+      }
+    }else if(b.state==='strike'){
+      if(b.move!=='grass'){
+        const rush=b.move==='rush';
+        if(rush)b.x=clamp(b.x+b.dir*(storm?388:305)*dt,807*TS,896*TS-b.w);
+        b.atk={...front(b,rush?43:70,49,b.h-52),dmg:rush?31:26,parry:true};
+        checkEnemyAttack(b);
+        if(b.state==='stun')return;
+      }
+      if(b.t>(b.move==='rush'?.48:.29))change('recover');
+    }else if(b.state==='recover'&&b.t>(b.move==='grass'?1.55:storm?.85:1.04))change('pursue');
   }
   function forestStep(dt){
     const p=player,tx=pcx()/TS,feet=p.y+PH;
@@ -2788,13 +3093,15 @@
     if(wind)addLight(x,y+20,80,.95,'rgba(139,217,243,');
   }
   const ETYPES = {
+    weglarz:{w:29,h:56,hp:93,ash:73},wypalony:{w:20,h:51,hp:62,ash:55},
+    niawka:{w:21,h:54,hp:79,ash:68},czuhajster:{w:46,h:79,hp:315,ash:370},
     bartnik:{w:23,h:54,hp:64,ash:61},bladnik:{w:19,h:25,hp:32,ash:40,fly:true},mamuna:{w:23,h:54,hp:70,ash:65},
     ...miners,
     utopiec: { w: 18, h: 44, hp: 34, ash: 30 },
     popielnik: { w: 18, h: 44, hp: 34, ash: 30 },
     bies: { w: 36, h: 60, hp: 100, ash: 80 },
     ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
-    boss: WOOD ? {w:62,h:117,hp:760,ash:2200} : { w: 32, h: 84, hp: 560, ash: 1500 }
+    boss: HIGH?{w:34,h:89,hp:880,ash:2800}:WOOD ? {w:62,h:117,hp:760,ash:2200} : { w: 32, h: 84, hp: 560, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -2835,13 +3142,13 @@
     echoes=[];
     gathering=opening=null;
     // Replace local patrols with the gathering, never double their numbers.
-    enemies = SPAWNS.filter(([,tx])=>!gatherings.some(a=>tx>=a.left&&tx<a.right))
+    enemies = SPAWNS.filter(([type,tx])=>!(type==='czuhajster'&&save.peace)&&!gatherings.some(a=>tx>=a.left&&tx<a.right))
       .map(s => makeEnemy(...s));
     corpses = [];
     projs = [];
     hazards = [];
     if(WOOD){roots=[];swarms=[];tolls.clear()}
-    boss = save.bossDead ? null : makeEnemy('boss', WOOD?649:SALT?387:600, 30);
+    boss = save.bossDead ? null : makeEnemy('boss', HIGH?827:WOOD?649:SALT?387:600, 30);
     if (boss) boss.state = 'dormant';
     game.bossActive = false;
   }
@@ -2925,7 +3232,7 @@
       hasSave = true;
     }
     const s = SHRINES[save.shrine];
-    player = practice ? makePlayer((WOOD?643:SALT?380:592)*TS,30*TS-PH) : makePlayer(s.x + 20, s.y - PH);
+    player = practice ? makePlayer((HIGH?818:WOOD?643:SALT?380:592)*TS,30*TS-PH) : makePlayer(s.x + 20, s.y - PH);
     spawnWorld();
     if(practice){
       enemies=[];
@@ -3112,8 +3419,8 @@
       killEnemy(e);
       return;
     }
-    const light = ['mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
-    const heavyHit = ['zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
+    const light = ['niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
+    const heavyHit = ['weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
     if ((light || heavyHit) && e.state !== 'stun') {
       e.state = 'stagger';
       e.t = 0;
@@ -3136,7 +3443,7 @@
     }
     e.alive = false;
     sfx.edie(e.type);
-    if(!SALT)corpses.push({ type: e.type, x: cx, by: e.y + e.h, dir: e.dir, t: 0 });
+    if(!SALT&&!HIGH)corpses.push({ type: e.type, x: cx, by: e.y + e.h, dir: e.dir, t: 0 });
     emit(cx, cy, 30, {
       colors: ETYPES[e.type].fly ? ['#9fffe8', '#4ad0c0', '#fff'] : BLOOD,
       spread: 130,
@@ -3182,7 +3489,8 @@
       grav: -40
     });
     const reward=RELICS.find(r=>r.id===bossRelic).name;
-    banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
+    if(HIGH)banner('Podmuch Połoniny','Przytrzymaj skok podczas opadania, by szybować. Uderz w dzwon.',true);
+    else banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
       reward+'  ·  '+ECHOES.find(r=>r.key===bossRelic).power+'  ·  Uderz w dzwon',true);
     sfx.bell();
     boss = null;
@@ -3224,7 +3532,7 @@
     return best;
   }
   function startExecution(p,e){
-    const row=e!==boss?0:WOOD?3:SALT?2:1;
+    const row=e!==boss?0:HIGH?1:WOOD?3:SALT?2:1;
     p.rite={e,row,contact:[.29,.56,.63,.58][row],done:false};
     p.state='execution';
     p.t=p.vx=p.vy=p.glow=0;
@@ -3398,6 +3706,11 @@
         sfx.bell();
         if(!WOOD)setTimeout(sfx.bell, 1800);
       } else p.state = p.onGround ? (ix ? 'run' : 'idle') : 'air';
+      if(HIGH&&!echoRoom&&p.state==='air'&&p.vy>0&&held('jump')&&save.bossDead){
+        p.vy=Math.min(62,p.vy);grav=0;
+        if(ix)p.vx=ix*158;
+      }
+      if(HIGH&&!echoRoom&&p.state==='air')p.vx+=mountainWind()*dt*9;
       if (p.state === 'air' && !held('jump') && p.vy < 0) grav = 2600;
     } else if (p.state === 'attack') {
       const a = attackData(p);
@@ -4034,7 +4347,8 @@
         }
         continue;
       }
-      if(WOOD&&(e.type==='bartnik'||e.type==='mamuna'))woodWalker(e,dt);
+      if(HIGH)highWalker(e,dt);
+      else if(WOOD&&(e.type==='bartnik'||e.type==='mamuna'))woodWalker(e,dt);
       else if(SALT)minerStep(e,dt);
       else if (e.type === 'utopiec'||e.type === 'popielnik') updateAmbusher(e, dt);
       else updateBies(e, dt);
@@ -4187,8 +4501,8 @@
       y=touchMode?Math.min(floor-158,p.y-40):Math.min(floor-H*feetLine(),Math.max(y,floor-H+23));
     }
     if (game.bossActive) {
-      minX = (WOOD?630:SALT?360:565)*TS;
-      maxX = (WOOD?716:SALT?412:616)*TS-W;
+      minX = (HIGH?807:WOOD?630:SALT?360:565)*TS;
+      maxX = (HIGH?896:WOOD?716:SALT?412:616)*TS-W;
     }
     return { x: clamp(x, minX, maxX), y: clamp(y, 0, LH * TS - H) };
   }
@@ -4217,7 +4531,8 @@
     if(echoRoom){updateEcho(dt);return}
     if(player.rite)return;
     updateEnemies(dt);
-    if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
+    if(HIGH){highStep(dt);if(boss)ladyStep(boss,dt)}
+    else if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
     else if(SALT){mineStep();wavesStep(dt);if(boss)widowStep(boss,dt)}
     else if (boss) updateBoss(boss, dt);
     if(practice && !boss)return;
@@ -4254,11 +4569,11 @@
     AREAS.forEach((a, i) => {
       if (tx >= a.x0) ai = i;
     });
-    if(WOOD&&ai===2&&player.y+PH<=21*TS)ai=6;
+    if(WOOD&&!HIGH&&ai===2&&player.y+PH<=21*TS)ai=6;
     if(SALT&&ai===1&&player.y+PH<21*TS)ai=4;
     if (ai !== game.area) {
       game.area = ai;
-      if(!game.bossActive)banner(WOOD&&ai===6?'Wiszące barcie':ai===4&&SALT?'Wygasła warzelnia':AREAS[ai].name, '', false);
+      if(!game.bossActive)banner(WOOD&&!HIGH&&ai===6?'Wiszące barcie':ai===4&&SALT?'Wygasła warzelnia':AREAS[ai].name, '', false);
     }
     updateCamera(dt);
   }
@@ -4302,7 +4617,8 @@
         if (conf) {
           audioInit();
           const o = opts[game.menu];
-          if(o==='Knieja Zabłąkanych')chapter(forestEntry());
+          if(o==='Czarne Połoniny'){let h='#poloniny';try{if(localStorage.getItem(HIGH_KEY))h='#berdo'}catch{}chapter(h)}
+          else if(o==='Knieja Zabłąkanych')chapter(forestEntry());
           else if(o==='Żupa Łez') chapter(save.sent?'#szyb':'#zupa');
           else if(o==='Rozstaje') chapter('');
           else if (o === 'Nowa pokuta') startRun(true);
@@ -4323,6 +4639,13 @@
           break;
         }
         updatePlay(dt);
+        break;
+      case 'ostap':
+        if(back)game.state='play';
+        else if(conf&&++game.menu===3){
+          if(!save.ostap){save.ostap=true;gainAsh(150,pcx(),player.y);writeSave()}
+          game.state='play';sfx.bell();
+        }
         break;
       case 'story':
         if(back||conf)leaveEcho();
@@ -4473,6 +4796,13 @@
             }
             writeSave();chapter(campaign?'#bor':'#bor-proba');break;
           }
+          if(WOOD&&!HIGH){
+            const campaign=location.hash==='#bor', key=campaign?HIGH_KEY:'gromnica_poloniny_od_kniei';
+            try{
+              if(!save.sent){localStorage.setItem(key,JSON.stringify(nextChapterSave()));save.sent=true}
+            }catch{}
+            writeSave();chapter(campaign?'#berdo':'#berdo-proba');break;
+          }
           if(!WOOD){
             if(!save.sent){
               const next=nextChapterSave();
@@ -4519,7 +4849,7 @@
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
   function titleOptions() {
-    return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta',SALT||WOOD?'Rozstaje':'Żupa Łez',...(!WOOD?['Knieja Zabłąkanych']:[])];
+    return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta',SALT||WOOD?'Rozstaje':'Żupa Łez',...(!WOOD?['Knieja Zabłąkanych']:[]),...(!HIGH?['Czarne Połoniny']:[])];
   }
 
   // ---------------------------------------------------------------- drawing: actors
@@ -5399,14 +5729,15 @@
   const lights = [];
   const addLight = (x, y, r, a, col) => lights.push({ x, y, r, a, col });
   function drawRegion(cx,cy){
-    if(WOOD)forestBackdrop(cx,cy);
+    if(HIGH)highBackdrop(cx,cy);
+    else if(WOOD)forestBackdrop(cx,cy);
     else if(SALT)paintMine(cx,cy);
     else if (hdReady) drawBackgroundHD(cx, cy);
     else drawBackground(cx, cy);
     // fog band
     const fg = g.createLinearGradient(0, 120, 0, 230);
     fg.addColorStop(0, 'rgba(120,40,40,0)');
-    fg.addColorStop(0.6, WOOD?'rgba(130,168,139,.095)':'rgba(110,40,44,0.22)');
+    fg.addColorStop(0.6, HIGH?'rgba(167,99,47,.09)':WOOD?'rgba(130,168,139,.095)':'rgba(110,40,44,0.22)');
     fg.addColorStop(1, 'rgba(40,10,20,0)');
     g.fillStyle = fg;
     g.fillRect(0, 120 - (cy - 300) * 0.4, W, 110);
@@ -5417,7 +5748,8 @@
     g.translate(-cx, -cy);
     for (const s of SHRINES) drawShrine(s);
     if(!WOOD||save.bossDead)drawBell();
-    if(WOOD)forestFX(cx);
+    if(HIGH)highFX(cx,cy);
+    else if(WOOD)forestFX(cx);
     drawUrns(cx);
     if(SALT){
       if(cx+W>360*TS){
@@ -5446,7 +5778,8 @@
       for (const c of corpses) if (c.type !== 'ognik') drawCorpse(c);
       for (const e of enemies) {
         if (!e.alive || (gathering&&!e.bound)) continue;
-        if(WOOD&&['mamuna','bartnik','bladnik'].includes(e.type))groveEnemy(e);
+        if(HIGH)highEnemy(e);
+        else if(WOOD&&['mamuna','bartnik','bladnik'].includes(e.type))groveEnemy(e);
         else if(SALT)minerPaint(e);
         else if(e.type==='popielnik')spritePopielnik(e);
         else if (e.type === 'utopiec') {
@@ -5455,7 +5788,7 @@
           if (!spriteBies(e)) drawBies(e);
         }
       }
-      if(boss&&WOOD)paintLeszy(boss);else if(boss&&SALT)widowPaint(boss);else if (boss && !spriteBoss(boss)) drawBoss(boss);
+      if(boss&&HIGH)paintLady(boss);else if(boss&&WOOD)paintLeszy(boss);else if(boss&&SALT)widowPaint(boss);else if (boss && !spriteBoss(boss)) drawBoss(boss);
       if(player&&heroWhite)for(const cut of player.cuts)drawCut(cut);
       if (player && !spritePlayer()) drawPlayer();
     }
@@ -5906,7 +6239,7 @@
     if(game.bossActive && boss && boss.state!=='dormant'){
       const y=touchMode?59:SALT?36:252, len=touchMode?178:SALT?151:233;
       fadeBand(SALT&&!touchMode?164:72,y-24,SALT&&!touchMode?168:336,32,'10,3,6',.72);
-      lettering(WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o Dwóch Duszach',240,y-11,14,'#ffe1ac','center',HEAD);
+      lettering(HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o Dwóch Duszach',240,y-11,14,'#ffe1ac','center',HEAD);
       rail(240-len/2,y,len,4.6,boss.hp/boss.maxHp,0,true);
     }
   }
@@ -5916,7 +6249,7 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=['pause','shrine','relics','penance','memories','story'].includes(game.state)?'direct':game.state;
+      const mode=['pause','shrine','relics','penance','memories','story','ostap'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
     }
     if (game.state === 'title') {
@@ -5951,7 +6284,8 @@
     }else if (game.state === 'play' && player.onGround && player.state !== 'dead' && !player.rite) {
       const s = nearShrine();
       const key = touchMode ? 'Gałka w górę' : 'E';
-      if(WOOD){
+      if(HIGH&&!echoRoom&&highAction())prompt(key,highAction(),pcx()-cx,player.y-28-cy);
+      if(WOOD&&!echoRoom){
         const pass=nearPass();
         if(pass&&!s)prompt(key,save.paths[pass.i]?'Przejdź skrótem':paths[pass.i][3],pcx()-cx,player.y-28-cy);
       }
@@ -5979,6 +6313,18 @@
     if (game.state === 'penance') drawPenance();
     if (game.state === 'memories') drawMemories();
     if (game.state === 'story') drawStory();
+    if(game.state==='ostap'){
+      const lines=[
+        ['Poznaję cię, Kacie. Ino ty już siebie nie pamiętasz.','Ten, którego ściąłeś, co jesień palił tu ze mną węgiel.'],
+        ['Przyszli po niego z klasztoru. Widziałem ich pieczęć.','Tę samą miałeś na wyroku. Złamaną na pół.'],
+        ['Drugą połowę znajdziesz za przełęczą, pod śniegiem.','Idź za głosem dzwonu. I nie daj zgasnąć gromnicy.']
+      ][game.menu];
+      panel(50,34,380,102);
+      lettering('Ostap Węglarz',240,52,17,'#ffdea4','center',HEAD);
+      lines.forEach((s,i)=>lettering(s,240,74+16*i,11,'#edd3af'));
+      lettering(game.menu===2?'Pożegnaj Ostapa':'Słuchaj dalej',240,115,12,'#ffc471');
+      area(50,34,380,102,null);
+    }
     if (game.state === 'map') drawMap();
     if (game.state === 'dying') {
       const a = clamp((game.deathT - 0.1) / 0.8, 0, 1);
@@ -6410,7 +6756,8 @@
     lettering(help,240,ly+29,8.5,'#dfc4a4');
   }
   function drawTitle(){
-    if(WOOD&&saltReady(grove.sztolnia))vctx.drawImage(grove.sztolnia,0,0,W,H);
+    if(HIGH&&saltReady(hills.widok3))vctx.drawImage(hills.widok3,540,0,900,508,0,0,W,H);
+    else if(WOOD&&saltReady(grove.sztolnia))vctx.drawImage(grove.sztolnia,0,0,W,H);
     else if(SALT&&saltReady(saltImages.zupa))vctx.drawImage(saltImages.zupa,0,0,W,H);
     else if(ready(painted.pokutnik))vctx.drawImage(painted.pokutnik,0,0,W,H);
     else box(0,0,W,H,'#10090c');
@@ -6428,16 +6775,16 @@
     const gold=grad(53,66,['#e9b569','#fff3ce','#efc083','#a05a2a']);
     lettering('Gromnica',x,84,57,gold,'center',LOGO,0,600);
     ornament(x,119,189);
-    lettering(WOOD?'III  ·  KNIEJA ZABŁĄKANYCH':SALT?'II  ·  ŻUPA ŁEZ':'I  ·  ROZSTAJE POPIOŁÓW',x,134,8.4,'#edc287','center',BODY,1.15);
+    lettering(HIGH?'IV  ·  CZARNE POŁONINY':WOOD?'III  ·  KNIEJA ZABŁĄKANYCH':SALT?'II  ·  ŻUPA ŁEZ':'I  ·  ROZSTAJE POPIOŁÓW',x,134,8.4,'#edc287','center',BODY,1.15);
     const options=titleOptions();
     options.forEach((name,i)=>{
-      const sel=game.menu===i,y=options.length>3?157+i*22:171+i*24;
+      const sel=game.menu===i,y=options.length===5?152+i*20:options.length>3?157+i*22:171+i*24;
       if(sel){
         selection(x-65,y,130,21);
         jewel('star',x+56,y,10);
       }
       lettering(name,x,y,15,sel?'#ffebbd':'#d7b894');
-      area(x-65,y-11,130,22,i);
+      area(x-65,y-10,130,20,i);
     });
     lettering(touchMode?'Dotknij opcji, aby rozpocząć':'Enter   Rozpocznij      ·      W / S   Wybór',x,248,8.4,'#ceaf90');
   }
@@ -6445,10 +6792,10 @@
   function drawEnding() {
     const a = clamp(game.endT / 2, 0, 1);
     box(0, 0, W, H, 'rgba(0,0,0,' + a * 0.85 + ')');
-    txt(WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Dzwon zabrzmiał nad Uroczyskiem Strzygi', W / 2, 78, 25, '#f4d9a2', 'center', a, HEAD);
+    txt(HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Dzwon zabrzmiał nad Uroczyskiem Strzygi', W / 2, 78, 25, '#f4d9a2', 'center', a, HEAD);
     ornament(W / 2, 97, 240, a);
     txt(
-      WOOD?'Po raz pierwszy odpowiedziała mu cisza.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Głęboko pod ziemią odpowiedział mu drugi dzwon.',
+      HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Pod śniegiem odpowiedział mu piąty dzwon.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Głęboko pod ziemią odpowiedział mu drugi dzwon.',
       W / 2,
       114,
       9,
@@ -6459,10 +6806,10 @@
     const mins = Math.floor(save.time / 60);
     const secs = Math.floor(save.time % 60);
     txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, W / 2, 142, 9, '#b39c88', 'center', a);
-    txt(WOOD?'Koniec trzeciego rozdziału':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', W / 2, 176, 28, '#efe0c2', 'center', a, HEAD);
+    txt(HIGH?'Koniec czwartego rozdziału':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', W / 2, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
-      txt((touchMode?'Atak':'Enter')+(WOOD?'  ·  Wróć do menu':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), W / 2, 206, 8, '#b39c88', 'center', a);
+      txt((touchMode?'Atak':'Enter')+(HIGH?'  ·  Wróć do menu':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), W / 2, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {

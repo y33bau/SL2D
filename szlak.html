@@ -22,8 +22,9 @@ section p{margin:6px 0 0}aside{padding-left:6%;border-left:1px solid var(--line)
 body.green{--gold:#e5cc8d;--line:#455844;--muted:#a6bda8;background:#0b130f}
 .green article:before{background:linear-gradient(90deg,#0b130f 27%,transparent 80%)}
 @media(max-width:980px){nav{gap:12px;width:100%;order:3}nav button{font-size:15px}.green article:before{background:linear-gradient(0deg,#0b130f 25%,#0b130fbb 50%,transparent 76%)}}
+@media(max-width:1100px){header{flex-wrap:wrap}nav{order:3;flex-wrap:wrap;width:100%;justify-content:center}}
 </style>
-<main><header><b>Gromnica</b><nav><button id="hot">I　Rozstaje Popiołów</button><button id="ice">II　Żupa Łez</button><button id="wood">III　Knieja Zabłąkanych</button></nav><a href="index.html">Graj w Rozstaje　→</a></header>
+<main><header><b>Gromnica</b><nav><button id="hot">I　Rozstaje Popiołów</button><button id="ice">II　Żupa Łez</button><button id="wood">III　Knieja Zabłąkanych</button><button id="high">IV　Czarne Połoniny</button></nav><a href="index.html">Graj w Rozstaje　→</a></header>
 <article><img id="scene" alt=""><div><small id="state"></small><h1 id="area"></h1><p id="intro"></p></div></article>
 <div id="path" role="group" aria-label="Wybierz odcinek drogi"></div>
 <section aria-live="polite"><div><small id="info"></small><h2 id="place"></h2><p id="walk"></p></div><aside><b id="tag"></b><h2 id="mob"></h2><p id="story"></p></aside></section>
@@ -55,6 +56,80 @@ const chapters=[
 ['Wieża','Pusta dzwonnica','Kapliczki IV i V · Skrót','W wieży brakuje dzwonu. Przy czerwonych wstążkach zwolnij zaczep i otwórz powrót na Polanę. Odpocznij przy kapliczce za wzgórzem.','Ślad w ziemi','Od wieży ciągnie się głęboka bruzda. Między drzewami kołysze się spiż.'],
 ['Leszy','Serce Kniei','Finał · Dzwon','Po pożarze Leszy zabrał dzwon z opuszczonej wieży. Wciąż zwołuje tych, którzy nie mają dokąd wrócić. Po zwycięstwie idź na prawy skraj polany.','Leszy, który niesie dzwon','Paruj zamach konarem. Gdy dzwon w pniu rozbłyśnie złotem, odsuń się od pęknięć. W drugiej fazie Błądniki naśladują dźwięk.']
 ]];
+chapters.push([
+  [
+    "Zwór",
+    "Głuchy Zwór",
+    "I · U źródła",
+    "Potok prowadzi przez srebrne buki. Na drugim brzegu szukaj drogi po konarach.",
+    "Niawka",
+    "Wypatruj uniesionych dłoni. Kiedy ruszy do skoku, wykonaj unik za jej plecy."
+  ],
+  [
+    "Buczyna",
+    "Buczyna Popielna",
+    "Górą po kładkach",
+    "Pośród liści pojawia się popiół. Zanim zobaczysz pierwszy mielerz, usłyszysz kroki wypalonych.",
+    "Wypalony",
+    "Długo zbiera siły, po czym gwałtownie rzuca się do przodu."
+  ],
+  [
+    "Mielerze",
+    "Czarne Mielerze",
+    "II · Węglarze",
+    "Przy stosie drewna zagadnij Ostapa. Za kapliczką rozpocznie się Czarny wypał. Dalej droga rozdziela się na dno doliny i kładki.",
+    "Węglarz i Dymnik",
+    "Paruj zamach grabiami. Pocisk Dymnika możesz odesłać do strzelca."
+  ],
+  [
+    "Krywe",
+    "Krywe",
+    "III · Ścieżka węglarzy",
+    "Przed kapliczką odszukaj dzwonek przy drodze. Otworzysz nim przejście do mielerzy.",
+    "Pieczęć",
+    "Ostap znał skazańca. Kto przyniósł wyrok z klasztoru?"
+  ],
+  [
+    "Watry",
+    "Dolina Watr",
+    "Zgromadzenie · Ostatnia watra",
+    "Za ogniskiem wspinaj się po kładkach. Na górze wisi niewielki dzwon.",
+    "Czuhajster",
+    "Uspokój go dzwonkiem albo zejdź do jaru i zmierz się z nim. Jego cios trzeba ominąć."
+  ],
+  [
+    "Berdo",
+    "Sine Berdo",
+    "IV · Pod berdem",
+    "Na górnej kładce odszukaj watrę, która odnawia gromnice.",
+    "Dzwonek pasterzy",
+    "Tuż za grzbietem otworzysz drugi skrót."
+  ],
+  [
+    "Połonina",
+    "Połonina Żalów",
+    "V · Na połoninie",
+    "Na chwilę ustają ataki. Popatrz na złote trawy i dwa szałasy na odległym zboczu.",
+    "Żniwo wichru",
+    "Wiatr zmienia zasięg skoku. Za kapliczką czeka ostatnie zgromadzenie."
+  ],
+  [
+    "Przełęcz",
+    "Przełęcz Umarłych",
+    "VI · Przed wichrem",
+    "Ostatnia kapliczka stoi za załomem grzbietu. Tu możesz przygotować się do walki.",
+    "Gromnice",
+    "Na arenie lecz się po szarży, kiedy Pani Połonin opada na kolano."
+  ],
+  [
+    "Wichry",
+    "Berdo Siedmiu Wiatrów",
+    "Finał · Czwarty dzwon",
+    "Po zwycięstwie przytrzymaj skok, żeby szybować podczas opadania. Dzwon stoi na krańcu grzbietu.",
+    "Pani Połonin",
+    "Złote kreski zapowiadają falę traw. Przeskocz ją. W drugiej fazie sparuj szarżę i odpowiedz kontrą."
+  ]
+]);
 const el=id=>document.getElementById(id);
 function openChapter(c){
 const link=document.querySelector('header a');link.href=c?'zupa.html':'index.html';link.textContent=c?'Graj w Żupę Łez　→':'Graj w Rozstaje　→';document.body.classList.toggle('cold',!!c);el('hot').setAttribute('aria-pressed',!c);el('ice').setAttribute('aria-pressed',!!c);
@@ -71,6 +146,13 @@ if(c===2){
   el('intro').textContent='Dzwonnica jest pusta. Z każdym uderzeniem dzwon wędruje dalej w las. Przejdź po barciach albo zejdź w Topiel kołysek.';
   el('meta').textContent='720 pól　/　5 kapliczek　/　10 urn　/　33 wrogów i Leszy';
 }
+el('high').setAttribute('aria-pressed',c===3);
+if(c===3){
+  link.href='poloniny.html';link.textContent='Graj w Połoniny　→';
+  el('state').textContent='Kraina IV   /   Grywalny prototyp';el('area').textContent='Czarne Połoniny';
+  el('intro').textContent='Za lasem dymią mielerze. Stary węglarz pamięta człowieka, którego straciłeś. Wysłuchaj go, zanim ruszysz za głosem wiatru.';
+  el('meta').textContent='900 pól　/　6 kapliczek　/　14 urn　/　39 wrogów i Pani Połonin';
+}
 let path=el('path'),arr=chapters[c];path.replaceChildren();path.style.setProperty('--n',arr.length);
 arr.forEach(([label,name,info,walk,mob,story,live],i)=>{let b=document.createElement('button');b.className='node';b.innerHTML='<span>'+label+'</span>';path.append(b);b.onclick=()=>{
 for(let node of path.children)node.setAttribute('aria-pressed',node===b);
@@ -78,7 +160,8 @@ if(c===2){
  const image=['sztolnia','las','rozstaj','rozstaj','las','polana','polana'][i];
  el('scene').src='assets/knieja/'+image+'.png';el('scene').alt=name;
 }
+if(c===3){el('scene').src='assets/poloniny/widok'+[0,0,1,2,2,3,3,3,3][i]+'.webp';el('scene').alt=name}
 for(let [id,v] of Object.entries({info,place:name,walk,mob,story,tag:c||live?'W grze':c&&i===4?'Pomysł na bossa':'Pomysł na przeciwnika'}))el(id).textContent=v;}});
-path.children[c===2?0:c?4:2].click()
-}el('hot').onclick=()=>openChapter(0);el('ice').onclick=()=>openChapter(1);el('wood').onclick=()=>openChapter(2);openChapter(2);
+path.children[c>=2?0:c?4:2].click()
+}el('hot').onclick=()=>openChapter(0);el('ice').onclick=()=>openChapter(1);el('wood').onclick=()=>openChapter(2);el("high").onclick=()=>openChapter(3);openChapter(3);
 </script></html>

@@ -1,4 +1,4 @@
-# Gromnica • Trzy rozdziały
+# Gromnica • Cztery rozdziały
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
@@ -50,9 +50,20 @@ Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dob
 - index.html uruchamia menu gry. Po walce ze Strzygą uderz w dzwon i po trzech sekundach naciśnij Enter albo Atak. Do Żupy przeniosą się ulepszenia, popiół, czas i liczba śmierci. Po przejściu do Żupy jej pozycja w menu Rozstajów wznawia drugi rozdział kampanii.
 - zupa.html otwiera samą Żupę Łez z osobnym zapisem. Bohater zaczyna z jednym ulepszeniem zdrowia, obrażeń i leczenia. Odpocznij przy kapliczce, żeby po śmierci wracać do niej.
 - knieja.html otwiera Knieję Zabłąkanych z osobnym zapisem. Kat zaczyna ze 140 punktami zdrowia, dwoma ulepszeniami obrażeń i czterema gromnicami.
-- szlak.html zawiera mapę trzech rozdziałów i bestiariusz.
+- poloniny.html otwiera Czarne Połoniny z osobnym zapisem. Kat zaczyna ze 160 PŻ i pięcioma gromnicami.
+- szlak.html zawiera mapę czterech rozdziałów i bestiariusz.
 
 Po walce ze Słoną Wdową uderz w dzwon. Po trzech sekundach naciśnij Enter lub Atak. Kat wyjedzie do Kniei z dotychczasowymi ulepszeniami, popiołem, czasem i liczbą śmierci. W głównym menu wybierz Knieję Zabłąkanych, żeby wrócić do trzeciego rozdziału kampanii. Wyjście z treningowej Żupy ma osobny zapis.
+
+## IV · Czarne Połoniny
+
+Po zwycięstwie nad Leszym uderz w dzwon. Po trzech sekundach naciśnij Enter lub Atak. W kampanii Kat zachowuje ulepszenia, dary, relikwie, wspomnienia, popiół, czas i liczbę śmierci. W menu Rozstajów wybierz „Czarne Połoniny”, żeby wrócić do zapisu kampanii. Wyjście z próbnej Kniei ma osobny zapis.
+
+- Przy mielerzach podejdź do Ostapa z lewej. Naciśnij E albo dotknij podpowiedzi. Wysłuchaj całej opowieści, żeby poznać trop skazańca i otrzymać 150 popiołu.
+- Ścieżkę węglarzy i Jar pasterzy otworzysz od dalszego końca. Użyj oznaczenia ponownie, żeby wrócić.
+- W Dolinie Watr uderz w dzwonek na górnej kładce, jeśli chcesz oszczędzić Czuhajstra. Na Sinym Berdzie watra jeden raz odnawia wszystkie gromnice.
+- Na połoninie wiatr zmienia kierunek. Pod wiatr użyj drugiego skoku lub uniku w locie.
+- Na Berdzie Siedmiu Wiatrów przeskakuj falę trawy i paruj szarżę Pani Połonin. Po walce przytrzymaj skok podczas opadania, by szybować. Czwarty dzwon kończy rozdział.
 
 ## Sterowanie
 
@@ -91,6 +102,8 @@ Dzwon oznacza, że droga się zamknęła. Złote romby pod nazwą zgromadzenia p
 | Rozstaje | Pogrzeb bez księdza na Gościńcu Biesów | Procesja potępionych za kapliczką Żałobnic |
 | Żupa | Ostatnia szychta za pierwszą kapliczką | Chór zasolonych nad kładkami za kratą |
 | Knieja | Puste kołyski za pętlą w Brzezinie | Sabat pod barciami za jarem pełnym korzeni |
+
+Na Czarnych Połoninach czekają trzy zgromadzenia. Czarny wypał zamyka drogę za mielerzami, Ostatnia watra w Dolinie Watr, a Żniwo wichru przed przełęczą.
 
 W starszych zapisach zgromadzenia na już przebytych odcinkach pozostają pokonane. Żeby przetestować je od początku bez utraty dotychczasowego zapisu, otwórz grę w oknie prywatnym. Wskazówki dotyczące nowych zachowań przeciwników znajdziesz w szlak.html.
 

@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — IV rozdział „Czarne Połoniny” na codex/czarne-poloniny. Wejście przez dzwon Leszego (#berdo w kampanii, #berdo-proba z próbnej Kniei), osobny zapis w poloniny.html. 900 pól, 9 odcinków, 6 kapliczek, 14 urn, 2 skróty, 3 zgromadzenia, 39 wrogów, Ostap, Czuhajster, wiatr i dwufazowa Pani Połonin. Po bossie szybowanie i czwarty dzwon. Księga dróg i Próby rozszerzone. Październikowe Bieszczady ze zdjęć autora, malowane źródła i pakuj.cjs (sharp) w art_src/hd/poloniny/. Lokalnie, bez publikacji.
+
+Edge, klawiatura i emulacja telefonu w poziomie. Skrypt przeszedł szlak do dzwonu z nietykalnością przez wszystkie zgromadzenia. Osobno pokonał bossa w próbie bez nietykalności. Sprawdzono fazę II, powrót do menu, skok dotykiem, Księgę, przejście z Kniei po ustawieniu pokonanego Leszego, przeniesienie popiołu i darów, interakcje i oba skróty po przeniesieniu postaci. Bez pełnego ręcznego przejścia kampanii, fizycznego telefonu i pada. Do oceny balans.
+
 2026-12-13 — Na lokalnej gałęzi codex/panoramy Żupa i Knieja korzystają z drawPanorama. Warzelnia i jezioro tworzą jeden pionowy obraz ze skalnym stropem. Trzy granice w Żupie i pięć w Kniei osłaniają malowane filary i drzewa. Warstwy Rozstajów mają wyrównany grunt bez kopiowania korony wierzby. Źródła i odbudowa pięciu plików pan_*.webp przez node art_src/hd/panoramy/pakuj.cjs z sharp. Bez zmian kolizji.
 
 Edge bez błędów konsoli, klawiatura i skok dotykiem w emulacji poziomego telefonu. Sprawdzono próbki przewijania kamery przy łączeniach oraz ruch po przeniesieniu Kata w wybrane miejsca. Bez pełnego przejścia i fizycznego telefonu. Do oceny, bez publikacji.
