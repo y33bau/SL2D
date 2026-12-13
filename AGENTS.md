@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-13 — Na lokalnej gałęzi codex/panoramy Żupa i Knieja korzystają z drawPanorama. Warzelnia i jezioro tworzą jeden pionowy obraz ze skalnym stropem. Trzy granice w Żupie i pięć w Kniei osłaniają malowane filary i drzewa. Warstwy Rozstajów mają wyrównany grunt bez kopiowania korony wierzby. Źródła i odbudowa pięciu plików pan_*.webp przez node art_src/hd/panoramy/pakuj.cjs z sharp. Bez zmian kolizji.
+
+Edge bez błędów konsoli, klawiatura i skok dotykiem w emulacji poziomego telefonu. Sprawdzono próbki przewijania kamery przy łączeniach oraz ruch po przeniesieniu Kata w wybrane miejsca. Bez pełnego przejścia i fizycznego telefonu. Do oceny, bez publikacji.
+
 2026-12-13 — „Droga Pokuty” scalona z main. Wersja WWW w katalogu głównym zawiera zmiany e35889a i e6f6875. Pliki gry są identyczne z przetestowaną wersją z gałęzi codex/droga-pokuty-relikwie.
 
 2026-12-13 — „Droga Pokuty” na codex/droga-pokuty-relikwie. W głównej grze przy kapliczce działa dziewięć darów, trzy Echa krain z opowieściami i trzy nowe relikwie (łącznie siedem). Stałe zdolności z postępu kampanii obejmują drugi skok, unik w locie i łamanie korzeni w Echu Kniei. Powroty prowadzą do osobnych komnat. Zapis gifts, memories, mercyUsed. Źródła i pakuj.cjs w art_src/hd/echa/. Opis w CZYTAJ.md.

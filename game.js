@@ -86,7 +86,9 @@
         c.fillRect(0, 0, at.width, at.height);
         hdReady = true;
       };
-      im.src = 'assets/hd/' + n + '.webp';
+      const layer=['tlo_daleko','tlo_srodek','tlo_blisko'].includes(n);
+      if(layer)im.onerror=()=>{im.onerror=null;im.src='assets/hd/'+n+'.webp'};
+      im.src = 'assets/hd/' + (layer?n.replace('tlo_', 'pan_'):n) + '.webp';
     }
   }
   // draws a prop standing on (x, by), h units tall (its own height by default)
@@ -2038,7 +2040,7 @@
     };
   }
   const grove={};
-  if(WOOD)for(const name of ['sztolnia','las','polana','brzezina','topiel','pnie','moby','leszy','rekwizyty','mamuna_arkusz']){
+  if(WOOD)for(const name of ['sztolnia','las','polana','brzezina','topiel','moby','leszy','rekwizyty','mamuna_arkusz']){
     const im=grove[name]=new Image();
     if(name==='rekwizyty')im.onload=()=>strips.clear();
     im.src='assets/knieja/'+name+'.png';
@@ -2050,42 +2052,56 @@
     c.save();c.translate(x,y);if(flip)c.scale(-1,1);
     c.drawImage(grove.rekwizyty,...groveRects[i],-w/2,-h,w,h);c.restore();
   }
-  // All adjacent panoramas share one coordinate system. No scene-wide fades.
+  // Adjacent panels share a snapped horizontal origin, including the painted
+  // transitions. Only the rock shelf in the mine spans two playable floors.
+  const connectors=new Image();
+  if(WOOD||SALT)connectors.src='assets/hd/pan_laczniki.webp';
+  // Scene, start, end, height, connector, horizontal reflection.
   const forestPanels=[
     ['sztolnia',-24,564,364],
-    ['brzezina',564,1090,330,false,2],
-    ['topiel',1090,2055,475,false,1],
-    ['las',2055,2680,332,false,0],
-    ['brzezina',2680,3230,340,true,2],
-    ['polana',3230,4060,367,false,1]
+    ['brzezina',564,1090,330,3],
+    ['topiel',1090,2055,475,2],
+    ['las',2055,2680,332,3],
+    ['brzezina',2680,3230,340,2,true],
+    ['polana',3230,4060,367,3]
   ];
-  // Each crop includes an opaque spine all the way down the join.
-  const forestTrunks=[[0,315,69],[340,318,76],[666,358,57]];
-  function drawWoodland(cx,cy){
-    const scroll=snap(cx*.32);
-    for(const [name,left,right,h,flip,trunk] of forestPanels){
+  const minePanels=[
+    ['kopalnia',-16,548,328],
+    ['galeria',548,1300,510,0],
+    ['kopalnia',1300,1920,354,1,true],
+    ['zupa',1920,2600,382,0,true]
+  ];
+  function drawPanorama(cx,cy,panels,images,speed){
+    const scroll=snap(cx*speed);
+    for(const [name,left,right,h,join,flip] of panels){
       const x=left-scroll,w=right-left;
-      if(x>W+48||x+w< -48)continue;
-      const im=grove[name];
+      if(x>W+80||x+w<0)continue;
+      const im=images[name];
       if(!saltReady(im))continue;
       let y=-(h-H)*.69-(cy-233)*.18;
       if(name==='sztolnia')y=Math.max(416-cy,205)-h*.77;
       if(name==='topiel')y=-102-(cy-210)*.44;
       if(name==='polana')y=480-cy-h*.76;
-      y=clamp(y,H-h,0);
+      if(name==='galeria')y=52-cy;
+      if(name==='kopalnia')y=-20-(cy-100)*.24;
+      if(name==='zupa')y=480-cy-h*.74;
       g.save();
-      g.translate(x+(flip?w:0),y);
+      g.translate(x+(flip?w:0),snap(clamp(y,H-h,0)));
       if(flip)g.scale(-1,1);
       g.drawImage(im,0,0,w,h);
       g.restore();
-      if(trunk!=null&&x>-48&&x<W+48&&saltReady(grove.pnie)){
-        const [sx,sw,width]=forestTrunks[trunk];
-        g.save();
-        g.translate(x,clamp(-25-(cy-230)*.16,-57,-1));
-        if(flip)g.scale(-1,1);
-        g.drawImage(grove.pnie,sx,10,sw,1516,-width/2,0,width,328);
-        g.restore();
-      }
+      if(join==null||x< -80||x>W+80||!saltReady(connectors))continue;
+      const width=join===3?81:join===2?106:join===1?116:108;
+      const shade=g.createLinearGradient(x-width*.69,0,x+width*.69,0);
+      shade.addColorStop(0,'rgba(8,6,16,0)');
+      shade.addColorStop(.5,'rgba(8,6,16,.68)');
+      shade.addColorStop(1,'rgba(8,6,16,0)');
+      g.fillStyle=shade;g.fillRect(x-width*.69,0,width*1.38,H);
+      g.save();
+      g.translate(x,snap(clamp(-30-(cy-200)*.19,-75,-1)));
+      if(flip)g.scale(-1,1);
+      g.drawImage(connectors,384*join,0,384,1024,-width/2,0,width,348);
+      g.restore();
     }
   }
   // The wide, hollow oaks need a clearing. Keep one silhouette per vista.
@@ -2098,7 +2114,7 @@
   function forestBackdrop(cx,cy){
     const center=(cx+240)/TS;
     g.fillStyle='#192623';g.fillRect(0,0,W,H);
-    drawWoodland(cx,cy);
+    drawPanorama(cx,cy,forestPanels,grove,.32);
     const deep=clamp((center-460)/95,0,1)*clamp((640-center)/50,0,1);
     g.fillStyle='rgba(8,24,22,'+(.15+deep*.18)+')';g.fillRect(0,0,W,H);
     g.save();g.translate(-cx,-cy);
@@ -2368,42 +2384,25 @@
   const openGrille=()=>save.wheels[0]||(save.wheels[1]&&save.wheels[2]);
   const nearWheel=()=>wheels.findIndex(([x,y],i)=>!save.wheels[i]&&Math.abs(pcx()-x*TS-8)<24&&Math.abs(player.y+PH-y*TS)<4);
   const saltImages={};
-  if(SALT) for(const n of ['kopalnia','jezi','war','zupa','obsada','ruch','props','pomosty','wywiew']){
+  if(SALT) for(const n of ['kopalnia','galeria','zupa','obsada','ruch','props','pomosty','wywiew']){
     const im=saltImages[n]=new Image();
     if(n==='pomosty') im.onload=()=>strips.clear();
-    im.src='assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png';
+    if(n==='galeria')im.onerror=()=>{im.onerror=null;im.src='assets/zupa/jezi.png'};
+    im.src=n==='galeria'?'assets/hd/pan_galeria.webp':'assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png';
   }
   const saltReady=im=>im&&im.complete&&im.naturalWidth;
   function paintMine(cx,cy){
-    const tx=(cx+W/2)/TS;
-    const blend=(v)=>{const a=clamp(v,0,1);return a*a*(3-2*a)};
-    const chamber=blend((tx-54)/25)*blend((229-tx)/28);
-    function scene(n,alpha,offset){
-      const im=saltImages[n];
-      if(!saltReady(im)||alpha<=0)return;
-      g.globalAlpha=alpha;
-      const span=n==='zupa'?535:610;
-      const h=span*im.height/im.width;
-      const x=(W-span)*(.5+.5*Math.sin((tx-offset)*.034));
-      const y=(H-h)*(.44+.3*Math.sin((cy-155)/195));
-      g.drawImage(im,x,y,span,h);
-    }
     g.save();
     g.fillStyle='#100f21';g.fillRect(0,0,W,H);
-    scene('kopalnia',1,27);
-    scene('jezi',chamber,120);
-    scene('war',chamber*blend((217-cy)/125),104);
-    scene('jezi',blend((tx-241)/38),293);
-    scene('zupa',blend((tx-322)/37),389);
-    g.globalAlpha=1;
+    drawPanorama(cx,cy,minePanels,saltImages,.34);
     const fog=g.createLinearGradient(0,0,0,H);
     fog.addColorStop(0,'rgba(9,8,22,.04)');fog.addColorStop(.7,'rgba(11,10,26,.34)');fog.addColorStop(1,'#0e091b');
     g.fillStyle=fog;g.fillRect(0,0,W,H);
     // Mine supports at different depths.
-    if(tx<340)for(let i=0;i<18;i++){
+    for(let i=0;i<10;i++){
       const x=198+i*385-cx*.72;
       if(x<-115||x>W+115)continue;
-      blitSalt('support',saltImages.props,1783,35,369,650,x,297,315,i%2?1:-1,.78);
+      blitSalt('support',saltImages.props,1783,35,369,650,x,297,315,i%2?1:-1,1);
     }
     g.restore();
   }
