@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Claude po uwadze autora, że Strzyga jest za trudna dla słabszych graczy. Strzyga ma 600 zdrowia, obrażenia 15/19/18, dłuższe zapowiedzi, pełny postój po ciosie i STRZYGA_RAGE 1,15 w drugiej fazie. Słona Wdowa ma 750 i obrażenia 19/13/16/20, Pani Połonin 21/25. Trudność mierz profilem nowicjusza, który przegapia co trzeci atak, bo dawny „słaby” zawsze idealnie uciekał. Tabela w zlecenia/PRZEJSCIE.md. Bez fizycznego telefonu, pada i odsłuchu.
+
 2026-12-14 — Claude. Autor uznał trudność po G2 za dobrą (dla niego łatwa, dla słabszego gracza w sam raz). Popielnika i Utopca nie da się już zranić, dopóki się nie podniosą, a wrogów w zgromadzeniach, dopóki się nie pojawią (invulnerable()). Cios w tym czasie odbija się z iskrą. Skrypt w przeglądarce bez okna, Kat tuż obok tnący od pierwszej chwili: wcześniej wróg ginął po 0,52 s bez ataku, teraz zawsze zdąży uderzyć. Bez ponownego przejścia całej gry i fizycznego telefonu.
 
 2026-12-14 — Żywsi wrogowie, Claude, na życzenie autora. HASTE (1,4) skraca recover i cd wszystkich zwykłych wrogów oraz recover bossów, hurried() podnosi prędkość pościgu najwolniejszym (limit 105, Kat ma 118), again() daje drugi cios Biesowi, Marszałkowi i Węglarzowi, backstep() cofa bossów po ataku. Pani Połonin ma łagodniejsze 1,1 zamiast HASTE. Areny mają krótsze rest i recover w areny.js. Zapowiedzi i obrażenia bez zmian. Zdrowie bossów I–IX to teraz 800, 800, 880, 1210, 1870, 1470, 2020, 2200 i 2170, co zastępuje liczby z wpisu G2 poniżej. Pomiary w zlecenia/PRZEJSCIE.md. Automat bez fizycznego telefonu, pada, odsłuchu i walk samym dotykiem.

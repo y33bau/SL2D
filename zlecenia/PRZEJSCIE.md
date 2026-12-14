@@ -1,5 +1,40 @@
 # Raport z pełnego przejścia i balansu (G2)
 
+## Trzecia zmiana: łagodniejsi pierwsi bossowie
+
+14 grudnia 2026. Autor gra dobrze, a przy Strzydze musiał się skupić, więc dla słabszych byłaby za trudna. Ta część zastępuje niżej podane liczby dla Strzygi, Słonej Wdowy i Pani Połonin.
+
+**Dlaczego wcześniejszy pomiar tego nie pokazał.** Automat w profilu „słaby” źle parował, ale zawsze bezbłędnie uciekał. Dodałem profil nowicjusza, który prawie nie paruje i co trzeci atak w ogóle przegapia.
+
+| | Było | Jest |
+| --- | --- | --- |
+| Strzyga, zdrowie | 800 | 600 |
+| Strzyga, obrażenia (pazury / szarża / słupy światła) | 22 / 28 / 30 | 15 / 19 / 18 |
+| Strzyga, zapowiedź ciosu (pazury / szarża / słupy światła) | 0,62 / 0,72 / 0,70 s | 0,70 / 0,84 / 0,75 s |
+| Strzyga, przyspieszenie w drugiej fazie | 30% | 15% |
+| Strzyga, postój po ciosie | skrócony | pełny, jest czas na atak albo leczenie |
+| Słona Wdowa, zdrowie | 800 | 750 |
+| Słona Wdowa, obrażenia (cios / odbicie / fala / słupy) | 26 / 16 / 22 / 30 | 19 / 13 / 16 / 20 |
+| Pani Połonin, obrażenia (cios / szarża) | 26 / 31 | 21 / 25 |
+
+**Ile walk na 20 wygrywa nowicjusz** z ulepszeniami, na które starcza popiołu:
+
+| Boss | Przed | Teraz |
+| --- | --- | --- |
+| Strzyga | 0 | 20 |
+| Słona Wdowa | 0 | 15 |
+| Leszy | 13 | 13 |
+| Pani Połonin | 5 | 15 |
+| Kantor | 17 | 17 |
+| Flisak | 20 | 20 |
+| Opętany Gazda | 17 | 17 |
+| Matka Niepogody | 20 | 20 |
+| Odbicie | 8 | 8 |
+
+Strzygę nowicjusz pokonuje 14 razy na 20 nawet bez żadnego ulepszenia. Odbicie zostało najtrudniejsze, bo to ostatnia walka. Dobry gracz walczy ze Strzygą około 41 s.
+
+**Cała kampania nowicjuszem:** osiem krain bez śmierci u bossa, a Odbicie pokonane za czwartym razem. Najbliżej porażki był u Pani Połonin, zostały mu 3 punkty życia. Na szlaku automat był nietykalny, więc ten test dotyczy tylko bossów. Bez błędów w konsoli.
+
 ## Druga zmiana: żywsi wrogowie
 
 14 grudnia 2026. Autor zauważył, że wrogowie są ociężali w porównaniu z Katem. Ta część zastępuje zdrowie bossów i czasy walk podane niżej. Ceny, naprawione błędy i reszta raportu są aktualne.

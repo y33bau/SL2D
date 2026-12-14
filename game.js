@@ -3200,7 +3200,7 @@
       if(b.move!=='grass'){
         const rush=b.move==='rush';
         if(rush)b.x=clamp(b.x+b.dir*(storm?388:305)*dt,807*TS,(SOURCE?862:896)*TS-b.w);
-        b.atk={...front(b,rush?43:70,49,b.h-52),dmg:rush?31:26,parry:true};
+        b.atk={...front(b,rush?43:70,49,b.h-52),dmg:TATRY||SOURCE?(rush?31:26):rush?25:21,parry:true};
         checkEnemyAttack(b);
         if(b.state==='stun')return;
       }
@@ -3697,7 +3697,7 @@
     }
   }
   function widowStep(b,dt){
-    b.t+=b.state==='recover'?dt*HASTE:dt;b.flash=Math.max(0,b.flash-dt);
+    b.t+=b.state==='recover'?dt*1.15:dt;b.flash=Math.max(0,b.flash-dt);
     const change=state=>{b.state=state;b.t=0;b.atk=null;b.vx=0};
     const mid=()=>b.x+b.w/2;
     if(b.state==='dormant'){
@@ -3733,18 +3733,18 @@
     }else if(b.state==='windup'){
       if(b.t>1.1){
         change('strike');b.atkHit=false;sfx.swingE();
-        if(b.move==='tide')saltWave(mid(),30*TS,b.dir,0,22);
+        if(b.move==='tide')saltWave(mid(),30*TS,b.dir,0,16);
         if(b.phase===2){
           const x=clamp(b.aim-b.dir*80,361*TS,410*TS);
           b.double={x,dir:b.dir,t:0,move:b.move};
-          if(b.move==='tide')saltWave(x,30*TS,b.dir,.92,18);
+          if(b.move==='tide')saltWave(x,30*TS,b.dir,.92,14);
           if(b.move==='rain')hazards.push({x:pcx(),gy:30*TS,t:0,warn:1.02,strike:.24});
         }
       }
     }else if(b.state==='strike'){
       if(b.move==='sweep'){
         b.x=clamp(b.x+b.dir*242*dt,361*TS,411*TS-b.w);
-        b.atk=Object.assign(front(b,47,45,34),{parry:true,dmg:26});
+        b.atk=Object.assign(front(b,47,45,34),{parry:true,dmg:19});
         checkEnemyAttack(b);
       }
       if(b.state==='strike'&&b.t>.43)change('recover');
@@ -3756,7 +3756,7 @@
       const o=b.double;o.t+=dt;
       if(o.move==='sweep'&&o.t>.85&&o.t<1.28){
         o.x+=dt*220*o.dir;
-        if(!o.hit&&aabb({x:o.x-21,y:435,w:42,h:45},player)&&hitPlayer(16,o.x,false))o.hit=true;
+        if(!o.hit&&aabb({x:o.x-21,y:435,w:42,h:45},player)&&hitPlayer(13,o.x,false))o.hit=true;
       }
       if(o.t>1.45)b.double=null;
     }
@@ -3862,7 +3862,7 @@
     popielnik: { w: 18, h: 44, hp: 34, ash: 30 },
     bies: { w: 36, h: 60, hp: 100, ash: 80 },
     ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
-    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1210,ash:2800}:WOOD ? {w:62,h:117,hp:880,ash:2200} : { w: 32, h: 84, hp: 800, ash: 1500 }
+    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1210,ash:2800}:WOOD ? {w:62,h:117,hp:880,ash:2200} : { w: 32, h: 84, hp: SALT?750:600, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -5318,14 +5318,16 @@
     });
     sfx.ray();
   }
+  // The first boss teaches: long warnings, honest openings, room for a few mistakes.
+  const STRZYGA_RAGE=1.15;
   function strzygaWind(b) {
-    const base = { sweep:.62, dash:.72, rays:.7 }[b.move];
-    return base / (b.phase === 2 ? 1.3 : 1) * (b.combo ? .55 : 1);
+    const base = { sweep:.7, dash:.84, rays:.75 }[b.move];
+    return base / (b.phase === 2 ? STRZYGA_RAGE : 1) * (b.combo ? .65 : 1);
   }
   function updateBoss(b, dt) {
-    const sp = b.phase === 2 ? 1.3 : 1;
+    const sp = b.phase === 2 ? STRZYGA_RAGE : 1;
     b.flash = Math.max(0, b.flash - dt);
-    b.t += b.state==='recover'?dt*HASTE:dt;
+    b.t += dt;
     b.anim += dt;
     if (b.state === 'dormant') {
       b.vx = 0;
@@ -5390,7 +5392,7 @@
       case 'strike':
         if (b.move === 'sweep') {
           b.vx = b.dir * 90;
-          b.atk = Object.assign(front(b, b.phase === 2 ? 46 : 58, 46, b.h - 50), { dmg: 22, parry: true });
+          b.atk = Object.assign(front(b, b.phase === 2 ? 46 : 58, 46, b.h - 50), { dmg: 15, parry: true });
           if (b.t > 0.17) {
             b.atk = null;
             if (b.phase === 2 && b.combo === 0) {
@@ -5406,7 +5408,7 @@
         } else if (b.move === 'dash') {
           b.vx = b.dir * 370 * sp;
           const dh = b.phase === 2 ? 40 : 58;
-          b.atk = { x: b.x - 6, y: b.y + b.h - dh, w: b.w + 12, h: dh, dmg: 28, parry: false };
+          b.atk = { x: b.x - 6, y: b.y + b.h - dh, w: b.w + 12, h: dh, dmg: 19, parry: false };
           emit(b.x + b.w / 2, b.y + 20, 2, { colors: ['#e8e0d0', '#c8b8a0'], spread: 10, life: 0.3, grav: 0 });
           if (b.t > 0.85 || b.hitWall) {
             if (b.hitWall) shake(5);
@@ -5425,7 +5427,7 @@
         b.vx = backstep(b,b.rec*.45)||b.vx*0.85;
         if (b.t > b.rec) {
           b.state = 'idle';
-          b.cd = (0.3 + Math.random() * 0.45) / sp;
+          b.cd = (0.45 + Math.random() * 0.45) / sp;
         }
         break;
       case 'stun':
@@ -5607,7 +5609,7 @@
         emit(h.x, h.gy - 2, 18, { colors: GHOST, spread: 120, vy: -110, life: 0.7, glow: true, grav: -80 });
       }
       if (h.t >= h.warn && h.t < h.warn + h.strike && !h.hit) {
-        if (aabb({ x: h.x - 11, y: h.fire?h.gy-96:0, w: 22, h: h.fire?96:h.gy }, player) && hitPlayer(h.fire?17:30, h.x, false)) h.hit = true;
+        if (aabb({ x: h.x - 11, y: h.fire?h.gy-96:0, w: 22, h: h.fire?96:h.gy }, player) && hitPlayer(h.fire?17:SALT?20:18, h.x, false)) h.hit = true;
       }
     }
     hazards = hazards.filter(h => h.t < h.warn + h.strike + 0.25);
