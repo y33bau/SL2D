@@ -11,7 +11,7 @@
     <title>Gromnica · Droga Pokuty</title>
     <meta
       name="description"
-      content="Gromnica to malowana platformówka 2D w klimacie polskiego folk-horroru. Poprowadź Kata Pokutnika przez sześć krain od Rozstajów Popiołów do źródła Wisły."
+      content="Gromnica to malowana platformówka 2D w klimacie polskiego folk-horroru. Poprowadź Kata Pokutnika przez dziewięć rozdziałów, od Rozstajów Popiołów do źródła Wisły."
     />
     <style>
       /* OFL fonts, see assets/fonts/OFL.txt */
@@ -191,6 +191,16 @@
       #tFull {
         left: calc(50% + 1vmin);
       }
+      /* until game.js arrives */
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffe2ac;
+        font: 26px 'Grenze Gotisch', Georgia, serif;
+      }
       #rotate {
         display: none;
         position: fixed;
@@ -273,8 +283,9 @@
 </style>
   </head>
   <body>
+    <div id="boot">Zapalam gromnicę…</div>
     <canvas id="game" tabindex="0" aria-label="Gromnica: gra soulslike 2D"></canvas>
-    <div id="touch" hidden>
+    <div id="touch" data-surface="wax" hidden>
       <div id="tZone"></div>
       <div id="tStick"><div id="tKnob"></div></div>
       <button class="tb big" id="tJump" data-a="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 12 4l8 8M6 17l6-6 6 6M12 12v9"/></svg>Skok</button>

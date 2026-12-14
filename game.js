@@ -48,6 +48,7 @@
 
   // ---------------------------------------------------------------- canvas
   const view = document.getElementById('game');
+  document.getElementById('boot')?.remove();
   const vctx = view.getContext('2d');
   const mk = (w, h) => {
     const c = document.createElement('canvas');
@@ -103,6 +104,47 @@
 
   const snap = v => Math.round(v * RS) / RS;
 
+  // ---------------------------------------------------------------- loading
+  // Pictures asked for before the land appears. On a slow connection the game
+  // waits for them behind "Zapalam gromnicę…" instead of showing an empty scene.
+  const awaited = new Set();
+  const loading = { on: true, t: 0, total: 1, done: 0 };
+  function expect(im) {
+    awaited.add(im);
+    im.addEventListener('load', () => awaited.delete(im));
+    return im;
+  }
+  function Image() {
+    return expect(new window.Image());
+  }
+  // Rooms and arenas bring their own paintings.
+  function awaitArt() {
+    if (!loading.on) Object.assign(loading, { on: true, t: 0, total: 1 });
+  }
+  function artMissing(dt) {
+    if (!loading.on) return false;
+    const title = game.state === 'title';
+    const left = (title ? [painted.czuwanie, painted.tytul] : [...awaited]).filter(im => !im.complete).length;
+    loading.t += dt;
+    loading.total = Math.max(loading.total, left);
+    loading.done = 1 - left / loading.total;
+    // after a long wait the hero and the ground are enough to set out
+    if (left && !(loading.t > 25 && hdReady && heroReady)) return true;
+    loading.on = title;
+    loading.t = 0;
+    loading.total = 1;
+    return false;
+  }
+  function drawLoading() {
+    if (touchUI) touchUI.dataset.surface = 'wax'; // no buttons here; drawUI brings them back
+    vctx.setTransform(K, 0, 0, K, 0, 0);
+    box(0, 0, W, H, '#050204');
+    titleGlow(W / 2, 116, 46, 0.3 + 0.05 * Math.sin(loading.t * 7) + 0.03 * Math.sin(loading.t * 17));
+    lettering('Zapalam gromnicę…', W / 2, 132, 17, '#ffe2ac', 'center', HEAD);
+    box(W / 2 - 60, 150, 120, 0.8, '#4b3020');
+    box(W / 2 - 60, 150, 120 * loading.done, 0.8, '#f0b765');
+  }
+
   // The same pixels in a smaller file (tools/build_lekkie.py)
   function slim(im, png) {
     const other = im.onerror;
@@ -120,6 +162,7 @@
     window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'telefon' : 'duze'] || {};
   const FINE_DIR = window.GROMNICA_TLA && FINE === window.GROMNICA_TLA.telefon ? 'telefon' : 'duze';
   function painting(im, name, plain) {
+    if (!awaited.has(im)) expect(im); // castle and Nawia bring pictures of their own
     if (!FINE[name]) {
       if (plain.endsWith('.png')) return slim(im, plain);
       im.src = plain;
@@ -2407,6 +2450,7 @@
       cuts: [],
       impacts: [],
       dodgeBuf: 0,
+      healBuf: 0,
       parryBuf: 0, shieldHit: 0, shieldStep: 0, stride: run.start,
       // only for the drawing: when he last braked, turned or left the ground
       landed: -9, takeoff: -9, braked: -9, turned: -9, slideDir: 1, leap: false,
@@ -3988,6 +4032,7 @@
         if(musicOn)tone(440*2**((key-69)/12),dur,'triangle',vol);
       });
       castleArt.prepare(n);
+      awaitArt();
       if(court[n]&&!(save.castleGuards&(1<<n))){
         const e=makeEnemy(court[n],590,30);
         e.bob=0;
@@ -4742,7 +4787,7 @@
     p.rite={e,row,contact:[.29,.56,.63,.58][row],done:false};
     p.state='execution';
     p.t=p.vx=p.vy=p.glow=0;
-    p.atkBuf=p.heavyBuf=p.dodgeBuf=p.jumpBuf=p.parryBuf=0;
+    p.atkBuf=p.heavyBuf=p.dodgeBuf=p.jumpBuf=p.parryBuf=p.healBuf=0;
     p.hitbox=null;
     p.cuts.length=p.impacts.length=0;
     e.flash=0;
@@ -4804,6 +4849,7 @@
       play('armor',.83,.78);
     }else sfx.swing(air ? 1 : p.combo);
   }
+  const canHeal=p=>!echoRoom?.nawia&&p.onGround&&p.flasks>0&&p.hp<maxHp();
   function bufferActions(p){
     if (pressed.jump) p.jumpBuf = 0.12;
     if(echoRoom?.nawia)return;
@@ -4811,6 +4857,9 @@
     if (pressed.heavy && p.onGround) {p.heavyBuf=.21;p.atkBuf=0}
     if (pressed.dodge) p.dodgeBuf = 0.15;
     if (pressed.parry) p.parryBuf = 0.12;
+    // whatever was pressed last wins
+    if (pressed.heal) {p.healBuf=.25;p.atkBuf=p.heavyBuf=0}
+    else if (pressed.jump||pressed.attack||pressed.heavy||pressed.dodge||pressed.parry) p.healBuf=0;
   }
   function updatePlayer(dt) {
     const p = player;
@@ -4834,6 +4883,7 @@
     }
     p.dodgeBuf -= dt;
     p.parryBuf -= dt;
+    p.healBuf -= dt;
     p.shieldHit=Math.max(0,p.shieldHit-dt);
     bufferActions(p);
     p.t += dt;
@@ -4909,7 +4959,8 @@
         p.parryBuf = 0;
         p.vx = 0;
         sfx.guard();
-      } else if (!echoRoom?.nawia && pressed.heal && p.onGround && p.flasks > 0 && p.hp < maxHp()) {
+      } else if (p.healBuf > 0 && canHeal(p)) {
+        p.healBuf = 0;
         p.state = 'heal';
         p.t = 0;
         p.flasks--;
@@ -5018,7 +5069,7 @@
     } else if(p.state==='guard'){
       p.vx=ix*40;
       p.shieldStep+=Math.abs(p.vx)*dt;
-      if(!p.onGround || !held('parry') || p.atkBuf>0 || p.heavyBuf>0 || p.jumpBuf>0 || p.dodgeBuf>0){
+      if(!p.onGround || !held('parry') || p.atkBuf>0 || p.heavyBuf>0 || p.jumpBuf>0 || p.dodgeBuf>0 || (p.healBuf>0&&canHeal(p))){
         p.state=p.onGround?'stow':'air';
         if(p.jumpBuf>0)p.jumpBuf=Math.max(p.jumpBuf,.14);
         p.t=0;
@@ -8430,6 +8481,7 @@
     bell:true,exit:(r,key)=>key+'  ·  Uderz w ósmy dzwon'
   };
   function enterPassage(index){
+    awaitArt();
     const cfg=ARENY[index];
     const art=n=>n?painting(new Image(),'arena_'+n,'assets/'+cfg.folder+'/'+n+'.webp'):null;
     const stone=cfg.floor==='grunt';
@@ -8776,7 +8828,7 @@
   function enterNawia(n){
     game.onTrail=game.toNawia=false;
     if(n<9)delete save.credits;
-    prepareNawia(n);
+    prepareNawia(n);awaitArt();
     echoRoom={nawia:n,lift:0,t:0};
     if(n===8)Object.assign(echoRoom,{bank:hills.szlak5,hut:hills.chata,soil:roadSoil});
     if(n===9)Object.assign(echoRoom,{picture:1,blend:1,line:-1,quiet:0,water:0,fire:0});
@@ -9576,6 +9628,14 @@
   function frame(now) {
     const el = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (artMissing(el)) {
+      acc = 0;
+      for (const k in queued) delete queued[k];
+      // a short wait keeps the last picture on the screen
+      if (loading.t > 0.35) drawLoading();
+      updateMusic(el);
+      return requestAnimationFrame(frame);
+    }
     acc += el;
     pollPad();
     chooseMusic();
