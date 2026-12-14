@@ -555,8 +555,8 @@
   }
 
   // ---------------------------------------------------------------- audio
-  // Sounds and music come from NightBrand (tools/copy_audio.py). Each sound
-  // falls back to the synthesized one when its file did not load.
+  // Sounds come from NightBrand (tools/copy_audio.py), music from the author
+  // (tools/petle.py). Each sound falls back to the synthesized one when its file did not load.
   const AUDIO_DIR = 'assets/audio/';
   // loudness of each file (mean dB, measured with ffmpeg volumedetect);
   // play() evens them out to one level
@@ -566,8 +566,6 @@
     blast: -13.6,
     block1: -23.2,
     block2: -26.9,
-    cloth1: -39.3,
-    cloth2: -38.0,
     coins: -32.6,
     deflect: -19.7,
     edie: -21.7,
@@ -600,6 +598,17 @@
     ui: -24.0
   };
   const MUSIC_VOL = 0.4;
+  // seconds: length of the loop and where in it the track begins
+  const MUSIC = {
+    piesn: [73.906, 11],
+    droga: [90.194, 0],
+    gory: [68.272, 0],
+    walka: [85.173, 0],
+    zamek: [55.797, 0],
+    swit: [83.623, 0]
+  };
+  // each file repeats a moment of the loop on both ends, so the seam is never at its edge
+  const LOOP_AT = 0.15;
   let AC = null;
   let master = null;
   let sfxBus = null;
@@ -628,7 +637,7 @@
   }
   function audioInit() {
     if (AC) {
-      if (AC.state === 'suspended') AC.resume();
+      if (AC.state !== 'running' && !document.hidden) AC.resume();
       return;
     }
     try {
@@ -681,6 +690,10 @@
         });
     }
   }
+  // a locked phone or another tab: no music from a game nobody sees
+  document.addEventListener('visibilitychange', () => {
+    if (AC) (document.hidden ? AC.suspend() : AC.resume()).catch(() => {});
+  });
   function toggleMute() {
     muted = !muted;
     if (master) master.gain.value = muted ? 0 : 0.5;
@@ -690,8 +703,9 @@
     musicOn = !musicOn;
     saveSettings();
   }
-  // plays a sample; vol 1 is the common level. Returns false if it is missing.
-  function play(name, vol, rate) {
+  // plays a sample; vol 1 is the common level, cut softens it, from skips
+  // its first seconds. Returns false if it is missing.
+  function play(name, vol, rate, cut, from) {
     if (!AC || muted) return !!AC;
     const gain = (vol === undefined ? 1 : vol) * Math.pow(10, (-24 - SAMPLE_DB[name]) / 20) * 0.9;
     const r = (rate || 1) * (1 + (Math.random() - 0.5) * 0.08);
@@ -702,8 +716,18 @@
       s.playbackRate.value = r;
       const gn = AC.createGain();
       gn.gain.value = gain;
-      s.connect(gn).connect(sfxBus);
-      s.start();
+      if (from) {
+        gn.gain.setValueAtTime(0, AC.currentTime);
+        gn.gain.linearRampToValueAtTime(gain, AC.currentTime + 0.04);
+      }
+      let out = s;
+      if (cut) {
+        const lp = AC.createBiquadFilter();
+        lp.frequency.value = cut;
+        out = s.connect(lp);
+      }
+      out.connect(gn).connect(sfxBus);
+      s.start(0, from || 0);
       return true;
     }
     const h = htmlSounds[name];
@@ -724,28 +748,71 @@
   }
   function updateMusic(dt) {
     if (!AC) return;
-    const silence=echoRoom?.nawia>=7||game.state==='wax'&&((waxScene?.id===10&&waxScene.done)||(waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
+    const silence=echoRoom?.nawia>=7&&!(echoRoom.elapsed>=35.4)||game.state==='wax'&&((waxScene?.id===10&&waxScene.done)||(waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
     if (droneGain) droneGain.gain.value = musicOn||silence ? 0 : 0.035;
-    if (music.name && !tracks[music.name]) {
-      const a = new Audio(AUDIO_DIR + 'music_' + music.name + '.mp3');
-      a.loop = true;
-      a.preload = 'auto';
-      a.volume = 0;
-      tracks[music.name] = { a, vol: 0 };
-    }
+    if (music.name && music.level > 0 && musicOn && !tracks[music.name]) loadTrack(music.name);
     for (const name in tracks) {
       const tr = tracks[name];
       if(silence)tr.vol=0;
       const target = name === music.name && musicOn && !muted && !silence ? MUSIC_VOL * music.level : 0;
       const speed = target > tr.vol ? 0.5 : 0.8;
-      tr.vol = target > tr.vol ? Math.min(target, tr.vol + speed * dt) : Math.max(target, tr.vol - speed * dt);
-      tr.a.volume = Math.max(0, Math.min(1, tr.vol));
-      if (target > 0 && tr.a.paused) tr.a.play().catch(() => {});
-      if (tr.vol <= 0 && !tr.a.paused) {
-        tr.a.pause();
-        // a track that ended its turn starts from the top next time
-        if (name !== music.name) tr.a.currentTime = 0;
+      if (target > 0 && !tr.on) startTrack(name, tr);
+      if (!tr.on) {
+        if (name !== music.name && (tr.buf || tr.html)) delete tracks[name];
+        continue;
       }
+      tr.vol = target > tr.vol ? Math.min(target, tr.vol + speed * dt) : Math.max(target, tr.vol - speed * dt);
+      if (tr.gain) tr.gain.gain.value = tr.vol;
+      else tr.html.volume = Math.max(0, Math.min(1, tr.vol));
+      if (tr.vol > 0 || target > 0) continue;
+      // a track that ended its turn starts from the top next time
+      tr.on = false;
+      if (tr.gain) {
+        tr.src.stop();
+        tr.gain.disconnect();
+        tr.gain = null;
+      } else tr.html.pause();
+      // decoded music is heavy: a track that is not needed now is let go
+      if (name !== music.name) delete tracks[name];
+    }
+  }
+  // Played from memory a track loops without a gap and fades on iPhones too.
+  // A page opened from a file uses <audio> instead.
+  function loadTrack(name) {
+    const tr = (tracks[name] = { vol: 0, on: false });
+    const url = AUDIO_DIR + 'music_' + name + '.mp3';
+    (location.protocol !== 'file:' ? fetch(url) : Promise.reject(new Error('file')))
+      .then(r => {
+        if (!r.ok) throw new Error(r.status);
+        return r.arrayBuffer();
+      })
+      .then(b => AC.decodeAudioData(b))
+      .then(b => {
+        tr.buf = b;
+      })
+      .catch(() => {
+        tr.html = new Audio(url);
+        tr.html.loop = true;
+        tr.html.volume = 0;
+      });
+  }
+  function startTrack(name, tr) {
+    const [len, from] = MUSIC[name];
+    if (tr.buf) {
+      tr.src = AC.createBufferSource();
+      tr.src.buffer = tr.buf;
+      tr.src.loop = true;
+      tr.src.loopStart = LOOP_AT;
+      tr.src.loopEnd = LOOP_AT + len;
+      tr.gain = AC.createGain();
+      tr.gain.gain.value = 0;
+      tr.src.connect(tr.gain).connect(AC.destination);
+      tr.src.start(0, LOOP_AT + from);
+      tr.on = true;
+    } else if (tr.html) {
+      tr.html.currentTime = from;
+      tr.html.play().then(() => {}, () => (tr.on = false));
+      tr.on = true;
     }
   }
   function tone(freq, dur, type, vol, slide, delay) {
@@ -777,10 +844,17 @@
     s.start(t, Math.random() * 0.5);
     s.stop(t + dur + 0.05);
   }
+  // air cut by something heavy: a sword swing played lower and softer.
+  // Skipping the quiet start puts its loudest moment lead seconds from now.
+  const SWING_PEAK = [0.177, 0.193, 0.285];
+  const whoosh = (vol, rate, cut, lead) => {
+    const i = (Math.random() * 3) | 0;
+    return play('swing' + (i + 1), vol, rate, cut, Math.max(0.001, SWING_PEAK[i] - lead * rate));
+  };
   const STEPS = ['step1', 'step2', 'step3', 'step4', 'step5'];
   const sfx = {
     swing: combo => play(['swing1', 'swing2', 'swing3'][combo || 0], 0.9) || noise(0.12, 0.22, 3000, 'highpass'),
-    swingE: () => play('cloth2', 0.9, 0.75) || noise(0.2, 0.18, 900, 'bandpass'),
+    swingE: () => whoosh(0.9, 0.62, 2200, 0.09) || noise(0.2, 0.18, 900, 'bandpass'),
     hit: big => {
       if (big ? play('hit3', 1.1) : any(['hit1', 'hit2'], 0.9)) return;
       tone(big ? 90 : 140, 0.18, 'square', 0.12, 0.4);
@@ -807,11 +881,18 @@
       tone(220, 0.3, 'sawtooth', 0.12, 0.3);
       noise(0.15, 0.3, 600);
     },
-    jump: () => play('cloth1', 0.7, 1.15) || tone(300, 0.08, 'square', 0.04, 1.6),
+    // the push of a boot, then the cloak
+    jump: () => {
+      any(STEPS, 0.4, 0.75);
+      whoosh(0.5, 0.75, 1500, 0.06);
+    },
     land: () => any(STEPS, 0.55, 0.9) || noise(0.06, 0.08, 400),
     step: () => any(STEPS, 0.3),
-    dodge: () => play('cloth2', 1, 0.95) || noise(0.25, 0.15, 700, 'bandpass'),
-    guard: () => play('cloth1', 0.7, 1.3) || tone(440, 0.06, 'triangle', 0.05),
+    dodge: () => {
+      any(STEPS, 0.3, 0.9);
+      whoosh(0.75, 0.6, 1700, 0.08) || noise(0.25, 0.15, 700, 'bandpass');
+    },
+    guard: () => play('armor', 0.3, 1.2, 2500) || tone(440, 0.06, 'triangle', 0.05),
     heal: () => {
       if (play('heal', 0.9)) return;
       for (const [f, d] of [
@@ -9616,10 +9697,13 @@
 
   function chooseMusic() {
     const st = game.state==='relics'?game.relicFrom:game.state;
-    if(echoRoom?.nawia||st==='sourceWhite')setMusic('title',.35);
-    else if (st === 'title' || st === 'ending' || st === 'wax') setMusic('title', 1);
-    else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
-    else setMusic('explore', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
+    if(echoRoom?.finale)setMusic('swit',echoRoom.elapsed<35.4?0:1);
+    else if(echoRoom?.nawia||st==='sourceWhite')setMusic('piesn',.35);
+    // po ukończeniu gry w menu jest świt
+    else if(st==='title'&&painted.dawn)setMusic('swit',1);
+    else if (st === 'title' || st === 'ending' || st === 'wax') setMusic('piesn', 1);
+    else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('walka', st === 'pause' || st === 'map' ? 0.4 : 1);
+    else setMusic(castleRoom>=0?'zamek':HIGH&&!SOURCE?'gory':'droga', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
 
   // ---------------------------------------------------------------- loop
@@ -9684,7 +9768,7 @@
       buffers: Object.keys(buffers).length,
       html: Object.keys(htmlSounds).length,
       music: music.name,
-      playing: Object.keys(tracks).filter(k => !tracks[k].a.paused)
+      playing: Object.keys(tracks).filter(k => tracks[k].on)
     }),
     teleport(tx, ty) {
       player.x = tx * TS;

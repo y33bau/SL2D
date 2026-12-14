@@ -65,7 +65,7 @@ Repo **wyprawa** to osobny projekt (NightBrand). Nie zmieniaj go. Bierzemy z nie
 - **Bohater:** `assets/hd/kat_rys.webp` z opisem w `assets/hd/kat_rys.js` i `assets/hd/kat_bieg.js`. Źródła i odbudowa w `art_src/hd/bohater/rys/v7/`. Skrypty `tools/build_hero.py` i `tools/build_hero_hd.py` tworzą dawne wersje, których gra nie używa.
 - **Interfejs:** `assets/ui.png`, komenda `python tools/build_ui.py <folder assets z NightBrand>`. Czcionki i ich licencja są w `assets/fonts/`.
 - **Sprite'y:** atlas `assets/sprites.webp` i `assets/sprites.js` budowane z arkuszy NightBrand. Komenda: `python3 tools/build_sprites.py /ścieżka/do/wyprawa`.
-- **Dźwięki i muzyka:** `assets/audio/`, kopiowane z NightBrand. Komenda: `python3 tools/copy_audio.py /ścieżka/do/wyprawa`.
+- **Dźwięki:** `assets/audio/`, efekty z NightBrand przez `python3 tools/copy_audio.py /ścieżka/do/wyprawa`. Muzyka autora to `music_*.mp3`, pętle wycina `tools/petle.py`.
 - **Zapis gry:** w pamięci przeglądarki (localStorage) pod kluczem `gromnica_save_v1`. Ustawienia dźwięku: `gromnica_ustawienia_v1`.
 - **Do testów:** w konsoli przeglądarki jest `window.gromnica` (gracz, wrogowie, boss, `step()`, `teleport(x, y)`, `audio()`).
 - **Sterowanie dotykiem:** pływająca gałka na lewej połowie ekranu i przyciski po prawej. Działa przez to samo wejście co klawiatura.
@@ -86,6 +86,8 @@ Zadanie agenta:
 Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
+
+2026-12-14 — Muzyka i efekty, Claude, na życzenie autora. Sześć utworów autora z Suno zastąpiło trzy z NightBrand (5,9 zamiast 9,9 MB). Pliki music_piesn, droga, gory, zamek, walka i swit, wybór w chooseMusic(), długości pętli w MUSIC, wycinanie przez tools/petle.py. Melodia Kantora przerobiona z art_src/muzyka/motyw.py gra jako droga. Świt zaczyna się w finale od 35,4 s i zostaje w menu po ukończeniu gry. Muzyka gra z pamięci (startTrack()), bez przerwy na pętli, i milknie, gdy karta jest schowana lub telefon zablokowany. cloth1 i cloth2 były uszkodzone (samo pstryknięcie), więc skok, unik, garda i zamachy wrogów mają nowe brzmienie z kroku, zbroi i świstu whoosh(). Nagranie dźwięku gry w przeglądarce bez okna: wszystkie krainy, walka, pauza, zamek, wyciszenie, Nawia 3, 7 i 9, finał do menu i otwarcie z pliku, bez błędów konsoli. Oceniono pomiarem, bez odsłuchu, fizycznego telefonu i pada. Do sprawdzenia przed wydaniem są prawa do utworów w planie Suno autora.
 
 2026-12-14 — Claude. Ekran „Zapalam gromnicę…” na starcie krainy oraz przy wejściu do komnat zamku, na areny i do Nawii (awaitArt(), artMissing(), drawLoading()). Każdy obraz z new Image() w game.js i każdy przez painting() jest liczony sam. Po 25 s wystarczą Kat i podłoże. Na prośbę autora leczenie pamięta naciśnięcie przez 0,25 s (healBuf), tak jak inne ruchy, i przerywa blok. Wygrywa ostatnio wciśnięty ruch, czas leczenia bez zmian. Przeglądarka bez okna, 20 Mb/s i pełna prędkość, 960×540 i emulacja dotyku 844×390, brakujące pliki, dwanaście przypadków leczenia, bez błędów konsoli. Bez fizycznego telefonu i pada. Muzyka: autor chce kierunku 16-bitowego i próbuje utworów w Suno.
 

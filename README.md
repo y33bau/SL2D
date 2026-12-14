@@ -64,11 +64,18 @@ Bez atlasu gra nadal działa i rysuje postacie kształtami z kodu.
 
 ## Muzyka i dźwięki
 
-`tools/copy_audio.py` kopiuje z NightBrand 37 efektów (Kenney i inne paczki CC0, opis źródeł w `wyprawa/docs/ASSETY_UKLAD.md`) oraz 3 utwory do `assets/audio/`. Utwory są przekodowane do 128 kb/s:
+`tools/copy_audio.py` kopiuje z NightBrand 35 efektów (Kenney i inne paczki CC0, opis źródeł w `wyprawa/docs/ASSETY_UKLAD.md`) do `assets/audio/`.
 
-- menu i zakończenie: `intro`,
-- eksploracja: `c1` (Spalona Osada),
-- walka ze Strzygą: `crypt`.
+Sześć utworów autora to krótkie pętle `assets/audio/music_*.mp3`:
+
+- `piesn`: menu, wspomnienia po dzwonach i Nawia,
+- `droga`: Rozstaje, Żupa, Knieja i Źródło Wisły,
+- `gory`: Połoniny, Jura, Pieniny i Tatry,
+- `zamek`: komnaty Łańcuta,
+- `walka`: bossowie,
+- `swit`: świt w epilogu i menu po ukończeniu gry.
+
+Pętle wycina `tools/petle.py`.
 
 ```
 python3 tools/copy_audio.py /ścieżka/do/wyprawa
