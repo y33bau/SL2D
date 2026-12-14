@@ -5666,7 +5666,7 @@
     }
     save.time += dt;
     if(echoRoom?.nawia===7)return stepPier(echoRoom,dt);
-    if(echoRoom?.nawia===9)return stepCottage(echoRoom,dt);
+    if(echoRoom?.nawia===9)return echoRoom.finale?stepFinale(echoRoom,dt):stepCottage(echoRoom,dt);
     if(echoRoom?.nawia===8&&echoRoom.knocking){
       echoRoom.knocking-=dt;
       if(echoRoom.knocking<=0)enterNawia(9);
@@ -6093,7 +6093,7 @@
     if(choice==='Kontynuuj'&&SAVE_KEY==='gromnica_kampania_v1'&&save.sent){
       try{
         const source=JSON.parse(localStorage.getItem(SOURCE_KEY));
-        if(source?.nawia&&!source.finished&&source.run===save.run){chapter('#wisla');return}
+        if(source?.nawia&&source.run===save.run){chapter('#wisla');return}
       }catch{}
     }
     if(i<0){game.onTrail=false;startRun(choice!=='Kontynuuj');return}
@@ -7331,6 +7331,13 @@
   }
   // Gromnica HD: painted interface elements, drawn in 480 × 270 world units.
   const painted = {};
+  function loadDawnMenu(){
+    try{
+      if(JSON.parse(localStorage.getItem(SOURCE_KEY))?.finished)
+        painted.dawn ||= painting(new Image(),'finale_swit','assets/epilog/swit.webp');
+    }catch{}
+  }
+  loadDawnMenu();
   for(const name of ['czuwanie','tytul']){
     painting(painted[name]=new Image(),name,'assets/interfejs/'+name+'.webp');
   }
@@ -8056,6 +8063,7 @@
       nawiaArt.draw(r,UX,0,0,vctx);
       fadeMemoryEdges();
       if(game.state==='play'){
+        if(r.finale)return drawFinale(r);
         if(r.ready&&r.blend===1&&r.picture<4&&r.quiet<=0){
           if(r.line<0)nawiaLine((touchMode?'Dotknij':'E')+'  ·  '+cottageGestures[r.picture-1]);
           else nawiaLine(cottageLines[r.line],r.line%2?'#f3d9b4':'#ffebc5');
@@ -8589,6 +8597,7 @@
     echoRoom={nawia:n,lift:0,t:0};
     if(n===8)Object.assign(echoRoom,{bank:hills.szlak5,hut:hills.chata,soil:roadSoil});
     if(n===9)Object.assign(echoRoom,{picture:1,blend:1,line:-1,quiet:0,water:0,fire:0});
+    if(n===9&&save.credits)beginFinale(echoRoom,true);
     if(n===7)Object.assign(echoRoom,{stage:0,ink:0,water:0,waitRelease:holding()});
     if(n===6)Object.assign(echoRoom,{lit:0,beat:0,wait:0,flight:0});
     if(n>=2&&n<=4)echoRoom.sleeves=[[1,2,0],[0,2,1],[2,0,1]][n-2];
@@ -8633,6 +8642,47 @@
   function atLastDoor(r){
     return !r.knocking&&player.onGround&&Math.abs(pcx()-310)<=22;
   }
+  const credits=[
+    ['Gromnica'],
+    ['Scenariusz, reżyseria i świat gry: Adrian Penny'],
+    ['Grafika, kod i dźwięk powstały z pomocą narzędzi AI:', 'ChatGPT, Codex i Claude'],
+    ['Muzyka i część dźwięków: NightBrand'],
+    ['Czcionki: Grenze, Grenze Gotisch i Jacquard 24,','licencja SIL Open Font License'],
+    ['Dziękuję, że niosłeś światło.']
+  ];
+  function beginFinale(r,resume=false){
+    Object.assign(r,{finale:true,elapsed:resume?41.4:0,slide:resume?11:0,mix:resume?1:0,scroll:0,
+      rain:Array.from({length:90},()=>({x:Math.random()*490,y:Math.random()*284,speed:210+Math.random()*160}))});
+  }
+  function stepFinale(r,dt){
+    nawiaArt.step(r,dt);
+    if(!r.loaded||r.elapsed<41.4)return;
+    if(!save.credits){save.credits=true;writeSave()}
+    r.scroll+=dt*(holding()?5:1);
+    if(r.scroll<40)return;
+    delete save.credits;
+    save.finished=true;
+    save.shrine=SHRINES.findIndex(s=>s.name==='Stara jodła');
+    save.lit[save.shrine]=true;
+    writeSave();
+    loadDawnMenu();
+    echoRoom=null;game.state='title';game.titlePage='home';game.menu=0;
+  }
+  function drawFinale(r){
+    if(r.elapsed<35.4)return;
+    if(r.elapsed<40.4)return nawiaLine('Dopóki płynie, pamięta.');
+    box(0,0,W,H,'rgba(9,8,11,'+Math.min(.83,(r.elapsed-40.4)*.83)+')');
+    const y=135-r.scroll*20;
+    if(ready(painted.tytul)&&y>-50)vctx.drawImage(painted.tytul,W/2-120,y-40,240,80);
+    if(r.elapsed<41.4)return;
+    area(0,0,W,H,null,'interact');
+    credits.forEach((lines,i)=>{
+      const top=y+158+i*87;
+      if(top<-40||top>H+20)return;
+      lines.forEach((line,j)=>lettering(line,W/2,top+j*18,i===0?24:i===5?17:13,
+        i===0||i===5?'#ffdda0':'#ffebc5','center',i===0?HEAD:BODY));
+    });
+  }
   function stepCottage(r,dt){
     nawiaArt.step(r,dt);
     if(!r.ready)return;
@@ -8641,7 +8691,7 @@
     if(r.fire<=0){noise(.055,.016,1800,'bandpass');r.fire=.16+Math.random()*.55}
     if(r.blend<1)return;
     if(r.quiet>0){r.quiet=Math.max(0,r.quiet-dt);return}
-    if(r.picture===4){r.done=true;return}
+    if(r.picture===4)return beginFinale(r);
     const act=pressed.interact||pressed.up;
     if(r.line<0){
       if(!act)return;
@@ -9249,7 +9299,7 @@
   function drawTitle(){
     const sub=game.titlePage,chapters=sub==='chapters',home=sub==='home';
     const current=chapters&&game.menu<regions.length?game.menu:regionIndex;
-    const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.czuwanie;
+    const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.dawn||painted.czuwanie;
     box(0,0,W,H,'#0b1112');
     // a wider view shows the painting larger, cut at the top and bottom
     const big=W/480,cut=(big-1)*H*.5;
@@ -9261,13 +9311,13 @@
     shade.addColorStop(1,'#080d1000');
     box(0,0,W,H,shade);
     const t=game.t;
-    if(!chapters){
+    if(!chapters&&!painted.dawn){
       const spot=(x,y,r,a)=>titleGlow(x*big,y*big-cut,r*big,a);
       spot(326,151,35,.12+.04*Math.sin(t*7)+.035*Math.cos(t*13));
       for(const [x,y] of [[225,254],[266,224],[402,233],[436,211],[461,193]])
         spot(x,y,14,.18+.12*Math.sin(t*5+x));
     }
-    for(let i=0;i<56;i++){
+    if(!painted.dawn)for(let i=0;i<56;i++){
       const sy=H-(i*71+t*(3+i%9))%H,sx=(i*167)%W+Math.sin(t*.7+i)*7;
       box(sx,sy,.42+i%3*.16,.7+i%4*.19,'rgba(255,193,101,'+(.34+.27*Math.sin(t*1.6+i))+')');
     }

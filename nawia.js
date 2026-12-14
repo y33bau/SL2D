@@ -9,6 +9,13 @@ window.createNawia=function(c,painting,note){
   }
   function prepare(n){
     load(names[n]);
+    if(n===9&&!art.finale){
+      art.layers=['daleko','srodek','blisko'].map(n=>painting(new Image(),n,'assets/hd/pan_'+n+'.webp'));
+      art.finale=['hd/tlo_niebo','interfejs/kraina2','interfejs/kraina3','interfejs/kraina4',
+        'jura/ruiny','jura/korony','interfejs/kraina5','matka/diablak','zrodlo/szlak7',
+        'epilog/zachod','epilog/noc','epilog/swit'].map(path=>
+          painting(new Image(),'finale_'+path.split('/')[1],'assets/'+path+'.webp'));
+    }
     if(n===9)for(let i=1;i<=4;i++){
       const key='izba'+i;
       if(!art[key])art[key]=painting(new Image(),'epilog_'+key,'assets/epilog/'+key+'.webp');
@@ -41,6 +48,23 @@ window.createNawia=function(c,painting,note){
     }
   }
   function step(room,dt){
+    if(room.finale){
+      if(!art.finale.every(im=>im.naturalWidth)||!art.layers.every(im=>im.naturalWidth))return;
+      room.loaded=true;
+      room.elapsed+=dt;
+      if(room.elapsed<23.4){
+        room.slide=Math.floor(room.elapsed/2.6);
+        room.mix=Math.min(1,(room.elapsed-room.slide*2.6)/.6);
+        for(const drop of room.rain){
+          drop.x=(drop.x+490-dt*drop.speed*.22)%490;
+          drop.y=(drop.y+dt*drop.speed)%284;
+        }
+      }else{
+        room.slide=Math.min(11,9+Math.floor((room.elapsed-23.4)/6));
+        room.mix=1;
+      }
+      return;
+    }
     if(room.nawia===9){
       room.ready=[1,2,3,4].every(i=>art['izba'+i].naturalWidth);
       if(room.ready)room.blend=Math.min(1,room.blend+dt/1.2);
@@ -133,6 +157,37 @@ window.createNawia=function(c,painting,note){
         c.fillStyle=shade;c.fillRect(-ux,227,480+2*ux,43);
       }
       return;
+    }
+    if(room.finale){
+      const {slide,mix}=room;
+      view.save();
+      const frame=img=>{
+        if(!img.naturalWidth)return;
+        view.drawImage(img,ux,0,480,270);
+        if(img!==art.finale[0])return;
+        view.save();view.beginPath();view.rect(ux,0,480,270);view.clip();
+        art.layers.forEach((layer,i)=>{
+          const w=320*layer.width/layer.height;
+          if(!w||!layer.naturalWidth)return;
+          for(let x=-[0,24,395][i];x<480;x+=w)view.drawImage(layer,ux+x,[-46,-56,-40][i],w,320);
+        });
+        view.restore();
+      };
+      if(mix<1)frame(slide?art.finale[slide-1]:art.izba4);
+      view.globalAlpha=mix;
+      frame(art.finale[slide]);
+      if(slide<9){
+        view.globalAlpha=1;
+        view.beginPath();view.rect(ux,0,480,270);view.clip();
+        view.strokeStyle='rgba(204,224,242,.5)';view.lineWidth=.55;
+        view.beginPath();
+        for(const d of room.rain){
+          const x=ux+d.x,y=d.y-14;
+          view.moveTo(x,y);view.lineTo(x-3,y+13);
+        }
+        view.stroke();
+      }
+      view.restore();return;
     }
     if(room.nawia===9){
       const frame=i=>view.drawImage(art['izba'+i],ux,0,480,270);
