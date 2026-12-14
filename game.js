@@ -195,11 +195,11 @@
     sprImg.src = 'assets/sprites.webp';
   }
   // One small canvas holds the white flash of whichever pose needs it.
-  const flashCut = mk(384, 384);
+  const flashCut = mk(640, 640);
   function whiten(sheet, sx, sy, sw, sh) {
     const c = flashCut.getContext('2d');
     c.globalCompositeOperation = 'source-over';
-    c.clearRect(0, 0, 384, 384);
+    c.clearRect(0, 0, flashCut.width, flashCut.height);
     c.drawImage(sheet, sx, sy, sw, sh, 0, 0, sw, sh);
     c.globalCompositeOperation = 'source-in';
     c.fillStyle = '#fff';
@@ -4372,6 +4372,10 @@
     e.t = 0;
     e.atk = null;
     e.vx = (e.x < p.x ? -1 : 1) * 70;
+    parryFx();
+  }
+  function parryFx(){
+    const p=player;
     sfx.parry();
     game.hitstop = 0.16;
     game.flash = 0.35;
@@ -7821,21 +7825,21 @@
     const [name,title,foe]=pieniny?['dunajec','Przełom Dunajca · Flisak','flisak']:
       ['nawa','Kantor · Strażnik ostatniej zwrotki','kantor'];
     const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
-    echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),hp:300,
+    echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),duel:createDuel(pieniny?'flisak':'kantor'),
       floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
-      t:0,period:riverPeriod(index,false),cast:0,dir:-1,waves:[],lock:0,reading:false};
+      intro:!pieniny&&!save.kantorHeard?4:0,reading:false,struck:false,ghosts:[]};
+    if(echoRoom.intro){save.kantorHeard=true;writeSave()}
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
     Object.assign(game,{state:'play',camX:-UX,camY:0,banner:null,menu:0,fade:.55});
     player=makePlayer(36,224-PH);
   }
-  const riverPeriod=(index,fast)=>index===4?(fast?2.8:3.25):(fast?2.55:3.1);
   function passageStep(dt){
     const r=echoRoom,p=player;
     if(p.state==='dead')return;
     if(p.y>244)return enterPassage(r.index);
     const action=p.onGround&&(pressed.interact||pressed.up);
-    if(!r.hp){
+    if(!r.duel.hp){
       if(!action||pcx()<405)return;
       if(!r.reading){r.reading=true;sfx.bell();return}
       save.bossDead=true;save.ash+=700;writeSave();
@@ -7844,75 +7848,103 @@
       player.hp=player.hpTrail=hp;player.flasks=flasks;
       snapCamera();sfx.menu();return;
     }
-    r.lock-=dt;
-    if(!p.hitbox)r.struck=false;
-    if(!r.struck&&p.hitbox&&aabb(p.hitbox,{x:298,y:138,w:45,h:86})){
-      r.struck=true;r.lock=.16;
-      r.hp=Math.max(0,r.hp-p.hitbox.dmg);
-      shake(2);sfx.clang();
-      if(!r.hp){r.waves=[];sfx.bell();return}
+    if(r.intro>0){r.intro=Math.max(0,r.intro-dt);return}
+    const d=r.duel;
+    for(const b of d.step(dt,player)){
+      if(!aabb(b,player))continue;
+      const res=hitPlayer(b.dmg,b.from,b.parry);
+      if(res)d.landed(b.id);
+      if(res==='parry'){d.parried();parryFx()}
     }
-    const river=r.index===4,fast=r.hp<=150;
+    if(d.push&&pAlive())player.x=clamp(player.x+d.push*dt,0,468);
+    if(!player.hitbox)r.struck=false;
+    else if(!r.struck&&aabb(player.hitbox,d.body())){
+      r.struck=true;
+      const counter=d.stun>0&&d.riposte;
+      const n=d.hurt(player.hitbox.dmg);
+      shake(counter?6:2);sfx.hit(counter);
+      if(counter){
+        player.stamina=Math.min(maxStamina(),player.stamina+15);
+        if(wearing('leaf'))player.hp=Math.min(maxHp(),player.hp+8);
+        float(d.x,130,'KONTRA '+n,'#ffd070');
+      }
+      if(!d.hp)sfx.bell();
+    }
     r.sceneTime+=dt;
     r.frame=Math.floor(r.sceneTime*12)%6;
-    r.t+=dt;
-    r.cast=Math.max(0,r.cast-dt);
-    if(r.t>=r.period){
-      r.t=0;r.cast=.52;r.period=riverPeriod(r.index,fast);
-      const launch=dir=>({dir,x:dir>0?-15:495,delay:0});
-      r.waves.push(launch(r.dir));
-      if(fast)r.waves.push({...launch(river?-r.dir:r.dir),delay:river?1.28:.94});
-      if(river||fast)r.dir*=-1;
-    }
-    for(const w of r.waves){
-      if((w.delay-=dt)>0)continue;
-      w.x+=w.dir*dt*(river?186:155);
-      if(!w.hit&&Math.abs(pcx()-w.x)<19&&p.y+PH>201){
-        w.hit=true;hitPlayer(24,w.x,true);
-      }
-    }
-    r.waves=r.waves.filter(w=>w.delay>0||w.x>=-16&&w.x<=496);
-    const echo=r.waves.find(w=>w.delay>0),wind=river?.85:1.14;
-    r.cues.length=0;
-    if(r.period-r.t<wind||echo){
-      const dir=echo?echo.dir:r.dir;
-      const progress=echo?1-echo.delay/(river?1.28:.94):1-(r.period-r.t)/wind;
+    r.cues.length=r.ghosts.length=0;
+    const warn=d.state==='warn',m=DUELS[d.name].moves[d.move];
+    const progress=warn?d.t/m.warn:0;
+    r.side=d.side*(m?.waves?.[0][0]??1);
+    r.pose=d.state==='strike'?3:d.state==='stun'?4:warn?
+      (d.move==='chor'||d.move==='sciana'||(d.move!=='stula'&&progress>=.5)?2:1):0;
+    if(warn&&m.waves&&d.move!=='chor'){
       for(let j=0;j<5;j++){
         const t=clamp(progress*1.6-j*.15,0,1);
         const inset=(touchMode?80:19)+j*9+Math.sin(t*5+j)*7;
-        r.cues.push({x:dir>0?inset:480-inset,y:224-94*t,angle:dir*(t-.5+j*.23)});
+        r.cues.push({x:r.side>0?inset:480-inset,y:224-94*t,angle:r.side*(t-.5+j*.23)});
       }
+    }
+    if(warn||d.state==='strike'){
+      if(d.move==='chor')for(let j=0;j<3;j++){
+        const rise=warn?clamp((d.t-j*.3)/.45,0,1):1;
+        if(rise>0)r.ghosts.push({x:r.side>0?40+j*80:440-j*80,rise});
+      }
+      if(d.move==='sciana')for(let i=0;i<6;i++)if(i!==d.gap)r.ghosts.push({x:i*80+40,rise:1});
     }
   }
   function passageActor(r,pose,x,dir,alpha=1){
     if(!ready(r.foe))return;
     const w=r.foe.naturalWidth/3,h=r.foe.naturalHeight/2;
     g.save();g.translate(x,226);g.scale(-dir,1);g.globalAlpha=alpha;
-    g.drawImage(r.foe,pose%3*w,Math.floor(pose/3)*h,w,h,-54*w/h,-108,108*w/h,108);
+    const sx=pose%3*w,sy=Math.floor(pose/3)*h;
+    g.drawImage(r.foe,sx,sy,w,h,-54*w/h,-108,108*w/h,108);
+    if(r.duel.flash>0){
+      g.globalAlpha=r.duel.flash/.14;
+      g.drawImage(whiten(r.foe,sx,sy,w,h),0,0,w,h,-54*w/h,-108,108*w/h,108);
+    }
     g.restore();
   }
   function passageDraw(){
     const r=echoRoom,river=r.index===4;
     g.fillStyle='#100b0b';g.fillRect(-UX,224,W,H-224);
     if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,-UX,224,W,H-224);
-    if(!r.hp){
-      passageActor(r,5,320,-1,.78);
+    const d=r.duel;
+    if(!d.hp){
+      passageActor(r,5,d.x,d.dir,.78);
       const y=224;
       echoIcon(5,g,438,y-27,51,60);
       addLight(438,y-24,65,1,'rgba(255,182,89,');return;
     }
     g.save();
-    const left=r.period-r.t,wind=river?.85:1.14;
-    const pose=r.cast>0?3:left<wind*.46?2:left<wind?1:r.lock>0?4:0;
-    const echo=r.waves.find(w=>w.delay>0);
-    if(echo&&!river)passageActor(r,echo.delay>.4?1:2,166,echo.dir,.48);
-    passageActor(r,pose,320,pcx()<320?-1:1,r.lock>0?.68:1);
+    if(r.ghosts.length&&ready(hills.chorzysta)){
+      const im=hills.chorzysta,w=im.naturalWidth/2,h=im.naturalHeight/2;
+      g.save();g.globalAlpha=.55;
+      for(const ghost of r.ghosts){
+        const k=ghost.rise;
+        g.drawImage(im,w,0,w,h*k,ghost.x-39,224-98*k,78,98*k);
+      }
+      g.restore();
+    }
+    if(d.gap>=0&&d.move==='sciana'){
+      const x=d.gap*80+40;
+      addLight(x,194,60,1,'rgba(255,194,88,');
+      if(ready(r.cueArt))for(const side of [-1,1]){
+        g.save();g.translate(x,224);g.scale(side,1);
+        g.drawImage(r.cueArt,256,0,256,256,0,-13,19,13);g.restore();
+      }
+    }
+    passageActor(r,r.pose??0,d.x,d.dir);
+    if(d.state==='warn'&&d.move==='stula'){
+      addLight(d.x+d.dir*10,163,40,1,'rgba(255,145,35,');
+      g.fillStyle='#ffcb68';g.fillRect(d.x,222,d.dir*64,1);
+    }
     if(ready(r.cueArt))for(const [j,cue] of r.cues.entries()){
       g.save();g.translate(cue.x,cue.y);g.rotate(cue.angle);
       g.drawImage(r.cueArt,((river?2:0)+j%2)*256,0,256,256,-10,-20,20,20);
       g.restore();
     }
-    if(ready(r.waveArt))for(const w of r.waves){
+    if(ready(r.waveArt))for(const w of d.waves){
       if(w.delay>0)continue;
       g.save();g.translate(w.x,226);g.scale(w.dir,1);
       g.drawImage(r.waveArt,r.frame*256,river?256:0,256,256,-26,-40,52,40);
@@ -7925,10 +7957,20 @@
     fadeBand(100,y-12,280,49,'6,3,7',.88);
     lettering(r.title,240,y,14,'#ffe0a6','center',HEAD);
     let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
-    if(r.hp){
-      box(117,y+11,246,4,'#291411');box(117,y+11,246*r.hp/300,4,'#ba4f34');
-      const dir=r.waves.find(w=>!w.hit&&(w.x-pcx())*w.dir<0)?.dir??r.dir;
-      hint=(r.index===4?'Nurt':'Popiół')+(dir>0?' z lewej':' z prawej')+(r.hp<=150?'  ·  Dwie fale':'  ·  Przeskocz falę');
+    const d=r.duel;
+    if(d.hp){
+      box(117,y+11,246,4,'#291411');box(117,y+11,246*d.hp/d.max,4,'#ba4f34');
+      hint='';
+      if(r.intro>0){
+        fadeBand(15,113,450,42,'6,3,7',.94);
+        lettering('Mrokowidzie, ty wiesz, jak długo człowiek czeka na pozwolenie',240,134,12,'#ffdea4');
+      }else if(d.state==='phase'&&!pieniny)hint='Spod posadzki odpowiedział chór';
+      else if(d.state==='warn'){
+        if(pieniny)hint=r.side>0?'Nurt z lewej':'Nurt z prawej';
+        else if(d.move==='sciana')hint='Jedno miejsce w chórze jest puste';
+        else if(d.move==='stula')hint='Uniósł stułę  ·  Paruj';
+        else hint=r.side>0?'Popiół z lewej  ·  Przeskocz':'Popiół z prawej  ·  Przeskocz';
+      }
     }else if(pcx()>=405){
       if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
       if(r.index===4)hint=r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka';
@@ -8536,7 +8578,7 @@
   function chooseMusic() {
     const st = game.state==='relics'?game.relicFrom:game.state;
     if (st === 'title' || st === 'ending' || st === 'wax') setMusic('title', 1);
-    else if (game.bossActive || (arena() && echoRoom.hp) || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
+    else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
     else setMusic('explore', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
 
@@ -8574,7 +8616,7 @@
 
   // hooks for automated tests
   window.gromnica = {
-    get passage(){return passage&&{room:echoRoom?.index,hp:echoRoom?.hp,area:game.area,group:gathering?.id}},
+    get passage(){return passage&&{room:echoRoom?.index,hp:echoRoom?.duel?.hp,duel:echoRoom?.duel,area:game.area,group:gathering?.id}},
     get castleRoom(){return castleRoom},
     game,
     get player() {
