@@ -1,6 +1,15 @@
 const sharp=require('sharp'),path=require('path');
 async function pack(f){
   let im=sharp(path.join(__dirname,f));
+  if(f==='fale.png'){
+    const {data,info}=await im.ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const {width,height}=info;
+    for(let x=0;x<width;x++){
+      const u=x%256,fade=Math.min(1,u/44,(255-u)/44);
+      for(let y=0;y<height;y++)data[4*(y*width+x)+3]*=fade;
+    }
+    im=sharp(data,{raw:{width,height,channels:4}});
+  }
   if(f.endsWith('_ruch.png')){
     const {data,info}=await im.ensureAlpha().raw().toBuffer({resolveWithObject:true});
     const {width,height}=info;

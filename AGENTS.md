@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — K1 na codex/final. Poprawiono wybór VIII i IX, przebudzenie, oba obrazy chaty, kwestię Kantora, fale i światło chóru. Test aren OK, w Edge bez błędów sprawdzono odblokowanie ustawioną flagą, 65 s symulacji, klawiaturę, dotyk 844×390 i walkę po teleportacji, także z ustalonym losowaniem, bez fizycznego telefonu i pada. Na prawym skraju przyciski częściowo zasłaniają światło.
+
 2026-12-14 — C2 na codex/final. Autor zatwierdził Matkę Niepogody i Diablak, sprawdzono wymiary, przezroczystość arkuszy oraz podgląd WebP, bez integracji walki z grą.
 
 2026-12-14 — C1 na codex/final. Podzielono wybór VIII i IX oraz dodano pola zapisu, w Edge klawiaturą i dotykiem 844×390 sprawdzono blokadę, ustawione odblokowanie oraz napis po teleportacji, zapis z 5176d24 zachował pozycję 8468 × 430 i 713 popiołu, bez pełnego przejścia i fizycznego telefonu.

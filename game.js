@@ -4238,14 +4238,14 @@
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
-      game.wake={step:0,t:0,total:0,images:['izba','prog'].map(n=>painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp'))};
+      game.wake={step:0,t:0,images:['izba','prog'].map(n=>painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp'))};
     }
   }
 
   function stepWake(dt,action,skip){
     const w=game.wake;
-    w.t+=dt;w.total+=dt;
-    if(skip||w.total>=20||(w.step===3&&w.t>=.4&&action)){
+    w.t+=dt;
+    if(skip||(w.step===3&&w.t>=.4&&action)){
       if(!skip)sfx.bell();
       game.wake=null;game.state='play';game.fade=1;return;
     }
@@ -5712,6 +5712,7 @@
     const back = pressed.dodge || pressed.pause;
     switch (game.state) {
       case 'title': {
+        if(SOURCE)regionIndex=save.eighthFlame?8:7;
         const opts=titleOptions();
         if(pressed.up||pressed.down){
           game.deniedIX=false;
@@ -5987,7 +5988,7 @@
   ];
   const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły'];
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
-  const regionIndex=SOURCE?(save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
+  let regionIndex=SOURCE?(save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
     switch(game.titlePage){
@@ -6027,7 +6028,7 @@
     }
     game.titlePage='home';game.menu=0;sfx.bell();
     if(i<0){startRun(choice!=='Kontynuuj');return}
-    if(i===regionIndex){startRun(!hasSave);return}
+    if(i===regionIndex||SOURCE&&i>=7){startRun(!hasSave);return}
     if(i===0){chapter('');return}
     if(i===2){chapter(forestEntry());return}
     if(i===1&&regionIndex===0){chapter(save.sent?'#szyb':'#zupa');return}
@@ -8044,7 +8045,7 @@
     g.save();
     if(r.ghosts.length&&ready(hills.chorzysta)){
       const im=hills.chorzysta,w=im.naturalWidth/2,h=im.naturalHeight/2;
-      g.save();g.globalAlpha=.55;
+      g.save();g.globalAlpha=d.move==='sciana'?.8:.55;
       for(const ghost of r.ghosts){
         const k=ghost.rise;
         g.drawImage(im,w,0,w,h*k,ghost.x-39,224-98*k,78,98*k);
@@ -8053,6 +8054,20 @@
     }
     if(d.gap>=0&&d.move==='sciana'){
       const x=d.gap*80+40;
+      if(!r.beam){
+        const beam=r.beam=document.createElement('canvas');
+        beam.width=80;beam.height=154;
+        const ctx=beam.getContext('2d'),light=ctx.createLinearGradient(0,0,0,154);
+        light.addColorStop(0,'rgba(255,196,104,0)');
+        light.addColorStop(1,'rgba(255,196,104,.34)');
+        ctx.fillStyle=light;ctx.fillRect(0,0,80,154);
+        const mask=ctx.createLinearGradient(0,0,80,0);
+        mask.addColorStop(0,'transparent');mask.addColorStop(14/80,'black');
+        mask.addColorStop(66/80,'black');mask.addColorStop(1,'transparent');
+        ctx.globalCompositeOperation='destination-in';
+        ctx.fillStyle=mask;ctx.fillRect(0,0,80,154);
+      }
+      g.drawImage(r.beam,x-40,70);
       addLight(x,194,60,1,'rgba(255,194,88,');
       if(ready(r.cueArt))for(const side of [-1,1]){
         g.save();g.translate(x,224);g.scale(side,1);
@@ -8084,7 +8099,7 @@
   }
   function passageHint(){
     const r=echoRoom,y=56,key=touchMode?'Gałka w górę':'E';
-    fadeBand(100,y-12,280,49,'6,3,7',.88);
+    fadeBand(100,y-12,280,r.intro>0?62:49,'6,3,7',.88);
     lettering(r.title,240,y,14,'#ffe0a6','center',HEAD);
     let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
     const d=r.duel;
@@ -8092,8 +8107,8 @@
       box(117,y+11,246,4,'#291411');box(117,y+11,246*d.hp/d.max,4,'#ba4f34');
       hint='';
       if(r.intro>0){
-        fadeBand(15,113,450,42,'6,3,7',.94);
-        lettering('Mrokowidzie, ty wiesz, jak długo człowiek czeka na pozwolenie',240,134,12,'#ffdea4');
+        lettering('Mrokowidzie, ty wiesz, jak długo',240,y+24,10,'#ffdea4');
+        lettering('człowiek czeka na pozwolenie',240,y+36,10,'#ffdea4');
       }else if(d.state==='phase')hint=pieniny?'Oba brzegi ciągną do siebie':'Spod posadzki odpowiedział chór';
       else if(d.state==='warn'){
         if(pieniny){
