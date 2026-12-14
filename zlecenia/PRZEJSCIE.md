@@ -81,7 +81,7 @@ Kupione wcześniej ulepszenia i dary zostają w zapisach.
 
 ## Pozostałe sprawdzenia
 
-- **Kapliczki:** wszystkie 48, po 40 s bez ruchu, także po ponownym wczytaniu strony. Nikt nie trafił Kata.
+- **Kapliczki:** wszystkie 46, po 40 s bez ruchu, także po ponownym wczytaniu strony. Nikt nie trafił Kata.
 - **Zapisy:** nowa pokuta, stary zapis Tatr, powrót do V po ukończeniu VI oraz uszkodzony zapis. Postęp i popiół się zgadzają, a uszkodzony zapis zaczyna krainę od nowa.
 - **Teksty:** polskie znaki, imiona i kolejność dzwonów I–IX są poprawne. Nic nie zdradza zakończenia przed IX.
 - **Nawia i epilog:** osobne przejście od dziewiątego dzwonu przez wszystkie pokoje do menu o świcie.
