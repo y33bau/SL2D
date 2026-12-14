@@ -822,7 +822,7 @@
     ['Pokutnik','Równy oddech','Wytrzymałość wraca o 6 punktów szybciej na sekundę.','Żelazna wola','Po trafieniu nietykalność trwa o 0,15 s dłużej.','Kamienna skóra','Ciosy wrogów zadają o 12% mniej obrażeń.'],
     ['Pielgrzym','Jasny knot','Gromnica leczy 55% zamiast 45% zdrowia.','Ciepło dłoni','Leczenie odnawia też 30 wytrzymałości.','Ostatni płomień','Śmiertelny cios zużywa gromnicę i zostawia 1 PŻ, raz na odpoczynek.']
   ];
-  const giftCost=[100,240,480];
+  const giftCost=[500,1400,3000];
   const gift=(branch,rank)=>save.gifts[branch]>=rank;
   function freshSave() {
     return {
@@ -1042,9 +1042,9 @@
     const URNS=[[40,19,40],[104,14,65],[115,31,40],[170,14,80],[166,32,55],[251,22,50],[304,12,105],[334,25,40]];
     const BELL={x:404*TS,y:30*TS};
     const SPAWNS=[
-      ['wozak',24,16],['warzelnik',50,22],['wozak',89,16],
+      ['wozak',24,16],['warzelnik',48,22],['wozak',89,16],
       ['warzelnik',116,16],['zupnik',153,16],['warzelnik',181,16],
-      ['solnica',91,28],['solnica',110,31],['wozak',143,29],
+      ['solnica',91,28],['solnica',110,31],['wozak',148,29],
       ['solnica',158,32],['solnica',186,30],
       ['zupnik',239,25],['wozak',275,16],['solnica',295,19],
       ['warzelnik',313,22],['zupnik',329,25]];
@@ -1089,8 +1089,8 @@
       ['bladnik',144,22],['popielnik',154,28],
       ['bartnik',194,17],['bladnik',219,13],['bartnik',253,16],['bladnik',287,12],['bartnik',320,15],['bladnik',345,12],
       ['utopiec',199,32],['mamuna',226,32],['utopiec',245,32],['mamuna',263,32],['utopiec',285,32],['mamuna',300,32],['utopiec',337,32],
-      ['bartnik',393,24],['bladnik',413,23],['popielnik',471,26],
-      ['bartnik',505,26],['bladnik',523,15],['mamuna',535,32],['bartnik',567,27],['bladnik',589,14],['popielnik',605,25]
+      ['bartnik',396,24],['bladnik',413,23],['popielnik',471,26],
+      ['bartnik',510,26],['bladnik',523,15],['mamuna',535,32],['bartnik',567,27],['bladnik',589,14],['popielnik',605,25]
     ];
     const SIGNS=[
       [17,'Dzwon w Żupie zamilkł.','Dlaczego słyszę go przed sobą?'],
@@ -1189,7 +1189,7 @@
       [604,16,170],[638,25,130],[700,11,220],[775,17,180]];
     const SPAWNS=[['niawka',30,27],['bladnik',45,24],['wypalony',60,27],
       ['bladnik',121,17],['niawka',132,21],['wypalony',151,24],
-      ['bladnik',170,14],['czuhajster',189,21],['niawka',218,21],
+      ['bladnik',174,14],['czuhajster',189,21],['niawka',218,21],
       ['weglarz',237,18],['wypalony',268,24],['bladnik',286,13],['niawka',305,24],
       ['weglarz',326,21],['czuhajster',418,21],['bladnik',440,10],['wypalony',458,15],
       ['weglarz',476,18],['niawka',505,24],['niawka',585,27],['bladnik',599,14],
@@ -1243,7 +1243,7 @@
       ['weglarz',200,25],['wypalony',248,28],['bladnik',259,19],['weglarz',272,31],['wypalony',288,17],
       ['niawka',313,25],['bladnik',334,17],['weglarz',375,28],['niawka',397,28],['bladnik',421,20],
       ['wypalony',438,22],['weglarz',494,28],['czuhajster',510,31],['niawka',519,21],
-      ['bladnik',553,17],['wypalony',584,19],['niawka',664,28],['bladnik',683,16],
+      ['bladnik',553,17],['wypalony',584,19],['niawka',664,28],['bladnik',657,16],
       ['niawka',733,25],['bladnik',744,15],['wypalony',758,22],['niawka',784,25]
     ];
     const SIGNS=[
@@ -1279,7 +1279,7 @@
       URNS.push([x+7,y-rise,95+10*i]);
     }
     const roster=pieniny?['niawka','wypalony','bladnik','weglarz','wypalony']:['weglarz','bladnik','niawka','wypalony','weglarz'];
-    const SPAWNS=(pieniny?[30,44,63,118,137,172,198,219,239,254,273,335,355,367,396,417,433,470,490,505,521,569,584,611,627,663,692,714,766,783,806]:[24,39,58,73,114,127,164,188,203,220,241,261,274,339,366,379,397,418,444,478,499,517,568,589,609,651,675,701,766,786,810]).map((x,i)=>{
+    const SPAWNS=(pieniny?[30,44,63,118,137,172,198,219,239,254,273,335,355,367,396,417,433,476,490,505,521,569,584,611,623,663,692,714,766,783,806]:[24,39,58,73,114,127,169,188,203,220,241,261,274,339,366,379,397,418,444,478,499,517,568,589,609,653,675,701,766,786,803]).map((x,i)=>{
       const type=roster[i%roster.length];return [type,x,row(x)-(type==='bladnik'?4:0)];
     });
     const SIGNS=(pieniny?[[16,'Przy brzegu stoją puste tratwy.','Zanurzone aż po ostatnią deskę.'],[359,'Sosna trzyma się skały jednym korzeniem.','Pod nią słychać głosy spod wody.'],[615,'Trzy szczyty. Trzy razy wołałem.','Za każdym razem odpowiadała rzeka.'],[830,'Flisak od lat przewozi tych samych ludzi.','Wypatruj kropli przy brzegu.']]:
@@ -3854,7 +3854,7 @@
     popielnik: { w: 18, h: 44, hp: 34, ash: 30 },
     bies: { w: 36, h: 60, hp: 100, ash: 80 },
     ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
-    boss: SOURCE?{w:30,h:83,hp:1050,ash:4000}:TATRY?{w:34,h:89,hp:990,ash:3400}:HIGH?{w:34,h:89,hp:880,ash:2800}:WOOD ? {w:62,h:117,hp:760,ash:2200} : { w: 32, h: 84, hp: 560, ash: 1500 }
+    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1510,ash:2800}:WOOD ? {w:62,h:117,hp:1090,ash:2200} : { w: 32, h: 84, hp: 960, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -5987,7 +5987,14 @@
     try{
       const prior=JSON.parse(localStorage.getItem(key)||'null');
       // saves older than Jura and Pieniny carry no run id; their Tatry may already be under way
-      if(!save.sent&&!passage)save.run??=Date.now();
+      if(!save.sent&&!passage&&!save.run){
+        save.run=Date.now();
+        // the same old penance may already stand in the Tatras, beyond the two chapters added later
+        if(campaign)for(const k of ['gromnica_tatry_v1','gromnica_wisla_v1']){
+          const later=JSON.parse(localStorage.getItem(k)||'null');
+          if(later&&!later.run){later.run=save.run;localStorage.setItem(k,JSON.stringify(later))}
+        }
+      }
       const same=prior&&prior.run===save.run&&(save.sent||pieniny);
       localStorage.setItem(key,JSON.stringify(same?joinSave(prior):nextChapterSave()));
       save.sent=true;
@@ -6037,10 +6044,10 @@
     sfx.bell();
   }
   const UPGRADES = [
-    { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => 120 + l * 130 },
-    { key: 'dmg', name: 'Naostrz topór', desc: '+25% obrażeń', cost: l => 150 + l * 160 },
-    { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
-    { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
+    { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => [400,1200,2600][l] },
+    { key: 'dmg', name: 'Naostrz topór', desc: '+25% obrażeń', cost: l => [500,1400,3000][l] },
+    { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => [500,1500,3000][l] },
+    { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => [350,1000,2200][l] }
   ];
   const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły','Nawia'];
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
@@ -7560,7 +7567,7 @@
       const upper=SALT||castleRoom===5;
       const y=touchMode?59:upper?36:252, len=touchMode?178:upper?151:233;
       fadeBand(upper&&!touchMode?164:72,y-24,upper&&!touchMode?168:336,32,'10,3,6',.72);
-      lettering(SOURCE?'Odbicie Kata':TATRY?'Opętany Gazda':HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o Dwóch Duszach',240,y-11,14,'#ffe1ac','center',HEAD);
+      lettering(SOURCE?'Odbicie Kata':TATRY?'Opętany Gazda':HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o dwóch duszach',240,y-11,14,'#ffe1ac','center',HEAD);
       rail(240-len/2,y,len,4.6,boss.hp/boss.maxHp,0,true);
     }
   }
@@ -8335,7 +8342,8 @@
     else if(!r.struck&&aabb(player.hitbox,d.body())){
       r.struck=true;
       const counter=d.stun>0&&d.riposte;
-      const n=d.hurt(player.hitbox.dmg);
+      const third=gift(0,1)&&player.combo===2&&!player.heavy&&!player.air;
+      const n=d.hurt(player.hitbox.dmg*dmgMul()*(third?1.25:1));
       shake(counter?6:2);sfx.hit(counter);
       if(counter){
         player.stamina=Math.min(maxStamina(),player.stamina+15);

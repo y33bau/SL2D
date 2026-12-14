@@ -38,7 +38,7 @@ Po odczytaniu podpisu Mrokowida użyj ponownie E przy portrecie, żeby wejść n
 
 ## Droga Pokuty
 
-Po modlitwie przy kapliczce wybierz „Droga Pokuty”. Strzałkami wybierz dar i naciśnij Enter. Na telefonie dotknij daru, a potem ceny. Kolejne dary w każdej kolumnie kosztują 100, 240 i 480 popiołu. Możesz rozwijać wszystkie trzy drogi.
+Po modlitwie przy kapliczce wybierz „Droga Pokuty”. Strzałkami wybierz dar i naciśnij Enter. Na telefonie dotknij daru, a potem ceny. Kolejne dary w każdej kolumnie kosztują 500, 1400 i 3000 popiołu. Możesz rozwijać wszystkie trzy drogi.
 
 - Kat wzmacnia trzeci szybki cios, odzyskuje siły przy egzekucji i może wcześniej wykonać wyrok na bossie w drugiej fazie.
 - Pokutnik szybciej odzyskuje wytrzymałość, dłużej jest nietykalny po trafieniu i przyjmuje mniejsze obrażenia.
@@ -165,7 +165,7 @@ Turkusowy pasek pod zdrowiem pokazuje wytrzymałość. Każda kreska wyznacza ko
 
 Trafienie kontrą po parowaniu przywraca 15 punktów. Po 0,65 s od ostatniego wydatku odzyskujesz 32 punkty na sekundę. Gdy zabraknie sił na wybrany ruch, pasek mignie na czerwono. Wciąż możesz biec i skakać. Poprzednia kara czasowa za powtarzanie U została usunięta.
 
-Modlitwa odnawia wytrzymałość. Ulepszenie „Pogłęb oddech” zwiększa jej zapas o 10 punktów, maksymalnie do 130. Kolejne poziomy kosztują 120, 250 i 380 popiołu.
+Modlitwa odnawia wytrzymałość. Ulepszenie „Pogłęb oddech” zwiększa jej zapas o 10 punktów, maksymalnie do 130. Kolejne poziomy kosztują 350, 1000 i 2200 popiołu.
 
 ## Przeklęte zgromadzenia
 

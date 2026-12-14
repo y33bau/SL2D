@@ -6,7 +6,7 @@
 
   const DUELS = {
     kantor: {
-      hp: 640, x: 320, speed: 70, rest: [1.15, .85], waveSpeed: 155,
+      hp: 1870, x: 320, speed: 70, rest: [1.15, .85], waveSpeed: 155,
       moves: {
         fala:   { kind: 'wave', warn: 1.14, active: .52, recover: .75, dmg: 24, waves: [[1, 0]] },
         chor:   { kind: 'wave', warn: 1.3, active: .52, recover: .9, dmg: 24, waves: [[-1, 0]], rows: 3 },
@@ -17,7 +17,7 @@
       order: [['fala', 'stula', 'chor', 'stula'], ['sciana', 'stula', 'echo', 'stula', 'fala']]
     },
     flisak: {
-      hp: 720, x: 350, speed: 96, rest: [.95, .7], waveSpeed: 186, stations: [110, 240, 370],
+      hp: 1470, x: 350, speed: 96, rest: [.95, .7], waveSpeed: 186, stations: [110, 240, 370],
       moves: {
         pchniecie: { kind: 'strike', warn: .7, active: .18, recover: 1, dmg: 24, parry: true, reach: 82, h: 46 },
         zamach:    { kind: 'low', warn: .82, active: .24, recover: .95, dmg: 22, reach: 88, h: 20 },
@@ -28,7 +28,7 @@
       order: [['pchniecie', 'zamach', 'nurt'], ['prad', 'pchniecie', 'brzegi', 'zamach']]
     },
     matka: {
-      hp: 900, x: 350, speed: 88, rest: [.95, .7], waveSpeed: 170, stations: [90, 240, 390], twins: 2,
+      hp: 2200, x: 350, speed: 88, rest: [.95, .7], waveSpeed: 170, stations: [90, 240, 390], twins: 2,
       moves: {
         kostur: { kind: 'strike', warn: .72, active: .2, recover: 1, dmg: 26, parry: true, reach: 70, h: 50 },
         klatwa: { kind: 'bolts', warn: 1.1, active: .26, recover: .95, dmg: 28, at: [0] },
