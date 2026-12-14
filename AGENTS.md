@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — C3 na codex/final. Wspólna tabela aren i pojedynek z Matką na Diablaku, bez zakończenia z C4. Edge 1440×810 i 844×390 bez błędów, po teleportacji skrypt klawiatury bez nietykalności i odnawiania sił wygrał pierwszą próbę w 50,6 s ze 136 PŻ, a końcową w 53,15 s ze 112 PŻ. Sprawdzono pięć ruchów, oba rodzaje trafień w sabacie i skok (osobna ustawiona faza II), śmierć, ponowienie, pominięcie areny na wschodzie i po eighthFlame, wyjścia po Kantorze i Flisaku oraz test aren OK, bez pełnej kampanii, walki samym dotykiem, fizycznego telefonu, pada i odsłuchu.
+
 2026-12-14 — K1 na codex/final. Poprawiono wybór VIII i IX, przebudzenie, oba obrazy chaty, kwestię Kantora, fale i światło chóru. Test aren OK, w Edge bez błędów sprawdzono odblokowanie ustawioną flagą, 65 s symulacji, klawiaturę, dotyk 844×390 i walkę po teleportacji, także z ustalonym losowaniem, bez fizycznego telefonu i pada. Na prawym skraju przyciski częściowo zasłaniają światło.
 
 2026-12-14 — C2 na codex/final. Autor zatwierdził Matkę Niepogody i Diablak, sprawdzono wymiary, przezroczystość arkuszy oraz podgląd WebP, bez integracji walki z grą.

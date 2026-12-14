@@ -73,7 +73,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | B3 | VII wspomnienie oczami Macieja | 02_POCZATEK_I_TATRY.md | zrobione |
 | C1 | Podział na rozdziały VIII i IX | 03_MATKA_NIEPOGODY.md | zrobione |
 | C2 | Obrazy Diablaka i Matki Niepogody | 03_MATKA_NIEPOGODY.md | zrobione |
-| C3 | Walka z Matką Niepogody | 03_MATKA_NIEPOGODY.md | do zrobienia |
+| C3 | Walka z Matką Niepogody | 03_MATKA_NIEPOGODY.md | zrobione |
 | C4 | Ósmy dzwon i VIII wspomnienie | 03_MATKA_NIEPOGODY.md | do zrobienia |
 | D1 | Chata z ciemnym oknem | 04_ZRODLO_WISLY.md | do zrobienia |
 | D2 | Trzy pytania Odbicia | 04_ZRODLO_WISLY.md | do zrobienia |

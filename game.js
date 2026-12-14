@@ -16,7 +16,7 @@
   const SALT = ['#zupa','#szyb'].includes(location.hash);
   const pieniny=['#pieniny','#przelom','#przelom-proba'].includes(location.hash);
   const passage=!practice&&(pieniny||['#jura','#doliny','#doliny-proba'].includes(location.hash));
-  const arena=()=>passage&&echoRoom?.arena;
+  const arena=()=>echoRoom?.arena;
   const SOURCE=['#zrodlo','#wisla','#wisla-proba'].includes(location.hash);
   const SOURCE_KEY='gromnica_wisla_v1';
   const SOURCE_TRIAL='gromnica_wisla_od_tatr';
@@ -2950,6 +2950,9 @@
   }
   function highStep(dt){
     const p=player;
+    if(SOURCE&&!practice&&!save.eighthFlame&&pAlive()&&!gathering&&pcx()>=433*TS&&pcx()<=452*TS){
+      enterPassage(5);return;
+    }
     if(passage&&!save.bossDead&&pAlive()&&pcx()>=849*TS&&!gathering){
       enterPassage(pieniny?4:3);return;
     }
@@ -7905,14 +7908,42 @@
     if(ready(echoArt))c.drawImage(echoArt,i%3*512,i<3?0:424,512,i<3?424:600,x-w/2,y-h/2,w,h);
   }
   // Areny korzystają z lokalnych współrzędnych komnat Echa.
+  const ARENY=[];
+  ARENY[3]={
+    title:'Kantor · Strażnik ostatniej zwrotki',backdrop:'nawa',folder:'jura',duel:'kantor',
+    foe:'kantor_ruch',floor:'posadzka',song:true,heard:'kantorHeard',duration:4,
+    intro:['Mrokowidzie, ty wiesz, jak długo','człowiek czeka na pozwolenie'],
+    phase:'Spod posadzki odpowiedział chór',
+    hints:{sciana:'Jedno miejsce w chórze jest puste',stula:'Uniósł stułę  ·  Paruj'},
+    wave:['Popiół z lewej  ·  Przeskocz','Popiół z prawej  ·  Przeskocz'],
+    exit:(r,key)=>r.reading&&!r.song.done?'Ostatnia karta wypalona.':r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik'
+  };
+  ARENY[4]={
+    title:'Przełom Dunajca · Flisak',backdrop:'dunajec',folder:'jura',duel:'flisak',
+    foe:'flisak_ruch',fight:'flisak_walka',floor:'tratwa',phase:'Oba brzegi ciągną do siebie',
+    hints:{pchniecie:'Cofnął żerdź  ·  Paruj',zamach:'Zamach nisko  ·  Przeskocz',
+      prad:['Nurt znosi w prawo','Nurt znosi w lewo']},
+    wave:['Fala z lewej  ·  Przeskocz','Fala z prawej  ·  Przeskocz'],second:'  ·  Druga z naprzeciwka',
+    exit:(r,key)=>r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka'
+  };
+  ARENY[5]={
+    title:'Matka Niepogody',backdrop:'diablak',folder:'matka',duel:'matka',
+    foe:'matka_ruch',fight:'matka_walka',bolt:'blyskawica',floor:'skala',heard:'matkaHeard',duration:4.5,
+    intro:['Idź za dzwonami. I nie pozwól jej zgasnąć.'],phase:'Na Diablaku zebrał się sabat',
+    hints:{kostur:'Uniosła kostur  ·  Paruj',klatwa:'Zejdź z kręgu',burza:'Stań między kręgami',sabat:'Płomień zna prawdziwą'},
+    wave:['Wiatr z lewej  ·  Przeskocz','Wiatr z prawej  ·  Przeskocz']
+  };
   function enterPassage(index){
-    const [name,title,foe]=pieniny?['dunajec','Przełom Dunajca · Flisak','flisak']:
-      ['nawa','Kantor · Strażnik ostatniej zwrotki','kantor'];
-    const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
-    echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),duel:createDuel(pieniny?'flisak':'kantor'),
-      fight:pieniny?art('flisak_walka'):null,bob:0,streams:[],floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
-      song:pieniny?null:{line:0,note:0,wait:0},intro:!pieniny&&!save.kantorHeard?4:0,reading:false,struck:false,ghosts:[]};
-    if(echoRoom.intro){save.kantorHeard=true;writeSave()}
+    const cfg=ARENY[index];
+    const art=n=>n?painting(new Image(),'arena_'+n,'assets/'+cfg.folder+'/'+n+'.webp'):null;
+    const stone=cfg.floor==='skala';
+    echoRoom={arena:true,index,cfg,backdrop:stone?art(cfg.backdrop):hills[cfg.backdrop],
+      foe:art(cfg.foe),duel:createDuel(cfg.duel),fight:art(cfg.fight),bolt:art(cfg.bolt),
+      bob:0,streams:[],floor:stone?hdImg.skala:loadArenaFloor(),waveArt:stone?null:art('fale'),
+      cueArt:stone?null:art('zapowiedz'),sceneTime:0,frame:0,cues:[],ravens:[],
+      song:cfg.song?{line:0,note:0,wait:0}:null,intro:cfg.heard&&!save[cfg.heard]?cfg.duration:0,
+      reading:false,struck:false,ghosts:[]};
+    if(echoRoom.intro){save[cfg.heard]=true;writeSave()}
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
     Object.assign(game,{state:'play',camX:-UX,camY:0,banner:null,menu:0,fade:.55});
@@ -7946,6 +7977,7 @@
     if(p.y>244)return enterPassage(r.index);
     const action=p.onGround&&(pressed.interact||pressed.up);
     if(!r.duel.hp){
+      if(!r.cfg.exit)return;
       if(r.reading)singStep(r,dt);
       if(!action||pcx()<405)return;
       if(!r.reading){
@@ -7983,6 +8015,13 @@
         float(d.x,130,'KONTRA '+n,'#ffd070');
       }
       if(!d.hp)sfx.bell();
+    }else if(!r.struck&&d.twins.length){
+      const body=d.body();
+      const fake=d.twins.find((x,i)=>i!==d.real&&aabb(player.hitbox,{...body,x:x-body.w/2}));
+      if(fake!==undefined){
+        r.struck=true;
+        for(let i=0;i<7;i++)r.ravens.push({x:fake,y:205-i*8,vx:(i%2?1:-1)*(36+i*11),vy:56+i*14,t:0});
+      }
     }
     r.sceneTime+=dt;
     r.frame=Math.floor(r.sceneTime*12)%6;
@@ -7990,9 +8029,10 @@
     const warn=d.state==='warn',m=DUELS[d.name].moves[d.move];
     const progress=warn?d.t/m.warn:0;
     r.side=d.side*(m?.waves?.[0][0]??1);
+    if(r.cfg.duel==='matka')return stormStep(r,dt,warn,m);
     r.pose=d.state==='strike'?3:d.state==='stun'?4:warn?
       (d.move==='chor'||d.move==='sciana'||(d.move!=='stula'&&progress>=.5)?2:1):0;
-    if(pieniny){
+    if(r.cfg.floor==='tratwa'){
       r.pan=touchMode?Math.min(UX,50)*clamp((d.x-270)/80,0,1):0;
       r.bob=1.5*Math.sin(r.sceneTime*2.5);
       r.activeSheet=d.state==='cross'||warn||d.state==='strike';
@@ -8018,26 +8058,110 @@
       if(d.move==='sciana')for(let i=0;i<6;i++)if(i!==d.gap)r.ghosts.push({x:i*80+40,rise:1});
     }
   }
+  function stormStep(r,dt,warn,m){
+    const d=r.duel,strike=d.state==='strike';
+    // Podczas sabatu kadr nie może zdradzać, która z trzech postaci jest prawdziwa.
+    const focus=d.twins.length?390:d.x;
+    const pan=touchMode?Math.min(UX,38)*clamp((focus-275)/90,0,1):0;
+    r.pan=(r.pan||0)+clamp(pan-(r.pan||0),-180*dt,180*dt);
+    r.activeSheet=warn||strike||d.state==='cross';
+    if(!r.activeSheet)r.pose=d.state==='stun'?4:0;
+    else if(d.state==='cross')r.pose=4;
+    else if(d.move==='kostur')r.pose=warn?0:1;
+    else r.pose=d.move==='wiatr'?3:d.move==='sabat'?5:2;
+    r.boltFrame=strike?Math.min(3,Math.floor(4*d.t/m.active)):0;
+    r.pulse=warn ? .65+.35*Math.sin(16*d.t) : 1;
+    for(const bird of r.ravens){
+      bird.t+=dt;bird.x+=bird.vx*dt;bird.y-=bird.vy*dt;
+      bird.frame=Math.floor(bird.t*12)%2;
+      bird.alpha=clamp((.72-bird.t)/.32,0,1);
+    }
+    r.ravens=r.ravens.filter(b=>b.alpha>0);
+    if(warn&&d.move==='wiatr')for(let j=0;j<28;j++){
+      const u=(j*31+d.t*146)%140;
+      r.cues.push({x:d.side>0?u:480-u,y:218-j%8*9-6*Math.sin(u*.06+j),
+        alpha:Math.sin(Math.PI*u/140),len:10+j%5*5});
+    }
+    if(strike&&d.move==='sabat'){
+      r.sweep=58*Math.min(1,d.t/.1);
+      r.sweepAlpha=1-d.t/m.active;
+    }
+  }
+  function drawStorm(r){
+    const d=r.duel,strike=d.state==='strike';
+    g.save();
+    for(const cue of r.cues){
+      g.globalAlpha=cue.alpha;
+      const end=cue.x+d.side*cue.len;
+      const dust=g.createLinearGradient(cue.x,cue.y,end,cue.y);
+      dust.addColorStop(0,'rgba(215,187,154,0)');dust.addColorStop(1,'#eedfcf');
+      g.fillStyle=dust;g.fillRect(cue.x,cue.y,d.side*cue.len,1);
+    }
+    g.restore();
+    for(const x of d.marks){
+      g.save();g.translate(x,223);
+      g.globalAlpha=r.pulse;
+      const ring=g.createRadialGradient(0,0,0,0,0,18);
+      ring.addColorStop(0,'rgba(130,56,255,.2)');ring.addColorStop(.85,'#ad59ee');ring.addColorStop(1,'#fae4ff');
+      g.scale(1,.27);g.fillStyle=ring;g.beginPath();g.arc(0,0,18,0,Math.PI*2);g.fill();
+      g.restore();
+      addLight(x,220,34,r.pulse,'rgba(190,92,255,');
+      if(strike&&ready(r.bolt))g.drawImage(r.bolt,r.boltFrame*256,0,256,512,x-53,12,106,212);
+    }
+    if(d.twins.length){
+      for(const [i,x] of d.twins.entries()){
+        passageActor(r,r.pose,x,d.dir);
+        if(i===d.real){
+          addLight(x,218,58,1,'rgba(255,176,62,');
+          const glow=g.createRadialGradient(x,224,1,x,224,31);
+          glow.addColorStop(0,'#ffdb85');glow.addColorStop(1,'rgba(255,156,42,0)');
+          g.fillStyle=glow;g.beginPath();g.ellipse(x,223,31,4,0,0,Math.PI*2);g.fill();
+        }
+        if(strike){
+          g.save();g.globalAlpha=r.sweepAlpha;g.strokeStyle='#e2c6ff';g.lineWidth=3;
+          g.beginPath();g.ellipse(x,214,r.sweep,10,0,0,Math.PI*2);g.stroke();g.restore();
+        }
+      }
+    }else passageActor(r,r.pose??0,d.x,d.dir);
+    if(!ready(hills.moby))return;
+    for(const bird of r.ravens){
+      g.save();g.translate(bird.x,bird.y);g.scale(Math.sign(bird.vx),1);g.globalAlpha=bird.alpha;
+      g.shadowColor='rgba(214,190,255,.85)';g.shadowBlur=5;
+      g.drawImage(hills.moby,55+480*bird.frame,962,303,310,-19,-19,38,38);g.restore();
+    }
+    for(const wave of d.waves){
+      if(wave.delay>0)continue;
+      g.save();g.translate(wave.x,225);g.scale(wave.dir,1);
+      g.filter='grayscale(1) sepia(.35) brightness(1.45)';
+      g.drawImage(hills.moby,1015,995,318,252,-22,-31,44,33);g.restore();
+    }
+  }
   function passageActor(r,pose,x,dir,alpha=1){
     const sheet=r.activeSheet&&r.duel.hp?r.fight:r.foe;
     if(!ready(sheet))return;
     const w=sheet.naturalWidth/3,h=sheet.naturalHeight/2;
-    g.save();g.translate(x,226+r.bob);g.scale(-dir,1);g.globalAlpha=alpha;
+    g.save();g.translate(x,(r.cfg.duel==='matka'?234:226)+r.bob);g.scale(-dir,1);g.globalAlpha=alpha;
     const sx=pose%3*w,sy=Math.floor(pose/3)*h;
     g.drawImage(sheet,sx,sy,w,h,-54*w/h,-108,108*w/h,108);
-    if(r.duel.flash>0){
+    if(r.duel.flash>0&&r.duel.state!=='done'){
       g.globalAlpha=r.duel.flash/.14;
       g.drawImage(whiten(sheet,sx,sy,w,h),0,0,w,h,-54*w/h,-108,108*w/h,108);
     }
     g.restore();
   }
   function passageDraw(){
-    const r=echoRoom,river=r.index===4;
-    g.fillStyle='#100b0b';g.fillRect(-UX,224,W,H-224);
-    if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,game.camX,224+r.bob,W,H-224-r.bob);
+    const r=echoRoom,river=r.cfg.floor==='tratwa';
+    g.fillStyle='#100b0b';g.fillRect(game.camX,224,W,H-224);
+    if(r.cfg.floor==='skala'){
+      if(r.floor&&ready(r.floor)){
+        const width=192;
+        for(let x=-UX;x<game.camX+W;x+=width)g.drawImage(r.floor,x,224,width,H-224);
+      }
+    }else if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,game.camX,224+r.bob,W,H-224-r.bob);
     const d=r.duel;
     if(!d.hp){
       passageActor(r,5,d.x,d.dir,.78);
+      if(!r.cfg.exit)return;
       const y=224;
       echoIcon(5,g,438,y-27,51,60);
       addLight(438,y-24,65,1,'rgba(255,182,89,');return;
@@ -8079,17 +8203,18 @@
       line.addColorStop(0,'transparent');line.addColorStop(1,'#c2f6ff');
       g.fillStyle=line;g.fillRect(s.x,s.y,-d.side*38,1);
     }
-    passageActor(r,r.pose??0,d.x,d.dir);
+    if(r.cfg.duel==='matka')drawStorm(r);
+    else passageActor(r,r.pose??0,d.x,d.dir);
     if(d.state==='warn'&&d.move==='stula'){
       addLight(d.x+d.dir*10,163,40,1,'rgba(255,145,35,');
       g.fillStyle='#ffcb68';g.fillRect(d.x,222,d.dir*64,1);
     }
-    if(ready(r.cueArt))for(const [j,cue] of r.cues.entries()){
+    if(r.cueArt&&ready(r.cueArt))for(const [j,cue] of r.cues.entries()){
       g.save();g.translate(cue.x,cue.y);g.rotate(cue.angle);
       g.drawImage(r.cueArt,((river?2:0)+j%2)*256,0,256,256,-10,-20,20,20);
       g.restore();
     }
-    if(ready(r.waveArt))for(const w of d.waves){
+    if(r.waveArt&&ready(r.waveArt))for(const w of d.waves){
       if(w.delay>0)continue;
       g.save();g.translate(w.x,226);g.scale(w.dir,1);
       g.drawImage(r.waveArt,r.frame*256,river?256:0,256,256,-26,-40,52,40);
@@ -8100,32 +8225,22 @@
   function passageHint(){
     const r=echoRoom,y=56,key=touchMode?'Gałka w górę':'E';
     fadeBand(100,y-12,280,r.intro>0?62:49,'6,3,7',.88);
-    lettering(r.title,240,y,14,'#ffe0a6','center',HEAD);
+    lettering(r.cfg.title,240,y,14,'#ffe0a6','center',HEAD);
     let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
     const d=r.duel;
     if(d.hp){
       box(117,y+11,246,4,'#291411');box(117,y+11,246*d.hp/d.max,4,'#ba4f34');
       hint='';
       if(r.intro>0){
-        lettering('Mrokowidzie, ty wiesz, jak długo',240,y+24,10,'#ffdea4');
-        lettering('człowiek czeka na pozwolenie',240,y+36,10,'#ffdea4');
-      }else if(d.state==='phase')hint=pieniny?'Oba brzegi ciągną do siebie':'Spod posadzki odpowiedział chór';
+        r.cfg.intro.forEach((line,i)=>lettering(line,240,y+24+i*12,10,'#ffdea4'));
+      }else if(d.state==='phase')hint=r.cfg.phase;
       else if(d.state==='warn'){
-        if(pieniny){
-          if(d.move==='pchniecie')hint='Cofnął żerdź  ·  Paruj';
-          else if(d.move==='zamach')hint='Zamach nisko  ·  Przeskocz';
-          else if(d.move==='prad')hint=d.side>0?'Nurt znosi w prawo':'Nurt znosi w lewo';
-          else hint=(r.side>0?'Fala z lewej  ·  Przeskocz':'Fala z prawej  ·  Przeskocz')+
-            (d.move==='brzegi'?'  ·  Druga z naprzeciwka':'');
-        }
-        else if(d.move==='sciana')hint='Jedno miejsce w chórze jest puste';
-        else if(d.move==='stula')hint='Uniósł stułę  ·  Paruj';
-        else hint=r.side>0?'Popiół z lewej  ·  Przeskocz':'Popiół z prawej  ·  Przeskocz';
+        const text=r.cfg.hints[d.move]||r.cfg.wave;
+        hint=Array.isArray(text)?text[r.side>0?0:1]:text;
+        if(d.move==='brzegi')hint+=r.cfg.second;
       }
-    }else if(pcx()>=405){
-      if(r.index===3)hint=r.reading&&!r.song.done?'Ostatnia karta wypalona.':r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
-      if(r.index===4)hint=r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka';
-    }
+    }else if(!r.cfg.exit)return;
+    else if(pcx()>=405)hint=r.cfg.exit(r,key);
     lettering(hint,240,y+24,9,'#fff0d4');
   }
   function enterEcho(index){
@@ -8769,7 +8884,7 @@
 
   // hooks for automated tests
   window.gromnica = {
-    get passage(){return passage&&{room:echoRoom?.index,hp:echoRoom?.duel?.hp,duel:echoRoom?.duel,area:game.area,group:gathering?.id}},
+    get passage(){return (passage||arena())&&{room:echoRoom?.index,hp:echoRoom?.duel?.hp,duel:echoRoom?.duel,area:game.area,group:gathering?.id}},
     get castleRoom(){return castleRoom},
     game,
     get player() {
