@@ -1117,7 +1117,7 @@
       [643,26],[653,23],[663,20],[673,18],[683,15],[693,13],[703,11],[713,10],
       [749,15],[758,17],[767,20],[776,21],[785,24]];
     for(const [x,y] of ledges)plat(x,x+6,y);
-    const SHRINES=[[8,'Piąty dzwon'],[117,'Pod wodospadem'],[289,'Krowiarki'],
+    const SHRINES=[[8,'Siódmy dzwon'],[117,'Pod wodospadem'],[289,'Krowiarki'],
       [388,'Pod Diablakiem'],[528,'Przed Żywcem'],[796,'Stara jodła']]
       .map(([tx,name],id)=>({id,tx,ty:surfaceRow(tx),name}));
     const URNS=[0,5,8,12,16,19,21,24,27,29,33,37,39,42].map((n,i)=>{
@@ -1133,7 +1133,7 @@
       ['wislanica',701],['wypalony',760],['bladnik',775],['weglarz',785]
     ].map(([type,x])=>[type,x,surfaceRow(x)-(type==='bladnik'?6:0)]);
     const SIGNS=[
-      [16,'Piąty dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
+      [16,'Siódmy dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
       [109,'Śnieg tu topnieje. Popiół zostaje.','Na zachodzie ktoś woła przez wodę.'],
       [143,'Przy brodzie wiszą mokre kaptury.','Żaden z nich nie rzuca cienia.'],
       [241,'Na Orawie mówili o kacie,','który umiał pisać, lecz milczał na sądzie.'],
@@ -3098,8 +3098,13 @@
     }
     if(b.state==='intro'||b.state==='phase'){
       if(b.t>1.85){
-        if(SOURCE&&b.state==='intro'&&!practice)banner('','„To twoje pismo, Kacie. Czyja ręka dopisała moje imię?”');
-        change('pursue');
+        // the first meeting waits for the line to be read, later attempts start at once
+        if(SOURCE&&b.state==='intro'&&!practice&&!save.heard){
+          save.heard=b.speaks=true;writeSave();
+          banner('','„To twoje pismo, Kacie. Czyja ręka dopisała moje imię?”');
+          game.banner.hold=true;
+        }
+        if(!b.speaks||b.t>5.2){b.speaks=false;change('pursue')}
       }
       return;
     }
@@ -4176,6 +4181,7 @@
       save.wheels[0]=true;
     }else if (fresh) {
       save = freshSave();
+      save.run = Date.now();
       writeSave();
       hasSave = true;
     }
@@ -4711,8 +4717,8 @@
         useCastle();
         return;
       } else p.state = p.onGround ? (ix ? 'run' : 'idle') : 'air';
-      if(HIGH&&!echoRoom&&p.state==='air'&&p.vy>0&&held('jump')&&(TATRY||save.bossDead)){
-        p.vy=TATRY?62:Math.min(62,p.vy);grav=0;
+      if(HIGH&&!echoRoom&&p.state==='air'&&p.vy>0&&held('jump')&&(passage||TATRY||save.bossDead)){
+        p.vy=passage||TATRY?62:Math.min(62,p.vy);grav=0;
         if(ix)p.vx=ix*158;
       }
       if(HIGH&&!echoRoom&&p.state==='air')p.vx+=mountainWind()*dt*9;
@@ -5611,7 +5617,7 @@
     updateCamera(dt);
   }
   function respawn() {
-    if(arena())return enterPassage(echoRoom.index);
+    if(arena()){save.deaths++;writeSave();return enterPassage(echoRoom.index)}
     if(practice){startRun(false);return}
     const p = player;
     save.deaths++;
@@ -5635,7 +5641,7 @@
     game.flash = Math.max(0, game.flash - dt * 2.5);
     game.shake = Math.max(0, game.shake - dt * 20);
     if (game.banner) {
-      game.banner.t += WOOD&&game.bossActive?dt*2:dt;
+      game.banner.t += WOOD&&game.bossActive&&!game.banner.hold?dt*2:dt;
       if (game.banner.t > 3.6) game.banner = null;
     }
     const conf = pressed.confirm || pressed.jump || pressed.attack || pressed.interact;
@@ -5836,66 +5842,53 @@
         updateParticles(dt);
         if (game.endT > 3 && conf) {
           if(castleTrial){game.state='castleChoice';game.menu=0;break}
-          if(SALT){
-            const campaign=location.hash==='#szyb';
-            const key=campaign?FOREST_KEY:'gromnica_knieja_od_zupy';
-            if(!save.sent){
-              const next=nextChapterSave();
-              try{localStorage.setItem(key,JSON.stringify(next));save.sent=true}catch{}
-            }
-            writeSave();chapter(campaign?'#bor':'#bor-proba');break;
-          }
-          if(TATRY&&!SOURCE){
-            const campaign=location.hash==='#turnie', key=campaign?SOURCE_KEY:SOURCE_TRIAL;
-            try{
-              if(!save.sent||!localStorage.getItem(key)){
-                localStorage.setItem(key,JSON.stringify(nextChapterSave()));save.sent=true;
-              }
-            }catch{}
-            writeSave();chapter(campaign?'#wisla':'#wisla-proba');break;
-          }
-          if(HIGH&&!TATRY){
-            const campaign=['#berdo','#doliny','#przelom'].includes(location.hash);
-            const next=(pieniny?'#turnie':passage?'#przelom':'#doliny')+(campaign?'':'-proba');
-            const key=pieniny?(campaign?'gromnica_tatry_v1':'gromnica_tatry_od_polonin'):'gromnica_'+next.slice(1)+'_v1';
-            try{
-              const old=localStorage.getItem(key);
-              if(!old)localStorage.setItem(key,JSON.stringify(nextChapterSave()));
-              else {
-                const prior=JSON.parse(old);
-                for(const k of waxKeys)if(save[k])prior[k]=true;
-                localStorage.setItem(key,JSON.stringify(prior));
-              }
-              save.sent=true;
-            }catch{}
-            writeSave();chapter(next);break;
-          }
-          if(WOOD&&!HIGH){
-            const campaign=location.hash==='#bor', key=campaign?HIGH_KEY:'gromnica_poloniny_od_kniei';
-            try{
-              if(!save.sent){localStorage.setItem(key,JSON.stringify(nextChapterSave()));save.sent=true}
-            }catch{}
-            writeSave();chapter(campaign?'#berdo':'#berdo-proba');break;
-          }
-          if(!WOOD){
-            if(!save.sent){
-              const next=nextChapterSave();
-              try{localStorage.setItem(MINE_KEY,JSON.stringify(next));save.sent=true;}catch{}
-            }
-            writeSave();chapter('#szyb');break;
-          }
-          writeSave();
-          game.state = 'title';
-          game.menu = 0;
+          if(SOURCE){writeSave();game.state='title';game.menu=0;break}
+          nextChapter();
         }
         break;
     }
   }
+  const CARRIED=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','sealFound'];
+  // the bell leads on: [chapter, save] for the campaign, then for a single chapter played alone
+  const ROAD=TATRY?[['#wisla',SOURCE_KEY],['#wisla-proba',SOURCE_TRIAL]]:
+    pieniny?[['#turnie','gromnica_tatry_v1'],['#turnie-proba','gromnica_tatry_od_polonin']]:
+    passage?[['#przelom','gromnica_przelom_v1'],['#przelom-proba','gromnica_przelom-proba_v1']]:
+    HIGH?[['#doliny','gromnica_doliny_v1'],['#doliny-proba','gromnica_doliny-proba_v1']]:
+    WOOD?[['#berdo',HIGH_KEY],['#berdo-proba','gromnica_poloniny_od_kniei']]:
+    SALT?[['#bor',FOREST_KEY],['#bor-proba','gromnica_knieja_od_zupy']]:[['#szyb',MINE_KEY]];
+  function nextChapter(){
+    const campaign=castleRoute||['#szyb','#bor','#berdo','#doliny','#przelom','#turnie'].includes(location.hash);
+    const [hash,key]=ROAD[campaign?0:1];
+    try{
+      const prior=JSON.parse(localStorage.getItem(key)||'null');
+      // saves older than Jura and Pieniny carry no run id; their Tatry may already be under way
+      if(!save.sent&&!passage)save.run??=Date.now();
+      const same=prior&&prior.run===save.run&&(save.sent||pieniny);
+      localStorage.setItem(key,JSON.stringify(same?joinSave(prior):nextChapterSave()));
+      save.sent=true;
+      save.ash=0; // the ash goes with the pilgrim, so a second bell cannot copy it
+    }catch{}
+    writeSave();chapter(hash);
+  }
+  // Coming back through an earlier chapter: keep the road already walked, add what was gained.
+  function joinSave(prior){
+    const s={...nextChapterSave(),...prior};
+    s.up={...save.up};
+    for(const k in prior.up)s.up[k]=Math.max(prior.up[k]||0,save.up[k]||0);
+    s.gifts=save.gifts.map((n,i)=>Math.max(n,prior.gifts?.[i]||0));
+    s.memories=[...new Set([...(prior.memories||[]),...save.memories])];
+    for(const k of CARRIED)s[k]=!!(prior[k]||save[k]);
+    s.gatherings=prior.gatherings; // loadSave reads a missing list as an older save
+    s.ash=(prior.ash||0)+save.ash;
+    s.deaths=Math.max(prior.deaths||0,save.deaths);
+    s.time=Math.max(prior.time||0,save.time);
+    return s;
+  }
   function nextChapterSave(){
-    return {...freshSave(),up:{...save.up},equipped:[...save.equipped],gifts:[...save.gifts],
-      firstFlame:!!save.firstFlame,secondFlame:!!save.secondFlame,thirdFlame:!!save.thirdFlame,
-      fourthFlame:!!save.fourthFlame,fifthFlame:!!save.fifthFlame,sixthFlame:!!save.sixthFlame,sealFound:!!save.sealFound,
+    const s={...freshSave(),run:save.run,up:{...save.up},equipped:[...save.equipped],gifts:[...save.gifts],
       memories:[...save.memories],ash:save.ash,deaths:save.deaths,time:save.time};
+    for(const k of CARRIED)s[k]=!!save[k];
+    return s;
   }
   function openRelics(){
     game.relicFrom=game.state;
@@ -7708,7 +7701,7 @@
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
-    if (game.state==='play'&&!echoRoom?.market&&!arena()) drawHUD();
+    if (game.state==='play'&&!echoRoom?.market) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
       const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
@@ -7880,16 +7873,14 @@
     g.restore();
   }
   function passageHint(){
-    const r=echoRoom,y=touchMode?43:14,key=touchMode?'Gałka w górę':'E';
-    fadeBand(45,y-12,390,49,'6,3,7',.88);
+    const r=echoRoom,y=56,key=touchMode?'Gałka w górę':'E';
+    fadeBand(100,y-12,280,49,'6,3,7',.88);
     lettering(r.title,240,y,14,'#ffe0a6','center',HEAD);
     let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
     if(r.hp){
       box(117,y+11,246,4,'#291411');box(117,y+11,246*r.hp/300,4,'#ba4f34');
       const dir=r.waves.find(w=>!w.hit&&(w.x-pcx())*w.dir<0)?.dir??r.dir;
       hint=(r.index===4?'Nurt':'Popiół')+(dir>0?' z lewej':' z prawej')+(r.hp<=150?'  ·  Dwie fale':'  ·  Przeskocz falę');
-      box(154,246,172,5,'#291411');box(154,246,172*player.hp/maxHp(),5,'#cf4535');
-      box(154,253,172*player.stamina/maxStamina(),3,'#acc885');
     }else if(pcx()>=405){
       if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
       if(r.index===4)hint=r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka';
@@ -8497,7 +8488,7 @@
   function chooseMusic() {
     const st = game.state==='relics'?game.relicFrom:game.state;
     if (st === 'title' || st === 'ending' || st === 'wax') setMusic('title', 1);
-    else if (game.bossActive || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
+    else if (game.bossActive || (arena() && echoRoom.hp) || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
     else setMusic('explore', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
 
