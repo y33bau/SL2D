@@ -1132,7 +1132,7 @@
       ['jedza',350],['czuhajster',381],['jedza',444],['bladnik',462],
       ['wypalony',481],['weglarz',512],['skazaniec',584],['bladnik',599],
       ['skazaniec',627],['czuhajster',647],['wislanica',664],['bladnik',688],
-      ['wislanica',701],['wypalony',760],['bladnik',775],['weglarz',785]
+      ['wislanica',694],['wypalony',760],['bladnik',775],['weglarz',785]
     ].map(([type,x])=>[type,x,surfaceRow(x)-(type==='bladnik'?6:0)]);
     const SIGNS=[
       [16,'Siódmy dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
@@ -1532,13 +1532,15 @@
         for (let i = 0; i < n; i++) {
           const hh = 4 + ((r() * 6) | 0);
           const cx = bx + i * 3;
+          const ph=r()*10;
+          if(SOURCE&&Math.abs(tx-712)<=3)continue;
           R(cx, by - hh, 2, hh, '#d8ccb0');
           R(cx, by - hh, 1, hh, '#efe6d0');
           R(cx - 1, by - 2, 4, 2, '#c8b898');
           // Leave the first kneeling figure clear of the foreground flame.
           const hx = bx + 1 + i * 5 + (!SALT && Math.abs(tx-26)<=1 ? 3*TS : 0);
           const h = 8 + hh * 1.4;
-          candles.push({ x: cx + 1, y: by - hh - 2, hx, hy: by + 0.5 - h, ph: r() * 10 });
+          candles.push({ x: cx + 1, y: by - hh - 2, hx, hy: by + 0.5 - h, ph });
           decor.push(['swieca', hx, by + 2, h]);
         }
       } else if(SALT||WOOD){continue;} else if (roll < 0.12) {
@@ -2494,6 +2496,7 @@
     g.fillStyle='rgba(17,12,15,.19)';g.fillRect(0,0,W,H);
   }
   if(SOURCE){
+    hills.chata=painting(new Image(),'chataMacieja','assets/zrodlo/chata.webp');
     hills.moby=new Image();hills.moby.src='assets/zrodlo/moby.webp';
     for(let i=0;i<9;i++){
       const view=hills['szlak'+i]=new Image();
@@ -2933,7 +2936,13 @@
   ];
   const atLake=()=>TATRY&&!SOURCE&&!echoRoom&&player.onGround&&pAlive()&&
     Math.abs(pcx()/TS-530.5)<2&&player.y+PH===27*TS;
+  const cottageX=712*TS+8;
+  function atCottage(){
+    return SOURCE&&player.onGround&&pAlive()&&player.y+PH===surfaceRow(712)*TS&&
+      Math.abs(pcx()-(cottageX-15))<=22;
+  }
   function highAction(){
+    if(atCottage())return game.knock>0?'':'Zapukaj';
     if(passage){
       const [x,y]=URNS[7];
       return !save.trailSecret&&player.onGround&&pAlive()&&Math.abs(pcx()-x*TS-8)<23&&player.y+PH===y*TS?
@@ -2952,6 +2961,10 @@
   }
   function highStep(dt){
     const p=player;
+    if(game.knock>0){
+      game.knock-=dt;
+      if(game.knock<=0)banner('Nikt nie otworzył.');
+    }
     if(SOURCE&&!practice&&!save.eighthFlame&&pAlive()&&!gathering&&pcx()>=433*TS&&pcx()<=452*TS){
       enterPassage(5);return;
     }
@@ -2969,6 +2982,12 @@
           const [x,y]=side?start:end;
           p.x=x*TS;p.y=y*TS-PH;p.vx=p.vy=0;p.lastSafe={x:p.x,y:p.y};
           snapCamera();game.fade=1;sfx.menu();
+        }
+      }else if(atCottage()){
+        if(!(game.knock>0)){
+          for(let i=0;i<3;i++)tone(114,.14,'sine',.2,.55,i*.28);
+          game.knock=.56+.14+2;
+          save.knocked=true;writeSave();
         }
       }else if(highAction()){
         if(passage){
@@ -4200,6 +4219,7 @@
     banner('Droga wolna',a.name);
   }
   function startRun(fresh) {
+    game.knock=0;
     echoRoom=null;
     if(practice){
       save={...freshSave(),equipped:save.equipped};
@@ -6921,6 +6941,8 @@
     g.fillStyle = fg;
     g.fillRect(0, 120 - (cy - 300) * 0.4, W, 110);
     if(SALT){g.save();g.translate(-cx,-cy);drawMineProps(cx,cy);g.restore()}else if(!WOOD)drawLandmarks(cx,cy);
+    if(SOURCE&&Math.abs(cottageX-cx-W/2)<W/2+39&&ready(hills.chata))
+      g.drawImage(hills.chata,0,0,768,1024,cottageX-39-cx,surfaceRow(712)*TS-104-cy,78,104);
     if (hdReady) drawLevelHD(cx, cy);
     else {
       if (!levelCanvas) buildLevel((levelCanvas = mk(LW * TS, LH * TS)));

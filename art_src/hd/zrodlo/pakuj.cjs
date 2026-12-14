@@ -33,5 +33,6 @@ async function build(){
     .webp({quality:94}).toFile(path.join(out,'szlak'+(i*3+j)+'.webp'));
   }
  }
+ await sharp(path.join(__dirname,'chata.png')).webp({quality:94}).toFile(path.join(out,'chata.webp'));
 }
 build().catch(e=>{console.error(e);process.exitCode=1});
