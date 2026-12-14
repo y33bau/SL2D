@@ -4273,7 +4273,8 @@
       castleArt ||= window.createLancut(g,painting,()=>{});
       castleArt.prepare(5);
     }
-    if(!fresh&&SOURCE&&!practice&&save.nawia&&!save.finished&&!game.onTrail)enterNawia(save.nawia);
+    if(SOURCE)regionIndex=save.eighthFlame?8:7;
+    if(!fresh&&SOURCE&&!practice&&save.nawia&&(game.toNawia||!save.finished&&!game.onTrail))enterNawia(save.nawia);
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
@@ -5761,7 +5762,7 @@
     const back = pressed.dodge || pressed.pause;
     switch (game.state) {
       case 'title': {
-        if(SOURCE)regionIndex=save.nawia?9:save.eighthFlame?8:7;
+        if(SOURCE)regionIndex=save.nawia&&!save.finished?9:save.eighthFlame?8:7;
         const opts=titleOptions();
         if(pressed.up||pressed.down){
           game.deniedIX=false;
@@ -6043,7 +6044,7 @@
   ];
   const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły','Nawia'];
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-  let regionIndex=SOURCE?(save.nawia?9:save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
+  let regionIndex=SOURCE?(save.nawia&&!save.finished?9:save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
     switch(game.titlePage){
@@ -6096,6 +6097,7 @@
         if(source?.nawia&&source.run===save.run){chapter('#wisla');return}
       }catch{}
     }
+    game.toNawia=i===9;
     if(i<0){game.onTrail=false;startRun(choice!=='Kontynuuj');return}
     if(i===regionIndex||SOURCE&&i>=7){game.onTrail=i<9;startRun(!hasSave);return}
     if(i===0){chapter('');return}
@@ -8152,7 +8154,7 @@
         const i=nearWheel();
         if(i>=0)prompt(key,i?'Zamknij śluzę':'Obróć kołowrót',wheels[i][0]*TS+8-cx,wheels[i][1]*TS-75-cy);
       }
-      if (s) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
+      if (s&&!game.banner?.sub) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
@@ -8592,7 +8594,8 @@
     nawiaArt.prepare(n);
   }
   function enterNawia(n){
-    game.onTrail=false;
+    game.onTrail=game.toNawia=false;
+    if(n<9)delete save.credits;
     prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
     if(n===8)Object.assign(echoRoom,{bank:hills.szlak5,hut:hills.chata,soil:roadSoil});
@@ -8662,6 +8665,7 @@
     if(r.scroll<40)return;
     delete save.credits;
     save.finished=true;
+    save.nawia=1; // wybór rozdziału X zaczyna Nawię od brzegu
     save.shrine=SHRINES.findIndex(s=>s.name==='Stara jodła');
     save.lit[save.shrine]=true;
     writeSave();

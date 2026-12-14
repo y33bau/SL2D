@@ -49,7 +49,7 @@ window.createNawia=function(c,painting,note){
   }
   function step(room,dt){
     if(room.finale){
-      if(!art.finale.every(im=>im.naturalWidth)||!art.layers.every(im=>im.naturalWidth))return;
+      if(![...art.finale,...art.layers].every(im=>im.complete))return;
       room.loaded=true;
       room.elapsed+=dt;
       if(room.elapsed<23.4){
