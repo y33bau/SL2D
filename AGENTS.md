@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — C2 na codex/final. Autor zatwierdził Matkę Niepogody i Diablak, sprawdzono wymiary, przezroczystość arkuszy oraz podgląd WebP, bez integracji walki z grą.
+
 2026-12-14 — C1 na codex/final. Podzielono wybór VIII i IX oraz dodano pola zapisu, w Edge klawiaturą i dotykiem 844×390 sprawdzono blokadę, ustawione odblokowanie oraz napis po teleportacji, zapis z 5176d24 zachował pozycję 8468 × 430 i 713 popiołu, bez pełnego przejścia i fizycznego telefonu.
 
 2026-12-14 — B3 na codex/final. Po siódmym dzwonie dodano spojrzenie Macieja i przenoszenie seventhFlame, w Edge z ustawionym zwycięstwem, teleportacją i przyspieszonym czasem sprawdzono klawiaturę, gest w 844×390, ponowny dzwon i powtórki I–VII z kapliczki bez błędów, bez fizycznego telefonu, pada i odsłuchu.
