@@ -7424,6 +7424,11 @@
       castleArt?.memory()||painting(new Image(),'lancut_plomien','assets/lancut/plomien.webp');
     const stool=home?painting(new Image(),'stolek','assets/wosk/stolek.webp'):null;
     waxScene={id,home,img,stool,replay,t:0,done:false,slide:0,light:0,water:home?1:0,rings:[]};
+    if(id===5||id===6){
+      const name=id===5?'jakub':'list_otwarty';
+      waxScene.detail=painting(new Image(),name,'assets/jura/'+name+'.webp');
+      waxScene.reveal=0;
+    }
     if(id===1)waxScene.sheltered=painting(new Image(),'osloniety','assets/wosk/osloniety.webp');
     if(id===3){
       waxScene.mask=painting(new Image(),'maskaMacieja','assets/wosk/maska.webp');
@@ -7487,7 +7492,13 @@
       }
     }
     if(!s.done)return;
-    if(s.id>=5&&s.t<(s.id===5?5:10))return;
+    if(s.id===5||s.id===6){
+      if(s.detail.naturalWidth){
+        const progress=clamp(s.t/(s.id===5?2.7:1.15),0,1);
+        s.reveal=s.id===5?progress:progress*progress*(3-2*progress);
+      }
+      if(s.t<(s.id===5?5:10))return;
+    }
     if(s.id===4){
       const gaze=clamp(s.t/1.85,0,1);
       s.lift=gaze*gaze*(3-2*gaze);
@@ -7584,10 +7595,24 @@
       const {id,t}=waxScene,letter=id===6;
       if(img.naturalWidth)vctx.drawImage(img,UX,0,480,H);
       if(!done)area(0,0,W,H,null,'interact');
-      if(done&&!letter){
-        vctx.save();vctx.translate(302,220);vctx.rotate(-.08);
-        vctx.fillStyle='#452318';vctx.font='italic 29px Georgia';vctx.textAlign='left';
-        vctx.fillText('Jakub'.slice(0,Math.min(5,1+Math.floor(t*2))),0,0);vctx.restore();
+      const {detail,reveal}=waxScene;
+      if(done&&reveal>0){
+        vctx.save();
+        if(letter){
+          vctx.globalAlpha=reveal;
+          vctx.drawImage(detail,UX,0,480,H);
+        }else{
+          // Haczyk k zachodzi nad u, a daszek J nad a. Rozdziel obie wysokości.
+          const i=Math.min(4,Math.floor(reveal*5)),part=Math.min(1,(reveal*5-i)*1.22);
+          const edge=xs=>xs[i]+(xs[i+1]-xs[i])*part;
+          vctx.translate(UX+308,190);vctx.rotate(-.07);vctx.scale(111/2172,111/2172);
+          vctx.beginPath();
+          vctx.rect(0,0,edge([0,543,901,1460,1760,2172]),290);
+          vctx.rect(0,290,edge([0,415,901,1280,1760,2172]),434);
+          vctx.clip();
+          vctx.drawImage(detail,0,0,2172,724);
+        }
+        vctx.restore();
       }
       const line=!done?(touchMode?'Dotknij':'E')+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
         !letter?'„Jeszcze raz, Jakubie. Teraz sam”.':

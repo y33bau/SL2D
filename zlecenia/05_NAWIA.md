@@ -134,7 +134,7 @@ Jeden nieruchomy obraz, bez chodzenia. Syn kreśli palcem na dłoni ojca jego pr
 Edit this painting. The boy now sits on the raft next to the woman. The man sits alone on the pier in the same place, his open hand still in his lap. Everything else stays the same.
 ```
 
-Pismo: obraz `jakub.webp` z zadania A3, odsłaniany w dwóch częściach: „Jaku” i „b”. Narysuj go jasną barwą nad wodą, szerokość 130, środek na x=240, y=72.
+Pismo: gotowy obraz `assets/jura/jakub.webp` (2172×724), odsłaniany w dwóch częściach: „Jaku” i „b”. Granice liter i wycinanie haczyka przy „k” weź z `drawWax`, z gałęzi wspomnienia V. Litera „b” zaczyna się na x=1760. Narysuj go jasną barwą nad wodą, szerokość 130, środek na x=240, y=72.
 
 | krok | warunek | co się dzieje |
 | --- | --- | --- |

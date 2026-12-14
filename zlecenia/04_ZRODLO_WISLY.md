@@ -48,7 +48,7 @@ Obrazy w `art_src/hd/wosk/`, wynik `assets/wosk/`.
 `maciej_podpis.png`, 1200×500, przezroczysty, dołącz `art_src/hd/jura/jakub.png`:
 
 ```
-The single handwritten word "Maciej" in dark brown iron-gall ink, written with a goose quill by the same adult hand as in the reference. Same slant, same thick downstrokes, and the tail of the final "j" bends back to the left like the same small hook as on the letter "k" in the reference. The line trembles slightly. Transparent background, no paper, no other marks.
+The single handwritten word "Maciej" in dark brown iron-gall ink, written with a goose quill by the same adult hand as in the reference. Same slant, same thick downstrokes, and the tail of the final "j" is unusually long and ends in exactly the same small hook, curled down and inward, as the long upper arm of the letter "k" in the reference. The line trembles slightly. Transparent background, no paper, no other marks.
 ```
 
 Sprawdź litery: M-a-c-i-e-j.

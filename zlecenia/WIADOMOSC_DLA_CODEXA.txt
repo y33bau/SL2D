@@ -1,6 +1,6 @@
-Plan dokończenia Gromnicy leży lokalnie na gałęzi claude/sl2d-setup-fa326d, w folderze zlecenia. Nie ma go jeszcze na GitHubie.
+Plan dokończenia Gromnicy leży lokalnie na gałęzi claude/sl2d-setup-fa326d, w folderze zlecenia. Zawiera już Twój commit 46a7867, więc zadania A1–A3 są zrobione. Nie ma go jeszcze na GitHubie.
 
-Załóż gałąź codex/final od claude/sl2d-setup-fa326d, nie od samego main. Przeczytaj zlecenia/00_START.md i wykonaj pierwsze zadanie z tabeli, które ma stan „do zrobienia”.
+Ten plan zastępuje wcześniejszy podział na trzy etapy. Załóż gałąź codex/final od claude/sl2d-setup-fa326d, nie od main. Przeczytaj zlecenia/00_START.md i wykonaj pierwsze zadanie z tabeli, które ma stan „do zrobienia”. Teraz jest to A4.
 
 Jesteś wykonawcą. Decyzje, teksty, liczby i prompty do obrazów są już w plikach zleceń. Rób jedno zadanie naraz, dokładnie według opisu, bez dodatkowych pomysłów.
 

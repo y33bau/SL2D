@@ -5,7 +5,7 @@ Plan napisał Claude 14.12.2026. Jesteś wykonawcą. Decyzje o fabule, tekstach,
 ## Jak pracujesz
 
 1. Przeczytaj ten plik i jedno zadanie, na które wskazuje tabela poniżej. Nie czytaj wszystkich plików naraz.
-2. Sprawdź `git status`. Nie ruszaj nieśledzonych szkiców autora. Pracuj na gałęzi `codex/final`. Jeśli jej nie ma, załóż ją od commitu, w którym leży ten plik.
+2. Sprawdź `git status`. Nie ruszaj nieśledzonych szkiców autora. Pracuj na gałęzi `codex/final`. Jeśli jej nie ma, załóż ją od commitu, w którym leży ten plik. Praca z `codex/jura-pieniny-szlif` (46a7867) jest już w nim zawarta.
 3. Zrób dokładnie jedno zadanie. Nie poprawiaj niczego obok. Spostrzeżenia wpisz na końcu tego pliku w „Uwagi”.
 4. Wykonaj test z zadania. Nie pisz „sprawdzono”, jeśli czegoś nie uruchomiłeś.
 5. Zmień stan w tabeli, dopisz dwa zdania na górze „Stan prac” w `AGENTS.md` i zrób jeden commit po polsku.
@@ -60,9 +60,9 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 
 | Nr | Zadanie | Plik | Stan |
 | --- | --- | --- | --- |
-| A1 | Czarne słońce w ruinach i na Sokolicy | 01_JURA_PIENINY.md | do zrobienia |
-| A2 | Rozłożony list w VI wspomnieniu | 01_JURA_PIENINY.md | do zrobienia |
-| A3 | Odręczny podpis „Jakub” | 01_JURA_PIENINY.md | do zrobienia |
+| A1 | Czarne słońce w ruinach i na Sokolicy | 01_JURA_PIENINY.md | zrobione, 46a7867 |
+| A2 | Rozłożony list w VI wspomnieniu | 01_JURA_PIENINY.md | zrobione, 46a7867 |
+| A3 | Odręczny podpis „Jakub” | 01_JURA_PIENINY.md | zrobione, 46a7867 |
 | A4 | Podłogi aren, fale i zapowiedzi | 01_JURA_PIENINY.md | do zrobienia |
 | A5 | Walka z Kantorem | 01_JURA_PIENINY.md | do zrobienia |
 | A6 | Walka z Flisakiem | 01_JURA_PIENINY.md | do zrobienia |
