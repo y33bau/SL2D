@@ -1,6 +1,6 @@
 Zadanie G1 jest sprawdzone i przyjęte. Zadanie G2 wykonał Claude.
 
-1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera balans i poprawki z G2 oraz łagodniejszą Strzygę i żywszych wrogów, których nie można zranić, zanim wyjdą z ziemi. Nie zmieniaj ich.
+1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera balans i poprawki z G2 oraz łagodniejszą Strzygę, malowane przejścia teł od V krainy i żywszych wrogów, których nie można zranić, zanim wyjdą z ziemi. Nie zmieniaj ich.
 2. Nie zaczynaj G3. Najpierw scal i sprawdź, czy gra startuje bez błędów.
 
 Nic nie wysyłaj na GitHub bez mojej zgody.

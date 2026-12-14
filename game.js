@@ -2438,19 +2438,58 @@
       g.drawImage(im,0,0,w,h);
       g.restore();
       if(join==null||x< -80||x>W+80||!saltReady(connectors))continue;
-      const width=join===3?81:join===2?106:join===1?116:108;
-      const shade=g.createLinearGradient(x-width*.69,0,x+width*.69,0);
-      shade.addColorStop(0,'rgba(8,6,16,0)');
-      shade.addColorStop(.5,'rgba(8,6,16,.68)');
-      shade.addColorStop(1,'rgba(8,6,16,0)');
-      g.fillStyle=shade;g.fillRect(x-width*.69,0,width*1.38,H);
-      g.save();
-      g.translate(x,snap(clamp(-30-(cy-200)*.19,-75,-1)));
-      if(flip)g.scale(-1,1);
-      const z=zoomOf(connectors);
-      g.drawImage(connectors,384*join*z,0,384*z,1024*z,-width/2,0,width,348);
-      g.restore();
+      paintJoint(x,cy,join,flip,connectors,384*zoomOf(connectors));
     }
+  }
+  function paintJoint(x,cy,join,flip,art,cell){
+    const width=join===3?81:join===2?106:join===1?116:108;
+    const shade=g.createLinearGradient(x-width*.69,0,x+width*.69,0);
+    shade.addColorStop(0,'rgba(8,6,16,0)');
+    shade.addColorStop(.5,'rgba(8,6,16,.68)');
+    shade.addColorStop(1,'rgba(8,6,16,0)');
+    g.fillStyle=shade;g.fillRect(x-width*.69,0,width*1.38,H);
+    g.save();
+    g.translate(x,snap(clamp(-30-(cy-200)*.19,-75,-1)));
+    if(flip)g.scale(-1,1);
+    g.drawImage(art,cell*join,0,cell,cell*8/3,-width/2,0,width,348);
+    g.restore();
+  }
+  // V to IX. Neighbouring paintings stand side by side and slide as one strip;
+  // a trunk or a rock covers every joint, so no view ever fades into the next.
+  // bounds are the tiles where a joint passes the middle of the screen.
+  function roadPanorama(cx,cy,views,bounds,joins,rise){
+    const n=views.length,at=[0];
+    for(let i=0;i<n;i++)at.push(at[i]+Math.min(720,(bounds[i+1]-bounds[i])*TS*.36));
+    const place=px=>{
+      const i=clamp(bounds.findIndex(b=>b*TS>px)-1,0,n-1);
+      return at[i]+(px/TS-bounds[i])/(bounds[i+1]-bounds[i])*(at[i+1]-at[i]);
+    };
+    const scroll=snap(place(cx+W/2)-W/2);
+    at[0]=place(W/2)-W/2-2;at[n]=place(LW*TS-W/2)+W/2+2;
+    for(let i=0;i<n;i++){
+      const x=at[i]-scroll,w=at[i+1]-at[i],im=views[i];
+      if(x>W||x+w<0||!saltReady(im))continue;
+      const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(w/iw,(H+28)/ih),h=ih*k;
+      g.drawImage(im,(iw-w/k)/2,0,w/k,ih,x,snap((H-h)*clamp(rise,0,1)),w,h);
+    }
+    const art=jointArt();
+    if(art)for(let i=1;i<n;i++){
+      const x=at[i]-scroll;
+      if(x>-80&&x<W+80)paintJoint(x,cy,joins[i-1],i%2===0,art,art.width/4);
+    }
+  }
+  // The salt pillar becomes plain mountain rock: warm limestone in Jura and Pieniny, cold granite further on.
+  let jointSheet;
+  function jointArt(){
+    if(jointSheet||!saltReady(connectors))return jointSheet;
+    const w=connectors.naturalWidth,h=connectors.naturalHeight;
+    jointSheet=mk(w,h);
+    const c=jointSheet.getContext('2d');
+    c.drawImage(connectors,0,0);
+    c.globalCompositeOperation='color';
+    c.fillStyle=passage?'#6a6257':'#5b6066';c.fillRect(0,0,w/2,h);
+    c.globalCompositeOperation='destination-in';c.drawImage(connectors,0,0);
+    return jointSheet;
   }
   // The wide, hollow oaks need a clearing. Keep one silhouette per vista.
   const oakX=616*TS+8;
@@ -2487,20 +2526,9 @@
     }
   }
   function trailBackdrop(cx,cy){
-    const bounds=pieniny?[0,286,533,751,900]:[0,142,337,565,758,900];
-    const x=(cx+W/2)/TS,i=bounds.findIndex(b=>b>x)-1;
     g.fillStyle=pieniny?'#152426':'#241b17';g.fillRect(0,0,W,H);
-    function paint(j,a){
-      const im=hills[trailViews[j]];
-      if(!im||!ready(im))return;
-      const t=clamp((x-bounds[j])/(bounds[j+1]-bounds[j]),0,1);
-      const w=Math.max(W+152,662),h=w*im.naturalHeight/im.naturalWidth;
-      g.globalAlpha=a;g.drawImage(im,(W-w)*t,(H-h)*clamp(.42+(cy-190)/620,0,1),w,h);
-    }
-    paint(i,1);
-    if(i>0&&x-bounds[i]<12)paint(i-1,.5-(x-bounds[i])/24);
-    if(i<trailViews.length-1&&bounds[i+1]-x<12)paint(i+1,.5-(bounds[i+1]-x)/24);
-    g.globalAlpha=1;
+    roadPanorama(cx,cy,trailViews.map(n=>hills[n]),pieniny?[0,286,533,751,900]:[0,142,337,565,758,900],
+      pieniny?[3,0,2]:[2,0,0,1],.42+(cy-190)/620);
     g.fillStyle='rgba(17,12,15,.19)';g.fillRect(0,0,W,H);
   }
   if(SOURCE){
@@ -2537,21 +2565,9 @@
   function sourceBackdrop(cx,cy){
     const x=(cx+W/2)/TS;
     const borders=[0,32,123,281,394,520,637,720,807,866,LW];
-    const i=borders.findIndex(z=>x<z)-1;
-    const view=i?hills['szlak'+(i-1)]:hills.widok6;
-    const travel=(x-borders[i])/(borders[i+1]-borders[i]);
     g.fillStyle='#283337';g.fillRect(0,0,W,H);
-    if(saltReady(view)){
-      const h=H+26,w=h*view.naturalWidth/view.naturalHeight;
-      g.drawImage(view,(W-w)*travel,-cy*.065,w,h);
-    }
-    // A single painting at a time. Mist hides the cut at the pass.
-    const edge=Math.min(x-borders[i],borders[i+1]-x);
-    if(edge<6){
-      const haze=g.createLinearGradient(0,0,0,H);
-      haze.addColorStop(0,'#262732');haze.addColorStop(.55,'#73767b');haze.addColorStop(1,'#202833');
-      g.globalAlpha=1-edge/6;g.fillStyle=haze;g.fillRect(0,0,W,H);g.globalAlpha=1;
-    }
+    roadPanorama(cx,cy,borders.slice(1).map((_,i)=>i?hills['szlak'+(i-1)]:hills.widok6),borders,
+      [0,2,3,0,2,3,2,3,2],cy/400);
     g.fillStyle='rgba(9,15,24,.23)';g.fillRect(0,0,W,H);
     const time=save.time,wind=mountainWind();
     g.save();
@@ -2568,16 +2584,8 @@
   }
   function tatryBackdrop(cx,cy){
     const x=(cx+W/2)/TS,bounds=[0,81,171,290,400,518,650,LW];
-    const i=bounds.findIndex(z=>x<z)-1;
-    const t=clamp((x-bounds[i])/(bounds[i+1]-bounds[i]),0,1);
-    const view=hills[i?'widok'+i:'dunajec'];
     g.fillStyle='#282936';g.fillRect(0,0,W,H);
-    if(saltReady(view)){
-      const w=Math.max(596,W+64),h=w/2;
-      g.drawImage(view,(W-w)*t,-9+5*t-(h-298)*.6,w,h);
-    }
-    const fog=1-clamp(Math.min(x-bounds[i],bounds[i+1]-x)/7,0,1);
-    if(fog>0){g.fillStyle='rgba(67,72,84,'+fog+')';g.fillRect(0,0,W,H)}
+    roadPanorama(cx,cy,bounds.slice(1).map((_,i)=>hills[i?'widok'+i:'dunajec']),bounds,[3,0,0,0,0,0],.4);
     g.fillStyle='rgba(12,15,28,.21)';g.fillRect(0,0,W,H);
     if(saltReady(hills.hale)){
       const src=[[25,5,638,600],[695,0,530,616],[10,649,720,592],[768,619,380,631]];
