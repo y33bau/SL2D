@@ -5667,7 +5667,7 @@
     save.time += dt;
     if(echoRoom?.nawia===7)return stepPier(echoRoom,dt);
     if(echoRoom?.nawia===8)return;
-    if(echoRoom?.wrong||echoRoom?.talk){updateEcho(dt);return}
+    if(echoRoom?.wrong||echoRoom?.nawia===5){updateEcho(dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
     if(echoRoom){updateEcho(dt);return}
@@ -6536,8 +6536,7 @@
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
     let frame, dir = p.dir, lean = 0;
-    if(echoRoom?.talk)frame=131;
-    else if(echoRoom?.lift>.5&&p.state==='idle'){
+    if(echoRoom?.lift>.5&&p.state==='idle'){
       frame=158;
       p.flameX=cx+dir*21;p.flameY=by-46;
     }
@@ -7044,7 +7043,7 @@
     }
   }
   function render() {
-    if(echoRoom?.nawia>=7){
+    if(echoRoom?.nawia===5||echoRoom?.nawia>=7){
       vctx.setTransform(K,0,0,K,0,0);
       drawUI(0,0);
       return;
@@ -8023,13 +8022,28 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=echoRoom?.nawia>=7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+      const mode=echoRoom?.nawia===5&&game.state==='play'?'izba':
+        echoRoom?.nawia>=7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
       touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
     if (game.state === 'title') {
       drawTitle();
       return;
+    }
+    if(echoRoom?.nawia===5&&game.state!=='wax'){
+      const r=echoRoom;
+      box(0,0,W,H,'#100d10');
+      nawiaArt.draw(r,UX,0,0,vctx);
+      fadeMemoryEdges();
+      if(game.state==='play'){
+        if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
+        if(r.talk||(!r.seated&&r.t>=1)){
+          nawiaLine(r.talk?wifeLines[r.talk-1]:(touchMode?'Dotknij':'E')+'  ·  Usiądź przy niej');
+          area(0,0,W,H,null,'interact');
+        }
+        return;
+      }
     }
     if(echoRoom?.nawia>=7){
       const r=echoRoom;
@@ -8080,9 +8094,6 @@
           prompt(key,'Unieś gromnicę',pcx()+UX,125);
         }
       }
-      if(r.talk)nawiaLine(wifeLines[r.talk-1]);
-      else if(r.nawia===5&&Math.abs(pcx()-300)<26&&player.onGround)
-        prompt(touchMode?'Gałka w górę':'E','Usiądź przy niej',pcx()+UX,125);
       if(r.wrong)lettering('Nie tędy, Jakubie.',W/2,64,15);
       else if(mirrorAt(r)>=0)prompt(touchMode?'Gałka w górę':'E',r.raised?'Wejdź':'Unieś gromnicę',pcx()+UX,65);
       if(r.nawia===1&&t<4){
@@ -8680,12 +8691,21 @@
         return;
       }
       if(r.nawia===6)return stepCrossing(r,dt);
-      if(r.nawia===5&&(r.talk||Math.abs(pcx()-300)<26&&player.onGround)&&(pressed.up||pressed.interact)){
+      if(r.nawia===5){
+        if(r.flash>0)r.flash-=dt;
+        const act=pressed.interact||pressed.up;
+        if(!r.seated){
+          if(act&&r.t>=1){r.seated=true;r.t=0}
+          return;
+        }
+        if(!r.talk){
+          if(r.t>=1.2)r.talk=1;
+          return;
+        }
+        if(!act)return;
         if(r.talk===4)return enterNawia(6);
         if(r.talk===3)return openWax(10,false,()=>{game.state='play';r.talk=4});
-        r.talk=(r.talk||0)+1;
-        r.raised=false;
-        player.state='idle';player.dir=1;player.vx=0;
+        r.talk++;
         return;
       }
       if(r.nawia===1&&player.x>450)return enterNawia(2);

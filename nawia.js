@@ -9,6 +9,7 @@ window.createNawia=function(c,painting,note){
   }
   function prepare(n){
     load(names[n]);
+    if(n===5)load('izba_nawia2');
     if(n===7){
       load('pomost2');
       if(!art.name){
@@ -36,6 +37,7 @@ window.createNawia=function(c,painting,note){
     }
   }
   function step(room,dt){
+    if(room.nawia===5&&!art.izba_nawia2.naturalWidth)return;
     if(room.nawia===7&&(!art.name.naturalWidth||!art.pomost2.naturalWidth))return;
     if(art[names[room.nawia]]?.naturalWidth)room.t+=dt;
     const delta=dt/.35;
@@ -105,6 +107,16 @@ window.createNawia=function(c,painting,note){
     }
   }
   function draw(room,ux,x,y,view){
+    if(room.nawia===5){
+      if(art.izba_nawia.naturalWidth)view.drawImage(art.izba_nawia,ux,0,480,270);
+      if(room.seated){
+        view.save();
+        view.globalAlpha=Math.min(1,room.t/1.2);
+        view.drawImage(art.izba_nawia2,ux,0,480,270);
+        view.restore();
+      }
+      return;
+    }
     if(room.nawia===7)return pier(view,room,ux);
     c.fillStyle='#10151a';
     c.fillRect(-ux,0,480+2*ux,270);
