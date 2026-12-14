@@ -68,7 +68,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | A6 | Walka z Flisakiem | 01_JURA_PIENINY.md | zrobione |
 | A7 | Pieśń bez ostatniej nuty | 01_JURA_PIENINY.md | zrobione |
 | B1 | Przebudzenie w chacie | 02_POCZATEK_I_TATRY.md | zrobione |
-| B2 | Trzy czerwone ściegi przy drogach | 02_POCZATEK_I_TATRY.md | do zrobienia |
+| B2 | Trzy czerwone ściegi przy drogach | 02_POCZATEK_I_TATRY.md | zrobione |
 | B3 | VII wspomnienie oczami Macieja | 02_POCZATEK_I_TATRY.md | do zrobienia |
 | C1 | Podział na rozdziały VIII i IX | 03_MATKA_NIEPOGODY.md | do zrobienia |
 | C2 | Obrazy Diablaka i Matki Niepogody | 03_MATKA_NIEPOGODY.md | do zrobienia |

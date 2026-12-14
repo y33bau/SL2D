@@ -6880,6 +6880,15 @@
   let glints = [];
   const lights = [];
   const addLight = (x, y, r, a, col) => lights.push({ x, y, r, a, col });
+  const STITCHES=[[318,2],[124,1],[346,0],[655,0],[331,2],[606,0],[512,1],[684,0]];
+  let stitchArt;
+  function drawStitches(cx){
+    const [tx,cell]=STITCHES[regionIndex];
+    const x=tx*TS+8;
+    if(x<cx-13||x>cx+W+13)return;
+    stitchArt ||= painting(new Image(),'chata_sciegi','assets/chata/sciegi.webp');
+    if(ready(stitchArt))g.drawImage(stitchArt,cell*256,0,256,256,x-13,surfaceRow(tx)*TS-26,26,26);
+  }
   function drawRegion(cx,cy){
     if(!hdReady&&!hdLost){g.fillStyle='#0c0709';g.fillRect(0,0,W,H);return}
     if(HIGH)highBackdrop(cx,cy);
@@ -6907,6 +6916,7 @@
     if(HIGH)highFX(cx,cy);
     else if(WOOD)forestFX(cx);
     drawUrns(cx);
+    drawStitches(cx);
     if(SALT){
       if(cx+W>360*TS){
         const x=360*TS,y=30*TS;
