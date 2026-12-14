@@ -308,6 +308,11 @@
   let pressed = {};
   const touchHeld = {};
   const held = a => kbHeld[a] > 0 || !!gpHeld[a] || !!touchHeld[a];
+  let fingerDown=false;
+  view.addEventListener('pointerdown',()=>{fingerDown=true});
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{fingerDown=false});
+  addEventListener('blur',()=>{fingerDown=false});
+  const holding=()=>fingerDown||held('interact')||held('attack')||held('jump');
   addEventListener('keydown', e => {
     const a = KEYMAP[e.code];
     if (!a) return;
@@ -640,7 +645,7 @@
   }
   function updateMusic(dt) {
     if (!AC) return;
-    const silence=game.state==='wax'&&waxScene?.id===8&&waxScene.line===2;
+    const silence=game.state==='wax'&&((waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
     if (droneGain) droneGain.gain.value = musicOn||silence ? 0 : 0.035;
     if (music.name && !tracks[music.name]) {
       const a = new Audio(AUDIO_DIR + 'music_' + music.name + '.mp3');
@@ -4803,6 +4808,7 @@
         if(passage){if(!save[pieniny?'sixthFlame':'fifthFlame'])openWax(pieniny?6:5)}
         else if(HIGH&&!TATRY&&!practice&&!save.fourthFlame)openWax(4);
         if(TATRY&&!SOURCE&&!practice&&!save.seventhFlame)openWax(7);
+        if(SOURCE&&!practice&&!save.ninthFlame)openWax(9);
         game.endT = 0;
         sfx.bell();
         if(!WOOD)setTimeout(sfx.bell, 1800);
@@ -7551,6 +7557,12 @@
     snapCamera();
   }
   function openWax(id,replay=false,after=null){
+    if(id===9){
+      const art=n=>painting(new Image(),n,'assets/wosk/'+n+'.webp');
+      waxScene={id,replay,after,step:0,t:0,ink:0,idle:0,monk:art('mnich'),paper:art('wyrok'),
+        name:art('maciej_podpis'),gift:art('prosba'),river:hills.szlak7||painting(new Image(),'szlak7','assets/zrodlo/szlak7.webp')};
+      game.state='wax';return;
+    }
     const home=id===2;
     const img=id===8?painting(new Image(),'szeptucha','assets/wosk/szeptucha.webp'):
       id===7?painting(new Image(),'szafot_maciej','assets/wosk/szafot_maciej.webp'):
@@ -7584,6 +7596,40 @@
     }
     game.state='wax';
   }
+  function stepVerdict(s,dt){
+    const next=()=>{s.step++;s.t=0};
+    switch(s.step){
+      case 0:
+        if(!ready(s.monk))s.t=0;
+        else if(s.t>=4)next();
+        break;
+      case 1:
+      case 2:
+        if(!ready(s.paper)||!ready(s.name))return;
+        if(!holding()){s.idle+=dt;return}
+        if(s.step===1)next();
+        s.idle=0;s.ink+=dt;
+        if(s.ink>=6-1e-8){s.ink=6;next()}
+        break;
+      case 3:
+        if(s.t>=3){sfx.bell();next()}
+        break;
+      case 4:
+        if(!ready(s.gift))s.t=0;
+        else if(s.t>=6.4)next();
+        break;
+      case 5:
+        if(!ready(s.river))s.t=0;
+        else if(s.t>=4)next();
+        break;
+      case 6:
+        if(s.t<3.5)return;
+        if(!s.replay){save.ninthFlame=true;writeSave()}
+        waxScene=null;
+        game.state=s.replay?'memories':'ending';game.endT=0;
+        break;
+    }
+  }
   function stepWax(dt,act,back){
     const s=waxScene;
     s.t+=dt;
@@ -7597,6 +7643,7 @@
       return;
     }
     if(s.replay&&back){waxScene=null;game.state='memories';return}
+    if(s.id===9)return stepVerdict(s,dt);
     if(s.id===3&&!s.done&&s.t>=.55&&!s.laughed){
       s.laughed=true;
       campLaugh();
@@ -7741,11 +7788,41 @@
       box(0,0,W,H,'rgba(0,0,0,'+s.fade+')');
     }
   }
+  function drawVerdict(s){
+    const stage=s.step;
+    const img=stage===0?s.monk:stage<=3?s.paper:stage===4?s.gift:s.river;
+    if(!ready(img))return;
+    if(stage===0)vctx.drawImage(img,0,0,W,W*1.5);
+    else vctx.drawImage(img,UX,0,480,H);
+    let line='';
+    if(stage===0)line='Jedno imię, Jakubie. Tyle kosztuje życie twojego dziecka.';
+    else if(stage<=3){
+      if(s.ink>0){
+        const f=s.ink/6;
+        vctx.drawImage(s.name,0,0,s.name.naturalWidth*f,s.name.naturalHeight,UX+188,149,84*f,22);
+      }
+      if(stage===1||stage===2&&s.idle>=2)line=touchMode?'Przytrzymaj palec  ·  Pisz':'Przytrzymaj E  ·  Pisz';
+    }else if(stage===4)line=s.t<3.2?'Jakubie… oddaj matce moją gromnicę.':'Będzie czekała w oknie.';
+    else if(stage===5)line='To ja dopisałem jego imię.';
+    else{
+      const glow=vctx.createRadialGradient(W/2,H/2,0,W/2,H/2,120);
+      glow.addColorStop(0,'rgba(255,209,127,.86)');
+      glow.addColorStop(.4,'rgba(255,162,63,.37)');
+      glow.addColorStop(1,'rgba(255,144,36,0)');
+      box(UX,0,480,H,glow);
+      line='Jakubie… ona wciąż czeka.';
+    }
+    if(line){
+      fadeBand(0,224,W,46,'5,4,7',.9);
+      lettering(line,W/2,246,13);
+    }
+  }
   function drawWax(){
     if(waxScene.vision)return drawVision(waxScene);
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
+    if(waxScene.id===9)return drawVerdict(waxScene);
     if(waxScene.id===8){
       const {detail,reveal,line}=waxScene;
       if(ready(img))vctx.drawImage(img,UX,0,480,H);
@@ -8922,7 +8999,7 @@
     txt(castleTrial?'Koniec próby':SOURCE?'Koniec dziewiątego rozdziału':TATRY?'VIII  ·  Matka Niepogody':pieniny?'VII  ·  Podhale i Tatry':passage?'VI  ·  Pieniny':HIGH?'V  ·  Doliny i Jura':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
-      txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
+      txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wejdź do źródła':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {

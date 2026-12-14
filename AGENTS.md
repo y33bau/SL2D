@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — D3 na codex/final. IX „Własną ręką” po dziewiątym dzwonie, sześć sekund pisania z przerwami, zapis ninthFlame po scenie i powrót do menu do czasu E1. Edge 1440×810 i 844×390 z ustawioną śmiercią bossa, teleportacją i przyspieszonym czasem, klawiatura, mysz, emulowany pad i dotyk, przerwanie, wznowienie, Esc, odświeżenie i powtórka bez błędów, bez pełnej kampanii, odsłuchu i fizycznych urządzeń.
+
 2026-12-14 — D2 na codex/final. Druga kwestia Odbicia zatrzymuje walkę, znak przy 875 czeka na ninthFlame, a zakończenie ma jeden tekst. W Edge 1440×810 i 844×390 z teleportacją i ustawieniem fazy, zwycięstwa oraz flagi sprawdzono pauzy bez obrażeń, ponowienie, tryb próby, znak i ekran końca bez błędów, bez pełnej walki, fizycznego telefonu i pada.
 
 2026-12-14 — D1 na codex/final. Chata na polu 712, ciemne okno, pukanie i zapis knocked, Wiślanica na 694. W Edge 1440×810 i 844×390 po teleportacji sprawdzono widoczność, powtórzenie klawiaturą i dotykiem, odstępy w Web Audio oraz odświeżenie bez błędów, bez odsłuchu, fizycznego telefonu i pada.
