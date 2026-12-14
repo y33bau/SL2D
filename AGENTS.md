@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — D2 na codex/final. Druga kwestia Odbicia zatrzymuje walkę, znak przy 875 czeka na ninthFlame, a zakończenie ma jeden tekst. W Edge 1440×810 i 844×390 z teleportacją i ustawieniem fazy, zwycięstwa oraz flagi sprawdzono pauzy bez obrażeń, ponowienie, tryb próby, znak i ekran końca bez błędów, bez pełnej walki, fizycznego telefonu i pada.
+
 2026-12-14 — D1 na codex/final. Chata na polu 712, ciemne okno, pukanie i zapis knocked, Wiślanica na 694. W Edge 1440×810 i 844×390 po teleportacji sprawdzono widoczność, powtórzenie klawiaturą i dotykiem, odstępy w Web Audio oraz odświeżenie bez błędów, bez odsłuchu, fizycznego telefonu i pada.
 
 2026-12-14 — C4 na codex/final. Ósmy dzwon uruchamia „Twarz szeptuchy”, a waxScene.after po ostatniej kwestii zapisuje eighthFlame i 1200 popiołu oraz przywraca Kata na polu 454 z zachowaniem zdrowia i świec. W prywatnym Edge 1440×810 i 844×390 sprawdzono po teleportacji do walki klawiaturę, gesty dotykowe, wyciszenie muzyki w pomiarze, dojście do pola 528, odświeżenie i powtórkę z kapliczki bez drugiej nagrody i błędów konsoli, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.

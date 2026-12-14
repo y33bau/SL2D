@@ -1575,6 +1575,7 @@
     }
     // sign tablets
     for (const s of SIGNS) {
+      if(SOURCE&&s.tx===875)continue;
       const x = s.tx * TS + 2;
       const y = surfaceRow(s.tx) * TS;
       decor.push(['drogowskaz', x + 6, y + 3, 36]);
@@ -3135,7 +3136,11 @@
     }
     if(!storm&&b.hp<=b.maxHp/2){
       b.phase=2;b.round=0;roots=[];change('phase');shake(4);sfx.bell();
-      if(SOURCE)banner('Drugi brzeg','Fala wraca ku środkowi. Przeskocz ją.');
+      if(SOURCE&&!practice&&!save.heardTwice){
+        save.heardTwice=b.speaks=true;writeSave();
+        banner('','„Ile razy jeszcze powiesz sobie, że nie miałeś wyboru?”');
+        game.banner.hold=true;
+      }else if(SOURCE)banner('Drugi brzeg','Fala wraca ku środkowi. Przeskocz ją.');
       else if(TATRY)banner('Pękło niebo','Omiń jasne pola. Sparuj szarżę.');
       else banner('Siedem wiatrów','Przeskocz falę traw. Sparuj szarżę.');
       return;
@@ -3148,7 +3153,10 @@
           banner('','„To twoje pismo, Kacie. Czyja ręka dopisała moje imię?”');
           game.banner.hold=true;
         }
-        if(!b.speaks||b.t>5.2){b.speaks=false;change('pursue')}
+        if(!b.speaks||b.t>=5.2){
+          if(b.speaks)game.banner=null;
+          b.speaks=false;change('pursue');
+        }
       }
       return;
     }
@@ -5649,13 +5657,14 @@
       return;
     }
     save.time += dt;
+    if(SOURCE&&boss?.speaks){ladyStep(boss,dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
     if(echoRoom){updateEcho(dt);return}
     if(player.rite)return;
     if(castleRoute||castleRoom>=0)castleStep();
     updateEnemies(dt);
-    if(HIGH){highStep(dt);if(echoRoom||game.state!=='play')return;if(boss)ladyStep(boss,dt)}
+    if(HIGH){highStep(dt);if(echoRoom||game.state!=='play')return;if(boss)ladyStep(boss,dt);if(boss?.speaks)return}
     else if(WOOD){forestStep(dt);if(boss)leszyStep(boss,dt)}
     else if(SALT){mineStep();wavesStep(dt);if(boss)widowStep(boss,dt)}
     else if (boss) updateBoss(boss, dt);
@@ -5729,8 +5738,8 @@
     game.fade = Math.max(0, game.fade - dt * 1.2);
     game.flash = Math.max(0, game.flash - dt * 2.5);
     game.shake = Math.max(0, game.shake - dt * 20);
-    if (game.banner) {
-      game.banner.t += WOOD&&game.bossActive&&!game.banner.hold?dt*2:dt;
+    if (game.banner&&!game.banner.hold) {
+      game.banner.t += WOOD&&game.bossActive?dt*2:dt;
       if (game.banner.t > 3.6) game.banner = null;
     }
     const conf = pressed.confirm || pressed.jump || pressed.attack || pressed.interact;
@@ -6956,6 +6965,7 @@
     else if(WOOD)forestFX(cx);
     drawUrns(cx);
     drawStitches(cx);
+    if(SOURCE&&save.ninthFlame&&hdReady)prop(g,'drogowskaz',875*TS+8,surfaceRow(875)*TS+3,36,true);
     if(SALT){
       if(cx+W>360*TS){
         const x=360*TS,y=30*TS;
@@ -7858,7 +7868,7 @@
     const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));
     const sign = SIGNS.reduce((a, b) => (toSign(b) < toSign(a) ? b : a)); // only the nearest one speaks
     for (const s of game.state === 'play'&&!gathering&&!echoRoom ? [sign] : []) {
-      if(SOURCE&&s.tx===875&&!save.bossDead)continue;
+      if(SOURCE&&s.tx===875&&!save.ninthFlame)continue;
       const wx = s.tx * TS + 8;
       const wy = surfaceRow(s.tx) * TS - 28;
       const d = toSign(s);
@@ -7905,7 +7915,7 @@
     if (game.state==='play'&&!echoRoom?.market) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
-      const a = clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
+      const a = b.hold?1:clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
       const y = castleRoom===7&&player.y-cy<95?175:
         (b.big ? H * 0.33 : H * 0.25) + (touchMode && game.bossActive ? 34 : 0);
       if (b.title)
@@ -8898,7 +8908,7 @@
     txt(SOURCE?'Dziewiąty dzwon':TATRY?'Siódmy dzwon':pieniny?'Szósty dzwon':passage?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Pierwszy dzwon nad Łańcutem', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
     ornament(240, 97, 240, a);
     txt(
-      pieniny?'Za wodą, wysoko nad lasem, zabielały Tatry.':passage?'Karty znieruchomiały. Z dołu dobiegł stuk żerdzi o burtę.':SOURCE&&save.verdict?'„Sędzia już podpisał. Potem dopisałem imię”. Woda oddała mu twarz.':SOURCE?'„To ja dopisałem jego imię”. Woda po raz pierwszy oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Piąty dzwon odezwał się w ruinach klasztoru.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Przez Pogórze Dynowskie, potem w górę Sanu. Drugi dzwon wołał spod ziemi.',
+      pieniny?'Za wodą, wysoko nad lasem, zabielały Tatry.':passage?'Karty znieruchomiały. Z dołu dobiegł stuk żerdzi o burtę.':SOURCE?'Woda oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Piąty dzwon odezwał się w ruinach klasztoru.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Przez Pogórze Dynowskie, potem w górę Sanu. Drugi dzwon wołał spod ziemi.',
       240,
       114,
       9,

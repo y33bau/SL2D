@@ -76,7 +76,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | C3 | Walka z Matką Niepogody | 03_MATKA_NIEPOGODY.md | zrobione |
 | C4 | Ósmy dzwon i VIII wspomnienie | 03_MATKA_NIEPOGODY.md | zrobione |
 | D1 | Chata z ciemnym oknem | 04_ZRODLO_WISLY.md | zrobione |
-| D2 | Trzy pytania Odbicia | 04_ZRODLO_WISLY.md | do zrobienia |
+| D2 | Trzy pytania Odbicia | 04_ZRODLO_WISLY.md | zrobione |
 | D3 | IX wspomnienie, własną ręką | 04_ZRODLO_WISLY.md | do zrobienia |
 | E1 | Wejście do Nawii i pokoje opowieści | 05_NAWIA.md | do zrobienia |
 | E2 | Droga za ściegami | 05_NAWIA.md | do zrobienia |
