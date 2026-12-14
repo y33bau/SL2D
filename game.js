@@ -645,7 +645,7 @@
   }
   function updateMusic(dt) {
     if (!AC) return;
-    const silence=game.state==='wax'&&((waxScene?.id===10&&waxScene.done)||(waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
+    const silence=echoRoom?.nawia>=7||game.state==='wax'&&((waxScene?.id===10&&waxScene.done)||(waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
     if (droneGain) droneGain.gain.value = musicOn||silence ? 0 : 0.035;
     if (music.name && !tracks[music.name]) {
       const a = new Audio(AUDIO_DIR + 'music_' + music.name + '.mp3');
@@ -5665,6 +5665,8 @@
       return;
     }
     save.time += dt;
+    if(echoRoom?.nawia===7)return stepPier(echoRoom,dt);
+    if(echoRoom?.nawia===8)return;
     if(echoRoom?.wrong||echoRoom?.talk){updateEcho(dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
@@ -7042,6 +7044,11 @@
     }
   }
   function render() {
+    if(echoRoom?.nawia>=7){
+      vctx.setTransform(K,0,0,K,0,0);
+      drawUI(0,0);
+      return;
+    }
     // The title illustration covers the entire scene.
     if(game.state==='title'){
       vctx.setTransform(K,0,0,K,0,0);
@@ -8016,13 +8023,25 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+      const mode=echoRoom?.nawia>=7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
       touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
     if (game.state === 'title') {
       drawTitle();
       return;
+    }
+    if(echoRoom?.nawia>=7){
+      const r=echoRoom;
+      box(0,0,W,H,'#000');
+      if(r.nawia===7){
+        nawiaArt.draw(r,UX,0,0,vctx);
+        if(r.stage!==7)fadeMemoryEdges();
+        if(r.stage===0)nawiaLine((touchMode?'Przytrzymaj palec':'Przytrzymaj E')+'  ·  Weź syna za rękę');
+        if(r.stage===2)nawiaLine('Tato, teraz już sam umiem.');
+        if(r.stage===3||r.stage===4)nawiaLine('Puść dłoń');
+      }
+      if(game.state==='play')return;
     }
     if(game.state==='sourceWhite')return box(0,0,W,H,'#fff');
     if(game.state==='waking')return drawWake();
@@ -8536,6 +8555,7 @@
   function enterNawia(n){
     prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
+    if(n===7)Object.assign(echoRoom,{stage:0,ink:0,water:0,waitRelease:holding()});
     if(n===6)Object.assign(echoRoom,{lit:0,beat:0,wait:0,flight:0});
     if(n>=2&&n<=4)echoRoom.sleeves=[[1,2,0],[0,2,1],[2,0,1]][n-2];
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];gathering=null;
@@ -8573,6 +8593,48 @@
   }
   // Na przeprawie przed ostatnią nutą powtarzają się 72 i 71.
   const crossingSong=[...SONG.flat().slice(0,-1),72,71,68];
+  function stepPier(r,dt){
+    nawiaArt.step(r,dt);
+    if(!r.t)return;
+    const down=holding();
+    if(r.waitRelease){r.waitRelease=down;return}
+    const go=stage=>{r.stage=stage;r.t=0};
+    switch(r.stage){
+      case 0:
+      case 1:
+        if(!down)return;
+        r.stage=1;
+        r.water-=dt;
+        if(r.water<=0){noise(.9,.026,420,'lowpass');r.water=.65}
+        r.ink=Math.min(4,r.ink+dt/1.4);
+        if(r.ink>=4-1e-8){r.ink=4;go(2)}
+        break;
+      case 2:
+        if(!down)r.released=true;
+        if(r.t>=3)go(3);
+        break;
+      case 3:
+      case 4:
+        if(down&&!r.released){r.stage=4;return}
+        if(r.stage===3&&r.t<.15)return;
+        go(5);
+        if(!save.pierChord){
+          if(!muted)for(const midi of [69,57,64,73])tone(440*2**((midi-69)/12),5,'triangle',.06);
+          save.pierChord=true;writeSave();
+        }
+        break;
+      case 5:
+        r.ink=4+Math.min(1,r.t/.8);
+        if(r.t>=2.8)go(6);
+        break;
+      case 6:
+        if(r.t>=10)go(7);
+        break;
+      case 7:
+        if(r.t>=2)enterNawia(8);
+        break;
+    }
+  }
   function stepCrossing(r,dt){
     const action=pressed.interact||pressed.up;
     if(r.lit<8){

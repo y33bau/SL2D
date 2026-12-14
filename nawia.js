@@ -1,7 +1,7 @@
 window.createNawia=function(c,painting,note){
   'use strict';
   const art={};
-  const names=[null,'brzeg','droga1','droga2','droga3','izba_nawia','przeprawa'];
+  const names=[null,'brzeg','droga1','droga2','droga3','izba_nawia','przeprawa','pomost'];
   function load(name){
     if(!name||art[name])return;
     art[name]=new Image();
@@ -9,6 +9,13 @@ window.createNawia=function(c,painting,note){
   }
   function prepare(n){
     load(names[n]);
+    if(n===7){
+      load('pomost2');
+      if(!art.name){
+        art.name=new Image();
+        painting(art.name,'jakub','assets/jura/jakub.webp');
+      }
+    }
     if(n===6)['dusze','weles','maciej_nawia'].forEach(load);
     if(n>=2&&n<=4)load('odbicia');
   }
@@ -29,6 +36,7 @@ window.createNawia=function(c,painting,note){
     }
   }
   function step(room,dt){
+    if(room.nawia===7&&(!art.name.naturalWidth||!art.pomost2.naturalWidth))return;
     if(art[names[room.nawia]]?.naturalWidth)room.t+=dt;
     const delta=dt/.35;
     room.lift=room.raised?Math.min(1,room.lift+delta):Math.max(0,room.lift-delta);
@@ -62,7 +70,32 @@ window.createNawia=function(c,painting,note){
     }
     c.restore();
   }
-  function draw(room,ux,x,y){
+  function pier(v,r,ux){
+    const img=r.stage>=6?art.pomost2:art.pomost;
+    if(r.stage===7||!img.naturalWidth)return;
+    v.drawImage(img,ux,0,480,270);
+    if(r.ink&&r.stage<6&&art.name.naturalWidth){
+      const i=Math.min(4,Math.floor(r.ink)),part=r.ink-i;
+      const edge=xs=>xs[i]+(xs[i+1]-xs[i])*part;
+      v.save();
+      v.translate(ux+175,72-130/6);v.scale(130/2172,130/2172);
+      v.beginPath();
+      v.rect(0,0,edge([0,543,901,1460,1760,2172]),290);
+      v.rect(0,290,edge([0,415,901,1280,1760,2172]),434);
+      v.clip();
+      v.filter='brightness(0) invert(1) sepia(.5)';
+      v.drawImage(art.name,0,0,2172,724);
+      v.restore();
+    }
+    if(r.stage===6&&r.t>4){
+      v.save();v.globalAlpha=Math.min(1,(r.t-4)/6);
+      const fog=v.createLinearGradient(0,0,0,270);
+      fog.addColorStop(0,'#a4a8aa');fog.addColorStop(.55,'#e1ddd2');fog.addColorStop(1,'#a9a7a4');
+      v.fillStyle=fog;v.fillRect(ux,0,480,270);v.restore();
+    }
+  }
+  function draw(room,ux,x,y,view){
+    if(room.nawia===7)return pier(view,room,ux);
     c.fillStyle='#10151a';
     c.fillRect(-ux,0,480+2*ux,270);
     background(room,ux);

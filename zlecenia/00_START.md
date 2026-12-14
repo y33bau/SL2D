@@ -83,7 +83,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | E2 | Droga za ściegami | 05_NAWIA.md | zrobione |
 | E3 | Żona i X wspomnienie | 05_NAWIA.md | zrobione |
 | E4 | Przeprawa | 05_NAWIA.md | zrobione |
-| E5 | Ostatni gest | 05_NAWIA.md | do zrobienia |
+| E5 | Ostatni gest | 05_NAWIA.md | zrobione |
 | F1 | Światło w oknie i izba | 06_EPILOG.md | do zrobienia |
 | F2 | Deszcz, noc, świt i napisy | 06_EPILOG.md | do zrobienia |
 | G1 | Księga dróg i Próby bossów | 07_ZAMKNIECIE.md | do zrobienia |

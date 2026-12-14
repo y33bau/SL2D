@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — E5 na codex/final. Pomost, gest pisania imienia i jednorazowy akord (save.pierChord), mgła i zapis pokoju 8, który pozostaje czarny do F1. Edge 1440×810 i dotyk 844×390, przejście 6–8, przerwanie i wznowienie liter, pauza, symulowane dwie minuty trzymania i utrata fokusu, wcześniejsze puszczenie, pojedyncze wywołanie akordu i wczytanie pokoju 8, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.
+
 2026-12-14 — E4 na codex/final. Przeprawa z Welesem, ośmioma duszami i Maciejem, za zgodą autora melodia powtarza 72 i 71 przed 68. Edge 1440×810 i 844×390, klawiatura i gest gałki, cofanie, skoki, blokada bez światła, 32 wywołania nut i wejście do pokoju 7, bez odsłuchu, fizycznego telefonu i pada.
 
 2026-12-14 — E3 na codex/final. Rozmowa z żoną w izbie i X wspomnienie Oddech z powrotem do pokoju 5. Edge 1440×810 i dotyk 844×390, ustawienie pozycji, odświeżenie w rozmowie, gest, zapis tenthFlame i wejście do pokoju 6, bez odsłuchu, fizycznego telefonu i pada.
