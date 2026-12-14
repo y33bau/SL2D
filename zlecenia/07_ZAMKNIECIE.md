@@ -25,6 +25,7 @@ Najpierw ty, potem autor.
 4. Zmieniaj tylko zdrowie bossów i nagrody w popiele, najwyżej o 20% naraz. Nie zmieniaj czasów zapowiedzi. Zapisz: było, jest, dlaczego. Po zmianie w `areny.js` uruchom `node zlecenia/wzory/test_aren.cjs areny.js`.
 5. Sprawdź zapisy w trzech przypadkach: nowa pokuta, stary zapis Tatr sprzed Jury oraz powrót do V po ukończeniu VI.
 6. Przejrzyj wszystkie teksty: polskie znaki, imiona (Maciej, Jakub, Ostap, Strzygowid), kolejność dzwonów I–IX, brak zdrady zakończenia przed IX.
+7. Wczytaj grę przy każdej kapliczce w każdej krainie i postój 12 s bez ruchu. Nikt nie może trafić Kata. Jeśli trafia, odsuń tego wroga.
 
 **Gotowe, gdy:** tabela jest pełna, a autor przeszedł grę i napisał, co poprawić.
 

@@ -14,7 +14,7 @@ Side view of a small old highlander cottage made of dark logs, steep shingled ro
 
 W `art_src/hd/zrodlo/pakuj.cjs`, na końcu funkcji `build`, dopisz zapis `chata.png` do `assets/zrodlo/chata.webp` z zachowaną przezroczystością.
 
-1. Chata stoi na polu 712, dół na `surfaceRow(712)`, wysokość 104 jednostki. Grunt jest tam równy od pola 705 do 719. Nad nim, na wierszach 10 i 11, są kładki. Dach nie może ich zasłaniać.
+1. Chata stoi na polu 712, dół na `surfaceRow(712)`, wysokość 140 jednostek (poprawione w K2). Grunt jest tam równy od pola 705 do 719. Nad nim, na wierszach 10 i 11, są kładki. Dach nie może ich zasłaniać.
 2. Wiślanicę z pola 701 przesuń na 694.
 3. Przy drzwiach, do 22 jednostek od nich: „E  ·  Zapukaj”. Trzy puknięcia co 0,28 s: `tone(114,.14,'sine',.2,.55,opóźnienie)`. Po 2 s ciszy napis „Nikt nie otworzył.” Zapisz `save.knocked`.
 4. Można pukać ponownie. Nic więcej się nie dzieje.

@@ -1,7 +1,6 @@
-Zadania A4–C1 są sprawdzone i przyjęte. Wygląd Matki Niepogody i Diablaka zatwierdzam.
+Zadania K1, C3, C4 oraz cały etap D są sprawdzone i przyjęte.
 
-1. Zapisz C2 w commicie na codex/final i oznacz w tabeli jako zrobione.
-2. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Dodaje tylko pliki w folderze zlecenia.
-3. Wykonaj zadanie K1 z pliku zlecenia/K1_POPRAWKI.md, dokładnie według opisu.
+1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Dodaje tylko pliki w folderze zlecenia.
+2. Wykonaj zadanie K2 z pliku zlecenia/K2_POPRAWKI.md, dokładnie według opisu.
 
-Potem jeden commit po polsku, zrzuty i stop. Czekaj na moje „dalej”, następne będzie C3. Nic nie wysyłaj na GitHub bez mojej zgody.
+Potem jeden commit po polsku, zrzuty i stop. Czekaj na moje „dalej”, następne będzie E1. Nic nie wysyłaj na GitHub bez mojej zgody.

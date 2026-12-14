@@ -6,7 +6,7 @@ Obrazy: `art_src/hd/epilog/`, wynik `assets/epilog/`.
 
 Pokoje działają jak w Nawii: `enterNawia(8)` i `enterNawia(9)`, bez walki i HUD.
 
-**Pokój 8.** Tło z pola 712 Źródła Wisły i chata z `chata.webp`, teraz druga komórka, ze światłem w oknie. Środek chaty na x=330. Kat idzie od lewej do drzwi. „E  ·  Zapukaj”. Trzy puknięcia jak w D1, 1 s ciszy, przejście do izby.
+**Pokój 8.** Tło z pola 712 Źródła Wisły i chata z `chata.webp`, teraz druga komórka, ze światłem w oknie. Środek chaty na x=330, wysokość 140 jednostek. Kat idzie od lewej do drzwi. „E  ·  Zapukaj”. Trzy puknięcia jak w D1, 1 s ciszy, przejście do izby.
 
 **Pokój 9.** Nieruchome obrazy, bez chodzenia. Najpierw zrób pierwszy, pozostałe to jego edycje.
 
