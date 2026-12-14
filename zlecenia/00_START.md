@@ -85,7 +85,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | E4 | Przeprawa | 05_NAWIA.md | zrobione |
 | E5 | Ostatni gest | 05_NAWIA.md | zrobione |
 | K3 | Poprawki po przeglądzie Nawii | K3_POPRAWKI.md | zrobione |
-| F1 | Światło w oknie i izba | 06_EPILOG.md | do zrobienia |
+| F1 | Światło w oknie i izba | 06_EPILOG.md | zrobione |
 | F2 | Deszcz, noc, świt i napisy | 06_EPILOG.md | do zrobienia |
 | G1 | Księga dróg i Próby bossów | 07_ZAMKNIECIE.md | do zrobienia |
 | G2 | Pełne przejście i balans | 07_ZAMKNIECIE.md | do zrobienia |

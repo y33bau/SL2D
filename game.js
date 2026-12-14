@@ -5666,7 +5666,12 @@
     }
     save.time += dt;
     if(echoRoom?.nawia===7)return stepPier(echoRoom,dt);
-    if(echoRoom?.nawia===8)return;
+    if(echoRoom?.nawia===9)return stepCottage(echoRoom,dt);
+    if(echoRoom?.nawia===8&&echoRoom.knocking){
+      echoRoom.knocking-=dt;
+      if(echoRoom.knocking<=0)enterNawia(9);
+      return;
+    }
     if(echoRoom?.wrong||echoRoom?.nawia===5){updateEcho(dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
@@ -7043,7 +7048,7 @@
     }
   }
   function render() {
-    if(echoRoom?.nawia===5||echoRoom?.nawia>=7){
+    if(echoRoom?.nawia===5||echoRoom?.nawia===7||echoRoom?.nawia===9){
       vctx.setTransform(K,0,0,K,0,0);
       drawUI(0,0);
       return;
@@ -7921,7 +7926,7 @@
       if(!done)area(0,0,W,H,null,'interact');
       fadeMemoryEdges();
       if(!done||line>=0){
-        const lines=['Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.',
+        const lines=[save.unmasked?'Przyniosłeś mi ich wszystkich, Jakubie. W wosku.':'Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.',
           'Zabrałam ból. Pamięć poszła za nim.','Twój syn nigdy nie wrócił do domu.'];
         fadeBand(0,224,W,46,'5,4,7',.9);
         lettering(done?lines[line]:(touchMode?'Dotknij':'E')+'  ·  Unieś gromnicę',W/2,246,13);
@@ -8022,8 +8027,8 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=echoRoom?.nawia===5&&game.state==='play'?'izba':
-        echoRoom?.nawia>=7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+      const mode=(echoRoom?.nawia===5||echoRoom?.nawia===9)&&game.state==='play'?'izba':
+        echoRoom?.nawia===7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
       touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
@@ -8045,7 +8050,21 @@
         return;
       }
     }
-    if(echoRoom?.nawia>=7){
+    if(echoRoom?.nawia===9){
+      const r=echoRoom;
+      box(0,0,W,H,'#100d10');
+      nawiaArt.draw(r,UX,0,0,vctx);
+      fadeMemoryEdges();
+      if(game.state==='play'){
+        if(r.ready&&r.blend===1&&r.picture<4&&r.quiet<=0){
+          if(r.line<0)nawiaLine((touchMode?'Dotknij':'E')+'  ·  '+cottageGestures[r.picture-1]);
+          else nawiaLine(cottageLines[r.line],r.line%2?'#f3d9b4':'#ffebc5');
+          area(0,0,W,H,null,'interact');
+        }
+        return;
+      }
+    }
+    if(echoRoom?.nawia===7){
       const r=echoRoom;
       box(0,0,W,H,'#000');
       if(r.nawia===7){
@@ -8085,6 +8104,7 @@
     if(echoRoom?.nawia&&game.state==='play'){
       const r=echoRoom,t=r.t;
       if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
+      if(r.nawia===8&&atLastDoor(r))prompt(touchMode?'Gałka w górę':'E','Zapukaj',310+UX,132);
       if(r.nawia===6){
         const key=touchMode?'Gałka w górę':'E';
         if(r.maciej&&r.maciej<3)nawiaLine('Ona cię pozna. Po świetle.');
@@ -8552,9 +8572,9 @@
   const wifeLines=['Jakubie, znalazłam go.','Zostawiałam ci nitki przy drogach. Wiedziałam, że pójdziesz za światłem.',
     'Najpierw zobacz, po co im był potrzebny.','On czeka przy wodzie. Chodź.'];
   const breathLines=['Maciej umarł. Ktoś inny nabrał tchu.','Przełożony nie umiał się pożegnać.','Od tamtej chwili nikt nie mógł odejść.'];
-  function nawiaLine(line){
+  function nawiaLine(line,color){
     fadeBand(0,225,W,45,'5,4,7',.94);
-    lettering(line,W/2,246,line.length>58?11:13);
+    lettering(line,W/2,246,line.length>58?11:13,color);
   }
   let nawiaArt;
   function prepareNawia(n=1){
@@ -8567,6 +8587,8 @@
     game.onTrail=false;
     prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
+    if(n===8)Object.assign(echoRoom,{bank:hills.szlak5,hut:hills.chata,soil:roadSoil});
+    if(n===9)Object.assign(echoRoom,{picture:1,blend:1,line:-1,quiet:0,water:0,fire:0});
     if(n===7)Object.assign(echoRoom,{stage:0,ink:0,water:0,waitRelease:holding()});
     if(n===6)Object.assign(echoRoom,{lit:0,beat:0,wait:0,flight:0});
     if(n>=2&&n<=4)echoRoom.sleeves=[[1,2,0],[0,2,1],[2,0,1]][n-2];
@@ -8605,6 +8627,33 @@
   }
   // Na przeprawie przed ostatnią nutą powtarzają się 72 i 71.
   const crossingSong=[...SONG.flat().slice(0,-1),72,71,68];
+  const cottageGestures=['Zdejmij maskę','Podaj gromnicę','Odłóż topór'];
+  const cottageLines=['Przyniosłem pani jego płomień.','Długo ci zeszło, Jakubie.',
+    'Wybaczcie mi.','Ja ci już dawno wybaczyłam. To ty nie umiesz.'];
+  function atLastDoor(r){
+    return !r.knocking&&player.onGround&&Math.abs(pcx()-310)<=22;
+  }
+  function stepCottage(r,dt){
+    nawiaArt.step(r,dt);
+    if(!r.ready)return;
+    r.water-=dt;r.fire-=dt;
+    if(r.water<=0){noise(.9,.026,420,'lowpass');r.water=.34}
+    if(r.fire<=0){noise(.055,.016,1800,'bandpass');r.fire=.16+Math.random()*.55}
+    if(r.blend<1)return;
+    if(r.quiet>0){r.quiet=Math.max(0,r.quiet-dt);return}
+    if(r.picture===4){r.done=true;return}
+    const act=pressed.interact||pressed.up;
+    if(r.line<0){
+      if(!act)return;
+      r.picture++;r.blend=r.t=0;
+      if(r.picture===2){save.unmasked=true;writeSave()}
+      r.line=(r.picture-2)*2;
+      r.quiet=r.picture===3?2:r.picture===4?4:0;
+    }else{
+      r.t+=dt;
+      if(act||r.t>=3.4){r.line=r.line%2?-1:r.line+1;r.t=0}
+    }
+  }
   function stepPier(r,dt){
     nawiaArt.step(r,dt);
     if(!r.t)return;
@@ -8688,6 +8737,14 @@
       if(r.wrong){
         r.wrong-=dt;
         if(r.wrong<=0){r.wrong=0;player=makePlayer(36,224-PH)}
+        return;
+      }
+      if(r.nawia===8){
+        if(atLastDoor(r)&&(pressed.interact||pressed.up)){
+          player.state='idle';player.vx=0;
+          for(let i=0;i<3;i++)tone(114,.14,'sine',.2,.55,i*.28);
+          r.knocking=.56+.14+1;
+        }
         return;
       }
       if(r.nawia===6)return stepCrossing(r,dt);
@@ -8911,7 +8968,7 @@
     }
     if(ready(relicHero))vctx.drawImage(relicHero,69,y+12,106,159);
     vctx.restore();
-    lettering('Mrokowid, Kat Pokutnik',121,y+181,12,'#ffe1ac','center',HEAD);
+    lettering(save.unmasked?'Jakub, Kat Pokutnik':'Mrokowid, Kat Pokutnik',121,y+181,12,'#ffe1ac','center',HEAD);
     function icon(i,x,cy,size){
       if(i>=4){echoIcon(i-4,vctx,x,cy,size,size);return}
       if(ready(relicIcons))vctx.drawImage(relicIcons,i*192,0,192,192,x-size/2,cy-size/2,size,size);

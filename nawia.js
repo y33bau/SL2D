@@ -9,6 +9,10 @@ window.createNawia=function(c,painting,note){
   }
   function prepare(n){
     load(names[n]);
+    if(n===9)for(let i=1;i<=4;i++){
+      const key='izba'+i;
+      if(!art[key])art[key]=painting(new Image(),'epilog_'+key,'assets/epilog/'+key+'.webp');
+    }
     if(n===5)load('izba_nawia2');
     if(n===7){
       load('pomost2');
@@ -37,6 +41,11 @@ window.createNawia=function(c,painting,note){
     }
   }
   function step(room,dt){
+    if(room.nawia===9){
+      room.ready=[1,2,3,4].every(i=>art['izba'+i].naturalWidth);
+      if(room.ready)room.blend=Math.min(1,room.blend+dt/1.2);
+      return;
+    }
     if(room.nawia===5&&!art.izba_nawia2.naturalWidth)return;
     if(room.nawia===7&&(!art.name.naturalWidth||!art.pomost2.naturalWidth))return;
     if(art[names[room.nawia]]?.naturalWidth)room.t+=dt;
@@ -107,6 +116,33 @@ window.createNawia=function(c,painting,note){
     }
   }
   function draw(room,ux,x,y,view){
+    if(room.nawia===8){
+      const bg=room.bank;
+      c.fillStyle='#283337';c.fillRect(-ux,0,480+2*ux,270);
+      if(bg.naturalWidth){
+        const w=296*bg.naturalWidth/bg.naturalHeight;
+        c.drawImage(bg,-ux+(480+2*ux-w)*(712-637)/(720-637),-26,w,296);
+      }
+      if(room.hut.naturalWidth)c.drawImage(room.hut,768,0,768,1024,330-52.5,84,105,140);
+      c.fillStyle='#17120e';c.fillRect(-ux,224,480+2*ux,46);
+      if(room.soil.naturalWidth){
+        for(let x=-160;x<480+ux;x+=160)
+          c.drawImage(room.soil,12,76,1750,254,x,216,160,40);
+        const shade=c.createLinearGradient(0,227,0,255);
+        shade.addColorStop(0,'rgba(23,18,14,0)');shade.addColorStop(1,'#17120e');
+        c.fillStyle=shade;c.fillRect(-ux,227,480+2*ux,43);
+      }
+      return;
+    }
+    if(room.nawia===9){
+      const frame=i=>view.drawImage(art['izba'+i],ux,0,480,270);
+      if(!art.izba1.naturalWidth)return;
+      if(room.blend<1){
+        frame(room.picture-1);
+        view.save();view.globalAlpha=room.blend;frame(room.picture);view.restore();
+      }else frame(room.picture);
+      return;
+    }
     if(room.nawia===5){
       if(art.izba_nawia.naturalWidth)view.drawImage(art.izba_nawia,ux,0,480,270);
       if(room.seated){

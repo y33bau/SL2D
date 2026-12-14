@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — F1 na codex/final. Światło w oknie i izba w pokojach 8–9, trzy gesty, zapis unmasked i cztery obrazy w art_src/hd/epilog, po ostatnim kadrze gra czeka na F2. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 8, dojście, trzy puknięcia, rozmowa automatyczna i przyspieszana, wywołania odgłosów oraz zerowa głośność muzyki bez błędów konsoli, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.
+
 2026-12-14 — K3 na codex/final. Nieruchoma izba z przenikaniem dwóch obrazów, brzeg pod stopami postaci, oświetlony Maciej i niski szafot w oknie celi. Edge 1440×810 oraz dotyk 844×390 bez błędów konsoli, pokoje 1–8 z ustawianiem pozycji przy odbiciach, rozmowa, pauza, odświeżenie, powrót ze wspomnienia, przeprawa, gest i wczytanie pokoju 8, bez pełnej kampanii, fizycznego telefonu, pada i odsłuchu.
 
 2026-12-14 — Claude po przeglądzie K2 i E1–E5. Na przeprawie każda dusza zatrzymuje Kata na cztery nuty, a dusze odpływają po ostatniej. Maciej stoi w świetle, imię na pomoście jest złote i leży na wodzie, tła Nawii na telefonie nie są rozciągane. Wybór VIII i IX z menu otwiera mapę także po wejściu do Nawii (game.onTrail), Kontynuuj wraca do Nawii. Wbudowana przeglądarka 1440×810 i 844×390 z ustawionym zapisem i krokami symulacji, bez błędów konsoli, bez odsłuchu, pada i fizycznego telefonu. Reszta poprawek czeka w zlecenia/K3_POPRAWKI.md.
