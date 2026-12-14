@@ -4295,39 +4295,93 @@
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
-      game.wake={step:0,t:0,images:['izba','prog'].map(n=>painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp'))};
+      game.wake={step:0,t:0,images:Object.fromEntries(['izba','bez_gromnicy','przez_maske','prog','gromnica','maska']
+        .map(n=>[n,painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp')]))};
     }
   }
 
+  // Taking the candle, putting on the mask, then turning to the door. Seconds into step 3.
+  const MASK_ON=.6,MASK_SEE=.85,DOOR_TURN=2.1,DOOR_SEEN=3;
   function stepWake(dt,action,skip){
     const w=game.wake;
     w.t+=dt;
-    if(skip||(w.step===3&&w.t>=.4&&action)){
+    if(skip||(w.step===3&&w.t>=DOOR_SEEN&&action)){
       if(!skip)sfx.bell();
       game.wake=null;game.state='play';game.fade=1;return;
     }
+    if(w.step===2&&w.t<.8)return;
     if(w.step===3||(!action&&!(w.step===0&&w.t>=3.2)))return;
     if(w.step===1)noise(.12,.04,1800,'highpass');
+    if(w.step===2)noise(.3,.05,420,'lowpass');
     w.step++;w.t=0;
   }
   function drawWake(){
-    const {step,t,images}=game.wake;
+    const {step,t,images}=game.wake,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
     area(0,0,W,H,null,'interact');
     box(0,0,W,H,'#000');
     if(!step)return lettering('Idź za dzwonami. I nie pozwól jej zgasnąć.',W/2,135,13);
-    if(step===3&&t<.4)return;
-    const im=images[step===3?1:0];
-    vctx.save();
-    vctx.globalAlpha=step===1?Math.min(1,t/1.5):step===2?.75:1;
-    if(ready(im))vctx.drawImage(im,UX,0,480,H);
-    vctx.restore();
-    if(step===2&&t<.45){
-      const x=UX+346,y=140,shade=vctx.createRadialGradient(x,y,0,x,y,66);
-      shade.addColorStop(0,'rgba(0,0,0,'+(.87*Math.sin(t*Math.PI/.45))+')');
-      shade.addColorStop(1,'transparent');box(x-66,y-66,132,132,shade);
+    // Fill the whole view, also on a wide phone. Returns where the painting landed.
+    function view(im,zoom,fx,fy,shift=0){
+      if(!ready(im))return null;
+      const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih)*zoom;
+      const x=clamp(W/2-iw*k*fx,W-iw*k,0),y=clamp(H/2-ih*k*fy,H-ih*k,0);
+      vctx.save();vctx.beginPath();vctx.rect(shift,0,W,H);vctx.clip();
+      vctx.drawImage(im,x+shift,y,iw*k,ih*k);vctx.restore();
+      return {x,y,k:k*iw/1672};
     }
+    // Something lifted from its place in the painting towards the Kat.
+    function lift(im,at,cx,cy,x,y,size,u){
+      if(!at||!ready(im))return;
+      const k=at.k*(1+(size-1)*u),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      const px=at.x+cx*at.k,py=at.y+cy*at.k;
+      vctx.drawImage(im,px+(x-px)*u-w/2,py+(y-py)*u-h/2,w,h);
+    }
+    const glow=(x,y,r,a)=>{
+      const c=vctx.createRadialGradient(x,y,0,x,y,r);
+      c.addColorStop(0,'rgba(255,160,60,'+a+')');c.addColorStop(1,'rgba(255,120,30,0)');
+      vctx.globalCompositeOperation='soft-light';box(0,0,W,H,c);vctx.globalCompositeOperation='source-over';
+    };
+    const flicker=.02*Math.sin(game.t*7)+.015*Math.sin(game.t*17);
+    let ask='';
+    if(step===1){
+      vctx.save();vctx.globalAlpha=Math.min(1,t/1.5);view(images.izba,1,.5,.42);vctx.restore();
+      ask='Weź gromnicę';
+    }else if(step===2||t<MASK_ON){
+      const at=view(ready(images.bez_gromnicy)?images.bez_gromnicy:images.izba,1,.5,.42);
+      const u=step===2?ease(t/.8):1;
+      // carried low in front of him, so its light now comes from below
+      glow(W/2+(1-u)*W*.22,H*(.55+.55*u),W*.72,.55+.2*u+3*flicker);
+      if(step===2&&t<.25){
+        vctx.save();vctx.globalAlpha=1-t/.25;view(images.izba,1,.5,.42);vctx.restore();
+      }
+      if(step===2&&t<.8)lift(images.gromnica,at,1198,484,W*.6,H+150,2.5,u);
+      if(step===2&&t>=.8)ask='Załóż maskę';
+      if(step===3){
+        const m=ease(t/MASK_ON);
+        // the empty nail, then the mask covering the whole view
+        lift(images.maska,at,923,214,W/2,H*.5,9,m*m);
+        box(0,0,W,H,'rgba(0,0,0,'+ease((t-MASK_ON*.45)/(MASK_ON*.5))+')');
+      }
+    }else{
+      const turn=ease((t-DOOR_TURN)/(DOOR_SEEN-DOOR_TURN)),gap=W*.3;
+      if(turn<1)view(ready(images.przez_maske)?images.przez_maske:images.izba,1,.5,.42,-turn*(W+gap));
+      if(turn>0)view(images.prog,1.86+.06*ease((t-DOOR_TURN)/5),.75,.34,(1-turn)*(W+gap));
+      if(turn>0&&turn<1){
+        // a dark corner of the room passes by between the two walls
+        const x=W-turn*(W+gap),c=vctx.createLinearGradient(x-70,0,x+gap+70,0);
+        c.addColorStop(0,'rgba(0,0,0,0)');c.addColorStop(.28,'#000');c.addColorStop(.72,'#000');c.addColorStop(1,'rgba(0,0,0,0)');
+        box(x-70,0,gap+140,H,c);
+      }
+      // he looks out through the mask from now on
+      const rim=vctx.createRadialGradient(0,0,.62,0,0,1.12);
+      rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(0,0,0,.88)');
+      vctx.save();vctx.translate(W/2,H/2);vctx.scale(W/2,H/2);vctx.fillStyle=rim;vctx.fillRect(-1,-1,2,2);vctx.restore();
+      if(t<MASK_SEE+.5)box(0,0,W,H,'rgba(0,0,0,'+(1-ease((t-MASK_SEE)/.5))+')');
+      if(t>=DOOR_SEEN)ask='Wyjdź';
+    }
+    if(!ask)return;
     fadeBand(W/2-125,230,250,32,'0,0,0',.85);
-    lettering((touchMode?'Dotknij':'E')+'  ·  '+['','Weź gromnicę','Załóż maskę','Wyjdź'][step],W/2,246,12);
+    lettering((touchMode?'Dotknij':'E')+'  ·  '+ask,W/2,246,12);
   }
 
   // ---------------------------------------------------------------- effects

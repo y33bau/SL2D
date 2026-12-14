@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Claude na uwagę autora poprawił przebudzenie w chacie (drawWake, stepWake). Gromnica schodzi ze stołu do ręki i stół zostaje pusty, maska przysłania widok i ten sam pokój traci barwy poza czerwoną nicią, a do drzwi Kat odwraca się widocznym ruchem. Obrazy bez_gromnicy, przez_maske, gromnica i maska powstają z izba.png przez python art_src/hd/chata/popraw.py (Pillow, numpy, opencv-python), uruchamiaj go po pakuj.cjs. Przeglądarka bez okna 1440×810 i emulacja dotyku 844×390, kroki symulacji, Esc na każdym etapie, szybkie stukanie E i kontynuacja bez błędów konsoli, bez fizycznego telefonu, pada i odsłuchu.
+
 2026-12-14 — Claude na życzenie autora. Tła V–IX nie zanikają już na granicach. roadPanorama() ustawia sąsiednie obrazy obok siebie jak w II–IV, a paintJoint() zakrywa łączenie skałą, dębem, brzozą lub stemplem z pan_laczniki.webp (skała bez soli, jointArt()). Granica z tablicy bounds mija środek ekranu na tym polu. Nie wracaj do przenikania ani mgły między obrazami. Przeglądarka bez okna, wszystkie 22 przejścia po przeniesieniu postaci w 960×540 i emulacji dotyku 844×390, bez błędów konsoli, dziur i skoków tła. Bez fizycznego telefonu i pomiaru płynności.
 
 2026-12-14 — Claude po uwadze autora, że Strzyga jest za trudna dla słabszych graczy. Strzyga ma 600 zdrowia, obrażenia 15/19/18, dłuższe zapowiedzi, pełny postój po ciosie i STRZYGA_RAGE 1,15 w drugiej fazie. Słona Wdowa ma 750 i obrażenia 19/13/16/20, Pani Połonin 21/25. Trudność mierz profilem nowicjusza, który przegapia co trzeci atak, bo dawny „słaby” zawsze idealnie uciekał. Tabela w zlecenia/PRZEJSCIE.md. Bez fizycznego telefonu, pada i odsłuchu.
