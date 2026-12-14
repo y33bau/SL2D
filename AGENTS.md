@@ -89,6 +89,8 @@ Surowe pliki zostają w `art_src/`.
 
 2026-12-14 — Claude po przeglądzie K3, F1 i F2. Po ukończeniu gry wybór X otwiera Nawię od brzegu (game.toNawia, save.nawia wraca do 1), a menu i pauza pokazują IX na mapie Źródła. Zapis credits znika przy wejściu do pokoi 1–8. Brakujący obraz w finale nie zatrzymuje już napisów. Napis „Pomódl się” czeka, aż zniknie tytuł krainy. Wbudowana przeglądarka 1440×810 od izby żony do menu o świcie oraz 844×390 od napisów, wybór VIII i X, Kontynuuj i pokój 8, z ustawionym zapisem i krokami symulacji, bez błędów konsoli, bez odsłuchu, pada, fizycznego telefonu i pełnej kampanii.
 
+2026-12-14 — Na życzenie autora pod logo pozostał tylko podpis „Twórca - Adrian Penny”. Plansza trwa 8 s, w Edge 1440×810 i 844×390 sprawdzono wznowienie napisów, zapis ukończenia i powrót do menu.
+
 2026-12-14 — F2 na codex/final. Deszcz w dziewięciu krainach, zachód, noc, świt, napisy z podpisem Adrian Penny, zapis credits na czas napisów oraz finished, menu o świcie i powrót do Starej jodły. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 7 do menu, przewijanie, odświeżenie w napisach i kontynuacja także z głównego adresu, bez błędów konsoli, pełnej kampanii, fizycznego telefonu, pada i odsłuchu.
 
 2026-12-14 — F1 na codex/final. Światło w oknie i izba w pokojach 8–9, trzy gesty, zapis unmasked i cztery obrazy w art_src/hd/epilog, po ostatnim kadrze gra czeka na F2. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 8, dojście, trzy puknięcia, rozmowa automatyczna i przyspieszana, wywołania odgłosów oraz zerowa głośność muzyki bez błędów konsoli, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.

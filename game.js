@@ -8645,14 +8645,6 @@
   function atLastDoor(r){
     return !r.knocking&&player.onGround&&Math.abs(pcx()-310)<=22;
   }
-  const credits=[
-    ['Gromnica'],
-    ['Scenariusz, reżyseria i świat gry: Adrian Penny'],
-    ['Grafika, kod i dźwięk powstały z pomocą narzędzi AI:', 'ChatGPT, Codex i Claude'],
-    ['Muzyka i część dźwięków: NightBrand'],
-    ['Czcionki: Grenze, Grenze Gotisch i Jacquard 24,','licencja SIL Open Font License'],
-    ['Dziękuję, że niosłeś światło.']
-  ];
   function beginFinale(r,resume=false){
     Object.assign(r,{finale:true,elapsed:resume?41.4:0,slide:resume?11:0,mix:resume?1:0,scroll:0,
       rain:Array.from({length:90},()=>({x:Math.random()*490,y:Math.random()*284,speed:210+Math.random()*160}))});
@@ -8662,7 +8654,7 @@
     if(!r.loaded||r.elapsed<41.4)return;
     if(!save.credits){save.credits=true;writeSave()}
     r.scroll+=dt*(holding()?5:1);
-    if(r.scroll<40)return;
+    if(r.scroll<8)return;
     delete save.credits;
     save.finished=true;
     save.nawia=1; // wybór rozdziału X zaczyna Nawię od brzegu
@@ -8676,16 +8668,10 @@
     if(r.elapsed<35.4)return;
     if(r.elapsed<40.4)return nawiaLine('Dopóki płynie, pamięta.');
     box(0,0,W,H,'rgba(9,8,11,'+Math.min(.83,(r.elapsed-40.4)*.83)+')');
-    const y=135-r.scroll*20;
-    if(ready(painted.tytul)&&y>-50)vctx.drawImage(painted.tytul,W/2-120,y-40,240,80);
+    if(ready(painted.tytul))vctx.drawImage(painted.tytul,W/2-120,70,240,80);
     if(r.elapsed<41.4)return;
     area(0,0,W,H,null,'interact');
-    credits.forEach((lines,i)=>{
-      const top=y+158+i*87;
-      if(top<-40||top>H+20)return;
-      lines.forEach((line,j)=>lettering(line,W/2,top+j*18,i===0?24:i===5?17:13,
-        i===0||i===5?'#ffdda0':'#ffebc5','center',i===0?HEAD:BODY));
-    });
+    lettering('Twórca - Adrian Penny',W/2,174,17,'#ffebc5');
   }
   function stepCottage(r,dt){
     nawiaArt.step(r,dt);
