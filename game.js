@@ -6919,7 +6919,7 @@
       if(game.fade>0)box(0,0,W,H,'rgba(0,0,0,'+game.fade+')');
       return;
     }
-    if(echoRoom)game.camX=-UX;
+    if(echoRoom)game.camX=-UX+(echoRoom.pan||0);
     const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
@@ -6934,7 +6934,7 @@
     g.globalAlpha = 1;
     if(echoRoom){
       g.save();
-      g.translate(UX,0);
+      g.translate(-game.camX,0);
       drawEchoRoom();
       if(UX)echoSides();
       for(const cut of player.cuts)drawCut(cut);
@@ -7826,7 +7826,7 @@
       ['nawa','Kantor · Strażnik ostatniej zwrotki','kantor'];
     const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
     echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),duel:createDuel(pieniny?'flisak':'kantor'),
-      floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
+      fight:pieniny?art('flisak_walka'):null,bob:0,streams:[],floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
       intro:!pieniny&&!save.kantorHeard?4:0,reading:false,struck:false,ghosts:[]};
     if(echoRoom.intro){save.kantorHeard=true;writeSave()}
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
@@ -7878,6 +7878,17 @@
     r.side=d.side*(m?.waves?.[0][0]??1);
     r.pose=d.state==='strike'?3:d.state==='stun'?4:warn?
       (d.move==='chor'||d.move==='sciana'||(d.move!=='stula'&&progress>=.5)?2:1):0;
+    if(pieniny){
+      r.pan=touchMode?Math.min(UX,50)*clamp((d.x-270)/80,0,1):0;
+      r.bob=1.5*Math.sin(r.sceneTime*2.5);
+      r.activeSheet=d.state==='cross'||warn||d.state==='strike';
+      if(r.activeSheet)r.pose=d.state==='cross'?4:d.move==='pchniecie'?(warn?0:1):d.move==='zamach'?(warn?2:3):5;
+      r.streams.length=0;
+      if(warn&&d.move==='prad')for(let j=0;j<16;j++){
+        const x=(j*137+r.sceneTime*180)%480;
+        r.streams.push({x:d.side>0?x:480-x,y:201+j%5*4});
+      }
+    }
     if(warn&&m.waves&&d.move!=='chor'){
       for(let j=0;j<5;j++){
         const t=clamp(progress*1.6-j*.15,0,1);
@@ -7894,21 +7905,22 @@
     }
   }
   function passageActor(r,pose,x,dir,alpha=1){
-    if(!ready(r.foe))return;
-    const w=r.foe.naturalWidth/3,h=r.foe.naturalHeight/2;
-    g.save();g.translate(x,226);g.scale(-dir,1);g.globalAlpha=alpha;
+    const sheet=r.activeSheet&&r.duel.hp?r.fight:r.foe;
+    if(!ready(sheet))return;
+    const w=sheet.naturalWidth/3,h=sheet.naturalHeight/2;
+    g.save();g.translate(x,226+r.bob);g.scale(-dir,1);g.globalAlpha=alpha;
     const sx=pose%3*w,sy=Math.floor(pose/3)*h;
-    g.drawImage(r.foe,sx,sy,w,h,-54*w/h,-108,108*w/h,108);
+    g.drawImage(sheet,sx,sy,w,h,-54*w/h,-108,108*w/h,108);
     if(r.duel.flash>0){
       g.globalAlpha=r.duel.flash/.14;
-      g.drawImage(whiten(r.foe,sx,sy,w,h),0,0,w,h,-54*w/h,-108,108*w/h,108);
+      g.drawImage(whiten(sheet,sx,sy,w,h),0,0,w,h,-54*w/h,-108,108*w/h,108);
     }
     g.restore();
   }
   function passageDraw(){
     const r=echoRoom,river=r.index===4;
     g.fillStyle='#100b0b';g.fillRect(-UX,224,W,H-224);
-    if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,-UX,224,W,H-224);
+    if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,game.camX,224+r.bob,W,H-224-r.bob);
     const d=r.duel;
     if(!d.hp){
       passageActor(r,5,d.x,d.dir,.78);
@@ -7933,6 +7945,11 @@
         g.save();g.translate(x,224);g.scale(side,1);
         g.drawImage(r.cueArt,256,0,256,256,0,-13,19,13);g.restore();
       }
+    }
+    for(const s of r.streams){
+      const line=g.createLinearGradient(s.x-d.side*38,s.y,s.x,s.y);
+      line.addColorStop(0,'transparent');line.addColorStop(1,'#c2f6ff');
+      g.fillStyle=line;g.fillRect(s.x,s.y,-d.side*38,1);
     }
     passageActor(r,r.pose??0,d.x,d.dir);
     if(d.state==='warn'&&d.move==='stula'){
@@ -7964,9 +7981,15 @@
       if(r.intro>0){
         fadeBand(15,113,450,42,'6,3,7',.94);
         lettering('Mrokowidzie, ty wiesz, jak długo człowiek czeka na pozwolenie',240,134,12,'#ffdea4');
-      }else if(d.state==='phase'&&!pieniny)hint='Spod posadzki odpowiedział chór';
+      }else if(d.state==='phase')hint=pieniny?'Oba brzegi ciągną do siebie':'Spod posadzki odpowiedział chór';
       else if(d.state==='warn'){
-        if(pieniny)hint=r.side>0?'Nurt z lewej':'Nurt z prawej';
+        if(pieniny){
+          if(d.move==='pchniecie')hint='Cofnął żerdź  ·  Paruj';
+          else if(d.move==='zamach')hint='Zamach nisko  ·  Przeskocz';
+          else if(d.move==='prad')hint=d.side>0?'Nurt znosi w prawo':'Nurt znosi w lewo';
+          else hint=(r.side>0?'Fala z lewej  ·  Przeskocz':'Fala z prawej  ·  Przeskocz')+
+            (d.move==='brzegi'?'  ·  Druga z naprzeciwka':'');
+        }
         else if(d.move==='sciana')hint='Jedno miejsce w chórze jest puste';
         else if(d.move==='stula')hint='Uniósł stułę  ·  Paruj';
         else hint=r.side>0?'Popiół z lewej  ·  Przeskocz':'Popiół z prawej  ·  Przeskocz';
@@ -8081,9 +8104,10 @@
   }
   function echoSides(){
     for(const d of [-1,1]){
-      const x=240+240*d,shade=g.createLinearGradient(x-12*d,0,x+UX*d,0);
+      const span=UX+d*(echoRoom.pan||0);
+      const x=240+240*d,shade=g.createLinearGradient(x-12*d,0,x+span*d,0);
       shade.addColorStop(0,'rgba(8,5,9,0)');shade.addColorStop(.75,'rgba(8,5,9,.93)');shade.addColorStop(1,'rgba(8,5,9,.97)');
-      g.fillStyle=shade;g.fillRect(d<0?-UX:468,0,UX+12,H);
+      g.fillStyle=shade;g.fillRect(d<0?-span:468,0,span+12,H);
     }
   }
   function drawEchoHint(){
