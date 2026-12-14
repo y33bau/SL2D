@@ -1134,7 +1134,7 @@
       ['niawka',44],['bladnik',65],['wypalony',79],['weglarz',99],
       ['niawka',137],['wypalony',193],['bladnik',211],['weglarz',232],
       ['czuhajster',254],['niawka',275],['wypalony',312],['bladnik',330],
-      ['jedza',350],['czuhajster',381],['jedza',444],['bladnik',462],
+      ['jedza',350],['czuhajster',366],['jedza',444],['bladnik',462],
       ['wypalony',481],['weglarz',512],['skazaniec',584],['bladnik',599],
       ['skazaniec',627],['czuhajster',647],['wislanica',664],['bladnik',688],
       ['wislanica',694],['wypalony',760],['bladnik',775],['weglarz',785]
@@ -2945,7 +2945,7 @@
   const cottageX=712*TS+8;
   function atCottage(){
     return SOURCE&&player.onGround&&pAlive()&&player.y+PH===surfaceRow(712)*TS&&
-      Math.abs(pcx()-(cottageX-15))<=22;
+      Math.abs(pcx()-(cottageX-20))<=22;
   }
   function highAction(){
     if(atCottage())return game.knock>0?'':'Zapukaj';
@@ -5663,7 +5663,6 @@
       return;
     }
     save.time += dt;
-    if(SOURCE&&boss?.speaks){ladyStep(boss,dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
     if(echoRoom){updateEcho(dt);return}
@@ -6061,10 +6060,11 @@
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
     const i=regions.indexOf(choice);
     if(i===8){
-      let unlocked=false;
-      try{unlocked=!!JSON.parse(localStorage.getItem(SOURCE_KEY))?.eighthFlame}catch{}
+      const here=SOURCE&&save.eighthFlame;
+      let unlocked=here;
+      if(!here)try{unlocked=!!JSON.parse(localStorage.getItem(SOURCE_KEY))?.eighthFlame}catch{}
       if(!unlocked){sfx.deny();game.deniedIX=true;return}
-      if(location.hash!=='#wisla'){sfx.bell();chapter('#wisla');return}
+      if(!here){sfx.bell();chapter('#wisla');return}
     }
     game.titlePage='home';game.menu=0;sfx.bell();
     if(i<0){startRun(choice!=='Kontynuuj');return}
@@ -6956,8 +6956,8 @@
     g.fillStyle = fg;
     g.fillRect(0, 120 - (cy - 300) * 0.4, W, 110);
     if(SALT){g.save();g.translate(-cx,-cy);drawMineProps(cx,cy);g.restore()}else if(!WOOD)drawLandmarks(cx,cy);
-    if(SOURCE&&Math.abs(cottageX-cx-W/2)<W/2+39&&ready(hills.chata))
-      g.drawImage(hills.chata,0,0,768,1024,cottageX-39-cx,surfaceRow(712)*TS-104-cy,78,104);
+    if(SOURCE&&Math.abs(cottageX-cx-W/2)<W/2+52.5&&ready(hills.chata))
+      g.drawImage(hills.chata,0,0,768,1024,cottageX-52.5-cx,surfaceRow(712)*TS-140-cy,105,140);
     if (hdReady) drawLevelHD(cx, cy);
     else {
       if (!levelCanvas) buildLevel((levelCanvas = mk(LW * TS, LH * TS)));
@@ -7528,14 +7528,24 @@
     waxScene={vision,img,t:0};
     game.state='wax';
   }
+  function fadeMemoryEdges(){
+    if(UX<=0)return;
+    for(const dir of [1,-1]){
+      const x=dir>0?UX:UX+480;
+      const edge=vctx.createLinearGradient(x,0,x+dir*26,0);
+      edge.addColorStop(0,'#100d10');edge.addColorStop(1,'rgba(16,13,16,0)');
+      box(Math.min(x,x+dir*26),0,26,H,edge);
+    }
+  }
   function drawVision({vision,img,t}){
     const lake=vision==='szafot';
-    box(0,0,W,H,'#08080b');
+    box(0,0,W,H,UX>0?'#100d10':'#08080b');
     if(img.naturalWidth){
       vctx.globalAlpha=Math.min(1,t*2);
       vctx.drawImage(img,UX,0,480,H);
       vctx.globalAlpha=1;
     }
+    fadeMemoryEdges();
     const line=lake?'Na szafocie stałem sam.':save.sealFound?
       'Złożyłem obie połowy. To ten dzwon.':'Ten sam dzwon odciśnięto w wosku.';
     lettering(line,W/2,231,13,'#ffe2ac','center',HEAD);
@@ -7549,6 +7559,7 @@
     save.ash+=1200;
     writeSave();
     startRun(false);
+    enemies=enemies.filter(e=>e.x<440*TS||e.x>=471*TS);
     player.x=454*TS;
     player.y=surfaceRow(454)*TS-PH;
     player.lastSafe={x:player.x,y:player.y};
@@ -7559,7 +7570,7 @@
   function openWax(id,replay=false,after=null){
     if(id===9){
       const art=n=>painting(new Image(),n,'assets/wosk/'+n+'.webp');
-      waxScene={id,replay,after,step:0,t:0,ink:0,idle:0,monk:art('mnich'),paper:art('wyrok'),
+      waxScene={id,replay,after,step:0,t:0,ink:0,idle:0,monk:art('mnich'),paper:art('wyrok_pisanie'),quill:art('pioro'),scratch:0,
         name:art('maciej_podpis'),gift:art('prosba'),river:hills.szlak7||painting(new Image(),'szlak7','assets/zrodlo/szlak7.webp')};
       game.state='wax';return;
     }
@@ -7605,13 +7616,20 @@
         break;
       case 1:
       case 2:
-        if(!ready(s.paper)||!ready(s.name))return;
-        if(!holding()){s.idle+=dt;return}
-        if(s.step===1)next();
+        if(!ready(s.paper)||!ready(s.name)||!ready(s.quill))return;
+        s.writing=holding();
+        if(!s.writing){s.idle+=dt;return}
+        s.scratch+=dt;
+        if(s.scratch>=.16){
+          s.scratch-=.16;
+          noise(.07,.035,2600,'bandpass');
+        }
+        if(s.step===1)s.step=2; // Ten sam kadr, więc odsłanianie trwa dalej.
         s.idle=0;s.ink+=dt;
         if(s.ink>=6-1e-8){s.ink=6;next()}
         break;
       case 3:
+        s.writing=holding();
         if(s.t>=3){sfx.bell();next()}
         break;
       case 4:
@@ -7765,6 +7783,7 @@
       if(s.oak.naturalWidth)vctx.drawImage(s.oak,UX,0,480,H);
       else box(0,0,W,H,'#0c1012');
       vctx.globalAlpha=1;
+      fadeMemoryEdges();
       txt('„…oddaj matce…”',x,30,13,'#ffe5ab','center',s.echo);
       fadeBand(0,204,W,66,'3,9,10',s.oakAlpha*.89);
       txt('Na tym dębie Kat wyciął imię niewinnego.',x,224,12,'#ffe5ab','center',s.words);
@@ -7801,6 +7820,12 @@
         const f=s.ink/6;
         vctx.drawImage(s.name,0,0,s.name.naturalWidth*f,s.name.naturalHeight,UX+188,149,84*f,22);
       }
+      if(ready(s.quill)&&(stage!==3||s.t<.5)){
+        vctx.save();
+        if(stage===3)vctx.globalAlpha=1-s.t/.5;
+        vctx.drawImage(s.quill,UX+188+84*s.ink/6,163-62-(s.writing?0:4),62,62);
+        vctx.restore();
+      }
       if(stage===1||stage===2&&s.idle>=2)line=touchMode?'Przytrzymaj palec  ·  Pisz':'Przytrzymaj E  ·  Pisz';
     }else if(stage===4)line=s.t<3.2?'Jakubie… oddaj matce moją gromnicę.':'Będzie czekała w oknie.';
     else if(stage===5)line='To ja dopisałem jego imię.';
@@ -7809,9 +7834,13 @@
       glow.addColorStop(0,'rgba(255,209,127,.86)');
       glow.addColorStop(.4,'rgba(255,162,63,.37)');
       glow.addColorStop(1,'rgba(255,144,36,0)');
-      box(UX,0,480,H,glow);
+      vctx.save();vctx.globalAlpha=Math.min(1,s.t/1.2);
+      box(UX,0,480,H,glow);vctx.restore();
       line='Jakubie… ona wciąż czeka.';
     }
+    if(stage!==0)fadeMemoryEdges();
+    if((stage<=2||stage===4||stage===5)&&s.t<.5)
+      box(0,0,W,H,'rgba(0,0,0,'+(1-2*s.t)+')');
     if(line){
       fadeBand(0,224,W,46,'5,4,7',.9);
       lettering(line,W/2,246,13);
@@ -7831,6 +7860,7 @@
         vctx.drawImage(detail,UX,0,480,H);vctx.restore();
       }
       if(!done)area(0,0,W,H,null,'interact');
+      fadeMemoryEdges();
       if(!done||line>=0){
         const lines=['Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.',
           'Zabrałam ból. Pamięć poszła za nim.','Twój syn nigdy nie wrócił do domu.'];
@@ -7875,6 +7905,7 @@
         }
         vctx.restore();
       }
+      fadeMemoryEdges();
       const line=!done?(touchMode?'Dotknij':'E')+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
         !letter?'„Jeszcze raz, Jakubie. Teraz sam”.':
         t<3?'„Wieczorem siadam w oknie.':t<6?'Stąd pierwsza zobaczę, jak wracasz.':'Posyłam ci gromnicę. Przynieś ją z powrotem”.';
@@ -7889,6 +7920,7 @@
       vctx.drawImage(waxScene.sheltered,(W-w)/2,(H-h)/2,w,h);
       vctx.globalAlpha=1;
     }
+    if(w===480)fadeMemoryEdges();
     if(waxScene.id===3)return drawMaciej(waxScene);
     if(!done)area(0,0,W,H,null,'interact');
     if(home){
@@ -8080,7 +8112,7 @@
   };
   ARENY[5]={
     title:'Matka Niepogody',backdrop:'diablak',folder:'matka',duel:'matka',
-    foe:'matka_ruch',fight:'matka_walka',bolt:'blyskawica',floor:'skala',heard:'matkaHeard',duration:4.5,
+    foe:'matka_ruch',fight:'matka_walka',bolt:'blyskawica',floor:'grunt',heard:'matkaHeard',duration:4.5,
     intro:['Idź za dzwonami. I nie pozwól jej zgasnąć.'],phase:'Na Diablaku zebrał się sabat',
     hints:{kostur:'Uniosła kostur  ·  Paruj',klatwa:'Zejdź z kręgu',burza:'Stań między kręgami',sabat:'Płomień zna prawdziwą'},
     wave:['Wiatr z lewej  ·  Przeskocz','Wiatr z prawej  ·  Przeskocz'],
@@ -8089,10 +8121,10 @@
   function enterPassage(index){
     const cfg=ARENY[index];
     const art=n=>n?painting(new Image(),'arena_'+n,'assets/'+cfg.folder+'/'+n+'.webp'):null;
-    const stone=cfg.floor==='skala';
+    const stone=cfg.floor==='grunt';
     echoRoom={arena:true,index,cfg,backdrop:stone?art(cfg.backdrop):hills[cfg.backdrop],
       foe:art(cfg.foe),duel:createDuel(cfg.duel),fight:art(cfg.fight),bolt:art(cfg.bolt),
-      bob:0,streams:[],floor:stone?hdImg.skala:loadArenaFloor(),waveArt:stone?null:art('fale'),
+      bob:0,streams:[],floor:stone?art(cfg.floor):loadArenaFloor(),waveArt:stone?null:art('fale'),
       cueArt:stone?null:art('zapowiedz'),sceneTime:0,frame:0,cues:[],ravens:[],
       song:cfg.song?{line:0,note:0,wait:0}:null,intro:cfg.heard&&!save[cfg.heard]?cfg.duration:0,
       reading:false,struck:false,ghosts:[]};
@@ -8311,11 +8343,8 @@
   function passageDraw(){
     const r=echoRoom,river=r.cfg.floor==='tratwa';
     g.fillStyle='#100b0b';g.fillRect(game.camX,224,W,H-224);
-    if(r.cfg.floor==='skala'){
-      if(r.floor&&ready(r.floor)){
-        const width=192;
-        for(let x=-UX;x<game.camX+W;x+=width)g.drawImage(r.floor,x,224,width,H-224);
-      }
+    if(r.cfg.floor==='grunt'){
+      if(ready(r.floor))g.drawImage(r.floor,-UX,224,W+38,H-224);
     }else if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,game.camX,224+r.bob,W,H-224-r.bob);
     const d=r.duel;
     if(!d.hp){

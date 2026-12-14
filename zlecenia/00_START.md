@@ -78,7 +78,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | D1 | Chata z ciemnym oknem | 04_ZRODLO_WISLY.md | zrobione |
 | D2 | Trzy pytania Odbicia | 04_ZRODLO_WISLY.md | zrobione |
 | D3 | IX wspomnienie, własną ręką | 04_ZRODLO_WISLY.md | zrobione |
-| K2 | Poprawki po przeglądzie K1–D3 | K2_POPRAWKI.md | do zrobienia |
+| K2 | Poprawki po przeglądzie K1–D3 | K2_POPRAWKI.md | zrobione |
 | E1 | Wejście do Nawii i pokoje opowieści | 05_NAWIA.md | do zrobienia |
 | E2 | Droga za ściegami | 05_NAWIA.md | do zrobienia |
 | E3 | Żona i X wspomnienie | 05_NAWIA.md | do zrobienia |
