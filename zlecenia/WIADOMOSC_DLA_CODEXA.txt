@@ -1,6 +1,6 @@
-Zadanie K3 oraz cały etap F są sprawdzone i przyjęte.
+Zadanie G1 jest sprawdzone i przyjęte. Zadanie G2 wykonał Claude.
 
-1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera drobne poprawki Claude’a w game.js i nawia.js. Nie zmieniaj ich.
-2. Wykonaj zadanie G1 z pliku zlecenia/07_ZAMKNIECIE.md, dokładnie według opisu. Tylko G1, bez G2.
+1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera balans i poprawki z G2. Nie zmieniaj ich.
+2. Nie zaczynaj G3. Autor najpierw przechodzi grę i ocenia trudność.
 
-Potem jeden commit po polsku, zrzuty i stop. Czekaj na moje „dalej”. Nic nie wysyłaj na GitHub bez mojej zgody.
+Nic nie wysyłaj na GitHub bez mojej zgody.

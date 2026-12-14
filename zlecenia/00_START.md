@@ -87,8 +87,8 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | K3 | Poprawki po przeglądzie Nawii | K3_POPRAWKI.md | zrobione |
 | F1 | Światło w oknie i izba | 06_EPILOG.md | zrobione |
 | F2 | Deszcz, noc, świt i napisy | 06_EPILOG.md | zrobione |
-| G1 | Księga dróg i Próby bossów | 07_ZAMKNIECIE.md | do zrobienia |
-| G2 | Pełne przejście i balans | 07_ZAMKNIECIE.md | do zrobienia |
+| G1 | Księga dróg i Próby bossów | 07_ZAMKNIECIE.md | zrobione |
+| G2 | Pełne przejście i balans | 07_ZAMKNIECIE.md | zrobione przez Claude’a, czeka na ocenę autora |
 | G3 | Wydanie 1.0 | 07_ZAMKNIECIE.md | do zrobienia |
 
 ## Decyzje przyjęte w tym planie

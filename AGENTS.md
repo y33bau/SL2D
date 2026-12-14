@@ -87,6 +87,10 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — G2, Claude. Pełny raport w zlecenia/PRZEJSCIE.md. Zdrowie bossów I–IX to 960, 960, 1090, 1510, 1870, 1470, 2020, 2200 i 2170, nowe ceny ulepszeń i darów, obrażenia na arenach liczone przez dmgMul(), 11 wrogów odsuniętych od kapliczek, stare Tatry bez numeru save.run zachowane po przejściu z IV przez V i VI. Autor chce lekkiego wyzwania, bez przesadnej trudności. Automat przeszedł I–IX dwa razy z nietykalnością na szlaku i bez niej u bossów, osobno od dziewiątego dzwonu przez Nawię i epilog do menu, bez błędów konsoli. Bez fizycznego telefonu, pada, odsłuchu i walk samym dotykiem. Dołączono G1 Codexa.
+
+2026-12-14 — G1 na codex/final. Księga dróg obejmuje 53 nowe miejsca w V–IX, a Próby mają dziewięć kart z wyborem fazy i bezpośrednimi wejściami na trzy dodatkowe areny. W Edge na komputerze i w emulacji dotyku 844×390 sprawdzono 53 miejsca, 18 wejść i niezmieniony zapis testowy bez błędów konsoli, na komputerze także ponowienie po symulowanym zwycięstwie na trzech arenach, bez pełnych walk, pada i fizycznego telefonu.
+
 2026-12-14 — Claude po przeglądzie K3, F1 i F2. Po ukończeniu gry wybór X otwiera Nawię od brzegu (game.toNawia, save.nawia wraca do 1), a menu i pauza pokazują IX na mapie Źródła. Zapis credits znika przy wejściu do pokoi 1–8. Brakujący obraz w finale nie zatrzymuje już napisów. Napis „Pomódl się” czeka, aż zniknie tytuł krainy. Wbudowana przeglądarka 1440×810 od izby żony do menu o świcie oraz 844×390 od napisów, wybór VIII i X, Kontynuuj i pokój 8, z ustawionym zapisem i krokami symulacji, bez błędów konsoli, bez odsłuchu, pada, fizycznego telefonu i pełnej kampanii.
 
 2026-12-14 — Na życzenie autora pod logo pozostał tylko podpis „Twórca - Adrian Penny”. Plansza trwa 8 s, w Edge 1440×810 i 844×390 sprawdzono wznowienie napisów, zapis ukończenia i powrót do menu.
