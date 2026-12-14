@@ -245,7 +245,8 @@
       #touch .tb:not(.top){font-size:3.3vmin;line-height:1}
       #touch .tb.big{font-size:4vmin}
       #touch #tHeal:not(.on){background:radial-gradient(ellipse at 50% 30%,#81582dce,#211613eb 78%)}
-      #touch:not([data-surface=play]) .tb:not(.top) svg{display:none}
+      #touch:not([data-surface=play],[data-surface=nawia]) .tb:not(.top) svg{display:none}
+      #touch[data-surface=nawia] :is(#tAtk,#tHeavy,#tDodge,#tHeal,#tParry,#tFull){display:none}
       #touch:not([data-surface=play]) #tHeavy{display:none}
       #tStick{border:.35vmin solid #dfb274aa;background:#1a0b0d99;box-shadow:inset 0 0 0 1vmin #1d1112aa,inset 0 0 0 1.2vmin #d4a66999}
       #tKnob {background:radial-gradient(#9d5834,#46251c);border:.4vmin solid #e8b26b}
@@ -296,6 +297,7 @@
     <script src="assets/hd/bossowie.js"></script>
     <script src="lancut.js"></script>
     <script src="areny.js"></script>
+    <script src="nawia.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

@@ -897,7 +897,7 @@
        ledges.some(([l,r,row])=>y===row&&x>=565+l&&x<565+r))return 2;
     if(echoRoom){
       if(x<0 || x>=30)return 1;
-      if(arena())return y>=14?1:0;
+      if(arena()||echoRoom.nawia)return y>=14?1:0;
       if(echoRoom.market){
         if(echoRoom.index===3&&y===9&&x>=17&&x<=25)return 2;
         if(echoRoom.index===4&&x>=10&&x<16)return 0;
@@ -4273,6 +4273,7 @@
       castleArt ||= window.createLancut(g,painting,()=>{});
       castleArt.prepare(5);
     }
+    if(!fresh&&SOURCE&&!practice&&save.nawia&&!save.finished)enterNawia(save.nawia);
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
@@ -4691,6 +4692,7 @@
   }
   function bufferActions(p){
     if (pressed.jump) p.jumpBuf = 0.12;
+    if(echoRoom?.nawia)return;
     if (pressed.attack) {p.atkBuf = 0.25;p.heavyBuf=0}
     if (pressed.heavy && p.onGround) {p.heavyBuf=.21;p.atkBuf=0}
     if (pressed.dodge) p.dodgeBuf = 0.15;
@@ -4793,7 +4795,7 @@
         p.parryBuf = 0;
         p.vx = 0;
         sfx.guard();
-      } else if (pressed.heal && p.onGround && p.flasks > 0 && p.hp < maxHp()) {
+      } else if (!echoRoom?.nawia && pressed.heal && p.onGround && p.flasks > 0 && p.hp < maxHp()) {
         p.state = 'heal';
         p.t = 0;
         p.flasks--;
@@ -5751,7 +5753,7 @@
     const back = pressed.dodge || pressed.pause;
     switch (game.state) {
       case 'title': {
-        if(SOURCE)regionIndex=save.eighthFlame?8:7;
+        if(SOURCE)regionIndex=save.nawia?9:save.eighthFlame?8:7;
         const opts=titleOptions();
         if(pressed.up||pressed.down){
           game.deniedIX=false;
@@ -5846,6 +5848,7 @@
       case 'pause': {
         if (pressed.up) game.menu = (game.menu + 5) % 6;
         if (pressed.down) game.menu = (game.menu + 1) % 6;
+        if(echoRoom?.nawia&&game.menu===1)game.menu=pressed.up?0:2;
         if (pressed.up || pressed.down) sfx.menu();
         if (pressed.pause || pressed.dodge) {
           if(practice&&!boss)startRun(false);
@@ -5865,7 +5868,8 @@
           else {
             writeSave();
             if(castleTrial){location.replace('index.html');break}
-            if(echoRoom)leaveEcho();
+            if(echoRoom?.nawia)echoRoom=null;
+            else if(echoRoom)leaveEcho();
             game.state = 'title';
             game.menu = 0;
           }
@@ -5945,12 +5949,16 @@
           else {game.state='play';enterCastle(6,231)}
         }
         break;
+      case 'sourceWhite':
+        game.endT+=dt;
+        if(game.endT>=1)enterNawia(1);
+        break;
       case 'ending':
         game.endT += dt;
         updateParticles(dt);
         if (game.endT > 3 && conf) {
           if(castleTrial){game.state='castleChoice';game.menu=0;break}
-          if(SOURCE){writeSave();game.state='title';game.menu=0;break}
+          if(SOURCE){prepareNawia();game.state='sourceWhite';game.endT=0;break}
           nextChapter();
         }
         break;
@@ -6025,9 +6033,9 @@
     { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
-  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły'];
-  const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
-  let regionIndex=SOURCE?(save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
+  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły','Nawia'];
+  const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  let regionIndex=SOURCE?(save.nawia?9:save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
     switch(game.titlePage){
@@ -6049,6 +6057,7 @@
       if(!scenes.length)regions.forEach((_,i)=>{
         const im=scenes[i]=new Image();
         if(i===4||i===5)painting(im,'menuSzlak'+i,'assets/jura/'+(i===4?'ruiny':'sokolica')+'.webp');
+        else if(i===9)painting(im,'nawia_brzeg','assets/nawia/brzeg.webp');
         else if(i===7)painting(im,'menuMatka','assets/zrodlo/szlak3.webp');
         else {const n=i<4?i+1:i===8?6:i-1;painting(im,'kraina'+n,'assets/interfejs/kraina'+n+'.webp')}
       });
@@ -6059,6 +6068,12 @@
     if(choice==='Muzyka'){toggleMusic();sfx.menu();return}
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
     const i=regions.indexOf(choice);
+    if(i===9){
+      let room;
+      try{room=JSON.parse(localStorage.getItem(SOURCE_KEY))?.nawia}catch{}
+      if(!room){sfx.deny();return}
+      if(SAVE_KEY!==SOURCE_KEY){sfx.bell();chapter('#wisla');return}
+    }
     if(i===8){
       const here=SOURCE&&save.eighthFlame;
       let unlocked=here;
@@ -6067,6 +6082,12 @@
       if(!here){sfx.bell();chapter('#wisla');return}
     }
     game.titlePage='home';game.menu=0;sfx.bell();
+    if(choice==='Kontynuuj'&&SAVE_KEY==='gromnica_kampania_v1'&&save.sent){
+      try{
+        const source=JSON.parse(localStorage.getItem(SOURCE_KEY));
+        if(source?.nawia&&!source.finished&&source.run===save.run){chapter('#wisla');return}
+      }catch{}
+    }
     if(i<0){startRun(choice!=='Kontynuuj');return}
     if(i===regionIndex||SOURCE&&i>=7){startRun(!hasSave);return}
     if(i===0){chapter('');return}
@@ -6512,7 +6533,11 @@
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
     let frame, dir = p.dir, lean = 0;
-    if (p.state === 'dead') frame = phase(136,8,t/1.16);
+    if(echoRoom?.lift>.5&&p.state==='idle'){
+      frame=158;
+      p.flameX=cx+dir*21;p.flameY=by-46;
+    }
+    else if (p.state === 'dead') frame = phase(136,8,t/1.16);
     else if (p.state === 'attack') {
       const a = attackData(p), hit = t - a.wind;
       // Keep contact locked to the active hitbox, even during hitstop.
@@ -7038,8 +7063,11 @@
     if(echoRoom){
       g.save();
       g.translate(-game.camX,0);
-      drawEchoRoom();
-      if(UX)echoSides();
+      if(echoRoom.nawia)nawiaArt.draw(echoRoom,UX,pcx(),player.y+PH/2);
+      else{
+        drawEchoRoom();
+        if(UX)echoSides();
+      }
       for(const cut of player.cuts)drawCut(cut);
       if(!spritePlayer())drawPlayer();
     }else if(castleRoom>=0)drawCastle(cx,cy);
@@ -7963,7 +7991,7 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=game.state==='waking'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+      const mode=echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
       touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
@@ -7971,6 +7999,7 @@
       drawTitle();
       return;
     }
+    if(game.state==='sourceWhite')return box(0,0,W,H,'#fff');
     if(game.state==='waking')return drawWake();
     if(game.state==='wax')return drawWax();
     // signs and prompts in the world
@@ -7995,7 +8024,15 @@
       lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
     const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
-    if(echoRoom && game.state==='play')page(drawEchoHint);
+    if(echoRoom?.nawia&&game.state==='play'){
+      const t=echoRoom.t;
+      if(t<4){
+        const a=clamp(Math.min(t*2,(4-t)*2),0,1);
+        txt('Nawia',W/2,88,42,'#f4d9a2','center',a,HEAD);
+        ornament(W/2,111,220,a);
+        txt('Rozdział X',W/2,124,9,'#d6c2a4','center',a);
+      }
+    }else if(echoRoom && game.state==='play')page(drawEchoHint);
     else if(victim){
       const key=touchMode?'Mocny':navigator.getGamepads?.().some(Boolean)?'U / RB':'U';
       prompt(key,'Egzekucja',pcx()-cx,Math.max(81,player.y-cy-18));
@@ -8021,7 +8058,7 @@
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
-    if (game.state==='play'&&!echoRoom?.market) drawHUD();
+    if (game.state==='play'&&!echoRoom?.market&&!echoRoom?.nawia) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
       const a = b.hold?1:clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
@@ -8442,6 +8479,26 @@
     player=makePlayer(65,224-PH);
     game.fade=.55;
   }
+  let nawiaArt;
+  function prepareNawia(){
+    nawiaArt ||= window.createNawia(g,painting,(key,dur,vol)=>{
+      if(musicOn)tone(440*2**((key-69)/12),dur,'triangle',vol);
+    });
+    nawiaArt.prepare();
+  }
+  function enterNawia(n){
+    prepareNawia();
+    echoRoom={nawia:n,lift:0,t:0};
+    enemies=[];boss=null;projs=[];hazards=[];corpses=[];gathering=null;
+    parts.length=floaters.length=0;
+    game.state='play';game.bossActive=false;game.banner=null;
+    game.hitstop=game.shake=game.flash=game.fade=0;
+    game.camX=-UX;game.camY=0;
+    player=makePlayer(36,224-PH);
+    save.nawia=n;
+    regionIndex=9;
+    writeSave();
+  }
   function enterMarketMemory(index,market){
     const backdrop=new Image();
     const place=index===3?'austria':'jura';
@@ -8467,6 +8524,14 @@
   }
   function updateEcho(dt){
     updateParticles(dt);
+    if(echoRoom.nawia){
+      if(pressed.up||pressed.interact)echoRoom.raised=!echoRoom.raised;
+      nawiaArt.step(echoRoom,dt);
+      if(player.x>450){
+        writeSave();echoRoom=null;game.state='title';game.titlePage='home';game.menu=0;
+      }
+      return;
+    }
     if(arena())return passageStep(dt);
     const p=player,i=echoRoom.index,room=ECHOES[i];
     if(echoRoom.market){
@@ -8746,7 +8811,8 @@
       opts[5]=boss?'Wybierz próbę':'Kampania';
     }
     opts.forEach((name,i)=>{
-      const yy=y+57+i*20,sel=game.menu===i;
+      if(echoRoom?.nawia&&i===1)return;
+      const yy=y+57+(echoRoom?.nawia&&i>1?i-1:i)*20,sel=game.menu===i;
       if(sel)selection(74,yy,143,19);
       lettering(name,93,yy,11.8,sel?'#ffe1a7':'#ead4b5','left');
       if(i===2||i===3){
@@ -9033,7 +9099,8 @@
 
   function chooseMusic() {
     const st = game.state==='relics'?game.relicFrom:game.state;
-    if (st === 'title' || st === 'ending' || st === 'wax') setMusic('title', 1);
+    if(echoRoom?.nawia||st==='sourceWhite')setMusic('title',.35);
+    else if (st === 'title' || st === 'ending' || st === 'wax') setMusic('title', 1);
     else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('boss', st === 'pause' || st === 'map' ? 0.4 : 1);
     else setMusic('explore', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
