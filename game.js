@@ -4539,7 +4539,7 @@
       grav: -40
     });
     const reward=RELICS.find(r=>r.id===bossRelic).name;
-    if(SOURCE)banner('Woda pamięta','Uderz w ósmy dzwon.',true);
+    if(SOURCE)banner('Woda pamięta','Uderz w dziewiąty dzwon.',true);
     else if(TATRY)banner('Burza ucichła','Uderz w siódmy dzwon.',true);
     else if(HIGH)banner('Podmuch Połoniny','Przytrzymaj skok podczas opadania, by szybować. Uderz w dzwon.',true);
     else banner(WOOD?'Las ucichł':SALT?'Wdowa zaznała spokoju':'Strzyga zaznała spokoju',
@@ -5674,6 +5674,10 @@
       game.area = ai;
       if(!game.bossActive)banner(WOOD&&!HIGH&&ai===6?'Wiszące barcie':ai===4&&SALT?'Wygasła warzelnia':AREAS[ai].name, SALT&&ai===0?'Tyrawa Solna  ·  Pod opuszczoną warzelnią':'', false);
     }
+    if(SOURCE&&save.eighthFlame&&!save.ninthSeen&&pcx()>=637*TS){
+      save.ninthSeen=true;writeSave();
+      banner('Źródło Wisły','Rozdział IX',true);
+    }
     updateCamera(dt);
   }
   function respawn() {
@@ -5710,6 +5714,7 @@
       case 'title': {
         const opts=titleOptions();
         if(pressed.up||pressed.down){
+          game.deniedIX=false;
           game.menu=(game.menu+opts.length+(pressed.up?-1:1))%opts.length;
           sfx.menu();
         }
@@ -5911,7 +5916,7 @@
         break;
     }
   }
-  const CARRIED=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame','sealFound'];
+  const CARRIED=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame','eighthFlame','ninthFlame','tenthFlame','sealFound'];
   // the bell leads on: [chapter, save] for the campaign, then for a single chapter played alone
   const ROAD=TATRY?[['#wisla',SOURCE_KEY],['#wisla-proba',SOURCE_TRIAL]]:
     pieniny?[['#turnie','gromnica_tatry_v1'],['#turnie-proba','gromnica_tatry_od_polonin']]:
@@ -5980,9 +5985,9 @@
     { key: 'flask', name: 'Ulej gromnicę', desc: '+1 leczenie', cost: l => 200 + l * 200 },
     { key: 'stamina', name: 'Pogłęb oddech', desc: '+10 wytrzymałości', cost: l => 120 + l * 130 }
   ];
-  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Źródło Wisły'];
-  const roman=['I','II','III','IV','V','VI','VII','VIII'];
-  const regionIndex=SOURCE?7:TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
+  const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły'];
+  const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
+  const regionIndex=SOURCE?(save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
     switch(game.titlePage){
@@ -6000,11 +6005,12 @@
   function selectTitle(choice){
     if(choice==='Wróć'){returnToTitle();return}
     if(choice==='Wybór rozdziału'){
-      game.titlePage='chapters';game.menu=regionIndex;
+      game.deniedIX=false;game.titlePage='chapters';game.menu=regionIndex;
       if(!scenes.length)regions.forEach((_,i)=>{
         const im=scenes[i]=new Image();
         if(i===4||i===5)painting(im,'menuSzlak'+i,'assets/jura/'+(i===4?'ruiny':'sokolica')+'.webp');
-        else {const n=i<4?i+1:i-1;painting(im,'kraina'+n,'assets/interfejs/kraina'+n+'.webp')}
+        else if(i===7)painting(im,'menuMatka','assets/zrodlo/szlak3.webp');
+        else {const n=i<4?i+1:i===8?6:i-1;painting(im,'kraina'+n,'assets/interfejs/kraina'+n+'.webp')}
       });
       sfx.menu();return;
     }
@@ -6013,6 +6019,12 @@
     if(choice==='Muzyka'){toggleMusic();sfx.menu();return}
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
     const i=regions.indexOf(choice);
+    if(i===8){
+      let unlocked=false;
+      try{unlocked=!!JSON.parse(localStorage.getItem(SOURCE_KEY))?.eighthFlame}catch{}
+      if(!unlocked){sfx.deny();game.deniedIX=true;return}
+      if(location.hash!=='#wisla'){sfx.bell();chapter('#wisla');return}
+    }
     game.titlePage='home';game.menu=0;sfx.bell();
     if(i<0){startRun(choice!=='Kontynuuj');return}
     if(i===regionIndex){startRun(!hasSave);return}
@@ -6884,7 +6896,7 @@
   const STITCHES=[[318,2],[124,1],[346,0],[655,0],[331,2],[606,0],[512,1],[684,0]];
   let stitchArt;
   function drawStitches(cx){
-    const [tx,cell]=STITCHES[regionIndex];
+    const [tx,cell]=STITCHES[SOURCE?7:regionIndex];
     const x=tx*TS+8;
     if(x<cx-13||x>cx+W+13)return;
     stitchArt ||= painting(new Image(),'chata_sciegi','assets/chata/sciegi.webp');
@@ -7464,8 +7476,8 @@
   const waxPageSize=5;
   const memoryPages=n=>1+Math.ceil((n-ECHOES.length)/waxPageSize);
   const memoryPage=i=>i<ECHOES.length?0:1+Math.floor((i-ECHOES.length)/waxPageSize);
-  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame'];
-  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List','VII   Oczami Macieja'];
+  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame','eighthFlame','ninthFlame','tenthFlame'];
+  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List','VII   Oczami Macieja','VIII   Twarz szeptuchy','IX   Własną ręką','X   Oddech'];
   const waxList=()=>waxKeys.map((key,i)=>save[key]&&i+1).filter(Boolean);
   let waxScene;
   // Widzenia na szlaku nie zmieniają kolejności wspomnień po dzwonach.
@@ -8651,7 +8663,7 @@
     }
     options.forEach((name,i)=>{
       const sel=game.menu===i;
-      const yy=chapters?(i===regions.length?239:65+i*21):tab==='restart'?175+i*27:
+      const yy=chapters?(i===regions.length?239:62+i*17):tab==='restart'?175+i*27:
         (options.length===4?131:143)+i*27;
       if(sel){
         fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
@@ -8669,8 +8681,9 @@
         lettering(name,x-54,yy,14,col,'left');
         lettering(on?'Wł.':'Wył.',x+54,yy,12,on?'#ffcf86':'#b8b2a7','right');
       }else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
-      area(x-85,yy-(chapters?10:12),170,chapters?21:24,i);
+      area(x-85,yy-(chapters?8.5:12),170,chapters?17:24,i);
     });
+    if(chapters&&game.deniedIX&&current===8)lettering('Najpierw uderz w ósmy dzwon',x,219,10,'#ffcb94');
     if(!touchMode){
       const pad=navigator.getGamepads?.().some(Boolean);
       lettering(pad?'↑ ↓   Wybór       A   Zatwierdź':('W / S   Wybór       Enter   Zatwierdź'+(home?'':'       Esc   Wróć')),x,254,8.6,'#cfbda2');
@@ -8680,7 +8693,7 @@
   function drawEnding() {
     const a = clamp(game.endT / 2, 0, 1);
     dim('rgba(0,0,0,' + a * 0.85 + ')');
-    txt(SOURCE?'Ósmy dzwon':TATRY?'Siódmy dzwon':pieniny?'Szósty dzwon':passage?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Pierwszy dzwon nad Łańcutem', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
+    txt(SOURCE?'Dziewiąty dzwon':TATRY?'Siódmy dzwon':pieniny?'Szósty dzwon':passage?'Piąty dzwon':HIGH?'Wiatr poniósł czwarte bicie':WOOD?'Dzwon wrócił na polanę':SALT?'Woda ucichła pod Kaplicą':'Pierwszy dzwon nad Łańcutem', 240, 78, 25, '#f4d9a2', 'center', a, HEAD);
     ornament(240, 97, 240, a);
     txt(
       pieniny?'Za wodą, wysoko nad lasem, zabielały Tatry.':passage?'Karty znieruchomiały. Z dołu dobiegł stuk żerdzi o burtę.':SOURCE&&save.verdict?'„Sędzia już podpisał. Potem dopisałem imię”. Woda oddała mu twarz.':SOURCE?'„To ja dopisałem jego imię”. Woda po raz pierwszy oddała mu twarz.':TATRY?'Za granią, daleko na zachodzie, odezwał się głos spod wody.':HIGH?(save.ostap?'Zza przełęczy dobiegł głos skazańca. „Kacie, pamiętasz już?”':'Piąty dzwon odezwał się w ruinach klasztoru.'):WOOD?'Na południu, ponad buczyną, uniósł się dym.':SALT?'W górze odezwał się dzwon. Ruszył stary wyciąg.':'Przez Pogórze Dynowskie, potem w górę Sanu. Drugi dzwon wołał spod ziemi.',
@@ -8694,7 +8707,7 @@
     const mins = Math.floor(save.time / 60);
     const secs = Math.floor(save.time % 60);
     txt('Czas: ' + mins + ' min ' + secs + ' s  ·  Śmierci: ' + save.deaths, 240, 142, 9, '#b39c88', 'center', a);
-    txt(castleTrial?'Koniec próby':SOURCE?'Koniec ósmego rozdziału':TATRY?'VIII  ·  Głos spod wody':pieniny?'VII  ·  Podhale i Tatry':passage?'VI  ·  Pieniny':HIGH?'V  ·  Doliny i Jura':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
+    txt(castleTrial?'Koniec próby':SOURCE?'Koniec dziewiątego rozdziału':TATRY?'VIII  ·  Matka Niepogody':pieniny?'VII  ·  Podhale i Tatry':passage?'VI  ·  Pieniny':HIGH?'V  ·  Doliny i Jura':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
       txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wróć do menu':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);

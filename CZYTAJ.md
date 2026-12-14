@@ -119,14 +119,17 @@ Droga Kata łączy miejsca z różnych części Tatr w fikcyjny szlak. Od Dunajc
 - Odblokuj skróty od dalszego końca. Naciśnij E lub wychyl gałkę w górę, a potem powtórz, by przejść.
 - Na Rysach zejdź z jasnych pól, zanim uderzą pioruny. W drugiej fazie Opętany Gazda wzywa ich siedem. Po zwycięstwie idź w prawo do siódmego dzwonu.
 
-## VIII · Głos spod wody
+## VIII · Matka Niepogody
 
 Po siódmym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zacząć z osobnym zapisem, otwórz zrodlo.html i wybierz „Nowa pokuta”.
 
 - Przytrzymaj skok podczas opadania z Rysów. Za Czarnym Dunajcem podejdź przez Krowiarki na Babią Górę. Wiatr zmienia kierunek. Z Diablaka szybuj ku Sole.
-- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Małej Austrii wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy ósmym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
+- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Małej Austrii wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy dziewiątym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
+
+## IX · Źródło Wisły
+
 - Za miastem wejdź na Baranią Górę. Idź dołem wzdłuż Czarnej Wisełki lub górą po kładkach nad Białą. Obie drogi spotykają się przed ostatnim zgromadzeniem.
-- Przy źródle paruj ciosy Odbicia Kata. Błękitne kręgi zapowiadają wodę. W pierwszej fazie fala rozchodzi się od środka, w drugiej rusza z obu stron ku środkowi. Przeskocz ją. Po walce idź w prawo do ósmego dzwonu.
+- Przy źródle paruj ciosy Odbicia Kata. Błękitne kręgi zapowiadają wodę. W pierwszej fazie fala rozchodzi się od środka, w drugiej rusza z obu stron ku środkowi. Przeskocz ją. Po walce idź w prawo do dziewiątego dzwonu.
 
 ### Przeciwnicy Beskidów
 

@@ -1,8 +1,8 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Jurę, Pieniny, Podhale i Tatry. W VIII rozdziale „Głos spod wody” schodzi z Rysów i dociera przez Beskidy do źródła Wisły.
+Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Jurę, Pieniny, Podhale i Tatry. W VIII rozdziale „Matka Niepogody” schodzi z Rysów i dociera do Żywca. W IX rozdziale „Źródło Wisły” wspina się na Baranią Górę.
 
-Po czwartym dzwonie droga prowadzi przez [Doliny i Jurę](jura.html) do spalonego klasztoru, a potem przez [Pieniny](pieniny.html) do Flisaka. Po Opętanym Gaździe uderz w siódmy dzwon i wybierz Enter lub Atak. [Źródło Wisły](zrodlo.html) uruchamia rozdział VIII z osobnym zapisem.
+Po czwartym dzwonie droga prowadzi przez [Doliny i Jurę](jura.html) do spalonego klasztoru, a potem przez [Pieniny](pieniny.html) do Flisaka. Po Opętanym Gaździe uderz w siódmy dzwon i wybierz Enter lub Atak. [Matka Niepogody](zrodlo.html) uruchamia rozdział VIII z osobnym zapisem.
 
 Bezpośrednie wejścia do rozdziałów z osobnymi zapisami obejmują też [Połoniny](poloniny.html) i [Tatry](tatry.html). [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IV.
 

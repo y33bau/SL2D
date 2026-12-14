@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — C1 na codex/final. Podzielono wybór VIII i IX oraz dodano pola zapisu, w Edge klawiaturą i dotykiem 844×390 sprawdzono blokadę, ustawione odblokowanie oraz napis po teleportacji, zapis z 5176d24 zachował pozycję 8468 × 430 i 713 popiołu, bez pełnego przejścia i fizycznego telefonu.
+
 2026-12-14 — B3 na codex/final. Po siódmym dzwonie dodano spojrzenie Macieja i przenoszenie seventhFlame, w Edge z ustawionym zwycięstwem, teleportacją i przyspieszonym czasem sprawdzono klawiaturę, gest w 844×390, ponowny dzwon i powtórki I–VII z kapliczki bez błędów, bez fizycznego telefonu, pada i odsłuchu.
 
 2026-12-14 — B2 na codex/final. Dodano trzy czerwone ściegi w ośmiu krainach bez przesunięć, na zrzutach Edge po teleportacji sprawdzono widoczność i odległości od obiektów bez błędów konsoli, bez pełnego przejścia i fizycznego telefonu.
