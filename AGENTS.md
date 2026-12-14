@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Na życzenie autora pod logo pozostał tylko podpis „Twórca - Adrian Penny”. Plansza trwa 8 s, w Edge 1440×810 i 844×390 sprawdzono wznowienie napisów, zapis ukończenia i powrót do menu.
+
 2026-12-14 — F2 na codex/final. Deszcz w dziewięciu krainach, zachód, noc, świt, napisy z podpisem Adrian Penny, zapis credits na czas napisów oraz finished, menu o świcie i powrót do Starej jodły. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 7 do menu, przewijanie, odświeżenie w napisach i kontynuacja także z głównego adresu, bez błędów konsoli, pełnej kampanii, fizycznego telefonu, pada i odsłuchu.
 
 2026-12-14 — F1 na codex/final. Światło w oknie i izba w pokojach 8–9, trzy gesty, zapis unmasked i cztery obrazy w art_src/hd/epilog, po ostatnim kadrze gra czeka na F2. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 8, dojście, trzy puknięcia, rozmowa automatyczna i przyspieszana, wywołania odgłosów oraz zerowa głośność muzyki bez błędów konsoli, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.
