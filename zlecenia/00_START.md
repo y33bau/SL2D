@@ -63,7 +63,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | A1 | Czarne słońce w ruinach i na Sokolicy | 01_JURA_PIENINY.md | zrobione, 46a7867 |
 | A2 | Rozłożony list w VI wspomnieniu | 01_JURA_PIENINY.md | zrobione, 46a7867 |
 | A3 | Odręczny podpis „Jakub” | 01_JURA_PIENINY.md | zrobione, 46a7867 |
-| A4 | Podłogi aren, fale i zapowiedzi | 01_JURA_PIENINY.md | do zrobienia |
+| A4 | Podłogi aren, fale i zapowiedzi | 01_JURA_PIENINY.md | zrobione |
 | A5 | Walka z Kantorem | 01_JURA_PIENINY.md | do zrobienia |
 | A6 | Walka z Flisakiem | 01_JURA_PIENINY.md | do zrobienia |
 | A7 | Pieśń bez ostatniej nuty | 01_JURA_PIENINY.md | do zrobienia |

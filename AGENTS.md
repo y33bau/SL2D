@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — A4 na codex/final. Kamienna posadzka, tratwa, fale i zapowiedzi oraz favicon ze świecą. Edge HTTP 8000, 1440×810 i 844×390, pole 780 i obie areny po teleportacji, bez błędów i 404, node --check game.js OK, bez fizycznego telefonu i pełnych walk.
+
 2026-12-14 — Cały plan dokończenia gry jest w `zlecenia/00_START.md`: 27 małych zadań od szlifu Jury do wydania 1.0, z tekstami, liczbami i promptami. Wykonuj jedno naraz i czekaj na „dalej” autora. Logika walk Kantora, Flisaka i Matki Niepogody jest gotowa w `zlecenia/wzory/areny.js`, test `node zlecenia/wzory/test_aren.cjs`. Nie jest jeszcze podpięta do gry.
 
 2026-12-14 — Etap 1 na codex/jura-pieniny-szlif od 6dce546. Zaćmienie w ruiny.png i sokolica.png, także w tłach wyboru rozdziałów (panel przyciemnia słońce). Pamięć V odsłania przezroczysty jakub.png litera po literze. W IX powtórzyć charakterystyczne małe „k” Jakuba. Górne ramię jest bardzo długie, sięga nad „u” i kończy się haczykiem zagiętym w dół i do środka. W VI po geście przejście do list_otwarty.png ze śladem wosku. Słowa matki bez zmian. Czas w stepWax, obrazy na żądanie, odbudowa przez node art_src/hd/jura/pakuj.cjs z sharp.

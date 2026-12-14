@@ -1620,6 +1620,15 @@
   // comes on screen; only the strips around the camera are kept.
   const STRIP = 256;
   const strips = new Map();
+  let arenaFloor;
+  function loadArenaFloor(){
+    if(!arenaFloor){
+      arenaFloor=new Image();
+      arenaFloor.onload=()=>strips.clear();
+      painting(arenaFloor,'arena_areny','assets/jura/areny.webp');
+    }
+    return arenaFloor;
+  }
   const roadSoil = SALT ? null : new Image();
   if (roadSoil) {
     roadSoil.onload = () => strips.clear();
@@ -1634,6 +1643,14 @@
       if(row<1||row>=LH||T(start,row-1)===3)continue;
       while(end<LW && surfaceRow(end)===row && groundOf(end)===kind && T(end,row-1)!==3)end++;
       if(end*TS<=x0||start*TS>=x1)continue;
+      if(kind==='posadzka'){
+        const floor=loadArenaFloor();
+        if(ready(floor))for(let x=start;x<end;x+=30){
+          const w=Math.min(30,end-x)*TS;
+          c.drawImage(floor,0,0,w*4,320,x*TS,row*TS,w,42);
+        }
+        continue;
+      }
       const [top,edge,bottom,opacity]=cuts[kind];
       const rand=mulberry32(1351+start);
       c.save();
@@ -1711,7 +1728,9 @@
       return q;
     };
     const TEX = { ziemia: tex('ziemia', 0.2), skala: tex('skala', SALT ? 0.09 : 0.157), popiol: tex('popiol', 0.2) };
-    const groundOf = tx => SOURCE?(tx<102||tx>=373&&tx<460||tx>751?'skala':'ziemia'):WOOD?'ziemia':SALT?'skala':(tx >= 468 ? 'popiol' : tx >= 270 ? 'skala' : 'ziemia');
+    TEX.posadzka=TEX.skala;
+    const groundOf = tx => passage&&!pieniny&&tx>=758&&tx<=895?'posadzka':
+      SOURCE?(tx<102||tx>=373&&tx<460||tx>751?'skala':'ziemia'):WOOD?'ziemia':SALT?'skala':(tx >= 468 ? 'popiol' : tx >= 270 ? 'skala' : 'ziemia');
     // solid ground, its walls broken up with lumps of the same texture
     for (let tx = t0; tx <= t1; tx++) {
       c.fillStyle = TEX[groundOf(tx)];
@@ -1770,6 +1789,7 @@
     if(paintedSoil)paintRoadSoil(c,X0,X1,groundOf);
     for (let tx = t0; tx <= t1; tx++) {
       const ty = surfaceRow(tx);
+      if(groundOf(tx)==='posadzka')continue;
       if (ty >= LH || ty < 1 || T(tx, ty - 1) === 3) continue;
       const r = mulberry32(tx * 57 + 11);
       if(SALT){
@@ -7801,8 +7821,8 @@
     const [name,title,foe]=pieniny?['dunajec','Przełom Dunajca · Flisak','flisak']:
       ['nawa','Kantor · Strażnik ostatniej zwrotki','kantor'];
     const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
-    if(!echoBeam.src)slim(echoBeam,'assets/hd/pomosty.png');
     echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),hp:300,
+      floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
       t:0,period:riverPeriod(index,false),cast:0,dir:-1,waves:[],lock:0,reading:false};
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
@@ -7833,6 +7853,8 @@
       if(!r.hp){r.waves=[];sfx.bell();return}
     }
     const river=r.index===4,fast=r.hp<=150;
+    r.sceneTime+=dt;
+    r.frame=Math.floor(r.sceneTime*12)%6;
     r.t+=dt;
     r.cast=Math.max(0,r.cast-dt);
     if(r.t>=r.period){
@@ -7850,6 +7872,17 @@
       }
     }
     r.waves=r.waves.filter(w=>w.delay>0||w.x>=-16&&w.x<=496);
+    const echo=r.waves.find(w=>w.delay>0),wind=river?.85:1.14;
+    r.cues.length=0;
+    if(r.period-r.t<wind||echo){
+      const dir=echo?echo.dir:r.dir;
+      const progress=echo?1-echo.delay/(river?1.28:.94):1-(r.period-r.t)/wind;
+      for(let j=0;j<5;j++){
+        const t=clamp(progress*1.6-j*.15,0,1);
+        const inset=(touchMode?80:19)+j*9+Math.sin(t*5+j)*7;
+        r.cues.push({x:dir>0?inset:480-inset,y:224-94*t,angle:dir*(t-.5+j*.23)});
+      }
+    }
   }
   function passageActor(r,pose,x,dir,alpha=1){
     if(!ready(r.foe))return;
@@ -7858,9 +7891,10 @@
     g.drawImage(r.foe,pose%3*w,Math.floor(pose/3)*h,w,h,-54*w/h,-108,108*w/h,108);
     g.restore();
   }
-  function passageDraw(ledge){
+  function passageDraw(){
     const r=echoRoom,river=r.index===4;
-    ledge(0,224,480,!river);
+    g.fillStyle='#100b0b';g.fillRect(-UX,224,W,H-224);
+    if(ready(r.floor))g.drawImage(r.floor,0,river?320:0,1920,320,-UX,224,W,H-224);
     if(!r.hp){
       passageActor(r,5,320,-1,.78);
       const y=224;
@@ -7873,26 +7907,15 @@
     const echo=r.waves.find(w=>w.delay>0);
     if(echo&&!river)passageActor(r,echo.delay>.4?1:2,166,echo.dir,.48);
     passageActor(r,pose,320,pcx()<320?-1:1,r.lock>0?.68:1);
-    const color=river?'#9ae2ee':'#ffc784';
-    g.fillStyle=color;
-    if(left<wind||echo){
-      const dir=echo?echo.dir:r.dir,x=dir>0?18:462;
-      const progress=echo?1-echo.delay/1.28:1-left/wind;
-      for(let j=0;j<7;j++){
-        g.save();g.translate(x+dir*j*7,220-progress*(12+j*4));
-        g.rotate(dir*(progress+j*.2));
-        if(river){
-          g.beginPath();g.ellipse(0,0,1.3,4,0,0,Math.PI*2);g.fill();
-        }else g.fillRect(-3,-4,6,8);
-        g.restore();
-      }
+    if(ready(r.cueArt))for(const [j,cue] of r.cues.entries()){
+      g.save();g.translate(cue.x,cue.y);g.rotate(cue.angle);
+      g.drawImage(r.cueArt,((river?2:0)+j%2)*256,0,256,256,-10,-20,20,20);
+      g.restore();
     }
-    for(const w of r.waves){
+    if(ready(r.waveArt))for(const w of r.waves){
       if(w.delay>0)continue;
-      g.save();g.translate(w.x,224);g.scale(w.dir,1);
-      g.shadowColor=color;g.shadowBlur=9;
-      g.beginPath();g.moveTo(-37,0);g.quadraticCurveTo(-14,-4,2,-27);
-      g.quadraticCurveTo(16,-12,10,0);g.fill();
+      g.save();g.translate(w.x,226);g.scale(w.dir,1);
+      g.drawImage(r.waveArt,r.frame*256,river?256:0,256,256,-26,-40,52,40);
       g.restore();
     }
     g.restore();
@@ -7993,7 +8016,7 @@
       g.fillStyle='#765234';g.fillRect(x,y,w,2);
       if(ready(echoBeam))g.drawImage(echoBeam,6,38,1762,301,x,y-3,w,solid?32:21);
     }
-    if(arena())return passageDraw(ledge);
+    if(arena())return passageDraw();
     if(echoRoom.market){
       if(i===3){ledge(0,224,240,true);ledge(240,224,240,true);ledge(272,144,144,false)}
       else{ledge(0,224,160,true);ledge(256,224,224,true)}
