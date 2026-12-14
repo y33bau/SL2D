@@ -5665,6 +5665,7 @@
       return;
     }
     save.time += dt;
+    if(echoRoom?.wrong){updateEcho(dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
     if(echoRoom){updateEcho(dt);return}
@@ -8025,8 +8026,11 @@
     }
     const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
     if(echoRoom?.nawia&&game.state==='play'){
-      const t=echoRoom.t;
-      if(t<4){
+      const r=echoRoom,t=r.t;
+      if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
+      if(r.wrong)lettering('Nie tędy, Jakubie.',W/2,64,15);
+      else if(mirrorAt(r)>=0)prompt(touchMode?'Gałka w górę':'E',r.raised?'Wejdź':'Unieś gromnicę',pcx()+UX,65);
+      if(r.nawia===1&&t<4){
         const a=clamp(Math.min(t*2,(4-t)*2),0,1);
         txt('Nawia',W/2,88,42,'#f4d9a2','center',a,HEAD);
         ornament(W/2,111,220,a);
@@ -8480,15 +8484,16 @@
     game.fade=.55;
   }
   let nawiaArt;
-  function prepareNawia(){
+  function prepareNawia(n=1){
     nawiaArt ||= window.createNawia(g,painting,(key,dur,vol)=>{
       if(musicOn)tone(440*2**((key-69)/12),dur,'triangle',vol);
     });
-    nawiaArt.prepare();
+    nawiaArt.prepare(n);
   }
   function enterNawia(n){
-    prepareNawia();
+    prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
+    if(n>=2&&n<=4)echoRoom.sleeves=[[1,2,0],[0,2,1],[2,0,1]][n-2];
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];gathering=null;
     parts.length=floaters.length=0;
     game.state='play';game.bossActive=false;game.banner=null;
@@ -8522,14 +8527,29 @@
     startRun(false);
     player.state='pray';game.state='shrine';game.menu=7;game.fade=0;
   }
+  function mirrorAt(r){
+    return r.sleeves?.findIndex((_,i)=>Math.abs(pcx()-120*(i+1))<25)??-1;
+  }
   function updateEcho(dt){
     updateParticles(dt);
     if(echoRoom.nawia){
-      if(pressed.up||pressed.interact)echoRoom.raised=!echoRoom.raised;
-      nawiaArt.step(echoRoom,dt);
-      if(player.x>450){
-        writeSave();echoRoom=null;game.state='title';game.titlePage='home';game.menu=0;
+      const r=echoRoom;
+      nawiaArt.step(r,dt);
+      if(r.wrong){
+        r.wrong-=dt;
+        if(r.wrong<=0){r.wrong=0;player=makePlayer(36,224-PH)}
+        return;
       }
+      if(r.nawia===1&&player.x>450)return enterNawia(2);
+      if(pressed.up||pressed.interact){
+        const i=mirrorAt(r);
+        if(i<0||!r.raised)r.raised=!r.raised;
+        else if(r.lift===1){
+          if(r.sleeves[i])r.wrong=1;
+          else{enterNawia(r.nawia+1);echoRoom.flash=.4}
+        }
+      }
+      if(r.flash>0)r.flash-=dt;
       return;
     }
     if(arena())return passageStep(dt);

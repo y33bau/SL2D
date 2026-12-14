@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — E2 na codex/final. Trzy drogi z odbiciami i rękawami, błędna odpowiedź cofa bez kary. Edge 1440×810 i dotyk 844×390 z wyciszeniem i ustawianiem pozycji, pomyłka i przejście 1–5 bez utraty popiołu, bez fizycznego telefonu i pada.
+
 2026-12-14 — E1 na codex/final. Wejście po IX do pokoju 1 Nawii, brzeg, unoszenie gromnicy, zapis w Źródle, wybór X i tymczasowe wyjście do menu. Edge 1440×810 i dotyk 844×390 bez błędów konsoli, sprawdzono zapis bez nawia, blokadę X, przejście po ustawieniu pokonania Odbicia i teleportacji, ruch, skok, światło, wyłączenie walki, wyjście, wybór X i Kontynuuj po zamknięciu karty, bez pełnej kampanii, pada, fizycznego telefonu i odsłuchu.
 
 2026-12-14 — K2 na codex/final. Większa chata, ruch podczas pytań Odbicia, bezpieczna kapliczka i powrót z Diablaka, wybór IX z próby, skalny grunt, pisanie piórem z szelestem i przejściami oraz wygaszenie brzegów wspomnień na telefonie. Edge 1440×810 i 844×390, klawiatura i emulacja dotyku bez błędów konsoli. Sprawdzono pukanie, obie kwestie bez obrażeń, po 720 kroków postoju w obu miejscach, powrót wrogów po wczytaniu, walkę z Matką, dzwon, wybór IX, pisanie z przerwą i powtórkę. node --check game.js i test aren OK. Testy automatyczne z teleportacją i ustawieniem stanów Odbicia. Bez pełnej kampanii, fizycznego telefonu, pada i odsłuchu.
