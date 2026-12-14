@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — E4 na codex/final. Przeprawa z Welesem, ośmioma duszami i Maciejem, za zgodą autora melodia powtarza 72 i 71 przed 68. Edge 1440×810 i 844×390, klawiatura i gest gałki, cofanie, skoki, blokada bez światła, 32 wywołania nut i wejście do pokoju 7, bez odsłuchu, fizycznego telefonu i pada.
+
 2026-12-14 — E3 na codex/final. Rozmowa z żoną w izbie i X wspomnienie Oddech z powrotem do pokoju 5. Edge 1440×810 i dotyk 844×390, ustawienie pozycji, odświeżenie w rozmowie, gest, zapis tenthFlame i wejście do pokoju 6, bez odsłuchu, fizycznego telefonu i pada.
 
 2026-12-14 — E2 na codex/final. Trzy drogi z odbiciami i rękawami, błędna odpowiedź cofa bez kary. Edge 1440×810 i dotyk 844×390 z wyciszeniem i ustawianiem pozycji, pomyłka i przejście 1–5 bez utraty popiołu, bez fizycznego telefonu i pada.

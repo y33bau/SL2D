@@ -7087,7 +7087,7 @@
     for (const f of flames) addLight(f.x, f.y, f.s > 0.9 ? 80 : 34, 0.9, 'rgba(255,170,80,');
     if (player && game.state !== 'title') {
       const p = player;
-      if (p.state !== 'dead') addLight(p.flameX || p.x, p.flameY || p.y, 92 + p.glow * 60, 1, 'rgba(255,170,90,');
+      if (p.state !== 'dead') addLight(p.flameX || p.x, p.flameY || p.y, echoRoom?.lit===8?22:92 + p.glow * 60, 1, 'rgba(255,170,90,');
       else addLight(p.x + 6, p.y + p.h - 10, 40, 0.6, 'rgba(255,120,60,');
       if (p.state === 'heal') addLight(p.x + 6, p.y + 22, 70, 0.8, 'rgba(255,200,120,');
     }
@@ -8052,6 +8052,15 @@
     if(echoRoom?.nawia&&game.state==='play'){
       const r=echoRoom,t=r.t;
       if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
+      if(r.nawia===6){
+        const key=touchMode?'Gałka w górę':'E';
+        if(r.maciej&&r.maciej<3)nawiaLine('Ona cię pozna. Po świetle.');
+        else if(r.maciej&&pcx()>=350)prompt(key,'Wejdź na pomost',352+UX,94);
+        else if(r.asked&&r.lit<8&&!r.raised){
+          if(!r.lit)nawiaLine('Ilu ich tam niesiesz?');
+          prompt(key,'Unieś gromnicę',pcx()+UX,125);
+        }
+      }
       if(r.talk)nawiaLine(wifeLines[r.talk-1]);
       else if(r.nawia===5&&Math.abs(pcx()-300)<26&&player.onGround)
         prompt(touchMode?'Gałka w górę':'E','Usiądź przy niej',pcx()+UX,125);
@@ -8527,6 +8536,7 @@
   function enterNawia(n){
     prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
+    if(n===6)Object.assign(echoRoom,{lit:0,beat:0,wait:0,flight:0});
     if(n>=2&&n<=4)echoRoom.sleeves=[[1,2,0],[0,2,1],[2,0,1]][n-2];
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];gathering=null;
     parts.length=floaters.length=0;
@@ -8561,6 +8571,38 @@
     startRun(false);
     player.state='pray';game.state='shrine';game.menu=7;game.fade=0;
   }
+  // Na przeprawie przed ostatnią nutą powtarzają się 72 i 71.
+  const crossingSong=[...SONG.flat().slice(0,-1),72,71,68];
+  function stepCrossing(r,dt){
+    const action=pressed.interact||pressed.up;
+    if(r.lit<8){
+      if(action)r.raised=!r.raised;
+      if(pcx()>=110)r.asked=true;
+      if(r.asked&&r.lift>0)r.seen=true;
+      const next=130+r.lit*30;
+      if(!r.raised||r.lift<1){
+        if(pcx()>next-9){player.x=next-9-player.w/2;player.vx=0}
+      }else if(pcx()>=next){
+        if(++r.lit===8)r.raised=false;
+      }
+    }else{
+      r.flight+=dt;
+      if(pcx()>351){player.x=351-player.w/2;player.vx=0;player.state=player.onGround?'idle':'air'}
+      if(r.flight>=5.1&&pcx()>=350){
+        r.maciej=(r.maciej||0)+dt;
+        if(r.maciej>=3&&action)return enterNawia(7);
+      }
+    }
+    r.wait=Math.max(0,r.wait-dt);
+    if(r.beat<4*r.lit&&!r.wait){
+      const f=440*2**((crossingSong[r.beat]-69)/12);
+      if(!muted&&musicOn){
+        tone(f,.52,'triangle',.05);
+        for(let i=0;i<=Math.floor(r.beat/4);i++)tone(f/2*(1+.002*i),.74,'sine',.009);
+      }
+      r.beat++;r.wait=.14;
+    }
+  }
   function mirrorAt(r){
     return r.sleeves?.findIndex((_,i)=>Math.abs(pcx()-120*(i+1))<25)??-1;
   }
@@ -8574,6 +8616,7 @@
         if(r.wrong<=0){r.wrong=0;player=makePlayer(36,224-PH)}
         return;
       }
+      if(r.nawia===6)return stepCrossing(r,dt);
       if(r.nawia===5&&(r.talk||Math.abs(pcx()-300)<26&&player.onGround)&&(pressed.up||pressed.interact)){
         if(r.talk===4)return enterNawia(6);
         if(r.talk===3)return openWax(10,false,()=>{game.state='play';r.talk=4});

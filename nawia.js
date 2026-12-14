@@ -1,7 +1,7 @@
 window.createNawia=function(c,painting,note){
   'use strict';
   const art={};
-  const names=[null,'brzeg','droga1','droga2','droga3','izba_nawia'];
+  const names=[null,'brzeg','droga1','droga2','droga3','izba_nawia','przeprawa'];
   function load(name){
     if(!name||art[name])return;
     art[name]=new Image();
@@ -9,6 +9,7 @@ window.createNawia=function(c,painting,note){
   }
   function prepare(n){
     load(names[n]);
+    if(n===6)['dusze','weles','maciej_nawia'].forEach(load);
     if(n>=2&&n<=4)load('odbicia');
   }
   function background(room,ux){
@@ -32,10 +33,40 @@ window.createNawia=function(c,painting,note){
     const delta=dt/.35;
     room.lift=room.raised?Math.min(1,room.lift+delta):Math.max(0,room.lift-delta);
   }
+  function spark(x,y,r){
+    const glow=c.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,'#fff9b7');glow.addColorStop(.2,'#ffb239');
+    glow.addColorStop(1,'rgba(255,144,26,0)');
+    c.fillStyle=glow;c.fillRect(x-r,y-r,2*r,2*r);
+    c.fillStyle='#fffbcc';c.beginPath();c.ellipse(x,y,1.3,3,0,0,Math.PI*2);c.fill();
+  }
+  function crossing(r){
+    c.save();
+    if(art.weles.naturalWidth)c.drawImage(art.weles,376,116,108,108);
+    if(r.maciej&&art.maciej_nawia.naturalWidth)c.drawImage(art.maciej_nawia,370.5,166,29,58);
+    if(r.seen&&art.dusze.naturalWidth)for(let i=0;i<8;i++){
+      const x=130+i*30,h=i===7?38:54;
+      const age=r.flight-i*.5,k=Math.min(1,Math.max(0,age/1.6));
+      const fade=Math.min(1,Math.max(0,age/.35));
+      c.globalAlpha=(1-fade)*(r.lit===8?.84:.32+.54*r.lift);
+      const sh=i===7?410:500,w=384*h/sh;
+      c.drawImage(art.dusze,i%4*384,(i<4?0:512)+(i===7?90:0),384,sh,x-w/2,224-h,w,h);
+      if(i<r.lit){
+        c.globalAlpha=1-fade;
+        spark(x+[11,7,6,6,10,9,7,3][i],i===7?192:180,11);
+      }
+      if(k>0&&k<1){
+        c.globalAlpha=fade*Math.min(1,(1-k)*5);
+        spark(x+(271-x)*k,190-27*k-48*Math.sin(k*Math.PI),16);
+      }
+    }
+    c.restore();
+  }
   function draw(room,ux,x,y){
     c.fillStyle='#10151a';
     c.fillRect(-ux,0,480+2*ux,270);
     background(room,ux);
+    if(room.nawia===6)crossing(room);
     if(room.sleeves&&art.odbicia.naturalWidth){
       c.save();c.globalAlpha=room.lift;
       room.sleeves.forEach((cell,i)=>{
