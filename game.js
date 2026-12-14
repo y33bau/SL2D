@@ -4472,6 +4472,8 @@
     p.glow = 0.6;
   }
   function invulnerable(e) {
+    // nobody can be cut down before they have fully risen or entered the seal
+    if(e.arrive>0||e.state==='kneel'||e.state==='rise')return true;
     return e.type === 'boss' && ['dormant', 'intro', 'phase', 'dying'].includes(e.state);
   }
   function damageEnemy(e, dmg, dir, kb, finisher) {
@@ -5484,8 +5486,7 @@
       if (!e.alive || (gathering&&!e.bound)) continue;
       if(e.arrive>0){
         e.arrive-=dt;
-        if(e.state!=='stagger')continue;
-        e.arrive=0;
+        continue;
       }
       e.t += e.state==='recover'?dt*HASTE:dt;
       e.cd -= dt*HASTE;
