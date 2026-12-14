@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Cały plan dokończenia gry jest w `zlecenia/00_START.md`: 27 małych zadań od szlifu Jury do wydania 1.0, z tekstami, liczbami i promptami. Wykonuj jedno naraz i czekaj na „dalej” autora. Logika walk Kantora, Flisaka i Matki Niepogody jest gotowa w `zlecenia/wzory/areny.js`, test `node zlecenia/wzory/test_aren.cjs`. Nie jest jeszcze podpięta do gry.
+
 2026-12-14 — Claude poprawił błędy z przeglądu ośmiu rozdziałów. Przejście dzwonem do następnej krainy obsługuje jedna funkcja nextChapter() z listą ROAD. Nowa pokuta dostaje numer save.run. Zapis następnej krainy z tej samej pokuty zostaje i przyjmuje zdobyty popiół oraz ulepszenia (joinSave), a z innej pokuty jest zastępowany. Popiół przechodzi z graczem, więc w opuszczonej krainie zostaje 0. Wyjątek dotyczy starszych zapisów bez numeru, przy wyjściu z Pienin istniejące Tatry zostają zachowane. Nowe pole, które ma przechodzić dalej, dopisz do CARRIED. Szybowanie działa też w Jurze i Pieninach. Areny Kantora i Flisaka mają zwykły HUD ze świecami, muzykę bossa i liczą śmierci. Kwestię Odbicia widać 3,4 s przed pierwszą walką, przy kolejnych próbach walka rusza od razu (save.heard). W Źródle kapliczka i znak mówią o siódmym dzwonie.
 
 Wbudowana przeglądarka z ustawionymi zapisami. Sprawdzono przejścia I→II, IV→V→VI→VII oraz powrót z V do VI, szybowanie w Jurze, śmierć u Kantora, dwa wejścia do Odbicia i arenę Flisaka w emulacji telefonu 844×390. Bez błędów w konsoli. Bez pełnego przejścia, odsłuchu, pada i fizycznego telefonu. Do zrobienia dla Codexa zostały czarne słońce na tłach ruiny i sokolica, rozłożony list w VI wspomnieniu, odręczny podpis „Jakub”, malowane fale i podłogi aren oraz bogatsze walki z Kantorem i Flisakiem.

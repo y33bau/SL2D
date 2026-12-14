@@ -1,5 +1,7 @@
 # Gromnica — przekazanie 13.12.2026
 
+**Najnowsze (14.12.2026):** kolejność prac do końca gry jest w [zlecenia/00_START.md](zlecenia/00_START.md). Zacznij od tego pliku. Dalszy tekst opisuje wcześniejsze etapy.
+
 Na main scalono VI rozdział „Głos spod wody” (a292146) i zatwierdzonych przeciwników (055c0ee) — Babią Jędzę, Skazańca i Wiślanicę. Otwórz zrodlo.html albo kontynuuj kampanię po piątym dzwonie. Szczegóły w AGENTS.md i CZYTAJ.md. Opis pięciu rozdziałów i plany poniżej dotyczą wcześniejszego main.
 
 Pracuj w repo [y33bau/SL2D](https://github.com/y33bau/SL2D) na podstawie `main`. Gra WWW jest w katalogu głównym. Przeczytaj bieżący „Stan prac” w AGENTS.md, README.md i CZYTAJ.md. Sprawdź gałąź i lokalne zmiany przed pobraniem aktualizacji. Zachowaj nieśledzone szkice i stare podglądy poza publikacją.
