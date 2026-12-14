@@ -50,8 +50,13 @@ window.createNawia=function(c,painting,note){
   }
   function crossing(r){
     c.save();
-    if(art.weles.naturalWidth)c.drawImage(art.weles,376,116,108,108);
-    if(r.maciej&&art.maciej_nawia.naturalWidth)c.drawImage(art.maciej_nawia,370.5,166,29,58);
+    if(art.weles.naturalWidth)c.drawImage(art.weles,386,116,108,108);
+    if(r.maciej&&art.maciej_nawia.naturalWidth){
+      const a=Math.min(1,r.maciej),halo=c.createRadialGradient(373,192,0,373,192,52);
+      halo.addColorStop(0,'rgba(255,206,128,.75)');halo.addColorStop(1,'rgba(255,180,80,0)');
+      c.globalAlpha=a;c.fillStyle=halo;c.fillRect(321,140,104,104);
+      c.drawImage(art.maciej_nawia,358.5,166,29,58);c.globalAlpha=1;
+    }
     if(r.seen&&art.dusze.naturalWidth)for(let i=0;i<8;i++){
       const x=130+i*30,h=i===7?38:54;
       const age=r.flight-i*.5,k=Math.min(1,Math.max(0,age/1.6));
@@ -78,13 +83,18 @@ window.createNawia=function(c,painting,note){
       const i=Math.min(4,Math.floor(r.ink)),part=r.ink-i;
       const edge=xs=>xs[i]+(xs[i+1]-xs[i])*part;
       v.save();
-      v.translate(ux+175,72-130/6);v.scale(130/2172,130/2172);
+      v.translate(ux+330,126);v.scale(130/2172,130/2172);
       v.beginPath();
       v.rect(0,0,edge([0,543,901,1460,1760,2172]),290);
       v.rect(0,290,edge([0,415,901,1280,1760,2172]),434);
       v.clip();
-      v.filter='brightness(0) invert(1) sepia(.5)';
-      v.drawImage(art.name,0,0,2172,724);
+      if(!art.gold){
+        const t=art.gold=document.createElement('canvas');t.width=2172;t.height=724;
+        const k=t.getContext('2d');k.drawImage(art.name,0,0,2172,724);
+        k.globalCompositeOperation='source-in';k.fillStyle='#ffe0a0';k.fillRect(0,0,2172,724);
+      }
+      v.shadowColor='rgba(255,176,72,.9)';v.shadowBlur=14;
+      v.drawImage(art.gold,0,0,2172,724);
       v.restore();
     }
     if(r.stage===6&&r.t>4){
@@ -98,7 +108,12 @@ window.createNawia=function(c,painting,note){
     if(room.nawia===7)return pier(view,room,ux);
     c.fillStyle='#10151a';
     c.fillRect(-ux,0,480+2*ux,270);
-    background(room,ux);
+    background(room,0);
+    // Boki szerokiego ekranu to lustrzane odbicie brzegu obrazu, bez rozciągania.
+    if(ux>0)for(const [x,axis] of [[-ux,0],[480,960]]){
+      c.save();c.beginPath();c.rect(x,0,ux,270);c.clip();
+      c.translate(axis,0);c.scale(-1,1);background(room,0);c.restore();
+    }
     if(room.nawia===6)crossing(room);
     if(room.sleeves&&art.odbicia.naturalWidth){
       c.save();c.globalAlpha=room.lift;

@@ -4273,7 +4273,7 @@
       castleArt ||= window.createLancut(g,painting,()=>{});
       castleArt.prepare(5);
     }
-    if(!fresh&&SOURCE&&!practice&&save.nawia&&!save.finished)enterNawia(save.nawia);
+    if(!fresh&&SOURCE&&!practice&&save.nawia&&!save.finished&&!game.onTrail)enterNawia(save.nawia);
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
@@ -6091,8 +6091,8 @@
         if(source?.nawia&&!source.finished&&source.run===save.run){chapter('#wisla');return}
       }catch{}
     }
-    if(i<0){startRun(choice!=='Kontynuuj');return}
-    if(i===regionIndex||SOURCE&&i>=7){startRun(!hasSave);return}
+    if(i<0){game.onTrail=false;startRun(choice!=='Kontynuuj');return}
+    if(i===regionIndex||SOURCE&&i>=7){game.onTrail=i<9;startRun(!hasSave);return}
     if(i===0){chapter('');return}
     if(i===2){chapter(forestEntry());return}
     if(i===1&&regionIndex===0){chapter(save.sent?'#szyb':'#zupa');return}
@@ -8074,7 +8074,7 @@
       if(r.nawia===6){
         const key=touchMode?'Gałka w górę':'E';
         if(r.maciej&&r.maciej<3)nawiaLine('Ona cię pozna. Po świetle.');
-        else if(r.maciej&&pcx()>=350)prompt(key,'Wejdź na pomost',352+UX,94);
+        else if(r.maciej&&pcx()>=344)prompt(key,'Wejdź na pomost',352+UX,94);
         else if(r.asked&&r.lit<8&&!r.raised){
           if(!r.lit)nawiaLine('Ilu ich tam niesiesz?');
           prompt(key,'Unieś gromnicę',pcx()+UX,125);
@@ -8553,6 +8553,7 @@
     nawiaArt.prepare(n);
   }
   function enterNawia(n){
+    game.onTrail=false;
     prepareNawia(n);
     echoRoom={nawia:n,lift:0,t:0};
     if(n===7)Object.assign(echoRoom,{stage:0,ink:0,water:0,waitRelease:holding()});
@@ -8642,15 +8643,15 @@
       if(pcx()>=110)r.asked=true;
       if(r.asked&&r.lift>0)r.seen=true;
       const next=130+r.lit*30;
-      if(!r.raised||r.lift<1){
+      if(!r.raised||r.lift<1||r.beat<4*r.lit){
         if(pcx()>next-9){player.x=next-9-player.w/2;player.vx=0}
       }else if(pcx()>=next){
         if(++r.lit===8)r.raised=false;
       }
     }else{
-      r.flight+=dt;
-      if(pcx()>351){player.x=351-player.w/2;player.vx=0;player.state=player.onGround?'idle':'air'}
-      if(r.flight>=5.1&&pcx()>=350){
+      if(r.beat===32)r.flight+=dt;
+      if(pcx()>345){player.x=345-player.w/2;player.vx=0;player.state=player.onGround?'idle':'air'}
+      if(r.flight>=5.1&&pcx()>=344){
         r.maciej=(r.maciej||0)+dt;
         if(r.maciej>=3&&action)return enterNawia(7);
       }
@@ -8659,10 +8660,10 @@
     if(r.beat<4*r.lit&&!r.wait){
       const f=440*2**((crossingSong[r.beat]-69)/12);
       if(!muted&&musicOn){
-        tone(f,.52,'triangle',.05);
+        tone(f,.8,'triangle',.05);
         for(let i=0;i<=Math.floor(r.beat/4);i++)tone(f/2*(1+.002*i),.74,'sine',.009);
       }
-      r.beat++;r.wait=.14;
+      r.beat++;r.wait=.3;
     }
   }
   function mirrorAt(r){

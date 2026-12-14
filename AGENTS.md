@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Claude po przeglądzie K2 i E1–E5. Na przeprawie każda dusza zatrzymuje Kata na cztery nuty, a dusze odpływają po ostatniej. Maciej stoi w świetle, imię na pomoście jest złote i leży na wodzie, tła Nawii na telefonie nie są rozciągane. Wybór VIII i IX z menu otwiera mapę także po wejściu do Nawii (game.onTrail), Kontynuuj wraca do Nawii. Wbudowana przeglądarka 1440×810 i 844×390 z ustawionym zapisem i krokami symulacji, bez błędów konsoli, bez odsłuchu, pada i fizycznego telefonu. Reszta poprawek czeka w zlecenia/K3_POPRAWKI.md.
+
 2026-12-14 — E5 na codex/final. Pomost, gest pisania imienia i jednorazowy akord (save.pierChord), mgła i zapis pokoju 8, który pozostaje czarny do F1. Edge 1440×810 i dotyk 844×390, przejście 6–8, przerwanie i wznowienie liter, pauza, symulowane dwie minuty trzymania i utrata fokusu, wcześniejsze puszczenie, pojedyncze wywołanie akordu i wczytanie pokoju 8, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.
 
 2026-12-14 — E4 na codex/final. Przeprawa z Welesem, ośmioma duszami i Maciejem, za zgodą autora melodia powtarza 72 i 71 przed 68. Edge 1440×810 i 844×390, klawiatura i gest gałki, cofanie, skoki, blokada bez światła, 32 wywołania nut i wejście do pokoju 7, bez odsłuchu, fizycznego telefonu i pada.
