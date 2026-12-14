@@ -4236,6 +4236,41 @@
       castleArt.prepare(5);
     }
     snapCamera();
+    if(fresh&&castleRoute&&!castleTrial){
+      game.state='waking';
+      game.wake={step:0,t:0,total:0,images:['izba','prog'].map(n=>painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp'))};
+    }
+  }
+
+  function stepWake(dt,action,skip){
+    const w=game.wake;
+    w.t+=dt;w.total+=dt;
+    if(skip||w.total>=20||(w.step===3&&w.t>=.4&&action)){
+      if(!skip)sfx.bell();
+      game.wake=null;game.state='play';game.fade=1;return;
+    }
+    if(w.step===3||(!action&&!(w.step===0&&w.t>=3.2)))return;
+    if(w.step===1)noise(.12,.04,1800,'highpass');
+    w.step++;w.t=0;
+  }
+  function drawWake(){
+    const {step,t,images}=game.wake;
+    area(0,0,W,H,null,'interact');
+    box(0,0,W,H,'#000');
+    if(!step)return lettering('Idź za dzwonami. I nie pozwól jej zgasnąć.',W/2,135,13);
+    if(step===3&&t<.4)return;
+    const im=images[step===3?1:0];
+    vctx.save();
+    vctx.globalAlpha=step===1?Math.min(1,t/1.5):step===2?.75:1;
+    if(ready(im))vctx.drawImage(im,UX,0,480,H);
+    vctx.restore();
+    if(step===2&&t<.45){
+      const x=UX+346,y=140,shade=vctx.createRadialGradient(x,y,0,x,y,66);
+      shade.addColorStop(0,'rgba(0,0,0,'+(.87*Math.sin(t*Math.PI/.45))+')');
+      shade.addColorStop(1,'transparent');box(x-66,y-66,132,132,shade);
+    }
+    fadeBand(W/2-125,230,250,32,'0,0,0',.85);
+    lettering((touchMode?'Dotknij':'E')+'  ·  '+['','Weź gromnicę','Załóż maskę','Wyjdź'][step],W/2,246,12);
   }
 
   // ---------------------------------------------------------------- effects
@@ -5848,6 +5883,9 @@
         game.deathT += dt;
         updateParticles(dt);
         if (game.deathT > 3.2 || (game.deathT > 1.2 && conf)) respawn();
+        break;
+      case 'waking':
+        stepWake(dt,pressed.interact||gpHeld.jump&&pressed.jump,pressed.pause);
         break;
       case 'wax':
         stepWax(dt,conf||pressed.up,back);
@@ -7694,13 +7732,14 @@
     vctx.imageSmoothingEnabled=true;
     vctx.imageSmoothingQuality='high';
     if(touchMode){
-      const mode=['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+      const mode=game.state==='waking'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
     }
     if (game.state === 'title') {
       drawTitle();
       return;
     }
+    if(game.state==='waking')return drawWake();
     if(game.state==='wax')return drawWax();
     // signs and prompts in the world
     const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));

@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — B1 na codex/final. Nowa pokuta w I zaczyna się w chacie, a w Edge sprawdzono E, Esc, limit 20 s, dotyk 844×390, emulowany pad, kontynuację, Jurę i próbę Łańcuta bez błędów, bez fizycznych urządzeń, odsłuchu i testu śmierci.
+
 2026-12-14 — A7 na codex/final. Kantor nuci w przerwach, po otwarciu śpiewnika kończy na 68 i milknie, a w Edge po śmierci i ponowieniu sprawdzono wywołania Web Audio, pojedynczy wers 64–67–69–72–71–68, przejście dalej i wyciszenie na 844×390 bez błędów, bez odsłuchu i fizycznego telefonu.
 
 2026-12-14 — A6 na codex/final. Flisak ma sześć póz, smugi, kołysanie i przesunięcie kamery na dotyku, a w Edge po celowej śmierci skrypt klawiatury wygrał drugą próbę w 39,62 s ze 160 PŻ bez ułatwień, sprawdzono pięć ruchów, ogłuszenie, dotyk skoku, ataku i parowania oraz ustawione x=370 w 844×390 bez błędów, bez pełnej walki samym dotykiem, pada i telefonu.
