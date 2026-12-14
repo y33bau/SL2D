@@ -69,7 +69,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | A7 | Pieśń bez ostatniej nuty | 01_JURA_PIENINY.md | zrobione |
 | B1 | Przebudzenie w chacie | 02_POCZATEK_I_TATRY.md | zrobione |
 | B2 | Trzy czerwone ściegi przy drogach | 02_POCZATEK_I_TATRY.md | zrobione |
-| B3 | VII wspomnienie oczami Macieja | 02_POCZATEK_I_TATRY.md | do zrobienia |
+| B3 | VII wspomnienie oczami Macieja | 02_POCZATEK_I_TATRY.md | zrobione |
 | C1 | Podział na rozdziały VIII i IX | 03_MATKA_NIEPOGODY.md | do zrobienia |
 | C2 | Obrazy Diablaka i Matki Niepogody | 03_MATKA_NIEPOGODY.md | do zrobienia |
 | C3 | Walka z Matką Niepogody | 03_MATKA_NIEPOGODY.md | do zrobienia |

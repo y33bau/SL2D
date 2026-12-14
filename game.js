@@ -4769,6 +4769,7 @@
         if(WOOD&&!HIGH&&!practice&&!save.thirdFlame)openWax(3);
         if(passage){if(!save[pieniny?'sixthFlame':'fifthFlame'])openWax(pieniny?6:5)}
         else if(HIGH&&!TATRY&&!practice&&!save.fourthFlame)openWax(4);
+        if(TATRY&&!SOURCE&&!practice&&!save.seventhFlame)openWax(7);
         game.endT = 0;
         sfx.bell();
         if(!WOOD)setTimeout(sfx.bell, 1800);
@@ -5910,7 +5911,7 @@
         break;
     }
   }
-  const CARRIED=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','sealFound'];
+  const CARRIED=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame','sealFound'];
   // the bell leads on: [chapter, save] for the campaign, then for a single chapter played alone
   const ROAD=TATRY?[['#wisla',SOURCE_KEY],['#wisla-proba',SOURCE_TRIAL]]:
     pieniny?[['#turnie','gromnica_tatry_v1'],['#turnie-proba','gromnica_tatry_od_polonin']]:
@@ -7463,8 +7464,8 @@
   const waxPageSize=5;
   const memoryPages=n=>1+Math.ceil((n-ECHOES.length)/waxPageSize);
   const memoryPage=i=>i<ECHOES.length?0:1+Math.floor((i-ECHOES.length)/waxPageSize);
-  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame'];
-  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List'];
+  const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame'];
+  const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List','VII   Oczami Macieja'];
   const waxList=()=>waxKeys.map((key,i)=>save[key]&&i+1).filter(Boolean);
   let waxScene;
   // Widzenia na szlaku nie zmieniają kolejności wspomnień po dzwonach.
@@ -7490,7 +7491,8 @@
   }
   function openWax(id,replay=false){
     const home=id===2;
-    const img=id>=5?painting(new Image(),'wosk'+id,'assets/jura/'+(id===5?'pismo':'list')+'.webp'):id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
+    const img=id===7?painting(new Image(),'szafot_maciej','assets/wosk/szafot_maciej.webp'):
+      (id===5||id===6)?painting(new Image(),'wosk'+id,'assets/jura/'+(id===5?'pismo':'list')+'.webp'):id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
       id===3?painting(new Image(),'ognisko','assets/wosk/ognisko.webp'):
       home?painting(new Image(),'domKata','assets/wosk/dom.webp'):
       castleArt?.memory()||painting(new Image(),'lancut_plomien','assets/lancut/plomien.webp');
@@ -7547,7 +7549,7 @@
           tone(114,.19,'sine',.22,.55,delay);
           noise(.09,.17,750,'lowpass',delay);
         }
-      }else tone(440,1.8,'sine',.09);
+      }else if(s.id!==7)tone(440,1.8,'sine',.09);
       if(!s.replay){
         save[waxKeys[s.id-1]]=true;
         writeSave();
@@ -7564,6 +7566,13 @@
       }
     }
     if(!s.done)return;
+    if(s.id===7){
+      const k=Math.min(1,s.t/3.4);
+      s.lift=k*k*(3-2*k);
+      s.line=Math.floor((s.t-3.4)/2.4);
+      if(s.t>=10.6&&!s.black){s.black=true;sfx.bell()}
+      if(s.t<12.6)return;
+    }
     if(s.id===5||s.id===6){
       if(s.detail.naturalWidth){
         const progress=clamp(s.t/(s.id===5?2.7:1.15),0,1);
@@ -7663,7 +7672,20 @@
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
-    if(waxScene.id>=5){
+    if(waxScene.id===7){
+      const s=waxScene;
+      box(0,0,W,H,'#000');
+      if(s.black)return;
+      const height=W*1.5;
+      if(ready(img))vctx.drawImage(img,0,(H-height)*(1-(s.lift||0)),W,height);
+      if(!done)area(0,0,W,H,null,'interact');
+      if(!done||s.line>=0){
+        fadeBand(0,225,W,45,'5,4,7',.88);
+        lettering(done?['Uratowałeś go?','Tak.','To dobrze.'][s.line]:(touchMode?'Dotknij':'E')+'  ·  Spójrz w górę',W/2,247,13);
+      }
+      return;
+    }
+    if(waxScene.id===5||waxScene.id===6){
       const {id,t}=waxScene,letter=id===6;
       if(img.naturalWidth)vctx.drawImage(img,UX,0,480,H);
       if(!done)area(0,0,W,H,null,'interact');
