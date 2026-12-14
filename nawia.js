@@ -1,7 +1,7 @@
 window.createNawia=function(c,painting,note){
   'use strict';
   const art={};
-  const names=[null,'brzeg','droga1','droga2','droga3'];
+  const names=[null,'brzeg','droga1','droga2','droga3','izba_nawia'];
   function load(name){
     if(!name||art[name])return;
     art[name]=new Image();

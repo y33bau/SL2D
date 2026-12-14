@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — E3 na codex/final. Rozmowa z żoną w izbie i X wspomnienie Oddech z powrotem do pokoju 5. Edge 1440×810 i dotyk 844×390, ustawienie pozycji, odświeżenie w rozmowie, gest, zapis tenthFlame i wejście do pokoju 6, bez odsłuchu, fizycznego telefonu i pada.
+
 2026-12-14 — E2 na codex/final. Trzy drogi z odbiciami i rękawami, błędna odpowiedź cofa bez kary. Edge 1440×810 i dotyk 844×390 z wyciszeniem i ustawianiem pozycji, pomyłka i przejście 1–5 bez utraty popiołu, bez fizycznego telefonu i pada.
 
 2026-12-14 — E1 na codex/final. Wejście po IX do pokoju 1 Nawii, brzeg, unoszenie gromnicy, zapis w Źródle, wybór X i tymczasowe wyjście do menu. Edge 1440×810 i dotyk 844×390 bez błędów konsoli, sprawdzono zapis bez nawia, blokadę X, przejście po ustawieniu pokonania Odbicia i teleportacji, ruch, skok, światło, wyłączenie walki, wyjście, wybór X i Kontynuuj po zamknięciu karty, bez pełnej kampanii, pada, fizycznego telefonu i odsłuchu.

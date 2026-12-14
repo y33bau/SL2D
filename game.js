@@ -645,7 +645,7 @@
   }
   function updateMusic(dt) {
     if (!AC) return;
-    const silence=game.state==='wax'&&((waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
+    const silence=game.state==='wax'&&((waxScene?.id===10&&waxScene.done)||(waxScene?.id===8&&waxScene.line===2)||(waxScene?.id===9&&waxScene.step===3));
     if (droneGain) droneGain.gain.value = musicOn||silence ? 0 : 0.035;
     if (music.name && !tracks[music.name]) {
       const a = new Audio(AUDIO_DIR + 'music_' + music.name + '.mp3');
@@ -5665,7 +5665,7 @@
       return;
     }
     save.time += dt;
-    if(echoRoom?.wrong){updateEcho(dt);return}
+    if(echoRoom?.wrong||echoRoom?.talk){updateEcho(dt);return}
     if(player.rite){stepExecution(player,dt);return}
     updatePlayer(dt);
     if(echoRoom){updateEcho(dt);return}
@@ -6534,7 +6534,8 @@
     if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.inv * 20) % 2 === 0) return;
     const phase = (start,count,k) => start + clamp(Math.floor(k*count),0,count-1);
     let frame, dir = p.dir, lean = 0;
-    if(echoRoom?.lift>.5&&p.state==='idle'){
+    if(echoRoom?.talk)frame=131;
+    else if(echoRoom?.lift>.5&&p.state==='idle'){
       frame=158;
       p.flameX=cx+dir*21;p.flameY=by-46;
     }
@@ -7604,7 +7605,7 @@
       game.state='wax';return;
     }
     const home=id===2;
-    const img=id===8?painting(new Image(),'szeptucha','assets/wosk/szeptucha.webp'):
+    const img=id===10?painting(new Image(),'poslanie','assets/wosk/poslanie.webp'):id===8?painting(new Image(),'szeptucha','assets/wosk/szeptucha.webp'):
       id===7?painting(new Image(),'szafot_maciej','assets/wosk/szafot_maciej.webp'):
       (id===5||id===6)?painting(new Image(),'wosk'+id,'assets/jura/'+(id===5?'pismo':'list')+'.webp'):id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
       id===3?painting(new Image(),'ognisko','assets/wosk/ognisko.webp'):
@@ -7690,6 +7691,20 @@
       return;
     }
     if(s.replay&&back){waxScene=null;game.state='memories';return}
+    if(s.id===10){
+      if(!s.done){
+        if(act&&ready(s.img)){s.done=true;s.t=0}
+        return;
+      }
+      if(s.t>=1.5&&!s.breath){s.breath=true;noise(1.4,.05,700,'bandpass')}
+      if(s.t>=2.9+3*3.4){
+        waxScene=null;
+        if(!s.replay){save.tenthFlame=true;writeSave()}
+        if(s.after)return s.after();
+        game.state='memories';
+      }
+      return;
+    }
     if(s.id===9)return stepVerdict(s,dt);
     if(s.id===3&&!s.done&&s.t>=.55&&!s.laughed){
       s.laughed=true;
@@ -7880,6 +7895,15 @@
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
+    if(waxScene.id===10){
+      if(ready(img))vctx.drawImage(img,UX,0,480,H);
+      fadeMemoryEdges();
+      if(!done)area(0,0,W,H,null,'interact');
+      const line=done?breathLines[Math.floor((waxScene.t-2.9)/3.4)]:
+        (touchMode?'Dotknij':'E')+'  ·  Przyłóż dłoń do ust';
+      if(line)nawiaLine(line);
+      return;
+    }
     if(waxScene.id===9)return drawVerdict(waxScene);
     if(waxScene.id===8){
       const {detail,reveal,line}=waxScene;
@@ -8028,6 +8052,9 @@
     if(echoRoom?.nawia&&game.state==='play'){
       const r=echoRoom,t=r.t;
       if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
+      if(r.talk)nawiaLine(wifeLines[r.talk-1]);
+      else if(r.nawia===5&&Math.abs(pcx()-300)<26&&player.onGround)
+        prompt(touchMode?'Gałka w górę':'E','Usiądź przy niej',pcx()+UX,125);
       if(r.wrong)lettering('Nie tędy, Jakubie.',W/2,64,15);
       else if(mirrorAt(r)>=0)prompt(touchMode?'Gałka w górę':'E',r.raised?'Wejdź':'Unieś gromnicę',pcx()+UX,65);
       if(r.nawia===1&&t<4){
@@ -8483,6 +8510,13 @@
     player=makePlayer(65,224-PH);
     game.fade=.55;
   }
+  const wifeLines=['Jakubie, znalazłam go.','Zostawiałam ci nitki przy drogach. Wiedziałam, że pójdziesz za światłem.',
+    'Najpierw zobacz, po co im był potrzebny.','On czeka przy wodzie. Chodź.'];
+  const breathLines=['Maciej umarł. Ktoś inny nabrał tchu.','Przełożony nie umiał się pożegnać.','Od tamtej chwili nikt nie mógł odejść.'];
+  function nawiaLine(line){
+    fadeBand(0,225,W,45,'5,4,7',.94);
+    lettering(line,W/2,246,line.length>58?11:13);
+  }
   let nawiaArt;
   function prepareNawia(n=1){
     nawiaArt ||= window.createNawia(g,painting,(key,dur,vol)=>{
@@ -8538,6 +8572,14 @@
       if(r.wrong){
         r.wrong-=dt;
         if(r.wrong<=0){r.wrong=0;player=makePlayer(36,224-PH)}
+        return;
+      }
+      if(r.nawia===5&&(r.talk||Math.abs(pcx()-300)<26&&player.onGround)&&(pressed.up||pressed.interact)){
+        if(r.talk===4)return enterNawia(6);
+        if(r.talk===3)return openWax(10,false,()=>{game.state='play';r.talk=4});
+        r.talk=(r.talk||0)+1;
+        r.raised=false;
+        player.state='idle';player.dir=1;player.vx=0;
         return;
       }
       if(r.nawia===1&&player.x>450)return enterNawia(2);
