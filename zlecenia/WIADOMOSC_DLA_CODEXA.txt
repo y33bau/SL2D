@@ -1,6 +1,6 @@
 Zadanie G1 jest sprawdzone i przyjęte. Zadanie G2 wykonał Claude.
 
-1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera balans i poprawki z G2. Nie zmieniaj ich.
+1. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Zawiera balans i poprawki z G2 oraz żywszych wrogów. Nie zmieniaj ich.
 2. Nie zaczynaj G3. Autor najpierw przechodzi grę i ocenia trudność.
 
 Nic nie wysyłaj na GitHub bez mojej zgody.

@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — Żywsi wrogowie, Claude, na życzenie autora. HASTE (1,4) skraca recover i cd wszystkich zwykłych wrogów oraz recover bossów, hurried() podnosi prędkość pościgu najwolniejszym (limit 105, Kat ma 118), again() daje drugi cios Biesowi, Marszałkowi i Węglarzowi, backstep() cofa bossów po ataku. Pani Połonin ma łagodniejsze 1,1 zamiast HASTE. Areny mają krótsze rest i recover w areny.js. Zapowiedzi i obrażenia bez zmian. Zdrowie bossów I–IX to teraz 800, 800, 880, 1210, 1870, 1470, 2020, 2200 i 2170, co zastępuje liczby z wpisu G2 poniżej. Pomiary w zlecenia/PRZEJSCIE.md. Automat bez fizycznego telefonu, pada, odsłuchu i walk samym dotykiem.
+
 2026-12-14 — G2, Claude. Pełny raport w zlecenia/PRZEJSCIE.md. Zdrowie bossów I–IX to 960, 960, 1090, 1510, 1870, 1470, 2020, 2200 i 2170, nowe ceny ulepszeń i darów, obrażenia na arenach liczone przez dmgMul(), 11 wrogów odsuniętych od kapliczek, stare Tatry bez numeru save.run zachowane po przejściu z IV przez V i VI. Autor chce lekkiego wyzwania, bez przesadnej trudności. Automat przeszedł I–IX dwa razy z nietykalnością na szlaku i bez niej u bossów, osobno od dziewiątego dzwonu przez Nawię i epilog do menu, bez błędów konsoli. Bez fizycznego telefonu, pada, odsłuchu i walk samym dotykiem. Dołączono G1 Codexa.
 
 2026-12-14 — G1 na codex/final. Księga dróg obejmuje 53 nowe miejsca w V–IX, a Próby mają dziewięć kart z wyborem fazy i bezpośrednimi wejściami na trzy dodatkowe areny. W Edge na komputerze i w emulacji dotyku 844×390 sprawdzono 53 miejsca, 18 wejść i niezmieniony zapis testowy bez błędów konsoli, na komputerze także ponowienie po symulowanym zwycięstwie na trzech arenach, bez pełnych walk, pada i fizycznego telefonu.

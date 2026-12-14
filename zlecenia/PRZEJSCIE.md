@@ -1,5 +1,50 @@
 # Raport z pełnego przejścia i balansu (G2)
 
+## Druga zmiana: żywsi wrogowie
+
+14 grudnia 2026. Autor zauważył, że wrogowie są ociężali w porównaniu z Katem. Ta część zastępuje zdrowie bossów i czasy walk podane niżej. Ceny, naprawione błędy i reszta raportu są aktualne.
+
+**Co się zmieniło**
+
+- Zwykli wrogowie szybciej dochodzą do Kata. Im wolniejszy był wróg, tym więcej zyskał, ale nikt nie jest szybszy od Kata (118).
+- Postój po ciosie i przerwa przed następnym są krótsze o prawie 30%.
+- Bies, Marszałek i Węglarz czasem dokładają drugi, szybszy cios. Drugi cios też można sparować.
+- Bossowie szybciej podchodzą i krócej stoją. Strzyga, Słona Wdowa, Pani Połonin, Gazda i Odbicie cofają się po ataku o krok. Kantor, Flisak i Matka Niepogody podchodzą także między atakami.
+- Obrażenia i zapowiedź pierwszego ciosu są takie same.
+
+| Wróg | Prędkość było | Prędkość jest |
+| --- | --- | --- |
+| Bies | 36 | 64 |
+| Wrogowie w Żupie | 24–40 | 56–66 |
+| Węglarz, chórzysta | 46 | 70 |
+| Hajduk | 52 | 73 |
+| Utopiec, Popielnik | 52–84 | 73–92 |
+| Wypalony, topielica | 99 | 101 |
+
+**Bossowie po zmianie.** Pierwszym czterem skróciłem zdrowie, bo przy szybszym tempie zrobili się za trudni. Każda liczba to 10 walk automatu.
+
+| Boss | Zdrowie wcześniej | Zdrowie teraz | Czas walki | Słaby gracz, zwykła postać | Słaby gracz, bardzo mało ulepszeń |
+| --- | --- | --- | --- | --- | --- |
+| Strzyga | 960 | 800 | 58 s | 10 z 10 | 10 z 10 |
+| Słona Wdowa | 960 | 800 | 58 s | 10 z 10 | 9 z 10 |
+| Leszy | 1090 | 880 | 60 s | 10 z 10 | 7 z 10 |
+| Pani Połonin | 1510 | 1210 | 48 s | 10 z 10 | 5 z 10 |
+| Kantor | 1870 | 1870 | 73 s | 10 z 10 | 10 z 10 |
+| Flisak | 1470 | 1470 | 57 s | 10 z 10 | 10 z 10 |
+| Opętany Gazda | 2020 | 2020 | 67 s | 10 z 10 | 9 z 10 |
+| Matka Niepogody | 2200 | 2200 | 64 s | 10 z 10 | 10 z 10 |
+| Odbicie | 2170 | 2170 | 72 s | 10 z 10 | 9 z 10 |
+
+Czas dotyczy przeciętnego gracza ze zwykłą postacią, czyli z ulepszeniami, na które starcza popiołu.
+
+**Szlak.** Automat, który wcale się nie broni, dostaje prawie tyle samo obrażeń co wcześniej. W krainach I, II i V mniej, w III, IV i VIII–IX nieco więcej. W VI dostaje o około 35% więcej, a w VII o około 40% więcej. To pojedyncze przebiegi, więc różnice są orientacyjne.
+
+**Sprawdzone jeszcze raz:** dwa przejścia od nowej pokuty do dziewiątego dzwonu, jako gracz przeciętny i słaby. Z bossami automat grał bez ułatwień i ani razu nie zginął, na szlaku był nietykalny. Bez błędów w konsoli. W Nawii i epilogu nic się nie zmieniło. Wszystkie 46 kapliczek, po 40 s bez ruchu, nadal jest bezpiecznych.
+
+---
+
+# Pierwsza zmiana: ceny, siła bossów i błędy
+
 14 grudnia 2026, Claude. Zadanie G2 z pliku `07_ZAMKNIECIE.md`.
 
 ## Najważniejsze

@@ -6,21 +6,21 @@
 
   const DUELS = {
     kantor: {
-      hp: 1870, x: 320, speed: 70, rest: [1.15, .85], waveSpeed: 155,
+      hp: 1870, x: 320, speed: 96, rest: [.85, .65], waveSpeed: 155,
       moves: {
         fala:   { kind: 'wave', warn: 1.14, active: .52, recover: .75, dmg: 24, waves: [[1, 0]] },
         chor:   { kind: 'wave', warn: 1.3, active: .52, recover: .9, dmg: 24, waves: [[-1, 0]], rows: 3 },
         echo:   { kind: 'wave', warn: 1.14, active: .52, recover: 1.5, dmg: 24, waves: [[1, 0], [1, 1.05]] },
-        stula:  { kind: 'strike', warn: .78, active: .2, recover: 1.1, dmg: 22, parry: true, reach: 64, h: 50 },
+        stula:  { kind: 'strike', warn: .78, active: .2, recover: .85, dmg: 22, parry: true, reach: 64, h: 50 },
         sciana: { kind: 'wall', warn: 2.1, active: .3, recover: 1.5, dmg: 28 }
       },
       order: [['fala', 'stula', 'chor', 'stula'], ['sciana', 'stula', 'echo', 'stula', 'fala']]
     },
     flisak: {
-      hp: 1470, x: 350, speed: 96, rest: [.95, .7], waveSpeed: 186, stations: [110, 240, 370],
+      hp: 1470, x: 350, speed: 112, rest: [.7, .55], waveSpeed: 186, stations: [110, 240, 370],
       moves: {
-        pchniecie: { kind: 'strike', warn: .7, active: .18, recover: 1, dmg: 24, parry: true, reach: 82, h: 46 },
-        zamach:    { kind: 'low', warn: .82, active: .24, recover: .95, dmg: 22, reach: 88, h: 20 },
+        pchniecie: { kind: 'strike', warn: .7, active: .18, recover: .8, dmg: 24, parry: true, reach: 82, h: 46 },
+        zamach:    { kind: 'low', warn: .82, active: .24, recover: .75, dmg: 22, reach: 88, h: 20 },
         nurt:      { kind: 'wave', warn: .95, active: .5, recover: .9, dmg: 24, waves: [[1, 0]] },
         brzegi:    { kind: 'wave', warn: .95, active: .5, recover: 1.9, dmg: 24, waves: [[1, 0], [-1, 1.28]] },
         prad:      { kind: 'push', warn: 1, active: 2.2, recover: .8, dmg: 24, push: 46, waves: [[1, .5]] }
@@ -28,10 +28,10 @@
       order: [['pchniecie', 'zamach', 'nurt'], ['prad', 'pchniecie', 'brzegi', 'zamach']]
     },
     matka: {
-      hp: 2200, x: 350, speed: 88, rest: [.95, .7], waveSpeed: 170, stations: [90, 240, 390], twins: 2,
+      hp: 2200, x: 350, speed: 106, rest: [.7, .55], waveSpeed: 170, stations: [90, 240, 390], twins: 2,
       moves: {
-        kostur: { kind: 'strike', warn: .72, active: .2, recover: 1, dmg: 26, parry: true, reach: 70, h: 50 },
-        klatwa: { kind: 'bolts', warn: 1.1, active: .26, recover: .95, dmg: 28, at: [0] },
+        kostur: { kind: 'strike', warn: .72, active: .2, recover: .8, dmg: 26, parry: true, reach: 70, h: 50 },
+        klatwa: { kind: 'bolts', warn: 1.1, active: .26, recover: .75, dmg: 28, at: [0] },
         burza:  { kind: 'bolts', warn: 1.2, active: .28, recover: 1.2, dmg: 28, at: [-104, 0, 104] },
         wiatr:  { kind: 'wave', warn: 1, active: .5, recover: .9, dmg: 24, waves: [[1, 0]] },
         sabat:  { kind: 'twins', warn: 3.2, active: .3, recover: 1.2, dmg: 30 }
@@ -104,6 +104,8 @@
       else if (d.state === 'stun') { if ((d.stun -= dt) <= 0) { d.riposte = false; go('rest'); } }
       else if (d.state === 'rest') {
         d.dir = mid < d.x ? -1 : 1;
+        // nie czeka w miejscu, tylko powoli podchodzi
+        if (Math.abs(mid - d.x) > 72) d.x = clamp(d.x + d.dir * cfg.speed * .6 * dt, 40, 440);
         if (d.t > cfg.rest[d.phase - 1]) choose(me);
       } else if (d.state === 'close') {
         const m = spec(), far = Math.abs(mid - d.x), need = m.reach ? m.reach - 12 : 0;
@@ -138,7 +140,7 @@
         const gap = d.goal - d.x;
         d.dir = Math.sign(gap) || d.dir;
         if (Math.abs(gap) < 3) go('rest');
-        else d.x += clamp(gap, -150 * dt, 150 * dt);
+        else d.x += clamp(gap, -185 * dt, 185 * dt);
       }
       for (const w of d.waves) {
         if ((w.delay -= dt) > 0) continue;

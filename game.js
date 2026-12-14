@@ -2836,7 +2836,7 @@
       case 'pursue':frame=16+Math.floor(t*16)%16;break;
       case 'warn':frame=b.move==='grass'?pose(128,4,.85):pose(b.move==='rush'?112:80,4,second?.63:.76);break;
       case 'strike':frame=b.move==='grass'?pose(132,4,.29):b.move==='rush'?pose(116,2,.48):pose(84,2,.29);break;
-      case 'recover':frame=b.move==='grass'?7:pose(b.move==='rush'?118:86,2,.42);break;
+      case 'recover':frame=backstep(b,.5)?31-Math.floor(t*12)%16:b.move==='grass'?7:pose(b.move==='rush'?118:86,2,.42);break;
       case 'stun':frame=pose(120,4,.5);break;
       case 'dying':frame=pose(136,8,1.6);break;
     }
@@ -3120,11 +3120,11 @@
     }else if(e.state==='strike'){
       e.vx=fast&&groundAhead(e)&&!wallAhead(e)?e.dir*(drowned?290:235):0;
       e.atk={...front(e,reach,giant?55:38,e.h-(giant?55:38)),dmg:giant?34:fast?19:26,parry:!giant};
-      if(e.t>(fast?.34:.24)){e.vx=e.t=0;e.state='recover'}
+      if(e.t>(fast?.34:.24)&&!(e.type==='weglarz'&&!chorus&&again(e,80,.3,.4))){e.vx=e.t=0;e.state='recover'}
     }else if(e.state==='recover'&&e.t>.8){e.cd=.4;e.state='chase'}
   }
   function ladyStep(b,dt){
-    b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+    b.t+=b.state==='recover'?dt*(TATRY||SOURCE?HASTE:1.1):dt;b.flash=Math.max(0,b.flash-dt);
     function change(state){b.state=state;b.atk=null;b.t=0;b.atkHit=false}
     const storm=b.phase===2;
     if(b.state==='dormant'){
@@ -3174,8 +3174,8 @@
     }
     if(b.state==='pursue'){
       b.dir=dirTo(b);
-      if(distX(b)>59)b.x+=b.dir*(storm?108:78)*dt;
-      if((distX(b)<67&&b.t>.3)||b.t>1.65){
+      if(distX(b)>59)b.x+=b.dir*(storm?112:98)*dt;
+      if((distX(b)<67&&b.t>.22)||b.t>1.4){
         b.move=SOURCE?['sweep','grass','rush',storm?'grass':'sweep'][b.round++%4]:TATRY?['grass','rush','sweep',storm?'grass':'rush'][b.round++%4]:b.round++%3===1?'grass':storm||distX(b)>75?'rush':'sweep';
         change('warn');sfx.rise();
       }
@@ -3205,7 +3205,10 @@
         if(b.state==='stun')return;
       }
       if(b.t>(b.move==='rush'?.48:.29))change('recover');
-    }else if(b.state==='recover'&&b.t>(b.move==='grass'?1.55:storm?.85:1.04))change('pursue');
+    }else if(b.state==='recover'){
+      b.x=clamp(b.x+backstep(b,.5)*dt,807*TS,(SOURCE?862:896)*TS-b.w);
+      if(b.t>(b.move==='grass'?1.55:storm?.85:1.04))change('pursue');
+    }
   }
   function forestStep(dt){
     const p=player,tx=pcx()/TS,feet=p.y+PH;
@@ -3298,7 +3301,7 @@
   }
   function leszyStep(b,dt){
     const x=b.x+b.w/2;
-    b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+    b.t+=b.state==='recover'?dt*HASTE:dt;b.flash=Math.max(0,b.flash-dt);
     function change(s){b.state=s;b.t=0;b.atk=null;b.atkHit=false}
     if(b.state==='dormant'){
       if(pcx()>638*TS&&player.onGround&&pAlive()){
@@ -3322,8 +3325,8 @@
     }
     if(b.state==='pursue'){
       b.dir=dirTo(b);
-      if(distX(b)>64)b.x=clamp(b.x+b.dir*(b.phase===1?62:86)*dt,631*TS,712*TS);
-      if((distX(b)<71&&b.t>.35)||b.t>2.35){
+      if(distX(b)>64)b.x=clamp(b.x+b.dir*(b.phase===1?82:100)*dt,631*TS,712*TS);
+      if((distX(b)<71&&b.t>.25)||b.t>1.9){
         b.move=distX(b)<77&&b.round%2===0?'arm':'ring';b.round++;
         if(b.phase===2&&b.move==='ring'){change('echo');sfx.bell()}
         else change('warn');
@@ -3694,7 +3697,7 @@
     }
   }
   function widowStep(b,dt){
-    b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+    b.t+=b.state==='recover'?dt*HASTE:dt;b.flash=Math.max(0,b.flash-dt);
     const change=state=>{b.state=state;b.t=0;b.atk=null;b.vx=0};
     const mid=()=>b.x+b.w/2;
     if(b.state==='dormant'){
@@ -3719,8 +3722,8 @@
     }
     if(b.state==='idle'){
       b.dir=dirTo(b);
-      if(distX(b)>88)b.x+=b.dir*dt*(b.phase===1?70:88);
-      if(b.t>.55){
+      if(distX(b)>80)b.x+=b.dir*dt*(b.phase===1?92:106);
+      if(b.t>.42){
         b.move=distX(b)>146?'rain':['tide','sweep','rain','sweep'][b.round++%4];
         b.aim=pcx();change('windup');sfx.ray();
         if(b.move==='rain'){
@@ -3745,7 +3748,10 @@
         checkEnemyAttack(b);
       }
       if(b.state==='strike'&&b.t>.43)change('recover');
-    }else if(b.state==='recover'&&b.t>(b.phase===2?1.05:1.25))change('idle');
+    }else if(b.state==='recover'){
+      b.x=clamp(b.x+backstep(b,.6)*dt,361*TS,411*TS-b.w);
+      if(b.t>(b.phase===2?1.05:1.25))change('idle');
+    }
     if(b.double){
       const o=b.double;o.t+=dt;
       if(o.move==='sweep'&&o.t>.85&&o.t<1.28){
@@ -3856,7 +3862,7 @@
     popielnik: { w: 18, h: 44, hp: 34, ash: 30 },
     bies: { w: 36, h: 60, hp: 100, ash: 80 },
     ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
-    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1510,ash:2800}:WOOD ? {w:62,h:117,hp:1090,ash:2200} : { w: 32, h: 84, hp: 960, ash: 1500 }
+    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1210,ash:2800}:WOOD ? {w:62,h:117,hp:880,ash:2200} : { w: 32, h: 84, hp: 800, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -4100,7 +4106,7 @@
     }else if(e.state==='strike'){
       e.vx=e.dir*(lord?148:ghost?0:68);
       e.atk={...front(e,lord?48:39,40,9),dmg:lord?25:ghost?14:16,parry:!ghost};
-      if(e.t>.21){e.state='recover';e.t=0;e.vx=0}
+      if(e.t>.21&&!(lord&&again(e,90,.25,.5))){e.state='recover';e.t=0;e.vx=0}
     }else if(e.state==='recover'&&e.t>(lord?.93:.75)){
       e.state='chase';e.cd=.22;
     }
@@ -5202,7 +5208,7 @@
       }else if (e.move === 'swipe') {
         e.vx = groundAhead(e) ? e.dir * 50 : 0;
         e.atk = Object.assign(front(e, 34, 40, 8), { dmg: 24, parry: true });
-        if (e.t > 0.15) {
+        if (e.t > 0.15 && !again(e,62,.22,.45)) {
           e.state = 'recover';
           e.t = 0;
           e.rec = 0.6;
@@ -5317,7 +5323,7 @@
   function updateBoss(b, dt) {
     const sp = b.phase === 2 ? 1.3 : 1;
     b.flash = Math.max(0, b.flash - dt);
-    b.t += dt;
+    b.t += b.state==='recover'?dt*HASTE:dt;
     b.anim += dt;
     if (b.state === 'dormant') {
       b.vx = 0;
@@ -5343,7 +5349,7 @@
       case 'idle': {
         b.dir = dirTo(b);
         const dx = distX(b);
-        b.vx = dx > 70 ? b.dir * 58 * sp : 0;
+        b.vx = dx > 66 ? b.dir * 80 * sp : 0;
         b.cd -= dt;
         if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
           b.state = 'phase';
@@ -5414,10 +5420,10 @@
         }
         break;
       case 'recover':
-        b.vx *= 0.85;
+        b.vx = backstep(b,b.rec*.45)||b.vx*0.85;
         if (b.t > b.rec) {
           b.state = 'idle';
-          b.cd = (0.45 + Math.random() * 0.6) / sp;
+          b.cd = (0.3 + Math.random() * 0.45) / sp;
         }
         break;
       case 'stun':
@@ -5461,6 +5467,18 @@
     physics(b, dt);
     if (b.atk) checkEnemyAttack(b);
   }
+  // Shared pace. Warnings and damage stay as drawn; only the dead time between blows shrinks.
+  const HASTE=1.4;
+  // the slowest gain the most, and nobody outruns the Kat (118)
+  const hurried=v=>v&&Math.abs(v)<105?Math.sign(v)*(Math.abs(v)+(105-Math.abs(v))*.4):v;
+  // a boss drifts half a step back before the next attack instead of standing still
+  const backstep=(b,from)=>b.state==='recover'&&b.t>from&&distX(b)<62?-dirTo(b)*66:0;
+  // a second blow, quicker than the first, when the target is still in reach
+  function again(e,reach,wind,chance){
+    if(e.twice||!pAlive()||distX(e)>reach||Math.random()>chance)return false;
+    e.twice=true;e.state='windup';e.t=wind;e.vx=0;e.atk=null;e.dir=dirTo(e);
+    return true;
+  }
   function updateEnemies(dt) {
     for (const e of enemies) {
       if (!e.alive || (gathering&&!e.bound)) continue;
@@ -5469,10 +5487,11 @@
         if(e.state!=='stagger')continue;
         e.arrive=0;
       }
-      e.t += dt;
-      e.cd -= dt;
-      e.anim += dt;
+      e.t += e.state==='recover'?dt*HASTE:dt;
+      e.cd -= dt*HASTE;
+      e.anim += e.state==='chase'?dt*1.25:dt;
       e.flash = Math.max(0, e.flash - dt);
+      if(e.state==='recover'||e.state==='stun')e.twice=false;
       if (e.type === 'ognik'||e.type==='bladnik') {
         updateOgnik(e, dt);
         if(e.bound&&gathering){
@@ -5488,6 +5507,7 @@
       else if(SALT)minerStep(e,dt);
       else if (e.type === 'utopiec'||e.type === 'popielnik') updateAmbusher(e, dt);
       else updateBies(e, dt);
+      if(e.state==='chase'||SALT&&e.state==='patrol')e.vx=hurried(e.vx);
       if (e.state !== 'strike') e.atk = null;
       physics(e, dt);
       if (e.y > LH * TS + 50) e.alive = false;
