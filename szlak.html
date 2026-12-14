@@ -23,8 +23,12 @@ body.green{--gold:#e5cc8d;--line:#455844;--muted:#a6bda8;background:#0b130f}
 .green article:before{background:linear-gradient(90deg,#0b130f 27%,transparent 80%)}
 @media(max-width:980px){nav{gap:12px;width:100%;order:3}nav button{font-size:15px}.green article:before{background:linear-gradient(0deg,#0b130f 25%,#0b130fbb 50%,transparent 76%)}}
 @media(max-width:1100px){header{flex-wrap:wrap}nav{order:3;flex-wrap:wrap;width:100%;justify-content:center}}
+nav{order:3;width:100%;gap:6px 12px;justify-content:space-between}
+@media(max-width:1150px){nav{display:grid;grid-template-columns:repeat(4,1fr)}.node{font-size:14px}}
+@media(max-width:1000px){#path{height:auto;grid-template-columns:repeat(4,1fr);margin:16px 0;gap:5px}#path:before,.node:before{display:none}.node{border:1px solid var(--line)}.node:nth-child(n) span{position:static;transform:none;padding:0 4px}}
+@media(max-width:600px){nav{grid-template-columns:repeat(2,1fr)}#path{grid-template-columns:repeat(3,1fr)}}
 </style>
-<main><header><b>Gromnica</b><nav><button id="hot">I　Rozstaje Popiołów</button><button id="ice">II　Żupa Łez</button><button id="wood">III　Knieja Zabłąkanych</button><button id="high">IV　Czarne Połoniny</button></nav><a href="index.html">Graj w Rozstaje　→</a></header>
+<main><header><b>Gromnica</b><nav><button id="hot">I　Rozstaje Popiołów</button><button id="ice">II　Żupa Łez</button><button id="wood">III　Knieja Zabłąkanych</button><button id="high">IV　Czarne Połoniny</button><button>V　Jura</button><button>VI　Pieniny</button><button>VII　Tatry</button><button>VIII–IX　Źródło Wisły</button></nav><a href="index.html">Graj w Rozstaje　→</a></header>
 <article><img id="scene" alt=""><div><small id="state"></small><h1 id="area"></h1><p id="intro"></p></div></article>
 <div id="path" role="group" aria-label="Wybierz odcinek drogi"></div>
 <section aria-live="polite"><div><small id="info"></small><h2 id="place"></h2><p id="walk"></p></div><aside><b id="tag"></b><h2 id="mob"></h2><p id="story"></p></aside></section>
@@ -130,6 +134,75 @@ chapters.push([
     "Złote kreski zapowiadają falę traw. Przeskocz ją. W drugiej fazie sparuj szarżę i odpowiedz kontrą."
   ]
 ]);
+chapters.push(
+[
+  ["Doliny","Doliny pod wapieniem","Pola 0–76","Od kapliczki idź dnem doliny w stronę bramy.","Chórzysta","Pierwszy chórzysta czeka za górną odnogą szlaku.",1],
+  ["Brama","Brama Krakowska","Pola 77–144","W przejściu czeka Straż bramy.","Błądnik","W pierwszej grupie Błądnik unosi się nad chórzystą.",1],
+  ["Gniazdo","Gniazdo kruków","Pola 145–213","Odpocznij przy kapliczce pod ruinami.","Niawka","Niawka czeka tuż za kapliczką.",1],
+  ["Mur","Mur bez straży","Pola 214–308","Przejdź wzdłuż muru do Bezsennej warty.","Wypalony","Wypalony rusza pierwszy, zanim dołączą do niego pozostali.",1],
+  ["Studnia","Studnia zamkowa","Pola 309–372","Od studni prowadzi górna ścieżka do urny.","Chórzysta","Dwaj chórzyści pilnują zejścia do groty.",1],
+  ["Grota","Grota świateł","Pola 373–449","W grocie poszukaj dwóch wysoko ukrytych urn.","Błądnik","Przed skokiem wypatrz Błądnika nad drogą.",1],
+  ["Podziemna","Podziemna rzeka","Pola 450–551","Za kapliczką nad rzeką zaczyna się podejście do klasztoru.","Chórzysta","Za pierwszym chórzystą stoi drugi.",1],
+  ["Próg","Próg popiołów","Pola 552–603","Zejdź z górnej ścieżki w stronę spalonego sadu.","Niawka","Niawka strzeże przejścia pod ruinami.",1],
+  ["Spalony","Spalony sad","Pola 604–679","W sadzie znajdziesz kapliczkę między dwiema odnogami drogi.","Chórzysta","Za kapliczką czeka para chórzystów.",1],
+  ["Krużganek","Krużganek","Pola 680–762","Przez krużganek prowadzi droga do nawy.","Błądnik","Błądnik pojawia się przed Braćmi popielnymi.",1],
+  ["Puste","Puste stalle","Pola 763–841","Przy ostatniej kapliczce przygotuj się do wejścia do chóru.","Wypalony","Wypalony stoi między Niawką a chórzystą.",1],
+  ["Ostatnia","Ostatnia zwrotka","Pola 842–899","Wejdź do nawy i spójrz na stalle.","Kantor","Unoszące się kartki zdradzają stronę, z której nadciągnie popiół.",1]
+],
+[
+  ["Przystań","Przystań umarłych","Pola 0–76","Od kapliczki rusz wzdłuż pustych tratw.","Niawka","Niawka czeka przy pierwszej odnodze.",1],
+  ["Zakole","Zakole Dunajca","Pola 77–144","Za zakolem przejdź przez zgromadzenie nad wodą.","Topielica","Topielica czeka za zgromadzeniem.",1],
+  ["Szum","Szum pod skałami","Pola 145–213","Przy skałach odpocznij przed drogą na Sokolicę.","Błądnik","Błądnik krąży nad ścieżką za kapliczką.",1],
+  ["Ścieżka","Ścieżka flisaków","Pola 214–308","Na ścieżce flisaków dwukrotnie możesz wspiąć się po urnę.","Węglarz","Węglarz stoi między Błądnikiem a Topielicą.",1],
+  ["Sokolica","Sokolica","Pola 309–372","Od kapliczki rusz ku samotnej sośnie.","Topielica","Pierwsza Topielica czyha tuż przed górnym przejściem.",1],
+  ["Sosna","Sosna nad przepaścią","Pola 373–449","Miń sosnę i wejdź na siodło.","Błądnik","Błądnik unosi się nad drogą między Topielicą a Węglarzem.",1],
+  ["Siodło","Siodło łez","Pola 450–551","Z siodła wybierz górną ścieżkę nad traktem.","Niawka","Niawka czeka przed drugą odnogą.",1],
+  ["Trzy","Trzy Korony","Pola 552–603","Za Koroną cierni wdrap się na skalne stopnie.","Topielica","Topielica czeka na szlaku przed Błądnikiem.",1],
+  ["Okrąglica","Okrąglica","Pola 604–679","Od kapliczki na Okrąglicy kieruj się ku wąwozowi.","Węglarz","Węglarz strzeże dojścia do kapliczki.",1],
+  ["Wąwóz","Wąwóz milczenia","Pola 680–762","Za wąwozem musisz minąć Zatopiony orszak.","Błądnik","Wypatrz Błądnika nad pierwszym podejściem.",1],
+  ["Ostatni","Ostatni bród","Pola 763–841","Przed przeprawą zatrzymaj się przy ostatniej kapliczce.","Węglarz","Węglarz broni przejścia przed Topielicą.",1],
+  ["Przeprawa","Przeprawa Flisaka","Pola 842–899","Wejdź na pokład i obserwuj oba brzegi.","Flisak","Rozbryzgi wody pokazują, skąd przyjdzie fala.",1]
+],
+[
+  ["Polana","Podhale · Siwa Polana","Pola 0–35","Od kapliczki pod smrekami przejdź przez polanę ku wodzie.","Niawka","Niawka czeka na skraju polany.",1],
+  ["Dunajec","Nad Dunajcem","Pola 36–80","Nad rzeką znajdziesz dwie urny i kapliczkę przy zimnej watrze.","Błądnik","Błądnik krąży nad pierwszą urną.",1],
+  ["Kościeliska","Dolina Kościeliska","Pola 81–124","Drogę przez dolinę zamykają Głuche dzwonki.","Niawka","Niawka pojawia się w obu grupach.",1],
+  ["Wąwóz","Wąwóz Kraków","Pola 125–170","W wąwozie szukaj urny wysoko nad traktem.","Wypalony","Wypalony strzeże podejścia do kapliczki pod turnią.",1],
+  ["Nosal","Nosal","Pola 171–224","Na Nosalu prowadzą w górę dwie ścieżki do urn.","Czuhajster","Między nimi drogę zastępuje Czuhajster.",1],
+  ["Nosalowa","Przełęcz Nosalowa","Pola 225–289","Z przełęczy zejdź w stronę Doliny Gąsienicowej.","Węglarz","Węglarz czeka już na początku zejścia.",1],
+  ["Dolina","Dolina Gąsienicowa","Pola 290–339","Przed halą wejdź po urnę nad ścieżką.","Niawka","Niawka stoi na drodze do Węglarza.",1],
+  ["Hala","Hala Gąsienicowa","Pola 340–399","Przy szałasach odpocznij przed Ostatnim redykiem.","Węglarz","W każdej grupie walczy jeden Węglarz.",1],
+  ["Zawrat","Zawrat","Pola 400–464","Na Zawracie dwie urny leżą na różnych wysokościach.","Błądnik","Błądnik pilnuje podejścia do wyższej urny.",1],
+  ["Stawy","Dolina Pięciu Stawów","Pola 465–517","Z doliny idź nad Morskie Oko.","Węglarz","Węglarza spotkasz przed podejściem do urny.",1],
+  ["Jezioro","Morskie Oko","Pola 518–604","Od kapliczki rusz brzegiem jeziora ku skalnym stopniom.","Czuhajster","Czuhajster wychodzi w drugiej grupie nad taflą.",1],
+  ["Staw","Czarny Staw pod Rysami","Pola 605–649","Przy końcu stawu wdrap się po urnę.","Wypalony","Wypalony stoi na drodze do Czuhajstra.",1],
+  ["Żleb","Żleb pod Rysami","Pola 650–716","W żlebie stopnie prowadzą do urny nad przepaścią.","Błądnik","Jeden Błądnik czeka na początku żlebu, drugi przy wyjściu.",1],
+  ["Grań","Grań Gromów","Pola 717–806","Za Zaginioną wyprawą znajdziesz kapliczkę pod Rysami.","Czuhajster","Za zgromadzeniem czeka jeszcze jeden Czuhajster.",1],
+  ["Rysy","Rysy","Pola 807–899","Przejdź ostatni odcinek grani na szczyt.","Opętany Gazda","Obserwuj, gdzie w czasie walki uderzy piorun.",1]
+],
+[
+  ["Rysy","Zejście z Rysów","Pola 0–48","Przytrzymaj skok i szybuj ku tafli stawu.","Niawka","Niawka czeka przy końcu zejścia.",1],
+  ["Staw","Nad Czarnym Stawem","Pola 49–122","Znad stawu zejdź nad Czarny Dunajec.","Błądnik","Błądnik unosi się nad szlakiem przed Wypalonym.",1],
+  ["Bród","Podhale · Czarny Dunajec","Pola 123–201","Przy mokrych kapturach szukaj drogi przez bród.","Niawka","Niawka nadchodzi z Błądnikiem przy przeprawie.",1],
+  ["Orawa","Torfowiska Orawy","Pola 202–280","Z torfowisk idź w stronę przełęczy Krowiarki.","Czuhajster","Czuhajster stanie ci na drodze za Węglarzem.",1],
+  ["Przełęcz","Przełęcz Krowiarki","Pola 281–338","Na przełęczy trzymaj się korzeni lub wybierz wyższą ścieżkę.","Wypalony","Wypalony czeka na podejściu do boru.",1],
+  ["Bór","Zbocza Babiej Góry","Pola 339–393","Przez bór wiedzie droga na Diablak.","Babia Jędza","Wyjdź z fioletowego kręgu, zanim Jędza rzuci klątwę.",1],
+  ["Diablak","Diablak","Pola 394–452","Na szczycie przejdź przez Sąd na Diablaku.","Matka Niepogody","Przed uderzeniem błyskawicy wypatrz znak na ziemi.",1],
+  ["Hale","Zejście ku Sole","Pola 453–519","Zejdź halami w stronę mostu w Żywcu.","Błądnik","Błądnik krąży na początku zejścia.",1],
+  ["Żywiec","Żywiec · Most na Sole","Pola 520–580","Na moście czekają Świadkowie z mostu.","Skazaniec","W pierwszej grupie Skazaniec walczy obok Węglarza.",1],
+  ["Rynek","Rynek sukienników","Pola 581–636","Z rynku rusz w stronę Baraniej Góry.","Skazaniec","Po obu stronach Błądnika spotkasz Skazańców.",1],
+  ["Wisełki","Barania Góra · Dwie Wisełki","Pola 637–719","Wzdłuż Wisełek podejdź pod splątane korzenie.","Wiślanica","Dwie Wiślanice rozdziela Błądnik.",1],
+  ["Jar","Pod korzeniami","Pola 720–806","W jarze przejdź przez zgromadzenie Zapomnianych imion.","Wiślanica","Pierwszej Wiślanicy towarzyszy Niawka.",1],
+  ["Źródło","Trzecie źródło","Pola 807–865","Zejdź nad taflę trzeciego źródła.","Odbicie","Obserwuj ruchy przeciwnika nad wodą.",1],
+  ["Wisła","Źródło Wisły","Pola 866–899","Ostatni odcinek prowadzi do dzwonu.","Odbicie","Odbicie strzeże przejścia od strony trzeciego źródła.",1]
+]
+);
+const routes=[
+ ['jura','Jurę','Jura','V','Od wapiennych dolin przez ruiny zamku do spalonego klasztoru.','zrodlo/jura zrodlo/jura jura/ruiny jura/ruiny jura/ruiny jura/grota jura/grota wosk/klasztor wosk/klasztor wosk/klasztor jura/nawa jura/nawa'],
+ ['pieniny','Pieniny','Pieniny','VI','Znad Dunajca wejdź na Sokolicę i Trzy Korony, a potem wróć nad rzekę.','jura/dunajec jura/dunajec jura/dunajec jura/dunajec jura/sokolica jura/sokolica jura/sokolica jura/korony jura/korony jura/korony jura/dunajec jura/dunajec'],
+ ['tatry','Tatry','Tatry','VII','Od Siwej Polany przez Zawrat i Morskie Oko na grań pod Rysami.','tatry/dunajec tatry/dunajec tatry/widok1 tatry/widok1 tatry/widok2 tatry/widok2 tatry/widok3 tatry/widok3 tatry/widok4 tatry/widok4 tatry/widok5 tatry/widok5 tatry/widok6 tatry/widok6 tatry/widok6'],
+ ['zrodlo','Źródło Wisły','Źródło Wisły','VIII–IX','Z Rysów przez Orawę na Diablak, potem przez Żywiec ku dwóm Wisełkom.','tatry/widok6 zrodlo/szlak0 zrodlo/szlak1 zrodlo/szlak1 zrodlo/szlak2 zrodlo/szlak2 matka/diablak zrodlo/szlak3 zrodlo/szlak4 zrodlo/szlak4 zrodlo/szlak5 zrodlo/szlak6 zrodlo/szlak7 zrodlo/szlak8']
+];
 const el=id=>document.getElementById(id);
 function openChapter(c){
 const link=document.querySelector('header a');link.href=c?'zupa.html':'index.html';link.textContent=c?'Graj w Żupę Łez　→':'Graj w Rozstaje　→';document.body.classList.toggle('cold',!!c);el('hot').setAttribute('aria-pressed',!c);el('ice').setAttribute('aria-pressed',!!c);
@@ -153,6 +226,14 @@ if(c===3){
   el('intro').textContent='Za lasem dymią mielerze. Stary węglarz pamięta człowieka, którego straciłeś. Wysłuchaj go, zanim ruszysz za głosem wiatru.';
   el('meta').textContent='900 pól　/　6 kapliczek　/　14 urn　/　39 wrogów i Pani Połonin';
 }
+const route=routes[c-4];
+if(route){
+ const [page,play,title,number,intro]=route;
+ link.href=page+'.html';link.textContent='Graj w '+play+'　→';
+ el('area').textContent=title;el('state').textContent=(c===7?'Krainy ':'Kraina ')+number;
+ el('intro').textContent=intro;el('meta').textContent='900 pól　/　6 kapliczek　/　14 urn';
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===c));
 let path=el('path'),arr=chapters[c];path.replaceChildren();path.style.setProperty('--n',arr.length);
 arr.forEach(([label,name,info,walk,mob,story,live],i)=>{let b=document.createElement('button');b.className='node';b.innerHTML='<span>'+label+'</span>';path.append(b);b.onclick=()=>{
 for(let node of path.children)node.setAttribute('aria-pressed',node===b);
@@ -161,7 +242,10 @@ if(c===2){
  el('scene').src='assets/knieja/'+image+'.png';el('scene').alt=name;
 }
 if(c===3){el('scene').src='assets/poloniny/widok'+[0,0,1,2,2,3,3,3,3][i]+'.webp';el('scene').alt=name}
+if(route){el('scene').src='assets/'+route[5].split(' ')[i]+'.webp';el('scene').alt=name}
 for(let [id,v] of Object.entries({info,place:name,walk,mob,story,tag:c||live?'W grze':c&&i===4?'Pomysł na bossa':'Pomysł na przeciwnika'}))el(id).textContent=v;}});
 path.children[c>=2?0:c?4:2].click()
-}el('hot').onclick=()=>openChapter(0);el('ice').onclick=()=>openChapter(1);el('wood').onclick=()=>openChapter(2);el("high").onclick=()=>openChapter(3);openChapter(3);
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>openChapter(i));
+openChapter(3);
 </script></html>

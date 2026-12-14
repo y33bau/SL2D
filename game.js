@@ -14,10 +14,12 @@
   const trial = new URLSearchParams(location.search).get('proba');
   const practice = trial==='1' || trial==='2';
   const SALT = ['#zupa','#szyb'].includes(location.hash);
-  const pieniny=['#pieniny','#przelom','#przelom-proba'].includes(location.hash);
-  const passage=!practice&&(pieniny||['#jura','#doliny','#doliny-proba'].includes(location.hash));
+  const trialArena=practice?new URLSearchParams(location.search).get('arena'):null;
+  const trialRoom=trialArena==='kantor'?3:trialArena==='flisak'?4:trialArena==='matka'?5:0;
+  const pieniny=trialRoom===4||['#pieniny','#przelom','#przelom-proba'].includes(location.hash);
+  const passage=trialRoom===3||trialRoom===4||!practice&&(pieniny||['#jura','#doliny','#doliny-proba'].includes(location.hash));
   const arena=()=>echoRoom?.arena;
-  const SOURCE=['#zrodlo','#wisla','#wisla-proba'].includes(location.hash);
+  const SOURCE=trialRoom===5||['#zrodlo','#wisla','#wisla-proba'].includes(location.hash);
   const SOURCE_KEY='gromnica_wisla_v1';
   const SOURCE_TRIAL='gromnica_wisla_od_tatr';
   // VI shares the mountain movement, enemies and arena geometry of V.
@@ -4252,6 +4254,7 @@
       game.hitstop=game.shake=game.flash=0;
       game.banner=null;
       game.menu=0;
+      if(trialRoom){game.bossActive=false;return enterPassage(trialRoom)}
       if(trial==='2'){
         boss.hp=boss.maxHp/2;
         boss.round=0;
@@ -4557,6 +4560,7 @@
     shake(8);
     emit(p.x + p.w / 2, p.y + 18, 40, { colors: BLOOD, spread: 140, vy: -90, life: 1.2, stick: true });
   }
+  function trialWon(){return practice&&!boss&&!echoRoom?.duel?.hp}
   function finishBoss() {
     if(practice){
       game.bossActive=false;
@@ -5859,15 +5863,15 @@
         if(echoRoom?.nawia&&game.menu===1)game.menu=pressed.up?0:2;
         if (pressed.up || pressed.down) sfx.menu();
         if (pressed.pause || pressed.dodge) {
-          if(practice&&!boss)startRun(false);
+          if(trialWon())startRun(false);
           else game.state = 'play';
         }
         else if (!practice && !echoRoom && pressed.map) openMap('pause');
         else if (conf) {
           if(game.menu===4)openRelics();
-          else if(practice && game.menu===5) location.replace(boss?'proby.html':'index.html');
-          else if(practice && !boss && game.menu===1) location.replace('proby.html');
-          else if(practice && (game.menu===1 || (!boss && game.menu===0))) startRun(false);
+          else if(practice && game.menu===5) location.replace(trialWon()?'index.html':'proby.html');
+          else if(trialWon() && game.menu===1) location.replace('proby.html');
+          else if(practice && (game.menu===1 || (trialWon() && game.menu===0))) startRun(false);
           else if (game.menu === 0) game.state = 'play';
           else if (game.menu === 1 && echoRoom) leaveEcho();
           else if (game.menu === 1) openMap('pause');
@@ -8261,8 +8265,12 @@
       foe:art(cfg.foe),duel:createDuel(cfg.duel),fight:art(cfg.fight),bolt:art(cfg.bolt),
       bob:0,streams:[],floor:stone?art(cfg.floor):loadArenaFloor(),waveArt:stone?null:art('fale'),
       cueArt:stone?null:art('zapowiedz'),sceneTime:0,frame:0,cues:[],ravens:[],
-      song:cfg.song?{line:0,note:0,wait:0}:null,intro:cfg.heard&&!save[cfg.heard]?cfg.duration:0,
+      song:cfg.song?{line:0,note:0,wait:0}:null,intro:!practice&&cfg.heard&&!save[cfg.heard]?cfg.duration:0,
       reading:false,struck:false,ghosts:[]};
+    if(trialRoom&&trial==='2'){
+      const d=echoRoom.duel;
+      d.hp=d.max/2;d.phase=2;d.state='phase';
+    }
     if(echoRoom.intro){save[cfg.heard]=true;writeSave()}
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
@@ -8297,6 +8305,7 @@
     if(p.y>244)return enterPassage(r.index);
     const action=p.onGround&&(pressed.interact||pressed.up);
     if(!r.duel.hp){
+      if(practice)return finishBoss();
       if(r.cfg.bell){
         if(action&&pcx()>=405){
           sfx.bell();
@@ -8340,7 +8349,7 @@
         if(wearing('leaf'))player.hp=Math.min(maxHp(),player.hp+8);
         float(d.x,130,'KONTRA '+n,'#ffd070');
       }
-      if(!d.hp)sfx.bell();
+      if(!d.hp){if(practice)return finishBoss();sfx.bell()}
     }else if(!r.struck&&d.twins.length){
       const body=d.body();
       const fake=d.twins.find((x,i)=>i!==d.real&&aabb(player.hitbox,{...body,x:x-body.w/2}));
@@ -9082,14 +9091,14 @@
     const y=touchMode?46:36;
     panel(57,y-14,366,217);
     lettering(roman[regionIndex]+'   ·   '+regions[regionIndex].toUpperCase(),240,y+1,8.6,'#dfba80','center',BODY,1.15);
-    lettering(practice?(!boss?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
+    lettering(practice?(trialWon()?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
     if(echoRoom)opts[1]=arena()?'Wróć do kapliczki':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
     if(practice){
-      opts[0]=boss?'Wznów':'Jeszcze raz';
-      opts[1]=boss?'Od początku':'Wybierz próbę';
-      opts[5]=boss?'Wybierz próbę':'Kampania';
+      opts[0]=!trialWon()?'Wznów':'Jeszcze raz';
+      opts[1]=!trialWon()?'Od początku':'Wybierz próbę';
+      opts[5]=!trialWon()?'Wybierz próbę':'Kampania';
     }
     opts.forEach((name,i)=>{
       if(echoRoom?.nawia&&i===1)return;
@@ -9117,7 +9126,7 @@
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });
     fadeBand(94,y+169,292,.4,'204,140,80',.75);
-    lettering(touchMode?'Dotknij wybranej opcji':pad?'↑ ↓   Wybór       A   Zatwierdź       B   Wróć':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(practice&&!boss?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
+    lettering(touchMode?'Dotknij wybranej opcji':pad?'↑ ↓   Wybór       A   Zatwierdź       B   Wróć':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(trialWon()?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
   }
 
   // ink on parchment; txt() outlines letters in black, which would smudge here

@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — G1 na codex/final. Księga dróg obejmuje 53 nowe miejsca w V–IX, a Próby mają dziewięć kart z wyborem fazy i bezpośrednimi wejściami na trzy dodatkowe areny. W Edge na komputerze i w emulacji dotyku 844×390 sprawdzono 53 miejsca, 18 wejść i niezmieniony zapis testowy bez błędów konsoli, na komputerze także ponowienie po symulowanym zwycięstwie na trzech arenach, bez pełnych walk, pada i fizycznego telefonu.
+
 2026-12-14 — Na życzenie autora pod logo pozostał tylko podpis „Twórca - Adrian Penny”. Plansza trwa 8 s, w Edge 1440×810 i 844×390 sprawdzono wznowienie napisów, zapis ukończenia i powrót do menu.
 
 2026-12-14 — F2 na codex/final. Deszcz w dziewięciu krainach, zachód, noc, świt, napisy z podpisem Adrian Penny, zapis credits na czas napisów oraz finished, menu o świcie i powrót do Starej jodły. Edge 1440×810 i dotyk 844×390 od ustawionego pokoju 7 do menu, przewijanie, odświeżenie w napisach i kontynuacja także z głównego adresu, bez błędów konsoli, pełnej kampanii, fizycznego telefonu, pada i odsłuchu.

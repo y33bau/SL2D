@@ -33,6 +33,19 @@ main{padding:1vh 0;width:97%}header{padding:0;border:0}b,h2{font-size:23px}h1{fo
 @media(max-width:650px) and (orientation:portrait){section{display:grid;grid-template-columns:1fr}canvas{height:165px}header{font-size:13px}b{font-size:23px}}
 article:nth-child(4){--bg:url(assets/poloniny/widok3.webp)}
 @media(max-width:940px){section{gap:5px}small{letter-spacing:.4px}nav{gap:3px}nav a{font-size:13px}}
+article:nth-child(5){--bg:url(assets/jura/nawa.webp)}
+article:nth-child(6){--bg:url(assets/jura/dunajec.webp)}
+article:nth-child(7){--bg:url(assets/tatry/widok5.webp)}
+article:nth-child(8){--bg:url(assets/matka/diablak.webp)}
+article:nth-child(9){--bg:url(assets/zrodlo/szlak7.webp)}
+section{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch}
+main{padding:1vh 0}h1{font-size:clamp(28px,5vh,52px);margin:0 auto}p,footer{margin:6px auto}
+article{padding:6px}canvas{display:block;height:clamp(92px,calc(31svh - 140px),240px)}
+canvas:last-of-type{margin:auto}article:last-child canvas{filter:grayscale(1) drop-shadow(0 0 6px #9dccec);transform:scaleX(-1)}
+h2{font-size:25px}nav{margin-top:5px}nav a{padding:5px 0}
+@media(max-width:940px),(pointer:coarse){section{grid-template-columns:repeat(2,1fr)}canvas{height:130px}nav a{padding:11px 0}}
+@media(max-height:570px) and (orientation:landscape){h1{margin-top:-24px}}
+@media(max-width:480px){h2{font-size:20px}nav a{font-size:12px}small{font-size:10px}}
 </style>
 <main>
 <header><a href="index.html">← Kampania</a><b>Gromnica</b><a href="kat.html">Ruchy Kata →</a></header>
@@ -47,23 +60,42 @@ article:nth-child(4){--bg:url(assets/poloniny/widok3.webp)}
 <nav aria-label="Leszy"><a href="index.html?proba=1#knieja">Cała walka</a><a href="index.html?proba=2#knieja">Faza II</a></nav></article>
 <article><small>Czarne Połoniny</small><canvas width="640" height="540"></canvas><h2>Pani Połonin</h2>
 <nav aria-label="Pani Połonin"><a href="index.html?proba=1#poloniny">Cała walka</a><a href="index.html?proba=2#poloniny">Faza II</a></nav></article>
+<article><small>Jura</small><canvas width="640" height="540"></canvas><h2>Kantor</h2>
+<nav aria-label="Kantor"><a href="index.html?proba=1&amp;arena=kantor">Cała walka</a><a href="index.html?proba=2&amp;arena=kantor">Faza II</a></nav></article>
+<article><small>Pieniny</small><canvas width="640" height="540"></canvas><h2>Flisak</h2>
+<nav aria-label="Flisak"><a href="index.html?proba=1&amp;arena=flisak">Cała walka</a><a href="index.html?proba=2&amp;arena=flisak">Faza II</a></nav></article>
+<article><small>Tatry</small><canvas width="640" height="540"></canvas><h2>Opętany Gazda</h2>
+<nav aria-label="Opętany Gazda"><a href="index.html?proba=1#tatry">Cała walka</a><a href="index.html?proba=2#tatry">Faza II</a></nav></article>
+<article><small>Diablak</small><canvas width="640" height="540"></canvas><h2>Matka Niepogody</h2>
+<nav aria-label="Matka Niepogody"><a href="index.html?proba=1&amp;arena=matka">Cała walka</a><a href="index.html?proba=2&amp;arena=matka">Faza II</a></nav></article>
+<article><small>Źródło Wisły</small><canvas width="640" height="540"></canvas><h2>Odbicie</h2>
+<nav aria-label="Odbicie"><a href="index.html?proba=1#zrodlo">Cała walka</a><a href="index.html?proba=2#zrodlo">Faza II</a></nav></article>
 </section>
 <footer>Po śmierci wracasz na arenę · W pauzie możesz zmienić przeciwnika</footer>
 </main>
 <script src="assets/hd/dwie_dusze.js"></script>
 <script src="assets/hd/bossowie.js"></script>
+<script src="assets/hd/kat_rys.js"></script>
 <script>
 const cards=document.querySelectorAll('canvas');
 function portrait(i,atlas,frame){
-  const [x,y,w,h]=frame, im=new Image(), k=Math.min(620/w,528/h);
-  im.onload=()=>cards[i].getContext('2d').drawImage(im,x,y,w,h,320-w*k/2,536-h*k,w*k,h*k);
-  im.src='assets/hd/'+atlas+'.webp';
+  const im=new Image();
+  im.onload=()=>{
+  const [x,y,w,h]=frame||[0,0,im.width/3,im.height/2], k=Math.min(620/w,528/h);
+  cards[i].getContext('2d').drawImage(im,x,y,w,h,320-w*k/2,536-h*k,w*k,h*k);
+  };
+  im.src='assets/'+atlas+'.webp';
 }
-portrait(0,'dwie_dusze',STRZYGA_FRAMES[14]);
-portrait(1,'bossowie',BOSS_FRAMES[15]);
-portrait(2,'bossowie',BOSS_FRAMES[27]);
+portrait(0,'hd/dwie_dusze',STRZYGA_FRAMES[14]);
+portrait(1,'hd/bossowie',BOSS_FRAMES[15]);
+portrait(2,'hd/bossowie',BOSS_FRAMES[27]);
 const lady=new Image();
 lady.onload=()=>cards[3].getContext('2d').drawImage(lady,384,384,384,384,5,-70,630,620);
 lady.src='assets/poloniny/pani.webp';
+portrait(4,'jura/kantor_ruch');
+portrait(5,'jura/flisak_ruch');
+portrait(6,'tatry/gazda',[0,0,384,384]);
+portrait(7,'matka/matka_ruch');
+portrait(8,'hd/kat_rys',KAT_FRAMES[0]);
 </script>
 </html>
