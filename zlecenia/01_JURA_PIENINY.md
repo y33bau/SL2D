@@ -30,6 +30,8 @@ W `game.js`:
 
 ## A3. Odręczny „Jakub”
 
+To mały Jakub, późniejszy Kat, uczy się pisać swoje imię. Jego rękę prowadzi ojciec. Dotychczasowe teksty sceny zostają.
+
 Teraz `drawWax` pisze imię czcionką Georgia. Zrób `art_src/hd/jura/jakub.png`, 1200×500, przezroczyste tło:
 
 ```

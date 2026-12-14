@@ -87,7 +87,7 @@ Edit this painting. Everything stays the same, but the lantern light now falls o
 
 1. Po walce Matka siedzi (`matka_ruch` 6). Po prawej, przy x=438, zamiast światła stoi dzwon z rysunku używanego w `drawBell`. Napis „E  ·  Uderz w ósmy dzwon”.
 2. Dzwon uruchamia `openWax(8)`. Obraz `szeptucha` i „E  ·  Unieś gromnicę”. Przez 1,6 s przenika w `szeptucha_twarz`. Potem:
-   - „Przyniosłeś mi ich wszystkich, Jakubie. W wosku.” przez 3,2 s;
+   - „Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.” przez 3,2 s;
    - „Zabrałam ból. Pamięć poszła za nim.” przez 3,2 s;
    - „Twój syn nigdy nie wrócił do domu.” przez 4 s, w ciszy.
 3. Po wspomnieniu: 1200 popiołu, zapis, powrót na szlak na pole 454 z tym samym zdrowiem i świecami. Bez ekranu końca rozdziału i bez zmiany adresu. `stepWax` kończy się teraz zawsze przejściem do stanu `ending`, więc dodaj pole `waxScene.after` z funkcją powrotu. Użyje go też E3.

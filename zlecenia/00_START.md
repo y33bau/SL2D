@@ -91,7 +91,9 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 ## Decyzje przyjęte w tym planie
 
 - VIII i IX zostają na jednej mapie Źródła Wisły. Dzieli je walka na Diablaku i ósmy dzwon. Stare zapisy działają dalej.
-- Syn Kata nosi imię po ojcu, też Jakub. W V gracz myśli, że widzi dzieciństwo Kata. W X rozumie, że prowadził rękę syna. Nigdzie wcześniej tego nie wyjaśniaj.
+- Jakub to prawdziwe imię Kata i nikogo innego. Przez większość gry znamy go jako Mrokowida. Imię pierwszy raz pada w IV. Potem używają go mnich i bliscy, a obcy i wrogowie mówią „Mrokowidzie” albo „Kacie”.
+- V wspomnienie pokazuje dzieciństwo Kata: ojciec prowadzi rękę małego Jakuba. W X syn Kata pisze na jego dłoni to samo imię, „Jakub”. Syn nie ma w grze imienia. Nie wymyślaj go.
+- Jeśli `propozycja_fabuly_dla_claude.txt` mówi inaczej, obowiązują zlecenia.
 - Nawia i epilog nie mają walk. Ostatnią walką jest Odbicie.
 - Nowe zwykłe potwory i rozbudowa Rzeszowa są poza tym planem. Można je dodać po wydaniu.
 

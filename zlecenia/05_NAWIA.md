@@ -120,7 +120,7 @@ Wysokość w grze: Weles 108, Maciej 58, dusze 54, dziewczynka 38.
 
 ## E5. Ostatni gest (pokój 7)
 
-Jeden nieruchomy obraz, bez chodzenia.
+Jeden nieruchomy obraz, bez chodzenia. Syn kreśli palcem na dłoni ojca jego prawdziwe imię, „Jakub”. Tak samo ojciec uczył pisać małego Jakuba w V. Nie dodawaj wyjaśnienia.
 
 `pomost.png`:
 
