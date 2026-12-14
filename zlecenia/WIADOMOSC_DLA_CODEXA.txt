@@ -1,7 +1,7 @@
-Plan dokończenia Gromnicy leży lokalnie na gałęzi claude/sl2d-setup-fa326d, w folderze zlecenia. Zawiera już Twój commit 46a7867, więc zadania A1–A3 są zrobione. Nie ma go jeszcze na GitHubie.
+Zadania A4–C1 są sprawdzone i przyjęte. Wygląd Matki Niepogody i Diablaka zatwierdzam.
 
-Ten plan zastępuje wcześniejszy podział na trzy etapy. Załóż gałąź codex/final od claude/sl2d-setup-fa326d, nie od main. Przeczytaj zlecenia/00_START.md i wykonaj pierwsze zadanie z tabeli, które ma stan „do zrobienia”. Teraz jest to A4.
+1. Zapisz C2 w commicie na codex/final i oznacz w tabeli jako zrobione.
+2. Scal lokalną gałąź claude/sl2d-setup-fa326d do codex/final. Dodaje tylko pliki w folderze zlecenia.
+3. Wykonaj zadanie K1 z pliku zlecenia/K1_POPRAWKI.md, dokładnie według opisu.
 
-Jesteś wykonawcą. Decyzje, teksty, liczby i prompty do obrazów są już w plikach zleceń. Rób jedno zadanie naraz, dokładnie według opisu, bez dodatkowych pomysłów.
-
-Po zadaniu uruchom opisany test, pokaż mi zrzuty, zrób jeden commit po polsku i zatrzymaj się. Czekaj na moje „dalej”. Nie wysyłaj nic na GitHub bez mojej zgody. Jeśli coś przeszkadza, napisz mi to jednym zdaniem i nie szukaj obejścia.
+Potem jeden commit po polsku, zrzuty i stop. Czekaj na moje „dalej”, następne będzie C3. Nic nie wysyłaj na GitHub bez mojej zgody.

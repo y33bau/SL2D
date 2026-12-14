@@ -29,7 +29,7 @@ Nowy stan gry `'waking'`, dane `game.wake={step:0,t:0}`. W `drawUI` ma działać
 
 Esc pomija całość. Nie opisuj misek, stołeczka ani koszuli. Gracz ma je zauważyć sam.
 
-**Gotowe, gdy:** scena trwa najwyżej 20 s, działa na dotyku i padzie, a po „Nowa pokuta” w innych krainach się nie pojawia.
+**Gotowe, gdy:** scenę da się przejść w 20 s, ale nic nie pogania gracza, działa na dotyku i padzie, a po „Nowa pokuta” w innych krainach się nie pojawia.
 
 ## B2. Trzy czerwone ściegi
 
