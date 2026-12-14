@@ -20,14 +20,16 @@ Lokalnie uruchom `python -m http.server 8000 --bind 127.0.0.1` w katalogu głów
 | --- | --- | --- |
 | Ruch | A / D, strzałki | lewa gałka, krzyżak |
 | Skok | Spacja | A |
-| Atak (combo ×3) | J, X | X |
-| Unik (nietykalność) | K, Shift, C | B, RT |
-| Mocny cios lub egzekucja | U | RB |
-| Parowanie / blok po przytrzymaniu | L, V | LB, LT |
+| Atak (combo ×3) | J, X | X, RB |
+| Unik (nietykalność) | K, Shift, C | B, LT |
+| Mocny cios lub egzekucja | U | RT |
+| Parowanie / blok po przytrzymaniu | L, V | LB |
 | Gromnica (leczenie) | F, R | Y |
 | Modlitwa przy kapliczce | E, W | krzyżak w górę |
 | Pauza, wycisz | Esc, M | Start |
 | Mapa | Tab | Back (Select) |
+
+Na padzie lewe górne przyciski bronią, a prawe atakują. W menu krzyżak lub gałka wybiera, A zatwierdza, B wraca. Przytrzymany kierunek przewija listę, a w Echach krain LB i RB zmieniają strony. Gra podpowiada przyciski tego sterowania, którego użyto ostatnio, z nazwami dla padów Xbox, PlayStation i Nintendo.
 
 ### Telefon (dotyk)
 

@@ -71,7 +71,7 @@ Ząb, Łzę i Serce otrzymasz po pokonaniu odpowiednich bossów. Wyposażenie za
 
 ## Egzekucje
 
-Stań na ziemi blisko osłabionego wroga, twarzą do niego. Gdy pojawi się „Egzekucja”, naciśnij U, RB lub dotknij „Mocny”. Koszt wynosi 32 punkty wytrzymałości. Lekki atak po parowaniu nadal wykonuje kontrę.
+Stań na ziemi blisko osłabionego wroga, twarzą do niego. Gdy pojawi się „Egzekucja”, naciśnij U, RT lub dotknij „Mocny”. Koszt wynosi 32 punkty wytrzymałości. Lekki atak po parowaniu nadal wykonuje kontrę.
 
 Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dobić w trakcie uderzenia. Boss musi być w drugiej fazie, mieć najwyżej 10% zdrowia i dochodzić do siebie po ataku lub po parowaniu. Każdego bossa nadal możesz pokonać zwykłymi atakami.
 
@@ -147,7 +147,7 @@ Gdy Błędny Ognik lub Błądnik wystrzeli, stań na ziemi przodem do nadlatują
 
 Przytrzymaj L, V, Paruj lub przycisk parowania na padzie. Po 0,2 s Kat przechodzi do bloku. Możesz powoli iść z tarczą. Blok działa od przodu na ciosy, które można sparować. Kosztuje 1,25 punktu wytrzymałości za każdy punkt obrażeń, po zaokrągleniu w górę. Podczas bloku siły się nie odnawiają. Gdy ich zabraknie, przyjmiesz pełny cios. Tylko parowanie pozwala odbić pocisk lub wyprowadzić kontrę.
 
-Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego górnego przycisku pada (RB/R1). Parowanie na padzie pozostało pod LB/L1 i LT/L2. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
+Mocny cios działa na ziemi. Naciśnij U, dotknij przycisku Mocny lub użyj prawego spustu pada (RT/R2). RB/R1 to zwykły atak, LB/L1 parowanie, a LT/L2 unik. Zamach trwa 0,4 sekundy. Możesz też nacisnąć Mocny w trakcie pierwszego lub drugiego szybkiego cięcia, żeby zakończyć serię ciężkim ciosem.
 
 Mocny cios zadaje 30 obrażeń przed ulepszeniami. Automatyczny krok podczas zamachu zatrzymuje się przed bossem.
 

@@ -439,42 +439,76 @@
       for (const k in touchHeld) touchHeld[k] = false;
     });
   }
-  const GPMAP = {
-    0: 'jump',
-    2: 'attack',
-    1: 'dodge',
-    4: 'parry',
-    5: 'heavy',
-    6: 'parry',
-    7: 'dodge',
-    3: 'heal',
-    8: 'map',
-    9: 'pause'
+  // The left shoulder buttons defend, the right ones strike.
+  const PAD_PLAY = ['jump', 'dodge', 'attack', 'heal', 'parry', 'attack', 'dodge', 'heavy', 'map', 'pause', , , 'up', 'down', 'left', 'right'];
+  const PAD_MENU = ['interact', 'dodge', , , , , , , 'map', 'pause', , , 'up', 'down', 'left', 'right'];
+  const PAD_NAMES = {
+    xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start'],
+    sony: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options'],
+    nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+']
   };
-  GPMAP[12] = 'up';
-  GPMAP[13] = 'down';
-  GPMAP[14] = 'left';
-  GPMAP[15] = 'right';
+  // Hints follow whatever was used last. A new page sees a pad only after its
+  // first press, so the kind of pad is remembered for the next chapter.
+  let padKind = '';
+  try { padKind = sessionStorage.getItem('gromnica_pad') || ''; } catch {}
+  function usePad(kind) {
+    if (padKind === kind) return;
+    padKind = kind;
+    stale = true;
+    try { sessionStorage.setItem('gromnica_pad', kind); } catch {}
+  }
+  addEventListener('keydown', () => usePad(''), true);
+  addEventListener('pointerdown', () => usePad(''), true);
+  const padName = i => (PAD_NAMES[padKind] || PAD_NAMES.xbox)[i];
+  const byTouch = () => touchMode && !padKind;
+  const walkKey = () => (padKind ? '↑' : touchMode ? 'Gałka w górę' : 'E');
+  const sceneKey = () => (padKind ? padName(0) : touchMode ? 'Dotknij' : 'E');
+  const menuKeys = (keys, back, ok = 'Zatwierdź') =>
+    padKind ? '↑ ↓   Wybór       ' + padName(0) + '   ' + ok + (back ? '       ' + padName(1) + '   ' + back : '') : keys;
+  // scenes with nothing to do but answer
+  const padInMenu = () => game.state !== 'play' || echoRoom?.nawia === 5 || echoRoom?.nawia === 9;
+  let padIndex = -1;
+  let padDown = {}; // button or stick direction -> the action it started
   function pollPad() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    let pad = null;
-    for (const p of pads) if (p) pad = pad || p;
-    const now = {};
+    const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
+    // some systems list devices that are not pads; take the one being used
+    const used = pads.find(p => p.buttons.some(b => b.pressed) || Math.hypot(p.axes[0] || 0, p.axes[1] || 0) > 0.6);
+    if (used) padIndex = used.index;
+    const pad = pads.find(p => p.index === padIndex);
+    const menu = padInMenu();
+    const pages = game.state === 'memories' || game.state === 'map';
+    const down = {};
     if (pad) {
-      for (const i in GPMAP) if (pad.buttons[i] && pad.buttons[i].pressed) now[GPMAP[i]] = true;
+      // a looser grip than it took to press, so a trembling finger counts once
+      pad.buttons.forEach((b, i) => {
+        if ((b.value ?? +b.pressed) > (i in padDown ? 0.25 : 0.45)) down[i] = (menu ? PAD_MENU : PAD_PLAY)[i] || (pages && { 4: 'left', 5: 'right' }[i]);
+      });
       const ax = pad.axes[0] || 0;
       const ay = pad.axes[1] || 0;
-      if (ax < -0.4) now.left = true;
-      if (ax > 0.4) now.right = true;
-      if (ay < -0.6) now.up = true;
-      if (ay > 0.6) now.down = true;
+      const tilt = (name, v, start, side) => {
+        const on = name in padDown;
+        if (v > (on ? start - 0.15 : start) && (on || !menu || v >= Math.abs(side))) down[name] = name;
+      };
+      tilt('left', -ax, 0.4, ay);
+      tilt('right', ax, 0.4, ay);
+      tilt('up', -ay, 0.6, ax);
+      tilt('down', ay, 0.6, ax);
     }
-    for (const a in now)
-      if (!gpHeld[a]) {
-        queued[a] = true;
+    const now = {};
+    for (const k in down) {
+      if (k in padDown) down[k] = padDown[k];
+      else {
+        usePad(/054c|sony|dualsense|dualshock|wireless controller/i.test(pad.id) ? 'sony' : /057e|nintendo|pro controller/i.test(pad.id) ? 'nintendo' : 'xbox');
         audioInit();
+        // still held from the previous page: it must not choose anything here
+        if (performance.now() < 1200) down[k] = undefined;
+        else if (down[k]) queued[down[k]] = true;
       }
+      if (down[k]) now[down[k]] = true;
+    }
+    padDown = down;
     gpHeld = now;
+    touchUI?.classList.toggle('pad', !!padKind);
   }
 
   // ---------------------------------------------------------------- audio
@@ -977,27 +1011,32 @@
     {
       tx: 13,
       lines: ['A / D albo strzałki: ruch', 'Spacja: skok (przytrzymaj, by skoczyć wyżej)'],
-      touch: ['Gałka po lewej: ruch', 'Skok: przytrzymaj, by skoczyć wyżej']
+      touch: ['Gałka po lewej: ruch', 'Skok: przytrzymaj, by skoczyć wyżej'],
+      pad: () => ['Lewa gałka albo krzyżak: ruch', padName(0) + ': skok (przytrzymaj, by skoczyć wyżej)']
     },
     {
       tx: 19,
       lines: ['J × 3   ·   seria cięć', 'U   ·   mocny cios z góry'],
-      touch: ['Atak × 3   ·   seria cięć', 'Mocny   ·   ciężki cios z góry']
+      touch: ['Atak × 3   ·   seria cięć', 'Mocny   ·   ciężki cios z góry'],
+      pad: () => [padName(2) + ' albo ' + padName(5) + ' × 3   ·   seria cięć', padName(7) + '   ·   mocny cios z góry']
     },
     {
       tx: 33,
       lines: ['K albo Shift: unik', 'w uniku przenikasz wrogów i ciosy'],
-      touch: ['Unik: przewrót', 'w uniku przenikasz wrogów i ciosy']
+      touch: ['Unik: przewrót', 'w uniku przenikasz wrogów i ciosy'],
+      pad: () => [padName(1) + ' albo ' + padName(6) + ': unik', 'w uniku przenikasz wrogów i ciosy']
     },
     {
       tx: 39,
       lines: ['L tuż przed ciosem: paruj. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany'],
-      touch: ['Paruj tuż przed ciosem. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany']
+      touch: ['Paruj tuż przed ciosem. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany'],
+      pad: () => [padName(4) + ' tuż przed ciosem: paruj. Przytrzymaj, by blokować.', 'po udanym parowaniu tnij: kontra zadaje potrójne rany']
     },
     {
       tx: 49,
       lines: ['F: zapal gromnicę i ulecz rany', 'E przy kapliczce: modlitwa, odpoczynek, dary'],
-      touch: ['Lecz: zapal gromnicę i ulecz rany', 'gałka w górę przy kapliczce: modlitwa, dary']
+      touch: ['Lecz: zapal gromnicę i ulecz rany', 'gałka w górę przy kapliczce: modlitwa, dary'],
+      pad: () => [padName(3) + ': zapal gromnicę i ulecz rany', '↑ przy kapliczce: modlitwa, odpoczynek, dary']
     },
     {tx:101,lines:['Górą przez młyn albo dołem przez sitowie.', 'Na obu drogach czekają urny z popiołem.']},
     {tx:182,lines:['Czerwona poświata zapowiada cios,','którego nie da się sparować. Zrób unik.']},
@@ -4381,7 +4420,7 @@
     }
     if(!ask)return;
     fadeBand(W/2-125,230,250,32,'0,0,0',.85);
-    lettering((touchMode?'Dotknij':'E')+'  ·  '+ask,W/2,246,12);
+    lettering(sceneKey()+'  ·  '+ask,W/2,246,12);
   }
 
   // ---------------------------------------------------------------- effects
@@ -5832,12 +5871,37 @@
     startRun(false);
     game.fade = 1;
   }
+  // A direction held in a menu keeps moving, but stops at the end of the list.
+  const MENUS = ['title', 'pause', 'shrine', 'relics', 'penance', 'memories', 'map'];
+  let menuHold = null;
+  let menuRepeat = false;
+  function holdMenu(dt) {
+    menuRepeat = false;
+    if (!MENUS.includes(game.state)) return (menuHold = null);
+    const a = ['up', 'down', 'left', 'right'].find(d => pressed[d]);
+    if (a) return (menuHold = { a, state: game.state, t: 0.38 });
+    if (!menuHold) return;
+    if (menuHold.state !== game.state || !held(menuHold.a)) return (menuHold = null);
+    if ((menuHold.t -= dt) > 0) return;
+    menuHold.t = 0.11;
+    menuRepeat = pressed[menuHold.a] = true;
+  }
+  function moveMenu(n) {
+    const d = (pressed.down ? 1 : 0) - (pressed.up ? 1 : 0);
+    const to = game.menu + d;
+    if (!d || (menuRepeat && (to < 0 || to >= n))) return 0;
+    game.menu = (to + n) % n;
+    sfx.menu();
+    return d;
+  }
+  const sideways = () => !menuRepeat && (pressed.left || pressed.right);
   function step(dt) {
     pressed = {};
     for (const k in queued) {
       pressed[k] = true;
       delete queued[k];
     }
+    holdMenu(dt);
     if (pressed.mute) toggleMute();
     game.t += dt;
     game.fade = Math.max(0, game.fade - dt * 1.2);
@@ -5853,11 +5917,8 @@
       case 'title': {
         if(SOURCE)regionIndex=save.nawia&&!save.finished?9:save.eighthFlame?8:7;
         const opts=titleOptions();
-        if(pressed.up||pressed.down){
-          game.deniedIX=false;
-          game.menu=(game.menu+opts.length+(pressed.up?-1:1))%opts.length;
-          sfx.menu();
-        }
+        if(moveMenu(opts.length))game.deniedIX=false;
+        if(game.titlePage==='sound'&&game.menu<2&&sideways())selectTitle(opts[game.menu]);
         if(back&&game.titlePage!=='home')returnToTitle();
         else if(conf){
           audioInit();
@@ -5915,7 +5976,7 @@
           game.menu=next===0?0:ECHOES.length+(next-1)*waxPageSize;
           sfx.menu();
         }
-        if(pressed.up||pressed.down)game.menu=(game.menu+(pressed.up?n:1))%(n+1);
+        moveMenu(n+1);
         if(back || (conf&&game.menu===n)){game.state='shrine';game.menu=UPGRADES.length+3}
         else if(conf&&game.menu>=ECHOES.length)openWax(waxList()[game.menu-ECHOES.length],true);
         else if(conf){
@@ -5926,10 +5987,7 @@
       }
       case 'relics': {
         const n=RELICS.length;
-        if(pressed.up || pressed.down){
-          game.menu=(game.menu+(pressed.up?n:1))%(n+1);
-          sfx.menu();
-        }
+        moveMenu(n+1);
         if(back || (conf && game.menu===n)){
           game.state=game.relicFrom;
           game.menu=game.relicMenu;
@@ -5944,10 +6002,12 @@
         break;
       }
       case 'pause': {
-        if (pressed.up) game.menu = (game.menu + 5) % 6;
-        if (pressed.down) game.menu = (game.menu + 1) % 6;
-        if(echoRoom?.nawia&&game.menu===1)game.menu=pressed.up?0:2;
-        if (pressed.up || pressed.down) sfx.menu();
+        const moved=moveMenu(6);
+        if(echoRoom?.nawia&&game.menu===1)game.menu=moved<0?0:2;
+        if(sideways()){
+          if(game.menu===2)toggleMute();
+          if(game.menu===3)toggleMusic();
+        }
         if (pressed.pause || pressed.dodge) {
           if(trialWon())startRun(false);
           else game.state = 'play';
@@ -5977,9 +6037,7 @@
       case 'shrine': {
         updateParticles(dt);
         const rows = UPGRADES.length + 5;
-        if (pressed.up) game.menu = (game.menu + rows - 1) % rows;
-        if (pressed.down) game.menu = (game.menu + 1) % rows;
-        if (pressed.up || pressed.down) sfx.menu();
+        shrineMove(rows);
         if (pressed.map) openMap('shrine');
         else if (back) {
           player.state = 'idle';
@@ -6033,7 +6091,7 @@
         if (game.deathT > 3.2 || (game.deathT > 1.2 && conf)) respawn();
         break;
       case 'waking':
-        stepWake(dt,pressed.interact||gpHeld.jump&&pressed.jump,pressed.pause);
+        stepWake(dt,pressed.interact,pressed.pause);
         break;
       case 'wax':
         stepWax(dt,conf||pressed.up,back);
@@ -6131,6 +6189,26 @@
     writeSave();
     startRun(false);
     sfx.bell();
+  }
+  // Below the upgrades stand two columns, with "Powstań" under both.
+  function shrineMove(rows){
+    const n=UPGRADES.length,m=game.menu,last=rows-1;
+    if(m<n||m===last){
+      if(m===last&&pressed.up){game.menu=n+2+(game.shrineCol||0);sfx.menu()}
+      else moveMenu(rows);
+      if(m===n-1&&game.menu===n)game.menu+=game.shrineCol=0;
+      return;
+    }
+    const col=(m-n)%2,row=Math.floor((m-n)/2);
+    let to=m;
+    if(pressed.up)to=row?m-2:n-1;
+    else if(pressed.down)to=row?last:m+2;
+    else if(pressed.left&&col||pressed.right&&!col)to=m+(col?-1:1);
+    if(to===m)return;
+    game.menu=to;
+    if(to>=n&&to<last)game.shrineCol=(to-n)%2;
+    else game.shrineCol=col;
+    sfx.menu();
   }
   const UPGRADES = [
     { key: 'hp', name: 'Wzmocnij ciało', desc: '+20 do zdrowia', cost: l => [400,1200,2600][l] },
@@ -7696,7 +7774,7 @@
       'Złożyłem obie połowy. To ten dzwon.':'Ten sam dzwon odciśnięto w wosku.';
     lettering(line,W/2,231,13,'#ffe2ac','center',HEAD);
     const action=lake?'Odejdź od brzegu':'Wróć na rynek';
-    lettering((touchMode?'Dotknij ekranu':'E')+'  ·  '+action,W/2,252,9,'#eed5b2');
+    lettering((byTouch()?'Dotknij ekranu':sceneKey())+'  ·  '+action,W/2,252,9,'#eed5b2');
     area(0,0,W,H,null,'interact');
   }
   function returnFromDiablak(){
@@ -7928,7 +8006,7 @@
       area(0,0,W,H,null,'interact');
       fadeBand(0,215,W,55,'12,5,3',.93);
       txt('III   ·   Pamięć wosku',x,18,11,'#edd3a1');
-      txt(touchMode?'Dotknij maski, żeby ją obrócić':'E   ·   Obróć maskę w dłoniach',x,242,12,'#ffebc5','center',s.light);
+      txt(byTouch()?'Dotknij maski, żeby ją obrócić':sceneKey()+'   ·   Obróć maskę w dłoniach',x,242,12,'#ffebc5','center',s.light);
       return;
     }
     box(0,0,W,H,'rgba(9,4,2,'+s.lift*.81+')');
@@ -7960,7 +8038,7 @@
       txt('Macieja skazano za podpalenie klasztoru.',x,34,12,'#ffebc5');
       txt('Po pożarze zniknęła relikwia. Potrzebowali winnego.',x,51,10,'#f3d9b4');
       fadeBand(0,232,W,38,'10,5,4',.86);
-      txt(touchMode?'Dotknij pieczęci, by podnieść wzrok':'E   ·   Podnieś wzrok',x,250,12,'#ffebc5','center',s.light);
+      txt(byTouch()?'Dotknij pieczęci, by podnieść wzrok':sceneKey()+'   ·   Podnieś wzrok',x,250,12,'#ffebc5','center',s.light);
     }else if(s.words){
       fadeBand(0,206,W,64,'5,4,7',.87*s.words);
       txt('„Jakubie. Przychodzę w sprawie twojego syna.”',x,236,14,'#ffebc5','center',s.words);
@@ -7986,7 +8064,7 @@
         vctx.drawImage(s.quill,UX+188+84*s.ink/6,163-62-(s.writing?0:4),62,62);
         vctx.restore();
       }
-      if(stage===1||stage===2&&s.idle>=2)line=touchMode?'Przytrzymaj palec  ·  Pisz':'Przytrzymaj E  ·  Pisz';
+      if(stage===1||stage===2&&s.idle>=2)line=byTouch()?'Przytrzymaj palec  ·  Pisz':'Przytrzymaj '+sceneKey()+'  ·  Pisz';
     }else if(stage===4)line=s.t<3.2?'Jakubie… oddaj matce moją gromnicę.':'Będzie czekała w oknie.';
     else if(stage===5)line='To ja dopisałem jego imię.';
     else{
@@ -8016,7 +8094,7 @@
       fadeMemoryEdges();
       if(!done)area(0,0,W,H,null,'interact');
       const line=done?breathLines[Math.floor((waxScene.t-2.9)/3.4)]:
-        (touchMode?'Dotknij':'E')+'  ·  Przyłóż dłoń do ust';
+        sceneKey()+'  ·  Przyłóż dłoń do ust';
       if(line)nawiaLine(line);
       return;
     }
@@ -8034,7 +8112,7 @@
         const lines=[save.unmasked?'Przyniosłeś mi ich wszystkich, Jakubie. W wosku.':'Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.',
           'Zabrałam ból. Pamięć poszła za nim.','Twój syn nigdy nie wrócił do domu.'];
         fadeBand(0,224,W,46,'5,4,7',.9);
-        lettering(done?lines[line]:(touchMode?'Dotknij':'E')+'  ·  Unieś gromnicę',W/2,246,13);
+        lettering(done?lines[line]:sceneKey()+'  ·  Unieś gromnicę',W/2,246,13);
       }
       return;
     }
@@ -8047,7 +8125,7 @@
       if(!done)area(0,0,W,H,null,'interact');
       if(!done||s.line>=0){
         fadeBand(0,225,W,45,'5,4,7',.88);
-        lettering(done?['Uratowałeś go?','Tak.','To dobrze.'][s.line]:(touchMode?'Dotknij':'E')+'  ·  Spójrz w górę',W/2,247,13);
+        lettering(done?['Uratowałeś go?','Tak.','To dobrze.'][s.line]:sceneKey()+'  ·  Spójrz w górę',W/2,247,13);
       }
       return;
     }
@@ -8075,7 +8153,7 @@
         vctx.restore();
       }
       fadeMemoryEdges();
-      const line=!done?(touchMode?'Dotknij':'E')+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
+      const line=!done?sceneKey()+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
         !letter?'„Jeszcze raz, Jakubie. Teraz sam”.':
         t<3?'„Wieczorem siadam w oknie.':t<6?'Stąd pierwsza zobaczę, jak wracasz.':'Posyłam ci gromnicę. Przynieś ją z powrotem”.';
       fadeBand(UX+34,230,412,38,'7,4,4',.94);
@@ -8111,7 +8189,7 @@
       }
       fadeBand(0,0,W,68,'13,6,3',.85);
       txt('II   ·   Pamięć wosku',W/2,16,10,'#edd3a1');
-      if(!done)txt(touchMode?'Dotknij stołeczka':'E   ·   Przysuń stołeczek',W/2,39,13,'#ffebc5','center',light);
+      if(!done)txt(byTouch()?'Dotknij stołeczka':sceneKey()+'   ·   Przysuń stołeczek',W/2,39,13,'#ffebc5','center',light);
       else if(words)txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”',W/2,39,13,'#ffebc5','center',words*(1-water));
       return;
     }
@@ -8125,7 +8203,7 @@
     }
     fadeBand(0,198,W,72,'10,3,6',.81);
     txt('I   ·   Pamięć wosku',W/2,27,11,'#edd3a1');
-    txt(done?'„…oddaj matce…”':touchMode?'Dotknij płomienia':'E   ·   Osłoń płomień',W/2,231,done?17:12,'#ffebc5','center',light);
+    txt(done?'„…oddaj matce…”':byTouch()?'Dotknij płomienia':sceneKey()+'   ·   Osłoń płomień',W/2,231,done?17:12,'#ffebc5','center',light);
   }
   function drawUI(cx, cy) {
     zones.length=0;
@@ -8149,7 +8227,7 @@
       if(game.state==='play'){
         if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
         if(r.talk||(!r.seated&&r.t>=1)){
-          nawiaLine(r.talk?wifeLines[r.talk-1]:(touchMode?'Dotknij':'E')+'  ·  Usiądź przy niej');
+          nawiaLine(r.talk?wifeLines[r.talk-1]:sceneKey()+'  ·  Usiądź przy niej');
           area(0,0,W,H,null,'interact');
         }
         return;
@@ -8163,7 +8241,7 @@
       if(game.state==='play'){
         if(r.finale)return drawFinale(r);
         if(r.ready&&r.blend===1&&r.picture<4&&r.quiet<=0){
-          if(r.line<0)nawiaLine((touchMode?'Dotknij':'E')+'  ·  '+cottageGestures[r.picture-1]);
+          if(r.line<0)nawiaLine(sceneKey()+'  ·  '+cottageGestures[r.picture-1]);
           else nawiaLine(cottageLines[r.line],r.line%2?'#f3d9b4':'#ffebc5');
           area(0,0,W,H,null,'interact');
         }
@@ -8176,7 +8254,7 @@
       if(r.nawia===7){
         nawiaArt.draw(r,UX,0,0,vctx);
         if(r.stage!==7)fadeMemoryEdges();
-        if(r.stage===0)nawiaLine((touchMode?'Przytrzymaj palec':'Przytrzymaj E')+'  ·  Weź syna za rękę');
+        if(r.stage===0)nawiaLine((byTouch()?'Przytrzymaj palec':'Przytrzymaj '+sceneKey())+'  ·  Weź syna za rękę');
         if(r.stage===2)nawiaLine('Tato, teraz już sam umiem.');
         if(r.stage===3||r.stage===4)nawiaLine('Puść dłoń');
       }
@@ -8195,7 +8273,7 @@
       const d = toSign(s);
       if (d > 70 || (WOOD&&Math.abs(player.y+PH-wy-28)>60) || nearShrine() || (SALT&&s.tx===201&&openGrille()) || (SALT&&Math.abs(player.y+PH-wy-28)>60)) continue;
       const a = clamp((70 - d) / 30, 0, 1);
-      const lines = (touchMode && s.touch) || s.lines;
+      const lines = (padKind ? s.pad?.() : touchMode && s.touch) || s.lines;
       vctx.font = 8.6 + 'px ' + BODY;
       const w = Math.max(...lines.map(l => vctx.measureText(l).width)) + 70;
       const x = clamp(wx - cx, safeL + w / 2 - 24, W - safeR - w / 2 + 24);
@@ -8210,9 +8288,9 @@
     if(echoRoom?.nawia&&game.state==='play'){
       const r=echoRoom,t=r.t;
       if(r.flash>0)box(0,0,W,H,'rgba(215,246,255,'+r.flash/.4+')');
-      if(r.nawia===8&&atLastDoor(r))prompt(touchMode?'Gałka w górę':'E','Zapukaj',310+UX,132);
+      if(r.nawia===8&&atLastDoor(r))prompt(walkKey(),'Zapukaj',310+UX,132);
       if(r.nawia===6){
-        const key=touchMode?'Gałka w górę':'E';
+        const key=walkKey();
         if(r.maciej&&r.maciej<3)nawiaLine('Ona cię pozna. Po świetle.');
         else if(r.maciej&&pcx()>=344)prompt(key,'Wejdź na pomost',352+UX,94);
         else if(r.asked&&r.lit<8&&!r.raised){
@@ -8221,7 +8299,7 @@
         }
       }
       if(r.wrong)lettering('Nie tędy, Jakubie.',W/2,64,15);
-      else if(mirrorAt(r)>=0)prompt(touchMode?'Gałka w górę':'E',r.raised?'Wejdź':'Unieś gromnicę',pcx()+UX,65);
+      else if(mirrorAt(r)>=0)prompt(walkKey(),r.raised?'Wejdź':'Unieś gromnicę',pcx()+UX,65);
       if(r.nawia===1&&t<4){
         const a=clamp(Math.min(t*2,(4-t)*2),0,1);
         txt('Nawia',W/2,88,42,'#f4d9a2','center',a,HEAD);
@@ -8230,11 +8308,11 @@
       }
     }else if(echoRoom && game.state==='play')page(drawEchoHint);
     else if(victim){
-      const key=touchMode?'Mocny':navigator.getGamepads?.().some(Boolean)?'U / RB':'U';
+      const key=padKind?padName(7):touchMode?'Mocny':'U';
       prompt(key,'Egzekucja',pcx()-cx,Math.max(81,player.y-cy-18));
     }else if (game.state === 'play' && player.onGround && player.state !== 'dead' && !player.rite) {
       const s = nearShrine();
-      const key = touchMode ? 'Gałka w górę' : 'E';
+      const key = walkKey();
       const action=castleAction();
       if(action){
         const below=(castleRoom===7||castleRoom===9)&&player.y-cy<92;
@@ -8650,7 +8728,7 @@
     g.restore();
   }
   function passageHint(){
-    const r=echoRoom,y=56,key=touchMode?'Gałka w górę':'E';
+    const r=echoRoom,y=56,key=walkKey();
     fadeBand(100,y-12,280,r.intro>0?62:49,'6,3,7',.88);
     lettering(r.cfg.title,240,y,14,'#ffe0a6','center',HEAD);
     let hint=pcx()<405?'Dotrzyj do światła po prawej':key+'  ·  Dalej';
@@ -8999,14 +9077,14 @@
     const dy=touchMode?28:0;
     fadeBand(96,5+dy,288,44,'6,3,7',.84);
     if(echoRoom.market){
-      const first=echoRoom.index===3,key=touchMode?'Gałka w górę':'E';
+      const first=echoRoom.index===3,key=walkKey();
       const hint=pcx()<55?'Wróć na rynek · '+key:first?'Skocz dwa razy do ołtarza. Zbadaj pieczęć · '+key:
         pcx()<256?'Przeskocz rozpadlinę. Użyj drugiego skoku.':'Podejdź do pergaminu. Zbadaj wosk · '+key;
       lettering(first?'Mała Austria':'Jura · Brama Krakowska',240,18+dy,14,'#ffdea4','center',HEAD);
       lettering(hint,240,34+dy,9,'#f1dec3');return;
     }
     lettering(room.name,240,18+dy,14,'#ffdea4','center',HEAD);
-    lettering(pcx()<52?'Wróć do kapliczki   ·   '+(touchMode?'Gałka w górę':'E'):room.hint,240,34+dy,9,'#f1dec3');
+    lettering(pcx()<52?'Wróć do kapliczki   ·   '+walkKey():room.hint,240,34+dy,9,'#f1dec3');
   }
   function drawMemories(){
     const y=touchMode?25:13;
@@ -9091,7 +9169,7 @@
     if(ok)selection(143,y+198,194,23);
     lettering(label,240,y+198,12,ok?'#ffdb8d':'#ccae93');
     area(141,y+185,198,26,null);
-    lettering(touchMode?'Wybierz dar i dotknij ceny, by go odblokować':'Strzałki   Wybór      Enter   Odblokuj      K   Wróć',240,y+222,8.5,'#dbbd9b');
+    lettering(byTouch()?'Wybierz dar i dotknij ceny, by go odblokować':menuKeys('Strzałki   Wybór      Enter   Odblokuj      K   Wróć','Wróć','Odblokuj').replace('↑ ↓','← ↑ ↓ →'),240,y+222,8.5,'#dbbd9b');
   }
   const relicIcons=new Image(),relicHero=new Image();
   relicIcons.src='assets/hd/relikwie.webp';
@@ -9143,7 +9221,7 @@
     if(game.menu===RELICS.length)selection(201,yy,65,21);
     lettering('Wróć',232,yy,11,'#ffdea4');
     area(201,yy-13,65,26,RELICS.length);
-    lettering(touchMode?'Dotknij relikwii, by ją założyć lub zdjąć':'W / S   Wybór     Enter   Załóż lub zdejmij',418,yy,8.7,'#dec29d','right');
+    lettering(byTouch()?'Dotknij relikwii, by ją założyć lub zdjąć':menuKeys('W / S   Wybór     Enter   Załóż lub zdejmij','','Załóż lub zdejmij'),418,yy,8.7,'#dec29d','right');
   }
   function drawShrineMenu(){
     dim('rgba(8,3,7,.65)');
@@ -9181,7 +9259,7 @@
     });
     jewel('urn',101,y+214,14);
     lettering(save.ash.toLocaleString('pl-PL'),115,y+215,13,'#ffe5ae','left');
-    lettering(touchMode?'Dotknij wybranej opcji':'W / S   Wybór      Enter   Zatwierdź      K   Wróć',272,y+226,8.4,'#dbbd9b');
+    lettering(byTouch()?'Dotknij wybranej opcji':menuKeys('W / S   Wybór      Enter   Zatwierdź      K   Wróć','Wróć'),272,y+226,8.4,'#dbbd9b');
   }
   function drawPause(){
     dim('rgba(6,3,6,.68)');
@@ -9211,11 +9289,12 @@
     box(224,y+54,.45,110,'#956938');
     for(const yy of [54,109,164])diamond(224,y+yy,1.6,'#e1b572');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
-    const pad=navigator.getGamepads?.().some(Boolean);
-    const keys=touchMode?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Trzymaj Paruj'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
-      pad?[['Ruch','Gałka / krzyżak'],['Skok','A'],['Atak / mocny cios','X / RB'],['Unik','B / RT'],['Paruj / blok','LB / LT'],['Gromnica','Y'],['Modlitwa','Krzyżak w górę'],['Mapa','Back'],['Pauza','Start']]:
+    const keys=byTouch()?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Trzymaj Paruj'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
+      padKind?[['Ruch','Lewa gałka / krzyżak'],['Skok',padName(0)],['Atak',padName(2)+' / '+padName(5)],['Mocny cios',padName(7)],['Unik',padName(1)+' / '+padName(6)],['Paruj / blok',padName(4)+' (trzymaj)'],
+        ['Gromnica',padName(3)],['Modlitwa','↑'],['Mapa / pauza',padName(8)+' / '+padName(9)]]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Paruj / blok','L / V (trzymaj)'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
-    if(practice||echoRoom)keys.splice(6,2);
+    if(practice||echoRoom)keys.splice(padKind?7:6,padKind?1:2);
+    if(padKind&&(practice||echoRoom))keys[7]=['Pauza',padName(9)];
     keys.forEach(([label,key],i)=>{
       const yy=y+75+i*(touchMode?12:10.6);
       if(i%2===0)fadeBand(228,yy-5,184,10,'183,156,111',.095);
@@ -9223,7 +9302,7 @@
       lettering(key,399,yy,8.8,'#ffdfb4','right');
     });
     fadeBand(94,y+169,292,.4,'204,140,80',.75);
-    lettering(touchMode?'Dotknij wybranej opcji':pad?'↑ ↓   Wybór       A   Zatwierdź       B   Wróć':'W / S   Wybór       Enter   Zatwierdź       Esc   '+(trialWon()?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
+    lettering(byTouch()?'Dotknij wybranej opcji':menuKeys('W / S   Wybór       Enter   Zatwierdź       Esc   '+(trialWon()?'Jeszcze raz':'Wznów'),trialWon()?'Jeszcze raz':'Wznów'),240,y+181,8.6,'#dec29d');
   }
 
   // ink on parchment; txt() outlines letters in black, which would smudge here
@@ -9373,11 +9452,11 @@
     if (canGo) line = many ? sel.name : 'Rozpal drugą kapliczkę, żeby móc podróżować.';
     txt(line, 240, ly + 15, canGo && many ? 15 : 8, '#f4d9a2', 'center', 1, canGo && many ? HEAD : undefined);
     const here = sel.id === save.shrine;
-    let help = touchMode ? 'Unik: zamknij' : 'K albo Esc: zamknij';
+    let help = padKind ? padName(1) + ': zamknij' : touchMode ? 'Unik: zamknij' : 'K albo Esc: zamknij';
     if (canGo && many)
       help =
-        (touchMode ? 'Gałka: wybór  ·  ' : 'A / D: wybór  ·  ') +
-        (here ? 'jesteś przy tej kapliczce' : (touchMode ? 'Atak' : 'J albo Enter') + ': podróżuj') +
+        (padKind ? '← →: wybór  ·  ' : touchMode ? 'Gałka: wybór  ·  ' : 'A / D: wybór  ·  ') +
+        (here ? 'jesteś przy tej kapliczce' : (padKind ? padName(0) : touchMode ? 'Atak' : 'J albo Enter') + ': podróżuj') +
         '  ·  ' +
         help;
     lettering(help,240,ly+29,8.5,'#dfc4a4');
@@ -9455,9 +9534,8 @@
       area(x-85,yy-(chapters?8.5:12),170,chapters?17:24,i);
     });
     if(chapters&&game.deniedIX&&current===8)lettering('Najpierw uderz w ósmy dzwon',x,219,10,'#ffcb94');
-    if(!touchMode){
-      const pad=navigator.getGamepads?.().some(Boolean);
-      lettering(pad?'↑ ↓   Wybór       A   Zatwierdź':('W / S   Wybór       Enter   Zatwierdź'+(home?'':'       Esc   Wróć')),x,254,8.6,'#cfbda2');
+    if(!byTouch()){
+      lettering(menuKeys('W / S   Wybór       Enter   Zatwierdź'+(home?'':'       Esc   Wróć'),home?'':'Wróć'),x,254,8.6,'#cfbda2');
     }
   }
 
@@ -9481,7 +9559,7 @@
     txt(castleTrial?'Koniec próby':SOURCE?'Koniec dziewiątego rozdziału':TATRY?'VIII  ·  Matka Niepogody':pieniny?'VII  ·  Podhale i Tatry':passage?'VI  ·  Pieniny':HIGH?'V  ·  Doliny i Jura':WOOD?'IV  ·  Czarne Połoniny':SALT?'III  ·  Knieja Zabłąkanych':'II  ·  Żupa Łez', 240, 176, 28, '#efe0c2', 'center', a, HEAD);
     if (game.endT > 3) area(110,182,260,50,null);
     if (game.endT > 3)
-      txt((touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wejdź do źródła':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
+      txt((padKind?padName(0):touchMode?'Atak':'Enter')+(castleTrial?'  ·  Opcje próby':SOURCE?'  ·  Wejdź do źródła':TATRY?'  ·  Zejdź z Rysów':pieniny?'  ·  Wejdź na Podhale':passage?'  ·  Zejdź nad Dunajec':HIGH?'  ·  Zejdź w doliny':WOOD?'  ·  Wyjdź na połoniny':SALT?'  ·  Wyjedź na powierzchnię':'  ·  Zjedź do szybu'), 240, 206, 8, '#b39c88', 'center', a);
   }
 
   function chooseMusic() {

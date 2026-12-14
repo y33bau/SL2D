@@ -62,4 +62,5 @@ function step(n){playing=false;let k=seq[action][2];i=(i+n+k)%k;render()}
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
 onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
 img.onload=()=>choose(location.hash==='#bieg'?1:0);img.src='assets/hd/kat_rys.webp';
-</script></html>
+</script>
+<script src="pad.js"></script></html>

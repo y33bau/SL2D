@@ -253,6 +253,8 @@
       #touch[data-surface=izba] > :not(#tPause){display:none}
       #touch[data-surface=wax]{display:none}
       #touch.eighth-bell .tb:not(.top){opacity:.16}
+      /* a pad is in use: the buttons come back with the first touch */
+      #touch.pad > *{opacity:0!important}
       #touch[data-surface=direct] :is(#tJump,#tHeal,#tParry){display:none}
       #touch[data-surface=direct] #tZone{width:11%}
       #touch[data-surface=direct] #tStick:not(.on){opacity:.22;left:calc(env(safe-area-inset-left) + 8vmin);width:17vmin;height:17vmin}
