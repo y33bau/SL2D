@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — A7 na codex/final. Kantor nuci w przerwach, po otwarciu śpiewnika kończy na 68 i milknie, a w Edge po śmierci i ponowieniu sprawdzono wywołania Web Audio, pojedynczy wers 64–67–69–72–71–68, przejście dalej i wyciszenie na 844×390 bez błędów, bez odsłuchu i fizycznego telefonu.
+
 2026-12-14 — A6 na codex/final. Flisak ma sześć póz, smugi, kołysanie i przesunięcie kamery na dotyku, a w Edge po celowej śmierci skrypt klawiatury wygrał drugą próbę w 39,62 s ze 160 PŻ bez ułatwień, sprawdzono pięć ruchów, ogłuszenie, dotyk skoku, ataku i parowania oraz ustawione x=370 w 844×390 bez błędów, bez pełnej walki samym dotykiem, pada i telefonu.
 
 2026-12-14 — A5 na codex/final. Walka Kantora i wspólna logika z areny.js, parowanie i kontra, chór oraz ściana z przerwą. Test wzoru OK, node --check obu JS, prywatny Edge przez HTTP 1440×810 i 844×390 bez błędów, teleport na arenę, osobna śmierć i ponowienie, na każdym ekranie dwie próby skryptem klawiatury bez ułatwień (pierwsza bez ciosów przez błąd testu, druga wygrana w 34,05 s z 92 PŻ), pięć ruchów i ogłuszenie po parowaniu, bez fizycznego telefonu, pada i odsłuchu.

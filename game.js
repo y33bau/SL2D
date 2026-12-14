@@ -7827,12 +7827,34 @@
     const art=n=>painting(new Image(),'arena_'+n,'assets/jura/'+n+'.webp');
     echoRoom={arena:true,index,title,backdrop:hills[name],foe:art(foe+'_ruch'),duel:createDuel(pieniny?'flisak':'kantor'),
       fight:pieniny?art('flisak_walka'):null,bob:0,streams:[],floor:loadArenaFloor(),waveArt:art('fale'),cueArt:art('zapowiedz'),sceneTime:0,frame:0,cues:[],
-      intro:!pieniny&&!save.kantorHeard?4:0,reading:false,struck:false,ghosts:[]};
+      song:pieniny?null:{line:0,note:0,wait:0},intro:!pieniny&&!save.kantorHeard?4:0,reading:false,struck:false,ghosts:[]};
     if(echoRoom.intro){save.kantorHeard=true;writeSave()}
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];
     parts.length=floaters.length=0;
     Object.assign(game,{state:'play',camX:-UX,camY:0,banner:null,menu:0,fade:.55});
     player=makePlayer(36,224-PH);
+  }
+  const SONG=[[69,72,74,76,74,72,71,69],[69,71,72,74,72,71,69,67],[65,69,72,71,69,67,65,64],[64,67,69,72,71,68]];
+  // brakująca ostatnia nuta to 69, w finale razem z 57, 64 i 73
+  function singStep(r,dt){
+    const s=r.song;
+    if(!s||s.done)return;
+    const final=r.reading;
+    if(!final&&(!r.duel.hp||r.intro>0||!['rest','close'].includes(r.duel.state)))return;
+    s.wait-=dt;
+    if(s.wait>0)return;
+    if(s.line===SONG.length){s.done=true;return}
+    const f=440*2**((SONG[s.line][s.note++]-69)/12);
+    if(!muted){
+      tone(f,.95,'triangle',.05);
+      tone(f/2,1.1,'sine',.03);
+    }
+    s.wait+=.62;
+    if(s.note===SONG[s.line].length){
+      s.note=0;s.line++;
+      if(final)s.wait=1.1+1.5;
+      else{s.line%=SONG.length;s.wait+=.5}
+    }
   }
   function passageStep(dt){
     const r=echoRoom,p=player;
@@ -7840,8 +7862,15 @@
     if(p.y>244)return enterPassage(r.index);
     const action=p.onGround&&(pressed.interact||pressed.up);
     if(!r.duel.hp){
+      if(r.reading)singStep(r,dt);
       if(!action||pcx()<405)return;
-      if(!r.reading){r.reading=true;sfx.bell();return}
+      if(!r.reading){
+        r.reading=true;
+        if(r.song){r.song={line:3,note:0,wait:0};singStep(r,dt)}
+        else sfx.bell();
+        return;
+      }
+      if(r.song&&!r.song.done)return;
       save.bossDead=true;save.ash+=700;writeSave();
       const {hp,flasks}=player;
       startRun(false);player.x=856*TS;player.y=480-PH;
@@ -7856,6 +7885,7 @@
       if(res)d.landed(b.id);
       if(res==='parry'){d.parried();parryFx()}
     }
+    singStep(r,dt);
     if(d.push&&pAlive())player.x=clamp(player.x+d.push*dt,0,468);
     if(!player.hitbox)r.struck=false;
     else if(!r.struck&&aabb(player.hitbox,d.body())){
@@ -7995,7 +8025,7 @@
         else hint=r.side>0?'Popiół z lewej  ·  Przeskocz':'Popiół z prawej  ·  Przeskocz';
       }
     }else if(pcx()>=405){
-      if(r.index===3)hint=r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
+      if(r.index===3)hint=r.reading&&!r.song.done?'Ostatnia karta wypalona.':r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik';
       if(r.index===4)hint=r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka';
     }
     lettering(hint,240,y+24,9,'#fff0d4');

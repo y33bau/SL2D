@@ -66,7 +66,7 @@ Odrzuć obraz i zrób go ponownie, jeśli są na nim litery, zwykłe słońce, d
 | A4 | Podłogi aren, fale i zapowiedzi | 01_JURA_PIENINY.md | zrobione |
 | A5 | Walka z Kantorem | 01_JURA_PIENINY.md | zrobione |
 | A6 | Walka z Flisakiem | 01_JURA_PIENINY.md | zrobione |
-| A7 | Pieśń bez ostatniej nuty | 01_JURA_PIENINY.md | do zrobienia |
+| A7 | Pieśń bez ostatniej nuty | 01_JURA_PIENINY.md | zrobione |
 | B1 | Przebudzenie w chacie | 02_POCZATEK_I_TATRY.md | do zrobienia |
 | B2 | Trzy czerwone ściegi przy drogach | 02_POCZATEK_I_TATRY.md | do zrobienia |
 | B3 | VII wspomnienie oczami Macieja | 02_POCZATEK_I_TATRY.md | do zrobienia |
