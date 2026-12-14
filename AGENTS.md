@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-14 — C4 na codex/final. Ósmy dzwon uruchamia „Twarz szeptuchy”, a waxScene.after po ostatniej kwestii zapisuje eighthFlame i 1200 popiołu oraz przywraca Kata na polu 454 z zachowaniem zdrowia i świec. W prywatnym Edge 1440×810 i 844×390 sprawdzono po teleportacji do walki klawiaturę, gesty dotykowe, wyciszenie muzyki w pomiarze, dojście do pola 528, odświeżenie i powtórkę z kapliczki bez drugiej nagrody i błędów konsoli, bez odsłuchu, fizycznego telefonu, pada i pełnej kampanii.
+
 2026-12-14 — C3 na codex/final. Wspólna tabela aren i pojedynek z Matką na Diablaku, bez zakończenia z C4. Edge 1440×810 i 844×390 bez błędów, po teleportacji skrypt klawiatury bez nietykalności i odnawiania sił wygrał pierwszą próbę w 50,6 s ze 136 PŻ, a końcową w 53,15 s ze 112 PŻ. Sprawdzono pięć ruchów, oba rodzaje trafień w sabacie i skok (osobna ustawiona faza II), śmierć, ponowienie, pominięcie areny na wschodzie i po eighthFlame, wyjścia po Kantorze i Flisaku oraz test aren OK, bez pełnej kampanii, walki samym dotykiem, fizycznego telefonu, pada i odsłuchu.
 
 2026-12-14 — K1 na codex/final. Poprawiono wybór VIII i IX, przebudzenie, oba obrazy chaty, kwestię Kantora, fale i światło chóru. Test aren OK, w Edge bez błędów sprawdzono odblokowanie ustawioną flagą, 65 s symulacji, klawiaturę, dotyk 844×390 i walkę po teleportacji, także z ustalonym losowaniem, bez fizycznego telefonu i pada. Na prawym skraju przyciski częściowo zasłaniają światło.

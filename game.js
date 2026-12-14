@@ -640,7 +640,8 @@
   }
   function updateMusic(dt) {
     if (!AC) return;
-    if (droneGain) droneGain.gain.value = musicOn ? 0 : 0.035;
+    const silence=game.state==='wax'&&waxScene?.id===8&&waxScene.line===2;
+    if (droneGain) droneGain.gain.value = musicOn||silence ? 0 : 0.035;
     if (music.name && !tracks[music.name]) {
       const a = new Audio(AUDIO_DIR + 'music_' + music.name + '.mp3');
       a.loop = true;
@@ -650,7 +651,8 @@
     }
     for (const name in tracks) {
       const tr = tracks[name];
-      const target = name === music.name && musicOn && !muted ? MUSIC_VOL * music.level : 0;
+      if(silence)tr.vol=0;
+      const target = name === music.name && musicOn && !muted && !silence ? MUSIC_VOL * music.level : 0;
       const speed = target > tr.vol ? 0.5 : 0.8;
       tr.vol = target > tr.vol ? Math.min(target, tr.vol + speed * dt) : Math.max(target, tr.vol - speed * dt);
       tr.a.volume = Math.max(0, Math.min(1, tr.vol));
@@ -6806,9 +6808,7 @@
       flames.push({ x: x + 4, y: y - 22, s: 1 });
     }
   }
-  function drawBell() {
-    const x = BELL.x + 8;
-    const y = BELL.y;
+  function drawBell(x=BELL.x+8,y=BELL.y) {
     if (hdReady) {
       prop(g, 'dzwon', x, y + 3, 112);
       return;
@@ -7505,15 +7505,34 @@
     lettering((touchMode?'Dotknij ekranu':'E')+'  ·  '+action,W/2,252,9,'#eed5b2');
     area(0,0,W,H,null,'interact');
   }
-  function openWax(id,replay=false){
+  function returnFromDiablak(){
+    const {hp,flasks}=player;
+    save.eighthFlame=true;
+    save.ash+=1200;
+    writeSave();
+    startRun(false);
+    player.x=454*TS;
+    player.y=surfaceRow(454)*TS-PH;
+    player.lastSafe={x:player.x,y:player.y};
+    player.hp=player.hpTrail=hp;
+    player.flasks=flasks;
+    snapCamera();
+  }
+  function openWax(id,replay=false,after=null){
     const home=id===2;
-    const img=id===7?painting(new Image(),'szafot_maciej','assets/wosk/szafot_maciej.webp'):
+    const img=id===8?painting(new Image(),'szeptucha','assets/wosk/szeptucha.webp'):
+      id===7?painting(new Image(),'szafot_maciej','assets/wosk/szafot_maciej.webp'):
       (id===5||id===6)?painting(new Image(),'wosk'+id,'assets/jura/'+(id===5?'pismo':'list')+'.webp'):id===4?painting(new Image(),'mnich','assets/wosk/mnich.webp'):
       id===3?painting(new Image(),'ognisko','assets/wosk/ognisko.webp'):
       home?painting(new Image(),'domKata','assets/wosk/dom.webp'):
       castleArt?.memory()||painting(new Image(),'lancut_plomien','assets/lancut/plomien.webp');
     const stool=home?painting(new Image(),'stolek','assets/wosk/stolek.webp'):null;
-    waxScene={id,home,img,stool,replay,t:0,done:false,slide:0,light:0,water:home?1:0,rings:[]};
+    waxScene={id,home,img,stool,replay,after,t:0,done:false,slide:0,light:0,water:home?1:0,rings:[]};
+    if(id===8){
+      waxScene.detail=painting(new Image(),'szeptucha_twarz','assets/wosk/szeptucha_twarz.webp');
+      waxScene.reveal=0;
+      waxScene.line=-1;
+    }
     if(id===5||id===6){
       const name=id===5?'jakub':'list_otwarty';
       waxScene.detail=painting(new Image(),name,'assets/jura/'+name+'.webp');
@@ -7545,7 +7564,7 @@
       }
       return;
     }
-    if(s.replay&&back){game.state='memories';return}
+    if(s.replay&&back){waxScene=null;game.state='memories';return}
     if(s.id===3&&!s.done&&s.t>=.55&&!s.laughed){
       s.laughed=true;
       campLaugh();
@@ -7566,7 +7585,7 @@
           noise(.09,.17,750,'lowpass',delay);
         }
       }else if(s.id!==7)tone(440,1.8,'sine',.09);
-      if(!s.replay){
+      if(!s.replay&&!s.after){
         save[waxKeys[s.id-1]]=true;
         writeSave();
       }
@@ -7582,6 +7601,12 @@
       }
     }
     if(!s.done)return;
+    if(s.id===8){
+      if(!ready(s.detail)){s.t=0;return}
+      s.reveal=Math.min(1,s.t/1.6);
+      s.line=s.t<1.6?-1:s.t<4.8?0:s.t<8?1:2;
+      if(s.t<12)return;
+    }
     if(s.id===7){
       const k=Math.min(1,s.t/3.4);
       s.lift=k*k*(3-2*k);
@@ -7614,8 +7639,9 @@
     const p=Math.min(1,s.t/.65);
     s.slide=p*p*(3-2*p);
     if(s.t>(s.home?6.8:3)){
-      game.state=s.replay?'memories':'ending';
       waxScene=null;
+      if(!s.replay&&s.after)return s.after();
+      game.state=s.replay?'memories':'ending';
       game.endT=0;
     }
   }
@@ -7688,6 +7714,22 @@
     const {home,img,stool,done,slide,light,water,rings,words}=waxScene;
     const w=home||waxScene.id===3?480:W,h=w*9/16;
     box(0,0,W,H,'#100d10');
+    if(waxScene.id===8){
+      const {detail,reveal,line}=waxScene;
+      if(ready(img))vctx.drawImage(img,UX,0,480,H);
+      if(reveal>0){
+        vctx.save();vctx.globalAlpha=reveal;
+        vctx.drawImage(detail,UX,0,480,H);vctx.restore();
+      }
+      if(!done)area(0,0,W,H,null,'interact');
+      if(!done||line>=0){
+        const lines=['Przyniosłeś mi ich wszystkich, Mrokowidzie. W wosku.',
+          'Zabrałam ból. Pamięć poszła za nim.','Twój syn nigdy nie wrócił do domu.'];
+        fadeBand(0,224,W,46,'5,4,7',.9);
+        lettering(done?lines[line]:(touchMode?'Dotknij':'E')+'  ·  Unieś gromnicę',W/2,246,13);
+      }
+      return;
+    }
     if(waxScene.id===7){
       const s=waxScene;
       box(0,0,W,H,'#000');
@@ -7782,6 +7824,7 @@
     if(touchMode){
       const mode=game.state==='waking'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
+      touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
     if (game.state === 'title') {
       drawTitle();
@@ -7931,7 +7974,8 @@
     foe:'matka_ruch',fight:'matka_walka',bolt:'blyskawica',floor:'skala',heard:'matkaHeard',duration:4.5,
     intro:['Idź za dzwonami. I nie pozwól jej zgasnąć.'],phase:'Na Diablaku zebrał się sabat',
     hints:{kostur:'Uniosła kostur  ·  Paruj',klatwa:'Zejdź z kręgu',burza:'Stań między kręgami',sabat:'Płomień zna prawdziwą'},
-    wave:['Wiatr z lewej  ·  Przeskocz','Wiatr z prawej  ·  Przeskocz']
+    wave:['Wiatr z lewej  ·  Przeskocz','Wiatr z prawej  ·  Przeskocz'],
+    bell:true,exit:(r,key)=>key+'  ·  Uderz w ósmy dzwon'
   };
   function enterPassage(index){
     const cfg=ARENY[index];
@@ -7977,7 +8021,13 @@
     if(p.y>244)return enterPassage(r.index);
     const action=p.onGround&&(pressed.interact||pressed.up);
     if(!r.duel.hp){
-      if(!r.cfg.exit)return;
+      if(r.cfg.bell){
+        if(action&&pcx()>=405){
+          sfx.bell();
+          openWax(8,false,returnFromDiablak);
+        }
+        return;
+      }
       if(r.reading)singStep(r,dt);
       if(!action||pcx()<405)return;
       if(!r.reading){
@@ -8161,7 +8211,7 @@
     const d=r.duel;
     if(!d.hp){
       passageActor(r,5,d.x,d.dir,.78);
-      if(!r.cfg.exit)return;
+      if(r.cfg.bell)return drawBell(438,224);
       const y=224;
       echoIcon(5,g,438,y-27,51,60);
       addLight(438,y-24,65,1,'rgba(255,182,89,');return;
@@ -8239,8 +8289,8 @@
         hint=Array.isArray(text)?text[r.side>0?0:1]:text;
         if(d.move==='brzegi')hint+=r.cfg.second;
       }
-    }else if(!r.cfg.exit)return;
-    else if(pcx()>=405)hint=r.cfg.exit(r,key);
+    }else if(pcx()>=405)hint=r.cfg.exit(r,key);
+    else if(r.cfg.bell)hint='';
     lettering(hint,240,y+24,9,'#fff0d4');
   }
   function enterEcho(index){
