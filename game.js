@@ -4086,6 +4086,9 @@
   const courtNames={2:'Upadły Hajduk',3:'Dama',4:'Pancerny Marszałek',10:'Ostatnia warta Hajduka'};
   let castleArt,raised=false,castleTick=0,songUntil=0;
   const roomWidth=()=>castleRoom===5?816:675;
+  // The moat and the choir are climbed. Their painting hangs in the world from
+  // this height, and the camera stops there, so ledges never slide against it.
+  const TALL_TOP=217;
   const shadeHere=()=>save.shade&&(save.shade.room??-1)===castleRoom;
   const discovered=()=>!!(save.castleScenes & (1<<castleRoom));
   function enterCastle(n,at,row=30){
@@ -4286,8 +4289,9 @@
   }
   function drawCastle(cx,cy){
     const n=castleRoom, ground=480-cy;
-    const top=n===7||n===9?0:touchMode?(n===5?-14:0):ground-239;
-    const ratio=Math.min(1,(ground-top)/239);
+    const tall=n===7||n===9;
+    const top=tall?TALL_TOP-cy:touchMode?(n===5?-14:0):ground-239;
+    const ratio=Math.min(tall?2:1,(ground-top)/239);
     // The arena is longer than the painting. Pan the distant wall more slowly.
     const pan=n===5?(game.camX-castleBase)*(roomWidth()-675)/(roomWidth()-W):0;
     g.save();
@@ -5883,7 +5887,7 @@
     if(castleRoom>=0){
       const base=480-(touchMode?205:237);
       // Keep the head in view at the apex of a jump off the choir balcony.
-      const y=castleRoom===7||castleRoom===9?Math.min(base,player.y-66):base;
+      const y=castleRoom===7||castleRoom===9?clamp(player.y-66,TALL_TOP,base):base;
       return {x:clamp(pcx()-W/2,castleBase,castleBase+roomWidth()-W),y};
     }
     const p = player;
