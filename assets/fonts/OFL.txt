@@ -1,6 +1,7 @@
 Jacquard 24: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
 Grenze Gotisch: Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
 Grenze: Copyright 2020 The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
+Texturina: Copyright 2020 The Texturina Project Authors (https://github.com/Omnibus-Type/Texturina)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

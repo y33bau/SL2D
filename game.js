@@ -7604,11 +7604,10 @@
   }
 
   // ---------------------------------------------------------------- UI
-  // Jacquard 24 (pixel blackletter) for the logo, Grenze Gotisch for headings,
-  // Grenze for reading.
+  // Grenze Gotisch for the logo and headings, Texturina for reading.
   const LOGO = '"Grenze Gotisch", Georgia, serif';
   const HEAD = '"Grenze Gotisch", Georgia, serif';
-  const BODY = 'Grenze, Georgia, "Times New Roman", serif';
+  const BODY = 'Texturina, Georgia, "Times New Roman", serif';
   // canvas text does not trigger font loading by itself
   if (document.fonts && document.fonts.load)
     for (const f of [LOGO, HEAD, BODY]) document.fonts.load('20px ' + f, 'Aaąćęłńóśźż').catch(() => {});
