@@ -48,6 +48,29 @@ def drip(rng):
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .07)
 
 
+def frame(rng, hi=False):
+    """Bęben obręczowy: niskie uderzenie skóry albo wysoki klaps przy krawędzi."""
+    n = int(.45 * SR)
+    t = np.arange(n) / SR
+    if hi:
+        x = m.smooth(rng.normal(size=n), 5200, 900) * np.exp(-t / .035) + .4 * np.sin(2 * np.pi * 330 * t) * np.exp(-t / .05)
+    else:
+        f = 70 + 55 * np.exp(-t / .03)
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .2) + m.smooth(rng.normal(size=n), 2200, 200) * np.exp(-t / .02) * .5
+    return x
+
+
+def shaker(rng):
+    n = int(.12 * SR)
+    t = np.arange(n) / SR
+    return m.smooth(rng.normal(size=n), 9000, 3500) * np.clip(t / .015, 0, 1) * np.exp(-t / .03)
+
+
+# rytmy na 6 ósemek w takcie 3/4: 2 = mocne uderzenie, 1 = klaps, 0 = nic; akcenty jak w oberku, nie pod nóżkę
+GROOVES = {'oberek': [2, 0, 1, 2, 1, 0], 'krakus': [2, 1, 0, 1, 2, 1], 'kulawy': [2, 0, 0, 2, 0, 1],
+           'goral': [2, 1, 2, 0, 1, 1], 'woda': [2, 0, 1, 0, 1, 1]}
+
+
 LEADS = {'flute': lambda n, d, rng: r.fujarka(n, d), 'hum': lambda n, d, rng: m.hum(n, d), 'choir': lambda n, d, rng: m.choir(n, d) * .8,
          'fiddle': fiddle, 'horn': horn}
 
@@ -75,9 +98,9 @@ def build(c):
     at = lambda b, q=0: b * bar + q * beat
     root, scale = c['root'], [c['root'] + x for x in c['scale']]
     tonic = scale.index(root)
-    a = phrase(scale, rng, 24, tonic + 2, tonic, quick=c.get('quick', .45))
-    a2 = a[:len(a) // 2] + phrase(scale, rng, 24 - sum(d for _, d in a[:len(a) // 2]), tonic + 1, tonic, quick=c.get('quick', .45))
-    b = phrase(scale, rng, 24, tonic + 4, tonic + 4, leap=.15, quick=.2)
+    a = phrase(scale, rng, 24, tonic + 2, tonic, quick=c.get('quick', .7))
+    a2 = a[:len(a) // 2] + phrase(scale, rng, 24 - sum(d for _, d in a[:len(a) // 2]), tonic + 1, tonic, quick=c.get('quick', .7))
+    b = phrase(scale, rng, 24, tonic + 4, tonic + 4, leap=.15, quick=.45)
     lead = LEADS[c['lead']]
     t = np.arange(s.n) / SR
     # bordun
@@ -94,6 +117,31 @@ def build(c):
         s.add('key', i * step + .006 * rng.random(), m.pluck(root + run[i % len(run)] + 12 + low, c.get('run_len', .9)), loud,
               .35 if i % 2 else -.35)
     chords = c['chords']
+    groove = GROOVES[c.get('groove', 'oberek')]
+    for i in range(int(s.n / SR / step)):
+        bb = i // 6
+        if bb < c.get('drum_from', 2) or bb >= total_bars - 1:
+            continue
+        breath = intro + 14 <= bb < intro + 16
+        hit = groove[i % 6]
+        # co czwarty takt przesunięcie akcentu, żeby nie dało się tupać równo
+        if bb % 4 == 3:
+            hit = groove[(i + 2) % 6]
+        if hit == 2 and not breath:
+            s.add('perc', i * step, frame(rng), .32 * c.get('drums', 1), -.1)
+        elif hit == 1 and (not breath or i % 3 == 0):
+            s.add('perc', i * step + .004, frame(rng, True), .11 * c.get('drums', 1), .25)
+        if not breath and bb >= intro:
+            s.add('perc', i * step + .01, shaker(rng), (.05 if i % 2 else .03) * c.get('drums', 1), .45)
+    # biegnący bas ósemkami: pryma, kwinta, oktawa
+    for i in range(int(s.n / SR / step)):
+        bb = i // 6
+        if bb < intro or bb >= total_bars - 1 or intro + 14 <= bb < intro + 16:
+            continue
+        part = (bb - intro) // 8
+        rows = chords if part != 2 else c.get('chords_b', chords[::-1])
+        low = rows[(bb - intro) % 8 % len(rows)][0]
+        s.add('bass', i * step, m.bass(root + low + [0, 12, 7, 12, 0, 7][i % 6], step * .8), .12 if i % 6 else .16)
     plan = [(a, 0), (a2, 1), (b, 2), (a2, 3)]
     for bb in range(4):
         low, ch = chords[bb % 2]
@@ -135,7 +183,7 @@ def build(c):
         s.add('drip', rng.uniform(0, s.n / SR), drip(rng), .05 * rng.uniform(.4, 1), rng.uniform(-.7, .7))
     out = s.mix(c.get('echo', .19), {'lead': (.3, 6200, 180), 'organ': (.15, 3000, 90), 'bass': (.02, 900, 30), 'drone': (.08, 1800, 60),
                                      'hum': (.34, 5200, 120), 'choir': (.4, 4600, 140), 'key': (.28, 5200, 150), 'bell': (.42, 7000, 100),
-                                     'drum': (.1, 1400, 25), 'wind': (0, 3000, 100), 'drip': (.6, 7000, 300)})
+                                     'drum': (.1, 1400, 25), 'perc': (.12, 9000, 40), 'wind': (0, 3000, 100), 'drip': (.6, 7000, 300)})
     out -= out.mean(1, keepdims=True)
     out = np.tanh(out / np.abs(out).max() * 1.2)
     return out / np.abs(out).max() * .84
@@ -149,36 +197,40 @@ UKR = [-12, -10, -9, -6, -5, -3, -2, 0, 2, 3, 6, 7, 9, 10, 12, 14, 15]      # do
 HUNG = [-12, -10, -9, -6, -5, -4, -1, 0, 2, 3, 6, 7, 8, 11, 12, 14, 15]
 
 LANDS = {
+    # I Rozstaje: wersja B przyspieszona, fujarka w skali węgierskiej d-moll
+    'rozstaje': dict(seed=11, tempo=126, groove='oberek', root=62, scale=HUNG, lead='flute', run=[-12, -9, -6, -5, -4, -5, -6, -9],
+                     run_vol=.05, drone=[(38, .045, -.15), (45, .03, .15)], chords=[(-24, (-5, 0, 3)), (-17, (-5, -1, 2))],
+                     chords_b=[(-28, (-4, 0, 3)), (-29, (-5, -1, 2)), (-30, (-6, -2, 1)), (-17, (-6, -1, 2))], air=.05),
     # II Żupa Łez: głęboko pod ziemią, frygijska, krople, nucenie zamiast fujarki, wolniej i niżej
-    'zupa': dict(seed=21, tempo=76, root=62, scale=PHRYG, lead='hum', run=[0, 1, 7, 3, 12, 7, 1, 3, 8], run_vol=.045, run_len=1.4,
+    'zupa': dict(seed=21, tempo=116, groove='kulawy', root=62, scale=PHRYG, lead='hum', run=[0, 1, 7, 3, 12, 7, 1, 3, 8], run_vol=.045, run_len=1.4,
                  drone=[(38, .05, -.15), (39, .02, .3)], chords=[(-24, (-5, 0, 3)), (-23, (-4, 1, 5))],
                  chords_b=[(-20, (-4, 0, 3)), (-19, (-5, 1, 3)), (-21, (-3, 0, 5)), (-23, (-4, 1, 5))],
                  drips=26, air=.04, air_cut=300, echo=.28, tremble=4.2, bell=0),
     # III Knieja: fujarka w lesie, węgierska skala, szelest, bieg strun nieregularny jak kroki w krzakach
-    'knieja': dict(seed=31, tempo=92, root=64, scale=HUNG, lead='flute', run=[0, 3, 7, 6, 12, 7, 3, -1, 2, 7], run_vol=.05,
+    'knieja': dict(seed=31, tempo=132, groove='oberek', root=64, scale=HUNG, lead='flute', run=[0, 3, 7, 6, 12, 7, 3, -1, 2, 7], run_vol=.05,
                    drone=[(40, .045, -.15), (47, .03, .15)], chords=[(-24, (-5, 0, 3)), (-25, (-6, -1, 3))],
                    chords_b=[(-28, (-4, 0, 3)), (-27, (-5, -1, 2)), (-26, (-6, -1, 3)), (-25, (-6, -1, 2))],
                    air=.06, air_cut=1800, air_low=600, echo=.21),
     # IV Połoniny: trembita nad wiatrem, dorycka ukraińska, szeroko i pusto
-    'poloniny': dict(seed=41, tempo=72, root=60, scale=UKR, lead='horn', run=[0, 7, 12, 14, 12, 7, 3], run_vol=.04, run_len=1.6,
-                     drone=[(36, .05, -.2), (43, .035, .2)], chords=[(-24, (-5, 0, 3)), (-22, (-3, 2, 6))], quick=.3,
+    'poloniny': dict(seed=41, tempo=112, groove='krakus', root=60, scale=UKR, lead='horn', run=[0, 7, 12, 14, 12, 7, 3], run_vol=.04, run_len=1.6,
+                     drone=[(36, .05, -.2), (43, .035, .2)], chords=[(-24, (-5, 0, 3)), (-22, (-3, 2, 6))], quick=.5,
                      air=.09, air_cut=900, air_low=250, echo=.26, choir_b=True),
     # V Jura: spalony klasztor, chór prowadzi, organy drżą, moll
-    'jura': dict(seed=51, tempo=66, root=62, scale=MINOR, lead='choir', run=[0, 3, 7, 10, 12, 10, 7, 3, 2], run_vol=.04, run_len=1.3,
+    'jura': dict(seed=51, tempo=104, groove='kulawy', root=62, scale=MINOR, lead='choir', run=[0, 3, 7, 10, 12, 10, 7, 3, 2], run_vol=.04, run_len=1.3,
                  drone=[(38, .04, -.1), (45, .03, .1)], chords=[(-24, (-5, 0, 3)), (-26, (-5, -2, 3))],
                  chords_b=[(-28, (-4, 0, 3)), (-29, (-5, -2, 2)), (-27, (-3, 0, 5)), (-24, (-5, 0, 3))],
-                 quick=.25, air=.035, echo=.3, tremble=3.6, choir_b=False),
+                 quick=.45, air=.035, echo=.3, tremble=3.6, choir_b=False),
     # VI Pieniny: rzeka, struny płyną szybciej, dorycka, fujarka
-    'pieniny': dict(seed=61, tempo=96, root=67, scale=DORIAN, lead='flute', run=[0, 2, 3, 7, 10, 7, 3, 2, 0, -2, -5], run_vol=.055,
+    'pieniny': dict(seed=61, tempo=138, groove='woda', root=67, scale=DORIAN, lead='flute', run=[0, 2, 3, 7, 10, 7, 3, 2, 0, -2, -5], run_vol=.055,
                     run_len=.7, drone=[(43, .04, -.15), (50, .03, .15)], chords=[(-24, (-5, 0, 3)), (-26, (-3, 2, 5))],
                     air=.07, air_cut=1400, air_low=500, echo=.22),
     # VII Tatry: skrzypce podhalańskie, skala lidyjska, żywiej, ostry bordun kwintowy
-    'tatry': dict(seed=71, tempo=104, root=67, scale=LYDIAN, lead='fiddle', run=[0, 4, 7, 6, 7, 12, 11, 7, 6], run_vol=.05,
+    'tatry': dict(seed=71, tempo=150, groove='goral', root=67, scale=LYDIAN, lead='fiddle', run=[0, 4, 7, 6, 7, 12, 11, 7, 6], run_vol=.05,
                   run_len=.6, drone=[(43, .055, -.15), (50, .045, .15)], chords=[(-24, (-5, 0, 4)), (-22, (-3, 2, 6))],
                   chords_b=[(-19, (-5, -1, 2)), (-22, (-3, 2, 6)), (-20, (-1, 4, 7)), (-24, (-5, 0, 4))],
-                  quick=.6, air=.06, air_cut=900, echo=.18, thud=.42),
+                  quick=.8, air=.06, air_cut=900, echo=.18, thud=.42),
     # VIII Źródło Wisły: woda, dzwony, nucenie, spokojniej, ale z drżeniem
-    'zrodlo': dict(seed=81, tempo=80, root=65, scale=DORIAN, lead='hum', run=[0, 7, 12, 14, 15, 14, 12, 7, 3, 2], run_vol=.05,
+    'zrodlo': dict(seed=81, tempo=120, groove='woda', root=65, scale=DORIAN, lead='hum', run=[0, 7, 12, 14, 15, 14, 12, 7, 3, 2], run_vol=.05,
                    run_len=1.5, drone=[(41, .04, -.15), (48, .03, .15)], chords=[(-24, (-5, 0, 3)), (-22, (-3, 2, 5))],
                    drips=18, air=.05, air_cut=1200, air_low=400, echo=.27, bell=7),
 }
