@@ -3155,7 +3155,7 @@
     }
     if(e.state==='stun')stunMark(x,e.y-12);
     if(wind){
-      glints.push({x:x+e.dir*15,y:y-42,s:5,col:color});
+      addLight(x,y-40,50,.8,'rgba(255,228,170,');
       if(e.move==='flock')ring(x,y-83,13);
     }
     g.translate(x,y);g.scale(e.dir,1);
@@ -3188,10 +3188,11 @@
     highSprite(fly?hills.przedmioty:hills.wrogowie,i,x,y,fly?39:giant?115:row===0?82:78,e.dir,e.arrive>0?.55:1,e.flash>0);
     if(e.state==='windup'||e.state==='charge'){
       addLight(x,y-22,53,1,giant?'rgba(255,49,32,':'rgba(255,178,53,');
-      glints.push({x:x+e.dir*12,y:y-26,s:4,col:giant?'#fa402a':'#ffe6ad'});
     }
     if(giant&&e.hp<e.maxHp){g.fillStyle='#35110e';g.fillRect(x-29,y-99,58,3);g.fillStyle='#e2aa58';g.fillRect(x-29,y-99,58*e.hp/e.maxHp,2)}
   }
+  // The reflection winds up longer than the other mountain bosses and then holds still, glowing.
+  const reflWarn=b=>b.move==='grass'?1:b.phase===2?.82:.95;
   function paintReflection(b){
     if(!saltReady(heroImg))return;
     const x=b.x+b.w/2,t=b.t,second=b.phase===2;
@@ -3201,7 +3202,7 @@
       case 'intro':frame=pose(128,8,1.85);break;
       case 'phase':frame=pose(96,8,1.85);break;
       case 'pursue':frame=16+Math.floor(t*16)%16;break;
-      case 'warn':frame=b.move==='grass'?pose(128,4,.85):pose(b.move==='rush'?112:80,4,second?.63:.76);break;
+      case 'warn':frame=b.move==='grass'?pose(128,4,.6):pose(b.move==='rush'?112:80,4,reflWarn(b)*.55);break;
       case 'strike':frame=b.move==='grass'?pose(132,4,.29):b.move==='rush'?pose(116,2,.48):pose(84,2,.29);break;
       case 'recover':frame=backstep(b,.5)?31-Math.floor(t*12)%16:b.move==='grass'?7:pose(b.move==='rush'?118:86,2,.42);break;
       case 'stun':frame=pose(120,4,.5);break;
@@ -3214,7 +3215,11 @@
     drawHero(frame,0,0,b.dir,b.flash>0?.8:0,alpha);
     g.restore();
     addLight(x,435,86,alpha*(second?.9:.5),'rgba(71,220,235,');
-    if(b.state==='warn')glints.push({x:x+23*b.dir,y:434,s:5,col:'#fff2bd'});
+    if(b.state==='warn'){
+      const k=clamp(t/reflWarn(b),0,1);
+      // a soft glow grows around the reflection while it winds up
+      addLight(x,440,60+40*k,.35+.75*k,b.move==='grass'?'rgba(120,230,255,':'rgba(255,236,170,');
+    }
     mountainCuts(b,x,'odbicie',[0,1.5],[1,1.3]);
     if(b.state==='phase'){
       const k=clamp(t/1.85,0,1);
@@ -3248,7 +3253,6 @@
     const by=i===11?462:480;
     highSprite(TATRY?hills.gazda:hills.pani,i,x-(!TATRY&&i<8?13:0)*b.dir,TATRY?480:by,128,b.dir,b.state==='dying'?clamp((2.6-t)*1.5,0,1):1,b.flash>0);
     if(storm||b.state==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
-    if(b.state==='warn')glints.push({x:x+23*b.dir,y:434,s:5,col:'#fff2bd'});
     if(storm&&b.state!=='dying'){
       g.save();g.fillStyle='#efc071';
       for(let j=0;j<20;j++){
@@ -3817,7 +3821,6 @@
     const y=e.y+e.h+float;
     if(e.state==='windup'){
       addLight(x,y-30,55,.9,GEM_GLOW[e.type]);
-      glints.push({x:x+e.dir*14,y:y-36,s:4,col:'#ffe6ad'});
       if(M?.bolt){
         // where the bolt will fall
         const bx=x+e.dir*(e.w/2+M.gap+M.w/2),k=clamp(e.t/M.wind,0,1);
@@ -3995,7 +3998,7 @@
       }
     }else if(b.state==='warn'){
       if(b.t<.36)b.dir=dirTo(b);
-      if(b.t>(b.move==='grass'?.85:storm?.63:.76)){
+      if(b.t>(SOURCE?reflWarn(b):b.move==='grass'?.85:storm?.63:.76)){
         change('strike');
         if(b.move==='grass'){
           const target=pcx();
@@ -4003,7 +4006,7 @@
             // In phase two the outer crests break first, closing on the marked center.
             for(let j=-4;j<=4;j++){
               const x=target+j*34;
-              if(x>807*TS&&x<896*TS)roots.push({x,t:0,delay:.62+.13*(storm?4-Math.abs(j):Math.abs(j))});
+              if(x>807*TS&&x<896*TS)roots.push({x,t:0,delay:.62+.13*(storm?4-Math.abs(j):Math.abs(j)),damage:20});
             }
           }else for(let j=storm?-3:-1;j<=(storm?3:1);j++)
             roots.push({x:target+j*(TATRY?76:51),t:0,delay:.72+Math.abs(j)*.105});
@@ -4013,8 +4016,8 @@
     }else if(b.state==='strike'){
       if(b.move!=='grass'){
         const rush=b.move==='rush';
-        if(rush)b.x=clamp(b.x+b.dir*(storm?388:305)*dt,807*TS,(SOURCE?862:896)*TS-b.w);
-        b.atk={...front(b,rush?43:70,49,b.h-52),dmg:TATRY||SOURCE?(rush?31:26):rush?25:21,parry:true};
+        if(rush)b.x=clamp(b.x+b.dir*(storm?(SOURCE?340:388):305)*dt,807*TS,(SOURCE?862:896)*TS-b.w);
+        b.atk={...front(b,rush?43:70,49,b.h-52),dmg:SOURCE?(rush?27:23):TATRY?(rush?31:26):rush?25:21,parry:true};
         checkEnemyAttack(b);
         if(b.state==='stun')return;
       }
@@ -4630,7 +4633,6 @@
       addLight(s.x,s.y,24,.4,'rgba(255,220,150,');
     }
     if(two||st==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
-    if(st==='warn')glints.push({x:x+23*b.dir,y:by-46,s:5,col:'#fff2bd'});
     const fl=b.flash>0?.62:st==='warn'?tele(b,PANI_MOVES[b.move].w*.5):0;
     const alpha=st==='dying'?clamp((2.6-t)*1.5,0,1):1;
     if((b.move==='rush'||b.move==='circle'||b.move==='glide')&&st==='strike')
@@ -5434,7 +5436,7 @@
     popielnik: { w: 18, h: 44, hp: 34, ash: 30 },
     bies: { w: 36, h: 60, hp: 100, ash: 80 },
     ognik: { w: 14, h: 14, hp: 16, ash: 25, fly: true },
-    boss: SOURCE?{w:30,h:83,hp:2170,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1210,ash:2800}:WOOD ? {w:62,h:117,hp:880,ash:2200} : { w: 32, h: 84, hp: SALT?750:600, ash: 1500 }
+    boss: SOURCE?{w:30,h:83,hp:1900,ash:4000}:TATRY?{w:34,h:89,hp:2020,ash:3400}:HIGH?{w:34,h:89,hp:1210,ash:2800}:WOOD ? {w:62,h:117,hp:880,ash:2200} : { w: 32, h: 84, hp: SALT?750:600, ash: 1500 }
   };
   function makeEnemy(type, tx, ty) {
     const d = ETYPES[type];
@@ -9062,7 +9064,7 @@
     if (b.state === 'strike' && b.move === 'sweep')
       swoosh(cx + d * 4, by - 24 + y0, d, 34, -2.2, 1.0, clamp(b.t / 0.17, 0, 1), 0.85, 'rgba(255,230,190,A)', 6);
     if (b.state === 'windup' && b.move === 'sweep' && b.t > 0.3)
-      glints.push({ x: cx + d * Math.round(ex), y: by + Math.round(ey), s: 4, col: '#ffffff' });
+      addLight(cx, by - 30, 60, 0.7, 'rgba(255,236,190,');
     if (b.state === 'stun') stunMark(cx, by - 54);
   }
   function drawShrine(s) {
