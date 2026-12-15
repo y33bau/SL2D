@@ -7774,6 +7774,7 @@
     const run = cx * FG_PASS + (castleRoom >= 0 ? castleRoom * 977 : 0);
     g.save();
     for (const [list, top, chance, most] of [[feet, 0, .45, H * .2], [tops, 1, .75, H * .2]]) {
+      if (!list.length) continue;
       for (let k = Math.floor((run - 160) / FG_SLOT); k * FG_SLOT < run + W + 40; k++) {
         const r = mulberry32((k * 7919 + top * 104729 + name.length * 31) >>> 0);
         if (r() > chance) continue;
