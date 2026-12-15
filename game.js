@@ -696,15 +696,23 @@
     swing3: -27.7,
     ui: -24.0
   };
+  // seconds of near silence before the sound begins: skipped, so the sound
+  // starts with what caused it (measured in the browser, 18% of the peak)
+  const SAMPLE_ONSET = {
+    back: 0.053, edie: 0.086, fireball: 0.086, growl1: 0.175, growl2: 0.187, heal: 0.057,
+    hurt: 0.025, quake: 0.169, roar1: 0.08, roar2: 0.139, roar3: 0.031, summon: 0.048
+  };
   const MUSIC_VOL = 0.4;
   // seconds: length of the loop and where in it the track begins
+  // to the sample, measured on the decoded files: a length rounded to the
+  // millisecond leaves a click at the seam
   const MUSIC = {
-    piesn: [73.906, 11],
-    droga: [90.194, 0],
-    gory: [68.272, 0],
-    walka: [85.173, 0],
-    zamek: [55.797, 0],
-    swit: [83.623, 0]
+    piesn: [73.905964, 11],
+    droga: [90.194376, 0],
+    gory: [68.271905, 0],
+    walka: [85.173129, 0],
+    zamek: [55.796735, 0],
+    swit: [83.622585, 0]
   };
   // each file repeats a moment of the loop on both ends, so the seam is never at its edge
   const LOOP_AT = 0.15;
@@ -809,6 +817,8 @@
     const gain = (vol === undefined ? 1 : vol) * Math.pow(10, (-24 - SAMPLE_DB[name]) / 20) * 0.9;
     const r = (rate || 1) * (1 + (Math.random() - 0.5) * 0.08);
     const b = buffers[name];
+    const fade = from ? 0.04 : 0.004;
+    if (from === undefined) from = SAMPLE_ONSET[name];
     if (b) {
       const s = AC.createBufferSource();
       s.buffer = b;
@@ -817,7 +827,7 @@
       gn.gain.value = gain;
       if (from) {
         gn.gain.setValueAtTime(0, AC.currentTime);
-        gn.gain.linearRampToValueAtTime(gain, AC.currentTime + 0.04);
+        gn.gain.linearRampToValueAtTime(gain, AC.currentTime + fade);
       }
       let out = s;
       if (cut) {
@@ -834,6 +844,7 @@
       const a = h.cloneNode();
       a.volume = Math.max(0, Math.min(1, gain * 0.5));
       a.playbackRate = r;
+      if (from) a.currentTime = from;
       a.play().catch(() => {});
       return true;
     }
@@ -945,15 +956,19 @@
   }
   // air cut by something heavy: a sword swing played lower and softer.
   // Skipping the quiet start puts its loudest moment lead seconds from now.
-  const SWING_PEAK = [0.177, 0.193, 0.285];
+  const SWING_PEAK = [0.165, 0.177, 0.288];
   const whoosh = (vol, rate, cut, lead) => {
     const i = (Math.random() * 3) | 0;
     return play('swing' + (i + 1), vol, rate, cut, Math.max(0.001, SWING_PEAK[i] - lead * rate));
   };
   const STEPS = ['step1', 'step2', 'step3', 'step4', 'step5'];
   const sfx = {
-    swing: combo => play(['swing1', 'swing2', 'swing3'][combo || 0], 0.9) || noise(0.12, 0.22, 3000, 'highpass'),
-    swingE: () => whoosh(0.9, 0.62, 2200, 0.09) || noise(0.2, 0.18, 900, 'bandpass'),
+    // the loudest moment of the swing falls on the cut, lead seconds from now
+    swing: (combo, lead) => {
+      const i = combo || 0;
+      return play('swing' + (i + 1), 0.9, 1, 0, Math.max(0.001, SWING_PEAK[i] - (lead || 0))) || noise(0.12, 0.22, 3000, 'highpass');
+    },
+    swingE: () => whoosh(0.9, 0.62, 2200, 0.05) || noise(0.2, 0.18, 900, 'bandpass'),
     hit: big => {
       // a low thud under every cut gives it weight
       tone(big ? 64 : 88, big ? 0.34 : 0.16, 'sine', big ? 0.3 : 0.15, 0.45);
@@ -5382,7 +5397,10 @@
     if(heavy){
       p.vx=0;
       play('armor',.83,.78);
-    }else sfx.swing(air ? 1 : p.combo);
+    }else{
+      const a = air ? AIR : ATK[p.combo];
+      sfx.swing(air ? 1 : p.combo, a.wind + a.act * 0.4);
+    }
   }
   const canHeal=p=>!echoRoom?.nawia&&p.onGround&&p.flasks>0&&p.hp<maxHp();
   function bufferActions(p){
@@ -5536,7 +5554,7 @@
           const ahead=p.dir*(boss.x+boss.w/2-pcx());
           if(ahead>=0)p.vx=p.dir*Math.min(Math.abs(p.vx),Math.max(0,ahead-(boss.w+p.w)/2)/dt);
         }
-        if(hit>=-.075&&!p.swung)play('swing3',1,.76);
+        if(hit>=-.075&&!p.swung)play('swing3',1,.76,0,SWING_PEAK[2]-.125*.76);
         if(hit>=.05&&!p.slammed){
           p.slammed=true;
           const x=p.x+p.w/2+p.dir*34,y=p.y+p.h;
