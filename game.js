@@ -882,6 +882,9 @@
     swing: combo => play(['swing1', 'swing2', 'swing3'][combo || 0], 0.9) || noise(0.12, 0.22, 3000, 'highpass'),
     swingE: () => whoosh(0.9, 0.62, 2200, 0.09) || noise(0.2, 0.18, 900, 'bandpass'),
     hit: big => {
+      // a low thud under every cut gives it weight
+      tone(big ? 64 : 88, big ? 0.34 : 0.16, 'sine', big ? 0.3 : 0.15, 0.45);
+      if (big) noise(0.22, 0.22, 320);
       if (big ? play('hit3', 1.1) : any(['hit1', 'hit2'], 0.9)) return;
       tone(big ? 90 : 140, 0.18, 'square', 0.12, 0.4);
       noise(0.12, big ? 0.4 : 0.25, 900);
@@ -889,6 +892,10 @@
     parry: () => {
       tone(1760, 0.6, 'triangle', 0.05);
       tone(2637, 0.45, 'sine', 0.035);
+      // the blade keeps ringing after the clash
+      tone(3520, 1.1, 'sine', 0.022);
+      tone(1319, 1.3, 'triangle', 0.03);
+      tone(74, 0.25, 'sine', 0.22, 0.5);
       if (any(['parry1', 'parry2'], 1.1)) return;
       tone(1175, 0.6, 'sine', 0.08);
       noise(0.06, 0.35, 5000, 'highpass');
@@ -952,6 +959,18 @@
       noise(1.2, 0.2, 500);
     },
     quake: () => play('quake', 0.8),
+    // a blow that just missed the roll
+    near: () => {
+      whoosh(0.85, 0.55, 1500, 0.02) || noise(0.3, 0.2, 700, 'bandpass');
+      tone(300, 0.55, 'sine', 0.05, 0.55);
+    },
+    // the last cut on a boss
+    doom: () => {
+      tone(52, 2.4, 'sine', 0.38, 0.55);
+      tone(78, 1.7, 'triangle', 0.16, 0.5);
+      noise(1.5, 0.28, 240);
+      play('quake', 0.9, 0.8);
+    },
     growl: () => any(['growl1', 'growl2'], 0.9, 0.85),
     rise: () => play('growl2', 0.7, 1.1) || noise(0.2, 0.18, 900, 'bandpass'),
     edie: type => play('edie', 0.8, type === 'bies' ? 0.75 : type === 'ognik' ? 1.7 : 1.1),
@@ -2473,11 +2492,12 @@
   }
   function physics(e, dt, grav) {
     e.vy = Math.min(e.vy + (grav === undefined ? 1000 : grav) * dt, 440);
-    const prevBottom = e.y + e.h;
+    const prevBottom = e.y + e.h, was = e.onGround, fall = e.vy;
     e.x += e.vx * dt;
     collideX(e);
     e.y += e.vy * dt;
     collideY(e, prevBottom);
+    if (!was && e.onGround && fall > 230 && game.state === 'play') landed(e, fall);
   }
   function solidAt(px, py) {
     const t = T(Math.floor(px / TS), Math.floor(py / TS));
@@ -4462,7 +4482,7 @@
     spawnWorld();
     if(practice){
       enemies=[];
-      game.hitstop=game.shake=game.flash=0;
+      game.hitstop=game.shake=game.flash=0;calmFx();
       game.banner=null;
       game.menu=0;
       if(trialRoom){game.bossActive=false;return enterPassage(trialRoom)}
@@ -4615,6 +4635,48 @@
   function shake(a) {
     game.shake = Math.max(game.shake, a);
   }
+  // Weight of a blow. The view leans with it and closes in, and time slows
+  // for the moments that matter: a parry, a dodge at the last instant, the end of a boss.
+  const fx = { k: 1, kick: 0, zoom: 0, zoomNow: 0, zx: 0, zy: 0, slow: 0, slowK: 1, rings: [], ghosts: [], ghostT: 0 };
+  function punch(dir, a, zoom, x, y) {
+    if (a >= Math.abs(fx.kick)) fx.kick = dir * a;
+    if (zoom && zoom >= fx.zoom) Object.assign(fx, { zoom, zx: x, zy: y });
+  }
+  function slowMo(t, k) {
+    fx.slowK = fx.slow > 0 ? Math.min(fx.slowK, k) : k;
+    fx.slow = Math.max(fx.slow, t);
+  }
+  // a wave going out from an impact; flat ones lie on the ground
+  function ring(x, y, r, col, life = 0.35, flat = 1) {
+    if (fx.rings.length < 24) fx.rings.push({ x, y, r, col, life, flat, t: 0 });
+  }
+  const DUST = ['#5d5047', '#7a6a5c', '#4a403a', '#8c7b6a'];
+  function dust(x, y, n, spread = 1) {
+    emit(x, y - 2, n, { colors: DUST, spread: 38 * spread, vy: -16, life: 0.75, grav: -12, size: 2.3 });
+  }
+  function landed(e, v) {
+    const big = e.w >= 28, k = clamp((v - 230) / 200, 0, 1), x = e.x + e.w / 2, y = e.y + e.h;
+    dust(x, y, Math.round(big ? 8 + k * 14 : 3 + k * 6), big ? 1.6 : 0.8);
+    if (big && v > 320) {
+      ring(x, y, e.w * 1.3, '#ffe2bd', 0.42, 0.26);
+      shake(3);
+    }
+  }
+  // the last cut on a boss: time nearly stops and the view closes in on it
+  function finalBlow(x, y) {
+    slowMo(1.4, 0.2);
+    punch(player.dir, 6, 0.12, x, y);
+    game.flash = Math.max(game.flash, 0.4);
+    ring(x, y, 70, '#fff1d6', 0.9);
+    ring(x, y, 38, '#ffb45a', 0.6);
+    emit(x, y, 40, { colors: SPARK.concat(EMBER), spread: 230, life: 0.9, glow: true, grav: 60 });
+    sfx.doom();
+  }
+  function calmFx() {
+    fx.kick = fx.zoom = fx.zoomNow = fx.slow = 0;
+    fx.slowK = 1;
+    fx.rings.length = fx.ghosts.length = 0;
+  }
 
   // ---------------------------------------------------------------- combat
   const ATK = [
@@ -4659,6 +4721,13 @@
       if(wearing('tear'))p.stamina=Math.min(maxStamina(),p.stamina+12);
       return 'parry';
     }
+    if (p.dodging && !p.closeCall && p.inv <= 0) {
+      // a blow that only found the roll: the world holds its breath
+      p.closeCall = true;
+      slowMo(0.45, 0.4);
+      ring(pcx(), p.y + 22, 24, '#cfe6ff', 0.38);
+      sfx.near();
+    }
     if (p.inv > 0 || p.dodging) return null;
     // Only front-facing, parryable attacks hit the shield. Holding never reflects.
     if(p.state==='guard' && p.onGround && parryable && side===p.dir){
@@ -4682,6 +4751,7 @@
     p.inv = gift(1,2)?1.05:0.9;
     emit(p.x + p.w / 2, p.y + 18, 16, { colors: BLOOD, spread: 90, vy: -60, life: 0.8, stick: true });
     shake(5);
+    punch(-side, dmg >= 25 ? 4.5 : 3, dmg >= 25 ? 0.04 : 0.02, pcx(), p.y + 20);
     game.hitstop = 0.07;
     sfx.hurt();
     if(p.hp<=0 && gift(2,3) && !save.mercyUsed && p.flasks>0){
@@ -4725,6 +4795,12 @@
     shake(4);
     const cx = p.x + p.w / 2 + p.dir * 10;
     emit(cx, p.y + 18, 24, { colors: SPARK, spread: 140, life: 0.4, glow: true, grav: 200 });
+    // steel on steel: a white burst, two waves and a moment of slow time
+    emit(cx, p.y + 18, 18, { colors: ['#ffffff', '#fff4c0'], spread: 280, life: 0.2, glow: true, grav: 0, size: 1.3 });
+    ring(cx, p.y + 18, 32, '#fff3cf', 0.42);
+    ring(cx, p.y + 18, 15, '#ffc35e', 0.26);
+    punch(p.dir, 3, 0.07, cx, p.y + 18);
+    slowMo(0.4, 0.3);
     float(cx, p.y - 14, 'SPAROWANO', '#fff0c0');
     p.state = held('parry') && p.stamina>0 ? 'guard' : 'idle';
     p.t = 0;
@@ -4766,6 +4842,11 @@
     emit(cx, cy, 6, { colors: SPARK, spread: 90, life: 0.2, glow: true, grav: 0 });
     game.hitstop = rip ? 0.2 : 0.055;
     shake(rip ? 6 : 2);
+    punch(dir, rip ? 5 : finisher ? 3 : 1.4, rip ? 0.075 : finisher ? 0.035 : 0, cx, cy);
+    if (rip) {
+      slowMo(0.35, 0.35);
+      ring(cx, cy, 30, '#ffd88a', 0.4);
+    }
     sfx.hit(rip || finisher);
     if (rip) float(cx, e.y - 8, 'KONTRA ' + d, '#ffd070');
     if (e.type !== 'boss' && (e.state === 'patrol' || e.state === 'idle'))
@@ -4794,9 +4875,11 @@
       hazards = [];
       sfx.roar();
       shake(10);
+      finalBlow(cx, cy);
       return;
     }
     e.alive = false;
+    punch(player.dir, 2.5, 0.025, cx, cy);
     sfx.edie(e.type);
     if(castleRoom>=0){
       save.castleGuards=(save.castleGuards||0)|(1<<castleRoom);
@@ -5048,13 +5131,14 @@
         emit(pcx(),p.y+PH,14,{colors:EMBER,spread:62,vy:16,life:.36,glow:true,grav:60});
       }
       if(p.dodgeBuf>0 && !p.onGround && !p.airDodge && p.dodgeCd<=0 && ownsRelic('tear',save) && spend(p,COST.dodge,'dodgeBuf')){
-        p.airDodge=true;p.state='dash';p.t=0;
+        p.airDodge=true;p.state='dash';p.t=0;p.closeCall=false;
         p.vy=grav=0;p.vx=p.dir*320;
         sfx.dodge();
       } else if (p.dodgeBuf > 0 && p.onGround && p.dodgeCd <= 0 && spend(p,COST.dodge,'dodgeBuf')) {
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
+        p.closeCall = false;
         if (ix) p.dir = ix;
         sfx.dodge();
       } else if(p.heavyBuf>0 && p.onGround && p.jumpBuf<=0 && p.vy>=0 && spend(p,COST.heavy,'heavyBuf')){
@@ -5121,6 +5205,7 @@
             strikeFx(p,x,y-1,true);
             emit(x,y-2,14,{colors:['#836145','#594135','#c1a17f'],spread:86,vy:-42,life:.34,size:1.55});
             shake(3);play('quake',.42,1.15);
+            ring(x,y,36,'#ffd9a0',.38,.28);dust(x,y,8,1.3);punch(p.dir,2,.025,x,y-20);
           }
         }
       }else if (p.air) {
@@ -5149,6 +5234,7 @@
         p.state = 'dodge';
         p.t = 0;
         p.dodgeBuf = 0;
+        p.closeCall = false;
         p.hitbox = null;
         if (ix) p.dir = ix;
         sfx.dodge();
@@ -5950,6 +6036,7 @@
     return { x: clamp(x, minX, maxX), y: clamp(y, 0, LH * TS - H) };
   }
   function snapCamera() {
+    calmFx();
     game.footing = player.y + player.h;
     game.camVY = 0;
     const c = camTarget();
@@ -6086,8 +6173,21 @@
     if (pressed.mute) toggleMute();
     game.t += dt;
     game.fade = Math.max(0, game.fade - dt * 1.2);
-    game.flash = Math.max(0, game.flash - dt * 2.5);
-    game.shake = Math.max(0, game.shake - dt * 20);
+    // the flash and the shaking fade in real time, also while time is slowed
+    const real = dt / fx.k;
+    game.flash = Math.max(0, game.flash - real * 2.5);
+    game.shake = Math.max(0, game.shake - real * 20);
+    fx.kick *= Math.exp(-dt * 16);
+    fx.zoom = Math.max(0, fx.zoom - dt * 0.18);
+    fx.zoomNow += (fx.zoom - fx.zoomNow) * Math.min(1, dt * 28);
+    if (fx.rings.length) fx.rings = fx.rings.filter(r => (r.t += dt) < r.life);
+    if (fx.ghosts.length) fx.ghosts = fx.ghosts.filter(q => (q.a -= dt * 2.8) > 0);
+    // streaks behind anything rushing at the player
+    if (game.state === 'play' && dt > 0)
+      for (const e of boss ? enemies.concat([boss]) : enemies)
+        if (e.alive && Math.abs(e.vx) > 170 && Math.random() < dt * (e.w >= 28 ? 70 : 35))
+          emit(e.x + e.w / 2 - Math.sign(e.vx) * e.w * 0.4, e.y + 6 + Math.random() * (e.h - 12), 1,
+            { colors: ['#efe2cf', '#cdbfae'], spread: 4, vx: -e.vx * 0.25, life: 0.22, grav: 0, size: 1.1 });
     if (game.banner&&!game.banner.hold) {
       game.banner.t += WOOD&&game.bossActive?dt*2:dt;
       if (game.banner.t > 3.6) game.banner = null;
@@ -6959,6 +7059,12 @@
       const x=cx+dir*8;
       g.translate(x,by);g.rotate(lean*dir);g.translate(-x,-by);
     }
+    // pale copies left behind by a roll or a dash
+    for (const q of fx.ghosts) drawHero(q.n, q.x, q.by, q.dir, 0.75, q.a * 0.4);
+    if ((p.dodging || p.closeCall && p.state === 'dodge') && game.t - fx.ghostT > 0.035 && fx.ghosts.length < 9) {
+      fx.ghostT = game.t;
+      fx.ghosts.push({ n: frame, x: cx, by, dir, a: 1 });
+    }
     drawHero(frame,cx,by,dir,p.glow > .3 ? .4 : 0);
     g.restore();
   }
@@ -7420,7 +7526,7 @@
     if(echoRoom)game.camX=-UX+(echoRoom.pan||0);
     const sx = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
     const sy = game.shake > 0 ? rand(-game.shake, game.shake) * 0.5 : 0;
-    const cx = hdReady ? snap(game.camX + sx) : Math.round(game.camX + sx);
+    const cx = hdReady ? snap(game.camX + sx - fx.kick) : Math.round(game.camX + sx - fx.kick);
     const cy = hdReady ? snap(game.camY + sy) : Math.round(game.camY + sy);
     flames = [];
     glints = [];
@@ -7432,7 +7538,7 @@
     g.globalAlpha = 1;
     if(echoRoom){
       g.save();
-      g.translate(-game.camX,0);
+      g.translate(-(game.camX-fx.kick),0);
       if(echoRoom.nawia)nawiaArt.draw(echoRoom,UX,pcx(),player.y+PH/2);
       else{
         drawEchoRoom();
@@ -7448,6 +7554,17 @@
         g.fillStyle = q.col;
         speck(q);
       }
+    g.globalCompositeOperation = 'lighter';
+    for (const r of fx.rings) {
+      const u = r.t / r.life, k = r.r * (0.25 + Math.sqrt(u));
+      g.globalAlpha = (1 - u) * 0.8;
+      g.strokeStyle = r.col;
+      g.lineWidth = 2.6 * (1 - u) + 0.35;
+      g.beginPath();
+      g.ellipse(r.x, r.y, k, k * r.flat, 0, 0, 7);
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.restore();
 
@@ -7620,7 +7737,14 @@
     vctx.setTransform(1, 0, 0, 1, 0, 0);
     vctx.imageSmoothingEnabled = hdReady;
     vctx.imageSmoothingQuality = 'high';
-    vctx.drawImage(buf, 0, 0, view.width, view.height);
+    const z = 1 + fx.zoomNow;
+    if (z > 1.002) {
+      // close in around the blow, keeping that point where it was on the screen
+      const k = 1 - 1 / z;
+      const fx0 = clamp((fx.zx - (echoRoom ? game.camX - fx.kick : cx)) / W, 0.1, 0.9) * buf.width;
+      const fy0 = clamp((fx.zy - (echoRoom ? 0 : cy)) / H, 0.15, 0.85) * buf.height;
+      vctx.drawImage(buf, fx0 * k, fy0 * k, buf.width / z, buf.height / z, 0, 0, view.width, view.height);
+    } else vctx.drawImage(buf, 0, 0, view.width, view.height);
     vctx.setTransform(K, 0, 0, K, 0, 0);
     drawUI(cx, cy);
     if (game.fade > 0) {
@@ -8699,6 +8823,10 @@
       const third=gift(0,1)&&player.combo===2&&!player.heavy&&!player.air;
       const n=d.hurt(player.hitbox.dmg*dmgMul()*(third?1.25:1));
       shake(counter?6:2);sfx.hit(counter);
+      const bb=d.body();
+      punch(player.dir,counter?5:1.4,counter?.075:0,bb.x+bb.w/2,bb.y+bb.h/2);
+      if(counter){slowMo(.35,.35);ring(bb.x+bb.w/2,bb.y+bb.h/2,30,'#ffd88a',.4)}
+      if(!d.hp)finalBlow(bb.x+bb.w/2,bb.y+bb.h/2);
       if(counter){
         player.stamina=Math.min(maxStamina(),player.stamina+15);
         if(wearing('leaf'))player.hp=Math.min(maxHp(),player.hp+8);
@@ -8969,7 +9097,7 @@
     enemies=[];boss=null;projs=[];hazards=[];corpses=[];gathering=null;
     parts.length=floaters.length=0;
     game.state='play';game.bossActive=false;game.banner=null;
-    game.hitstop=game.shake=game.flash=game.fade=0;
+    game.hitstop=game.shake=game.flash=game.fade=0;calmFx();
     game.camX=-UX;game.camY=0;
     player=makePlayer(36,224-PH);
     save.nawia=n;
@@ -9776,7 +9904,15 @@
     updateMusic(el);
     let n = 0;
     while (acc >= DT && n < 6) {
-      step(DT);
+      // Slow time keeps sixty pictures a second, each one moving less.
+      let k = 1;
+      if (fx.slow > 0 && game.state === 'play') {
+        fx.slow -= DT;
+        k = fx.slowK + (1 - fx.slowK) * clamp(1 - fx.slow / 0.25, 0, 1);
+      } else fx.slow = 0;
+      fx.k = k;
+      step(DT * k);
+      fx.k = 1;
       acc -= DT;
       n++;
     }
