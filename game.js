@@ -2245,9 +2245,17 @@
     }
     g.restore();
   }
+  // A plank or a log is painted from the side, its top a little under the line
+  // the hero walks on: things placed on it sit down into the wood, not on its edge.
+  function seat(px,py){
+    const row=Math.round(py/TS),tx=Math.floor(px/TS);
+    if(T(tx,row)!==2&&T(Math.floor((px-1)/TS),row)!==2)return py;
+    if(WOOD&&!HIGH)return py+(tx>=172&&tx<370&&row<=20?3:5);
+    return py+(SALT?1:2.5);
+  }
   function drawUrns(cx){
     URNS.forEach(([tx,ty],i)=>{
-      const x=tx*TS+8,y=ty*TS;
+      const x=tx*TS+8,y=seat(x,ty*TS);
       if(save.urns.includes(i)||x<cx-25||x>cx+W+25)return;
       const k=.5+.5*Math.sin(game.t*3+i);
       const glow=g.createRadialGradient(x,y-10,1,x,y-10,21);
@@ -2959,10 +2967,10 @@
     g.save();g.translate(-cx,-cy);
     const art=hills.przedmioty;
     for(const [a,b] of paths){
-      for(const [x,y] of [a,b])highSprite(art,8,x*TS+8,y*TS,52);
+      for(const [x,y] of [a,b])highSprite(art,8,x*TS+8,seat(x*TS+8,y*TS),52);
     }
-    highSprite(art,8,498*TS,21*TS,55);
-    if(!save.wax)highSprite(art,11,561*TS,18*TS,41);
+    highSprite(art,8,498*TS,seat(498*TS,21*TS),55);
+    if(!save.wax)highSprite(art,11,561*TS,seat(561*TS,18*TS),41);
     highSprite(art,game.state==='ostap'?ostapLines[game.menu][0]:0,172.1*TS,29*TS,70,-1);
     if(!save.bossDead&&cx>580*TS&&cx<640*TS){
       const a=clamp(1-Math.abs(cx/TS-611)/14,0,1);
@@ -2999,7 +3007,7 @@
       addLight(613*TS+8,32*TS-46,72,.95,'rgba(250,177,71,');
     }
     if(TATRY||passage)for(const [a,b] of paths)for(const [x,y] of [a,b])
-      highSprite(hills.przedmioty,8,x*TS+8,y*TS,52);
+      highSprite(hills.przedmioty,8,x*TS+8,seat(x*TS+8,y*TS),52);
     g.save();
     for(const r of roots){
       const k=r.t-r.delay,fade=clamp((.48-k)*6,0,1),side=Math.round(r.x)&1?1:-1;
@@ -3680,7 +3688,7 @@
     for(const [i,[a,b]] of paths.entries()){
       for(const [x,y] of [a,b]){
         if(Math.abs(x*TS-cx-W/2)>W/2+52)continue;
-        groveProp(g,7,x*TS+8,y*TS+1,32,51);
+        groveProp(g,7,x*TS+8,seat(x*TS+8,y*TS)+1,32,51);
         if(save.paths[i])addLight(x*TS+8,y*TS-36,34,.85,'rgba(248,192,87,');
         if(x===353){
           for(let j=1;j<=10;j++){
@@ -3694,7 +3702,8 @@
     }
     for(const [x,y] of [[118,23],[127,20],[136,21],[280,16]]){
       if((x===280&&save.wax)||Math.abs(x*TS-cx-W/2)>W/2+30||!hdReady)continue;
-      prop(g,'swieca',x*TS,y*TS,17);flames.push({x:x*TS,y:y*TS-17,s:.78,ph:x});
+      const by=seat(x*TS,y*TS);
+      prop(g,'swieca',x*TS,by,17);flames.push({x:x*TS,y:by-17,s:.78,ph:x});
     }
     for(const s of swarms){
       const r=mulberry32(34);
@@ -10235,6 +10244,9 @@
       music: music.name,
       playing: Object.keys(tracks).filter(k => tracks[k].on)
     }),
+    tile: (tx, ty) => T(tx, ty),
+    get urns() { return URNS; },
+    get paths() { return typeof paths === 'undefined' ? [] : paths; },
     teleport(tx, ty) {
       player.x = tx * TS;
       player.y = ty * TS - player.h;
