@@ -1,4 +1,82 @@
-# Gromnica — przekazanie 13.12.2026
+# Gromnica — przekazanie 15.12.2026 (najpierw to)
+
+## Gdzie jest praca
+
+- Gałąź `claude/sl2d-setup-fa326d` w worktree `.claude/worktrees/sl2d-setup-fa326d`.
+- Na GitHubie (`main` i `codex/final`) jest wszystko do **03f515a** włącznie, czyli efekty bossów.
+- **Tylko lokalnie**, jeszcze nie wysłane: c2234ca (zlecenie teł), 86c6425 (usunięcie warstwy z przodu) i ten plik z obrazami Kniei. Wysyłaj tylko na wyraźne „tak” autora, jak dotąd na `main` i `codex/final`.
+
+## Co zrobiono 15.12.2026
+
+1. **Ciężar walki** (67c8d23): obiekt `fx` w game.js odpowiada za uderzenie kamery, spowolnienie, fale, kurz i powidoki.
+2. **Poprawki z uwag autora** (8650d15, 3319ed0):
+   - drzewa i blokady stoją na równym gruncie;
+   - wróg nie podchodzi pod krawędź, z której nie dosięgnie Kata (`keepOut()`);
+   - Ostap stoi na równym gruncie, wywiewy w Żupie mają rury, śnieg w górach nie pada w pionowych rzędach.
+3. **Efekty bossów z Gemini** (54ddeb8, 03f515a):
+   - arkusze są w `art_src/efekty/*.jpg`, tnie je `python tools/build_efekty.py` do `assets/efekty/*.webp`;
+   - w game.js efekty opisuje tablica `FX_RECTS`, a rysuje funkcja `vfx(arkusz, numer, x, y, szer, kier, siła, odsłonięcie)`;
+   - wpięte u wszystkich 9 bossów;
+   - arkusze `otoczenie` i `swiatla` są pocięte, ale **niepodpięte**.
+   - Nie sprawdzono po tej zmianie: układu telefonu i walk automatu. Autor sprawdza sam.
+4. **Warstwa z przodu** (dfa6451): gałęzie i trawy przed Katem. **Autor ją odrzucił** i usunięto ją z gry (86c6425). Arkusze zostały w `art_src/warstwy_przod/`, a skrypt w `tools/build_warstwy.py`. Nie wracaj do tego bez prośby autora.
+
+## Tła: o co chodzi autorowi (najważniejsze)
+
+Autor chce, żeby **każda kraina miała dolinę w kilku pasach za Katem, jak Rozstaje (I rozdział)**. Nie chodzi o rzeczy przed Katem.
+
+### Jak działa tło w Rozstajach
+
+Kod jest w `drawBackgroundHD()` w game.js (ok. linii 2242).
+- Pod spodem leży niebo `tlo_niebo`.
+- Na nim są trzy przezroczyste pasy 1536×1024, każdy zapętlony w poziomie i każdy przesuwany z inną prędkością (`layer(obraz, wysokość 320, góra, prędkość, przesunięcie)`):
+
+| Pas | Prędkość | Góra | Wysokość |
+| --- | --- | --- | --- |
+| `tlo_daleko` | 0,10 | −46 | 320 |
+| `tlo_srodek` | 0,27 | −56 | 320 |
+| `tlo_blisko` | 0,474 | −40 | 320 |
+
+- Źródła są w `art_src/hd/tlo1/`, a pakuje je `python tools/build_tlo_hd.py`.
+- Linie gruntu w źródłach: daleko ok. 58%, środek 67%, blisko 79% wysokości.
+
+### Jak jest w innych krainach
+
+Każdy odcinek krainy ma jeden malowany obraz (panoramę), który przesuwa się jako całość. Za tła odpowiadają:
+- Knieja: `forestBackdrop()`;
+- Żupa: `paintMine()`;
+- Połoniny: `highBackdrop()`;
+- Jura i Pieniny: `trailBackdrop()`;
+- Tatry: `tatryBackdrop()`;
+- Źródło Wisły: `sourceBackdrop()`.
+
+Wspólne funkcje rysowania to `drawPanorama()` i `roadPanorama()`. Wszystko wywołuje `drawRegion()` (ok. linii 7672). Panoramy są ważne fabularnie (konkretne miejsca), więc **zostają jako daleki plan**.
+
+### Plan zatwierdzony z autorem
+
+- Każda z 7 krain dostaje **dwa nowe pasy: środkowy i bliski**, wzorowane na `tlo_srodek` i `tlo_blisko`. Krainy: Knieja, Żupa, Połoniny, Jura, Pieniny, Tatry, Źródło. Łańcut nie, bo to zamknięte komnaty.
+- Pasy rysujemy w `drawRegion()` po panoramie krainy, a przed `drawLevelHD()`. Najlepiej po pasie mgły („fog band”), tak samo jak `layer()` w Rozstajach: zapętlone, z prędkością około 0,27 i 0,474, z lekkim ruchem w pionie za kamerą (`cy`).
+- Zlecenie z promptami jest w `art_src/ZLECENIE_WARSTWY_TLA.md`. Zrzuty wzorcowe do dołączania w czacie są w `art_src/warstwy_tla/wzory/<kraina>.jpg`.
+- Autor generuje obrazy w **Nano Banana** (Gemini), bo daje lepsze wyniki. Ocenił je pozytywnie.
+
+### Gotowe obrazy: Knieja
+
+Pliki `art_src/warstwy_tla/knieja_srodek.png` i `knieja_blisko.png` mają 2000×1333 i prawdziwą przezroczystość. Lewa i prawa krawędź to grunt na tej samej wysokości, więc obraz się zapętla.
+- Grunt środkowego pasa zaczyna się na 71% wysokości, bliskiego na 77%. Uwzględnij to przy ustawianiu w pionie.
+- Pas środkowy jest jaśniejszy i bardziej zielony niż panorama Kniei. Trzeba go ściemnić i zamglić w skrypcie, jak dalsze pasy w Rozstajach.
+- Szarą mgiełkę między pniami (półprzezroczyste piksele) trzeba zabarwić na kolor lasu.
+- Pas bliski jest już ciemny i dobry.
+
+### Następny krok
+
+1. Napisz skrypt pakujący, np. `tools/build_warstwy_tla.py`. Ma przyciemnić i zabarwić obrazy, pomniejszyć je i zapisać `assets/warstwy_tla/<kraina>_srodek.webp` oraz `_blisko.webp`. Obrazy wczytuj tylko w danej krainie.
+2. Wepnij oba pasy w Kniei.
+3. Zrób zrzuty w kilku miejscach Kniei: 960×540 oraz emulacja dotyku 844×390, w której W rośnie do 640.
+4. Pokaż autorowi i poczekaj na ocenę. Dopiero potem kolejne krainy, po jednej.
+
+---
+
+# Gromnica — przekazanie 13.12.2026 (starsze)
 
 **Najnowsze (14.12.2026):** kolejność prac do końca gry jest w [zlecenia/00_START.md](zlecenia/00_START.md). Zacznij od tego pliku. Dalszy tekst opisuje wcześniejsze etapy.
 
