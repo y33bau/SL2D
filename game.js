@@ -1947,7 +1947,7 @@
       q.setTransform(new DOMMatrix().scale(scale));
       return q;
     };
-    const TEX = { ziemia: tex('ziemia', 0.2), skala: tex('skala', SALT ? 0.09 : 0.157), popiol: tex('popiol', 0.2) };
+    const TEX = { ziemia: tex('ziemia', 0.2), skala: tex('skala', SALT ? 0.125 : 0.157), popiol: tex('popiol', 0.2) };
     TEX.posadzka=TEX.skala;
     const groundOf = tx => passage&&!pieniny&&tx>=758&&tx<=895?'posadzka':
       SOURCE?(tx<102||tx>=373&&tx<460||tx>751?'skala':'ziemia'):WOOD?'ziemia':SALT?'skala':(tx >= 468 ? 'popiol' : tx >= 270 ? 'skala' : 'ziemia');
@@ -2013,13 +2013,26 @@
       if (ty >= LH || ty < 1 || T(tx, ty - 1) === 3) continue;
       const r = mulberry32(tx * 57 + 11);
       if(SALT){
-        const y=ty*TS;
-        c.fillStyle='#a5a4bf';c.fillRect(tx*TS,y,16,1.15);
-        for(let i=0;i<14;i++){
-          const bx=tx*TS+16*r(),w=1+3*r(),h=.8+r()*4+(i===0&&r()<.17?11:0);
-          c.fillStyle=i%3?'#747491':'#acabc8';c.beginPath();c.moveTo(bx-w,y+1);
-          c.lineTo(bx+w*.7,y-h);c.lineTo(bx+w,y+2);c.fill();
-          c.fillStyle='#d2d7ee';c.fillRect(bx,y-h,.7,.9);
+        // salt settled on the stone: soft heaps and a blunt crystal now and then,
+        // painted like the walls of the mine rather than cut out
+        const y=ty*TS,x=tx*TS;
+        const frost=c.createLinearGradient(0,y-2,0,y+6);
+        frost.addColorStop(0,'rgba(170,174,214,0)');frost.addColorStop(.3,'rgba(150,154,200,.5)');
+        frost.addColorStop(1,'rgba(84,86,132,0)');
+        c.fillStyle=frost;c.fillRect(x,y-2,TS,8);
+        for(let i=0;i<5;i++){
+          const bx=x+TS*r(),w=2.2+4*r(),h=.7+2*r();
+          const heap=c.createRadialGradient(bx-w*.25,y-h*.7,0,bx,y,w);
+          heap.addColorStop(0,'rgba(196,200,230,.62)');heap.addColorStop(.55,'rgba(128,130,176,.48)');
+          heap.addColorStop(1,'rgba(70,72,118,0)');
+          c.fillStyle=heap;c.beginPath();c.ellipse(bx,y+.8,w,h+.8,0,Math.PI,0);c.fill();
+        }
+        if(r()<.2){
+          const bx=x+3+10*r(),h=3+6*r(),w=1.3+1.3*r(),lean=(r()-.5)*2;
+          const shine=c.createLinearGradient(bx,y-h,bx,y+1);
+          shine.addColorStop(0,'rgba(200,206,238,.55)');shine.addColorStop(1,'rgba(90,92,142,.15)');
+          c.fillStyle=shine;c.beginPath();c.moveTo(bx-w,y+1);c.lineTo(bx-w*.5+lean,y-h+1);
+          c.lineTo(bx+lean*.8,y-h);c.lineTo(bx+w*.6+lean,y-h+1.5);c.lineTo(bx+w,y+1);c.fill();
         }
         continue;
       }
@@ -2147,9 +2160,22 @@
             : ['drzewo1', 'plot', 'drzewo3', 'pien', 'plot', 'kamien', 'drzewo4'];
       const name = set[(r() * set.length) | 0];
       const full = HD.props[name][3] / HD.scale;
-      bigList.push([name, tx * TS + 8, row * TS + 3, (name === 'krzyz' ? 40 : full) * (0.85 + r() * 0.3), r() < 0.5]);
+      const h = (name === 'krzyz' ? 40 : full) * (0.85 + r() * 0.3), flip = r() < 0.5;
+      if (rooted(name, tx * TS + 8, row, h, flip)) bigList.push([name, tx * TS + 8, row * TS + 3, h, flip]);
     }
     return bigList;
+  }
+  // Where the roots and feet of each picture touch the ground, as a share of its width.
+  const FEET = { drzewo1: [0.44, 0.9], drzewo2: [0.29, 0.68], drzewo3: [0.64, 0.83], drzewo4: [0.22, 0.42],
+    pien: [0.09, 0.79], totem: [0.18, 0.84], kamien: [0.25, 0.78], plot: [0.05, 0.95], czaszka: [0.19, 0.93] };
+  // Every root has to stand on the same solid ground: none may hang over a step, water or a gap.
+  function rooted(name, x, row, h, flip) {
+    const [sx, sy, sw, sh] = HD.props[name], w = (sw * h) / sh;
+    let [l, r] = FEET[name] || [0.3, 0.7];
+    if (flip) [l, r] = [1 - r, 1 - l];
+    for (let t = Math.floor((x + (l - 0.5) * w - 6) / TS); t <= Math.floor((x + (r - 0.5) * w + 6) / TS); t++)
+      if (surfaceRow(t) !== row || T(t, row) !== 1 || (t >= 112 && t < 185)) return false;
+    return true;
   }
   function drawLandmarks(cx,cy){
     const t=game.t, tx=(cx+W/2)/TS;
@@ -3106,7 +3132,9 @@
     g.save();g.translate(-cx,-cy);
     for(const [tx,oak,h] of woodTrees){
       if(Math.abs(tx-center)>26+m)continue;
-      groveProp(g,oak,tx*TS,surfaceRow(tx)*TS+10,h*(oak?.91:.58),h,tx%2===0);
+      // by a step the trunk goes down to the lower ground; the higher one hides it
+      const row=Math.max(...[-2,-1,0,1,2].map(d=>surfaceRow(tx+d)).filter(r=>r<LH&&r-surfaceRow(tx)<5));
+      groveProp(g,oak,tx*TS,row*TS+10,h*(oak?.91:.58),h,tx%2===0);
     }
     g.globalAlpha=1;
     if(namedOak&&Math.abs(center-oakX/TS)<25+m)
@@ -5834,6 +5862,26 @@
     e.twice=true;e.state='windup';e.t=wind;e.vx=0;e.atk=null;e.dir=dirTo(e);
     return true;
   }
+  // A foe that cannot get at the player, with a high step or a gap between
+  // them, keeps out of reach of the axe instead of waiting under the blade.
+  function keepOut(e, rushing) {
+    const p = player;
+    if (!pAlive() || !p.onGround || !e.onGround) return;
+    const side = dirTo(e), rise = e.y + e.h - (p.y + p.h);
+    const gap = !groundAhead(e) && e.dir === side;
+    if (Math.abs(rise) < 24 && !gap) return;
+    const safe = 58 + e.w / 2, d = distX(e);
+    if (d > safe + 8) return;
+    // a charge already under way stops short of the edge
+    if (rushing) {
+      if (d < safe + 8 && e.vx * side > 0) e.vx = 0;
+      return;
+    }
+    e.dir = side;
+    const back = solidAt(side > 0 ? e.x - 3 : e.x + e.w + 3, e.y + e.h + 3) &&
+      T(Math.floor((side > 0 ? e.x - 3 : e.x + e.w + 3) / TS), Math.floor((e.y + e.h - 4) / TS)) !== 1;
+    e.vx = d < safe && back ? -side * 42 : 0;
+  }
   function updateEnemies(dt) {
     for (const e of enemies) {
       if (!e.alive || (gathering&&!e.bound)) continue;
@@ -5862,6 +5910,7 @@
       else if (e.type === 'utopiec'||e.type === 'popielnik') updateAmbusher(e, dt);
       else updateBies(e, dt);
       if(e.state==='chase'||SALT&&e.state==='patrol')e.vx=hurried(e.vx);
+      if(e.state==='chase'||e.state==='windup'||e.state==='strike')keepOut(e,e.state!=='chase');
       if (e.state !== 'strike') e.atk = null;
       physics(e, dt);
       if (e.y > LH * TS + 50) e.alive = false;
@@ -6588,6 +6637,17 @@
     [-11,-51, 24,-64, 48,-16, 23,1],
     [-14,-58, 30,-72, 53,-29, 34,0]
   ];
+  // The axe cuts in the colour of the place: candle fire on the road and in the
+  // woods, cold salt and steel under the ground in the mine.
+  const CUT=SALT?{
+    fade:'rgba(38,48,104,0)',deep:'#5a6cb0',mid:'#a7baee',tip:'#fbf7e8',core:'#f3f5ff',
+    lip:'#c6d2fb',back:'#8d9fe0',heavy:['#93a6e8','#dfe7ff'],bits:['#c9d5fb','#f6f8ff'],
+    glow:['#fbfaf1','#a9baf0','rgba(64,84,180,0)'],star:'#edf1ff',shards:['#eef2ff','#8fa2e2']
+  }:{
+    fade:'rgba(134,22,12,0)',deep:'#ba3616',mid:'#ff912a',tip:'#fff6bb',core:'#fff2b7',
+    lip:'#ffba58',back:'#ff9b35',heavy:['#ff9a37','#ffd181'],bits:['#ffc061','#fff4c2'],
+    glow:['#fffad3','#ffad42','rgba(240,55,5,0)'],star:'#ffecac',shards:['#ffe9a8','#ff922b']
+  };
   function strikeFx(p,x,y,floor){
     const strong=p.state==='attack'&&p.heavy, r=mulberry32(31*p.atkId+Math.floor(x));
     const shards=[];
@@ -6633,26 +6693,26 @@
       g.closePath();g.globalAlpha=alpha*strength;g.fillStyle=color;g.fill();
     }
     const fire=g.createLinearGradient(edge[0][0],edge[0][1],tip[0],tip[1]);
-    fire.addColorStop(0,'rgba(134,22,12,0)');
-    fire.addColorStop(.42,'#ba3616');fire.addColorStop(.78,'#ff912a');fire.addColorStop(1,'#fff6bb');
+    fire.addColorStop(0,CUT.fade);
+    fire.addColorStop(.42,CUT.deep);fire.addColorStop(.78,CUT.mid);fire.addColorStop(1,CUT.tip);
     ribbon(-1,15,fire,.34);
     ribbon(0,8,fire,.62);
     g.globalCompositeOperation='lighter';
     ribbon(-4,6,fire,.18);
     ribbon(-.65,2.4,fire,.84);
-    ribbon(-.46,.65,'#fff2b7',.96,4);
-    ribbon(-2.8,-2.36,'#ffba58',.66,6,32);
-    ribbon(4.5,5.1,'#ff9b35',.63,10,35);
+    ribbon(-.46,.65,CUT.core,.96,4);
+    ribbon(-2.8,-2.36,CUT.lip,.66,6,32);
+    ribbon(4.5,5.1,CUT.back,.63,10,35);
     if(heavy){
-      ribbon(9.4,10.2,'#ff9a37',.5,6,31);
-      ribbon(-5,-4.55,'#ffd181',.55,13,35);
+      ribbon(9.4,10.2,CUT.heavy[0],.5,6,31);
+      ribbon(-5,-4.55,CUT.heavy[1],.55,13,35);
     }
     const rand=mulberry32(c.id);
     for(let i=0;i<(heavy?34:17);i++){
       const [x,y,nx,ny]=edge[Math.floor(rand()*36)];
       const offset=(rand()-.38)*19*power;
       const l=.6+rand()*3;
-      g.strokeStyle=i%3?'#ffc061':'#fff4c2';g.globalAlpha=alpha*(.22+rand()*.65);
+      g.strokeStyle=CUT.bits[i%3?0:1];g.globalAlpha=alpha*(.22+rand()*.65);
       g.lineWidth=.25+rand()*.57;g.beginPath();g.moveTo(x+nx*offset,y+ny*offset);
       g.lineTo(x+nx*offset+ny*l,y+ny*offset-nx*l);g.stroke();
     }
@@ -6667,9 +6727,9 @@
       if(k>0){
         const radius=(f.strong?21:13)*k;
         const glow=g.createRadialGradient(0,0,0,0,0,radius);
-        glow.addColorStop(0,'#fffad3');glow.addColorStop(.26,'#ffad42');glow.addColorStop(1,'rgba(240,55,5,0)');
+        glow.addColorStop(0,CUT.glow[0]);glow.addColorStop(.26,CUT.glow[1]);glow.addColorStop(1,CUT.glow[2]);
         g.globalAlpha=.68*k;g.fillStyle=glow;g.fillRect(-radius,-radius,2*radius,2*radius);
-        g.fillStyle='#ffecac';g.globalAlpha=k;
+        g.fillStyle=CUT.star;g.globalAlpha=k;
         for(let i=0;i<4;i++){
           const len=radius*(i%2?.48:1.16);
           g.rotate(Math.PI/4);g.beginPath();g.moveTo(-len,0);g.lineTo(0,-.85*k);
@@ -6679,7 +6739,7 @@
       for(const [vx,vy,life] of f.shards){
         if(t>=life)continue;
         const age=t+.022, x=vx*age,y=vy*age+age*age*97;
-        g.globalAlpha=1-t/life;g.strokeStyle=life>.19?'#ffe9a8':'#ff922b';
+        g.globalAlpha=1-t/life;g.strokeStyle=CUT.shards[life>.19?0:1];
         g.lineWidth=(f.strong?1.15:.8)*g.globalAlpha;
         g.beginPath();g.moveTo(x,y);g.lineTo(x+vx*.031,y+(vy+age*194)*.031);g.stroke();
       }
@@ -6836,6 +6896,26 @@
     g.drawImage(ashMan,sx,sy,w,h,shift-w*k/2,-h*k,w*k,h*k);
     g.restore();
   }
+  // The foot of a seal is about 27 units to each side. It has to stand whole on
+  // one floor, so by a step it moves a little until it does.
+  const sealSpots=new Map();
+  function sealSpot(tx,side){
+    const key=tx*2+side;
+    if(sealSpots.has(key))return sealSpots.get(key);
+    const row=surfaceRow(side<0?tx:tx-1),home=tx*TS+side*17;
+    const flat=x=>{
+      for(let t=Math.floor((x-27)/TS);t<=Math.floor((x+27)/TS);t++)if(surfaceRow(t)!==row)return false;
+      return true;
+    };
+    let x=home;
+    for(let d=0;d<=40;d+=2){
+      if(flat(home-side*d)){x=home-side*d;break}
+      if(flat(home+side*d)){x=home+side*d;break}
+    }
+    const spot={x,y:row*TS+4};
+    sealSpots.set(key,spot);
+    return spot;
+  }
   function drawSeals(){
     const a=gathering||opening;
     if(!a)return;
@@ -6843,7 +6923,7 @@
     const h=184*(1-(1-reveal)**3);
     for(const side of [-1,1]){
       const tx=side<0?a.left:a.right;
-      const x=tx*TS+side*17, y=surfaceRow(side<0?tx:tx-1)*TS+4;
+      const {x,y}=sealSpot(tx,side);
       g.save();g.translate(x,y);g.scale(-side,1);
       g.globalAlpha=Math.min(1,2*reveal);
       if(saltReady(sealArt)){
