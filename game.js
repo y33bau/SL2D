@@ -8418,6 +8418,8 @@
     if(game.state==='sourceWhite')return box(0,0,W,H,'#fff');
     if(game.state==='waking')return drawWake();
     if(game.state==='wax')return drawWax();
+    // Combat numbers go under signs and prompts, so a hint never hides behind them.
+    for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     // signs and prompts in the world
     const toSign = s => Math.abs(pcx() - (s.tx * TS + 8));
     const sign = SIGNS.reduce((a, b) => (toSign(b) < toSign(a) ? b : a)); // only the nearest one speaks
@@ -8486,7 +8488,6 @@
       if (s&&!game.banner?.sub) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
-    for (const f of floaters) txt(f.text, f.x - cx, f.y - cy - f.t * 16, 7.5, f.col, 'center', clamp(1.6 - f.t, 0, 1));
     if (game.state==='play'&&!echoRoom?.market&&!echoRoom?.nawia) drawHUD();
     if (game.banner && game.state === 'play'&&!gathering) {
       const b = game.banner;
