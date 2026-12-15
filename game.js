@@ -8406,6 +8406,10 @@
       if (h.t < 0) continue;
       if(h.fire){
         const intensity=h.t<h.warn?.3:clamp(1-(h.t-h.warn)/.48,0,1);
+        // the painted rising embers of the Cantor's choir; the gradient stays as the warning
+        if(h.t>=h.warn&&vfx('kantor',1,h.x,h.gy-50,40,1,intensity*1.3,1,104)){
+          addLight(h.x,h.gy-30,60,.8*intensity,'rgba(255,127,30,');continue;
+        }
         const fire=g.createLinearGradient(0,h.gy-96,0,h.gy);
         fire.addColorStop(0,'rgba(250,60,8,0)');fire.addColorStop(.7,'#ed5f22');fire.addColorStop(1,'#ffec96');
         g.save();g.globalAlpha=intensity;g.fillStyle=fire;g.fillRect(h.x-11,h.gy-96,22,96);g.restore();continue;
