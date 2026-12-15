@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art_src/efekty'
-GRID = {'otoczenie': 3, 'swiatla': 3}
+GRID = {'otoczenie': 3, 'swiatla': 3, 'wrogowie_zapowiedzi': 3, 'wrogowie_swiatla': 3, 'wrogowie_materia': 3}
 SCALE = 0.7
 
 
