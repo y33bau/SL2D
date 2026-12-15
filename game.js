@@ -2979,7 +2979,16 @@
       highSprite(hills.przedmioty,8,x*TS+8,y*TS,52);
     g.save();
     for(const r of roots){
-      const k=r.t-r.delay;
+      const k=r.t-r.delay,fade=clamp((.48-k)*6,0,1),side=Math.round(r.x)&1?1:-1;
+      if(SOURCE){
+        if(k<0)vfx('odbicie',2,r.x,478,26+18*r.t/r.delay,1,.9*r.t/r.delay);
+        else vfx('odbicie',3,r.x,450,44+30*Math.min(1,k*5),side,1.6*clamp(1-k*3.5,0,1));
+      }else if(k>=0&&TATRY&&vfx('gazda',0,r.x,(game.camY+486)/2,74,side,fade*1.8,1,486-game.camY)){
+        vfx('gazda',2,r.x,468,96,1,fade*1.4);
+        addLight(r.x,458,64,1,'rgba(120,196,255,');continue;
+      }else if(k>=0&&!TATRY&&vfx('poloniny',2,r.x,456,60*(.7+.3*Math.min(1,k*8)),side,fade)){
+        addLight(r.x,458,54,1,'rgba(255,193,51,');continue;
+      }
       if(SOURCE){
         g.save();g.translate(r.x,480);
         const rise=k<0?0:Math.min(1,k*30);
@@ -3116,6 +3125,19 @@
     g.restore();
     addLight(x,435,86,alpha*(second?.9:.5),'rgba(71,220,235,');
     if(b.state==='warn')glints.push({x:x+23*b.dir,y:434,s:5,col:'#fff2bd'});
+    mountainCuts(b,x,'odbicie',[0,1.5],[1,1.3]);
+    if(b.state==='phase'){
+      const k=clamp(t/1.85,0,1);
+      vfx('odbicie',2,x,478,60+170*k,1,1.6*(1-k));
+    }
+  }
+  // The cut of a mountain boss in front, the rush behind: [effect, strength].
+  function mountainCuts(b,x,sheet,cut,rush){
+    const a=b.state==='strike'?1:b.state==='recover'&&b.t<.25?1-b.t/.25:0;
+    if(!a)return;
+    if(b.move==='sweep')
+      vfx(sheet,cut[0],x+b.dir*42,428,102,b.dir,a*cut[1],b.state==='strike'?.3+.7*clamp(b.t/.2,0,1):1);
+    if(b.move==='rush')vfx(sheet,rush[0],x-b.dir*52,446,124,b.dir,a*rush[1]);
   }
   function paintLady(b){
     if(SOURCE)return paintReflection(b);
@@ -3143,6 +3165,13 @@
         g.fillRect(x+Math.sin(a)*(44+j),475-(j*37+game.t*65)%100,3,1);
       }
       g.restore();
+    }
+    if(TATRY)mountainCuts(b,x,'gazda',[1,1.6],[3,1.4]);
+    else mountainCuts(b,x,'poloniny',[1,1],[0,1]);
+    if(b.state==='phase'){
+      const k=clamp(t/1.85,0,1);
+      if(TATRY)vfx('gazda',2,x,470,80+140*k,1,1.5*(1-k));
+      else vfx('poloniny',3,x,426,76,1,Math.sin(Math.PI*k));
     }
   }
   function forestBackdrop(cx,cy){
@@ -3669,6 +3698,7 @@
         addLight(r.x,r.y,34,.8,'rgba(240,110,30,');
       }
       groveProp(g,6,r.x,r.y+2,46,t<0?4+r.t/r.delay*6:40*clamp((.65-t)*4,0,1));
+      if(t>=0&&game.bossActive)vfx('leszy',3,r.x,r.y-24,52+20*Math.min(1,t*6),1,1.3*clamp(1-t*2.2,0,1));
     }
   }
   const bossArt = new Image();
@@ -3703,6 +3733,12 @@
       for(const side of [-1,1])blitSalt('bladnik3',grove.moby,1329,450,443,427,x+side*87,by-66,58,side,.88);
     }
     if(i===4)addLight(x,by-71,99,1,'rgba(255,154,48,');
+    // the bell's toll rings out, the arm sends a wave along the ground
+    const ring=b.state==='echo'?b.t/.69:b.move!=='ring'?-1:b.state==='strike'?b.t/.62:b.state==='recover'?(b.t+.32)/.62:-1;
+    if(ring>=0&&ring<1)vfx('leszy',0,x,by-84,60+130*ring,1,1.6*(1-ring));
+    if(b.move==='arm'&&(b.state==='strike'||b.state==='recover'&&b.t<.3))
+      vfx('leszy',1,x+b.dir*62,by-28,124,b.dir,1.4*(b.state==='strike'?1:1-b.t/.3),b.state==='strike'?.3+.7*clamp(b.t/.16,0,1):1);
+    if(b.state==='phase')vfx('leszy',2,x,by-80,84,1,1.4*Math.sin(Math.PI*clamp(b.t/1.8,0,1)));
     if(b.state==='stun')stunMark(x,by-138);
   }
 
@@ -3903,8 +3939,8 @@
     zupnik:{w:35,h:62,hp:120,ash:105,row:3,speed:40,range:66,prep:.85,act:.34,rest:1.16}
   };
   let echoes=[];
-  function saltWave(x,y,dir,delay,dmg){
-    echoes.push({x,y,dir,delay,dmg,life:1.17,hit:false});
+  function saltWave(x,y,dir,delay,dmg,widow=false){
+    echoes.push({x,y,dir,delay,dmg,life:1.17,hit:false,widow});
   }
   function wavesStep(dt){
     for(const o of echoes){
@@ -3917,6 +3953,7 @@
   }
   function wavesPaint(){
     for(const o of echoes){
+      if(o.widow&&o.delay<=0&&vfx('wdowa',0,o.x-o.dir*8,o.y-15,64,o.dir,Math.min(1,o.life*6)))continue;
       g.save();g.translate(o.x,o.y);g.scale(o.dir,1);
       g.globalAlpha=o.delay>0?.4:Math.min(1,o.life*6);
       for(let j=0;j<7;j++){
@@ -4018,18 +4055,18 @@
         b.move=distX(b)>146?'rain':['tide','sweep','rain','sweep'][b.round++%4];
         b.aim=pcx();change('windup');sfx.ray();
         if(b.move==='rain'){
-          for(let offset of [0,-57,57])hazards.push({x:b.aim+offset,t:0,gy:30*TS,warn:1.15,strike:.22});
+          for(let offset of [0,-57,57])hazards.push({x:b.aim+offset,t:0,gy:30*TS,warn:1.15,strike:.22,salt:true});
         }
       }
     }else if(b.state==='windup'){
       if(b.t>1.1){
         change('strike');b.atkHit=false;sfx.swingE();
-        if(b.move==='tide')saltWave(mid(),30*TS,b.dir,0,16);
+        if(b.move==='tide')saltWave(mid(),30*TS,b.dir,0,16,true);
         if(b.phase===2){
           const x=clamp(b.aim-b.dir*80,361*TS,410*TS);
           b.double={x,dir:b.dir,t:0,move:b.move};
-          if(b.move==='tide')saltWave(x,30*TS,b.dir,.92,14);
-          if(b.move==='rain')hazards.push({x:pcx(),gy:30*TS,t:0,warn:1.02,strike:.24});
+          if(b.move==='tide')saltWave(x,30*TS,b.dir,.92,14,true);
+          if(b.move==='rain')hazards.push({x:pcx(),gy:30*TS,t:0,warn:1.02,strike:.24,salt:true});
         }
       }
     }else if(b.state==='strike'){
@@ -4139,6 +4176,11 @@
       }
     }
     if(wind)addLight(x,y+20,80,.95,'rgba(139,217,243,');
+    const a=b.move!=='sweep'?0:b.state==='strike'?1:b.state==='recover'&&b.t<.25?1-b.t/.25:0;
+    if(a)vfx('wdowa',2,x+b.dir*30,y-34,80,b.dir,a,b.state==='strike'?.3+.7*clamp(b.t/.2,0,1):1);
+    const o=b.double;
+    if(o&&o.move==='sweep'&&o.t>.85)vfx('wdowa',2,o.x+o.dir*20,y-32,70,o.dir,.75*clamp((1.45-o.t)*4,0,1));
+    if(b.state==='phase')vfx('wdowa',3,x,y-18,36+24*clamp(b.t/.5,0,1),1,clamp((1.8-b.t)*2,0,1));
   }
   const ETYPES = {
     hajduk:{w:22,h:51,hp:65,ash:65},dama:{w:20,h:52,hp:57,ash:80},
@@ -7209,28 +7251,58 @@
   }
   const souls = new Image();
   if (!WOOD && !SALT && window.STRZYGA_FRAMES) souls.src = 'assets/hd/dwie_dusze.webp';
-  // Strzyga's own light, painted by Gemini: claws, ray, rush and scream (tools/build_efekty.py).
-  const soulFx = new Image();
-  if (!WOOD && !SALT && window.STRZYGA_FRAMES) soulFx.src = 'assets/efekty/strzyga.webp';
-  const FX_RECTS = { strzyga: [[0,0,562,509],[566,0,227,593],[0,597,601,284],[605,597,628,628]] };
-  // One effect added as light, centred on x,y and w wide, mirrored for dir -1.
-  // alpha above 1 lays it on twice; wipe (0..1) uncovers it from behind.
-  // false while the picture is missing.
-  function lightFx(img, rect, x, y, w, dir, alpha, wipe = 1, h = w * rect[3] / rect[2]) {
-    if (!img.complete || !img.naturalWidth) return false;
-    if (alpha <= 0) return true;
+  // Attack effects painted by Gemini, cut by tools/build_efekty.py: for each
+  // sheet whether it glows (added as light) and where its effects lie.
+  const FX_RECTS = {
+    strzyga:[1,[[0,0,582,521],[586,0,232,616],[0,620,616,291],[620,620,647,643]]],
+    wdowa:[0,[[0,0,668,328],[672,0,398,498],[0,502,652,501],[656,502,528,365]]],
+    leszy:[1,[[0,0,651,594],[655,0,714,374],[0,598,562,664],[566,598,650,553]]],
+    poloniny:[0,[[0,0,663,386],[667,0,662,479],[0,483,582,507],[586,483,449,523]]],
+    kantor:[1,[[0,0,693,379],[697,0,501,659],[0,663,673,622],[677,663,483,486]]],
+    flisak:[0,[[0,0,662,338],[666,0,666,629],[0,633,662,397],[666,633,666,342]]],
+    gazda:[1,[[0,0,352,639],[356,0,596,517],[0,643,662,321],[666,643,674,362]]],
+    matka:[1,[[0,0,314,592],[318,0,632,462],[0,596,612,528],[616,596,609,426]]],
+    odbicie:[1,[[0,0,593,538],[597,0,667,291],[0,542,698,470],[702,542,582,589]]],
+    otoczenie:[0,[[0,0,258,384],[262,0,423,223],[689,0,468,179],[0,388,311,204],[315,388,235,302],[554,388,402,256],[960,388,174,257],[1138,388,214,317],[0,709,146,340]]],
+    swiatla:[1,[[0,0,271,275],[275,0,224,384],[503,0,286,379],[793,0,191,279],[0,388,377,383],[381,388,419,105],[804,388,376,368],[0,775,305,246],[309,775,302,332]]]
+  };
+  // A boss's sheet loads when the boss shows up, so the start never waits for it.
+  const fxArt = {};
+  function fxReady(name) {
+    let im = fxArt[name];
+    if (!im) {
+      im = fxArt[name] = new window.Image();
+      im.src = 'assets/efekty/' + name + '.webp';
+    }
+    return im.complete && im.naturalWidth > 0;
+  }
+  // Effect i of a sheet centred on x,y, w wide, mirrored for dir -1.
+  // A glow above alpha 1 is laid on twice; wipe (0..1) uncovers it from
+  // behind with a soft front. false while the sheet is missing.
+  function vfx(name, i, x, y, w, dir = 1, alpha = 1, wipe = 1, h) {
+    if (!fxReady(name)) return false;
+    if (!(alpha > 0)) return true;
+    const [lit, rects] = FX_RECTS[name], r = rects[i];
+    h ??= w * r[3] / r[2];
     g.save();
-    g.globalCompositeOperation = 'lighter';
+    g.globalCompositeOperation = lit ? 'lighter' : 'source-over';
     g.translate(x, y);
     g.scale(dir, 1);
-    if (wipe < 1) {
-      g.beginPath();
-      g.rect(-w / 2, -h / 2, w * wipe, h);
-      g.clip();
-    }
-    for (let a = alpha; a > 0; a--) {
-      g.globalAlpha = Math.min(1, a);
-      g.drawImage(img, ...rect, -w / 2, -h / 2, w, h);
+    // the front is six thin layers, each reaching a little further
+    const steps = wipe < 1 ? 6 : 1;
+    for (let s = 0; s < steps; s++) {
+      if (steps > 1) {
+        g.save();
+        g.beginPath();
+        g.rect(-w / 2, -h / 2, w * (wipe * 1.24 - .24 + s * .048), h);
+        g.clip();
+      }
+      for (let a = lit ? alpha : Math.min(1, alpha); a > 0; a--) {
+        const one = Math.min(1, a);
+        g.globalAlpha = lit ? one / steps : 1 - Math.pow(1 - Math.min(one, .999), 1 / steps);
+        g.drawImage(fxArt[name], ...r, -w / 2, -h / 2, w, h);
+      }
+      if (steps > 1) g.restore();
     }
     g.restore();
     return true;
@@ -7307,16 +7379,15 @@
     if (dash && st==='strike') {
       for(let k=3;k>0;k--) paint(cx-b.dir*k*12,0,.25/k);
     }
-    const fx = FX_RECTS.strzyga;
     // the scream: a crimson ring grows from her throat
     const ring = st==='intro' ? b.t/1.2 : st==='phase' ? b.t%.85/.85 : st==='strike'&&b.move==='rays' ? b.t/.5 : -1;
-    if (ring>=0 && ring<1) lightFx(soulFx,fx[3],cx,b.y+b.h*.4,(two?60:70)+ring*(st==='strike'?90:150),1,(1-ring)*2.4);
+    if (ring>=0 && ring<1) vfx('strzyga',3,cx,b.y+b.h*.4,(two?60:70)+ring*(st==='strike'?90:150),1,(1-ring)*2.4);
     // the rush leaves a smear of mist and feathers behind her
     if (b.move==='dash' && (st==='strike' || st==='recover'&&b.t<.3))
-      lightFx(soulFx,fx[2],cx-b.dir*(two?52:58),by-(two?28:44),two?140:150,b.dir,1.3*(st==='strike'?Math.min(1,b.t/.08):1-b.t/.3));
+      vfx('strzyga',2,cx-b.dir*(two?52:58),by-(two?28:44),two?140:150,b.dir,1.3*(st==='strike'?Math.min(1,b.t/.08):1-b.t/.3));
     paint(cx,fl,alpha);
     const claws = b.move==='sweep' && (st==='strike' || st==='recover'&&b.t<.25);
-    const painted = claws && lightFx(soulFx,fx[0],cx+b.dir*(two?30:36),by-(two?38:52),two?92:110,b.dir,
+    const painted = claws && vfx('strzyga',0,cx+b.dir*(two?30:36),by-(two?38:52),two?92:110,b.dir,
       1.8*(st==='strike'?1:1-b.t/.25),st==='strike'?.25+clamp(b.t/.17,0,1)*.75:1);
     if (!painted && st === 'strike' && b.move === 'sweep') {
       // Start at the outstretched fingers and sweep down with the hand.
@@ -7846,8 +7917,15 @@
         fire.addColorStop(0,'rgba(250,60,8,0)');fire.addColorStop(.7,'#ed5f22');fire.addColorStop(1,'#ffec96');
         g.save();g.globalAlpha=intensity;g.fillStyle=fire;g.fillRect(h.x-11,h.gy-96,22,96);g.restore();continue;
       }
+      if (h.salt && h.t >= h.warn) {
+        const k = (h.t - h.warn) / (h.strike + 0.25), fall = Math.min(1, k * 5);
+        if (vfx('wdowa', 1, h.x, h.gy - 72 - 26 * (1 - fall), 62, 1, 1 - k * k, 1, 150)) {
+          vfx('wdowa', 3, h.x, h.gy - 13, 30 + 14 * fall, 1, clamp(1.4 - k * 1.4, 0, 1));
+          continue;
+        }
+      }
       if (h.soul && h.t >= h.warn &&
-        lightFx(soulFx, FX_RECTS.strzyga[1], h.x, (cy + h.gy + 10) / 2, 46, 1, 1.3 * (1 - (h.t - h.warn) / (h.strike + 0.25)), 1, h.gy + 10 - cy)) continue;
+        vfx('strzyga', 1, h.x, (cy + h.gy + 10) / 2, 46, 1, 1.3 * (1 - (h.t - h.warn) / (h.strike + 0.25)), 1, h.gy + 10 - cy)) continue;
       if (h.t < h.warn) {
         const a = 0.15 + (h.t / h.warn) * 0.35 + (Math.floor(h.t * 20) % 2) * 0.1;
         g.fillStyle = h.soul ? 'rgba(255,120,105,' + a + ')' : 'rgba(170,255,230,' + a + ')';
@@ -9070,6 +9148,9 @@
   }
   function drawStorm(r){
     const d=r.duel,strike=d.state==='strike';
+    // the sabbath and the change of phase gather a storm cloud over the peak
+    if(d.move==='sabat'&&(d.state==='warn'||strike)||d.state==='phase')
+      vfx('matka',3,240,46,170,1,1.2*Math.min(1,d.t/.6)*(strike?clamp(1-d.t/.3,0,1):1));
     g.save();
     for(const cue of r.cues){
       g.globalAlpha=cue.alpha;
@@ -9087,7 +9168,8 @@
       g.scale(1,.27);g.fillStyle=ring;g.beginPath();g.arc(0,0,18,0,Math.PI*2);g.fill();
       g.restore();
       addLight(x,220,34,r.pulse,'rgba(190,92,255,');
-      if(strike&&ready(r.bolt))g.drawImage(r.bolt,r.boltFrame*256,0,256,512,x-53,12,106,212);
+      const bolt=strike&&vfx('matka',0,x,118,64,Math.round(x)&1?1:-1,1.8*clamp(1-d.t/.3,0,1),1,214);
+      if(strike&&!bolt&&ready(r.bolt))g.drawImage(r.bolt,r.boltFrame*256,0,256,512,x-53,12,106,212);
     }
     if(d.twins.length){
       for(const [i,x] of d.twins.entries()){
@@ -9103,7 +9185,12 @@
           g.beginPath();g.ellipse(x,214,r.sweep,10,0,0,Math.PI*2);g.stroke();g.restore();
         }
       }
-    }else passageActor(r,r.pose??0,d.x,d.dir);
+    }else{
+      passageActor(r,r.pose??0,d.x,d.dir);
+      duelCuts(d);
+    }
+    // the wind comes as a wall of slanting rain
+    for(const wave of d.waves)if(wave.delay<=0)vfx('matka',1,wave.x,196,90,wave.dir,1.6);
     if(!ready(hills.moby))return;
     for(const bird of r.ravens){
       g.save();g.translate(bird.x,bird.y);g.scale(Math.sign(bird.vx),1);g.globalAlpha=bird.alpha;
@@ -9111,11 +9198,28 @@
       g.drawImage(hills.moby,55+480*bird.frame,962,303,310,-19,-19,38,38);g.restore();
     }
     for(const wave of d.waves){
-      if(wave.delay>0)continue;
+      if(wave.delay>0||fxReady('matka'))continue;
       g.save();g.translate(wave.x,225);g.scale(wave.dir,1);
       g.filter='grayscale(1) sepia(.35) brightness(1.45)';
       g.drawImage(hills.moby,1015,995,318,252,-22,-31,44,33);g.restore();
     }
+  }
+  // Painted cuts of the duels: the stole, the pole, the river, the staff.
+  function duelCuts(d){
+    const m=DUELS[d.name].moves[d.move],strike=d.state==='strike';
+    if(m&&(strike||d.state==='recover'&&d.t<.25)){
+      const a=strike?1:1-d.t/.25,k=strike?clamp(d.t/(m.active*.8),0,1):1;
+      if(d.move==='stula')vfx('kantor',2,d.x+d.dir*34,188,86,d.dir,a*1.5,.3+.7*k);
+      if(d.move==='pchniecie')vfx('flisak',1,d.x+d.dir*74,198,62*(.7+.3*k),1,a);
+      if(d.move==='zamach')vfx('flisak',3,d.x,204,150,d.dir,a,.3+.7*k);
+      if(d.move==='kostur')vfx('matka',2,d.x+d.dir*34,186,90,d.dir,a*2,.3+.7*k);
+    }
+    if(d.move==='prad'&&strike)for(const j of [0,1,2]){
+      const u=(d.t*190+j*170)%510-15;
+      vfx('flisak',2,d.side>0?u:480-u,213,150,d.side,.8*Math.sin(Math.PI*clamp(u/480,0,1)));
+    }
+    if(d.state==='phase'&&d.name==='kantor')for(const j of [0,1,2])
+      vfx('kantor',3,d.x+(j-1)*46,160-d.t*40-j*14,44,j%2?1:-1,clamp(1.5-d.t,0,1));
   }
   function passageActor(r,pose,x,dir,alpha=1){
     const sheet=r.activeSheet&&r.duel.hp?r.fight:r.foe;
@@ -9154,6 +9258,9 @@
       }
       g.restore();
     }
+    // the choir's voice rises from the floor as ash and embers
+    if(d.name==='kantor')for(const ghost of r.ghosts)
+      vfx('kantor',1,ghost.x,224-46*ghost.rise,62,1,ghost.rise*(d.move==='sciana'?.9:1.2),1,92*ghost.rise);
     if(d.gap>=0&&d.move==='sciana'){
       const x=d.gap*80+40;
       if(!r.beam){
@@ -9182,7 +9289,10 @@
       g.fillStyle=line;g.fillRect(s.x,s.y,-d.side*38,1);
     }
     if(r.cfg.duel==='matka')drawStorm(r);
-    else passageActor(r,r.pose??0,d.x,d.dir);
+    else{
+      passageActor(r,r.pose??0,d.x,d.dir);
+      duelCuts(d);
+    }
     if(d.state==='warn'&&d.move==='stula'){
       addLight(d.x+d.dir*10,163,40,1,'rgba(255,145,35,');
       g.fillStyle='#ffcb68';g.fillRect(d.x,222,d.dir*64,1);
@@ -9194,6 +9304,7 @@
     }
     if(r.waveArt&&ready(r.waveArt))for(const w of d.waves){
       if(w.delay>0)continue;
+      if(d.name!=='matka'&&vfx(d.name,0,w.x,204,84,w.dir,d.name==='kantor'?1.8:1))continue;
       g.save();g.translate(w.x,226);g.scale(w.dir,1);
       g.drawImage(r.waveArt,r.frame*256,river?256:0,256,256,-26,-40,52,40);
       g.restore();
