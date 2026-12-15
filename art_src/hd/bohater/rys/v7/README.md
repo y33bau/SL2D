@@ -1,5 +1,7 @@
 # Rysi Kat · 160 klatek
 
+**Od 15.12.2026 gra bierze klatki przez tools/kat_gemini.py** (część przemalowana w Gemini, opis w art_src/hd/bohater/ZLECENIE_KAT_GEMINI.md). Po pakuj.cjs i popraw.py skopiuj wynik do art_src/hd/bohater/gemini/stary_atlas.webp i .js, potem uruchom python tools/kat_gemini.py.
+
 Wzór z potarganą brodą znajduje się w `../kat_baza_v7.png`, a pieczęć w `../tarcza_pieczec.png`. Każda poza obejmuje dłoń i topór w jednym rysunku. Nie nakładaj osobnego topora.
 
 Wymagany jest Node.js z dostępnym modułem sharp. Z katalogu głównego uruchom `node art_src/hd/bohater/rys/v7/pakuj.cjs`. Parametr `--inspect` pokazuje liczbę i rozmiary wykrytych sylwetek bez zapisu. Alternatywnie podaj ścieżkę istniejącego folderu, aby podczas budowania zapisać tam również dziesięć przezroczystych PNG 1536 × 1536. Komórki mają 384 × 384, punkt odniesienia (172, 340).

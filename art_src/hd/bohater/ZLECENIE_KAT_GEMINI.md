@@ -1,4 +1,40 @@
-# Gromnica: Kat od nowa w Nano Banana, próbny arkusz
+# Gromnica: Kat przemalowany w Nano Banana
+
+**Działający sposób (od 15.12.2026):** Gemini nie wymyśla dobrze ruchu, ale wiernie przemalowuje gotowe pozy. Każdy arkusz Kata powstaje z jego starego arkusza póz (16 klatek) i jednego obrazu z nowym wyglądem. Bieg (s1) jest już w grze w ten sposób. Pierwsze próby z wymyślaniem ruchu od zera (opisane niżej) dawały chód zamiast biegu.
+
+## Kolejne arkusze, krok po kroku
+
+W folderze `Kat Gemini` są: `wzór wyglądu nowy Kat.png` i folder `wzory póz` z arkuszami s0–s9.
+
+1. Gemini, **nowy czat dla każdego arkusza** (stary czat wraca do poprzedniego obrazka).
+2. Wklej **Prompt główny** (niżej), poczekaj na „Ready”.
+3. Dołącz w tej kolejności: najpierw arkusz z `wzory póz` (np. `s0 spoczynek, wybicie, zmęczenie.png`), potem `wzór wyglądu nowy Kat.png`. Wklej **Przemalowanie**.
+4. Sprawdź: te same pozy w tych samych miejscach co we wzorze, przezroczyste tło. Zapisz jako `kat_s0.png` (`kat_s2.png`, … według numeru wzoru) w folderze `Kat Gemini` i napisz agentowi.
+
+| Wzór | Ruchy | Zapisz jako | Klatki gry |
+| --- | --- | --- | --- |
+| s0 | oddech, wybicie, zmęczenie | kat_s0.png | 0–15 |
+| s1 | bieg | gotowe (kat_bieg) | 16–31 |
+| s2 | lot, lądowanie, unik w locie | kat_s2.png | 32–47 |
+| s3 | przewrót, pierwsze cięcie | kat_s3.png | 48–63 |
+| s4 | drugie i trzecie cięcie | kat_s4.png | 64–79 |
+| s5 | mocny cios, atak w locie | kat_s5.png | 80–95 |
+| s6 | tarcza, blok, parowanie | kat_s6.png | 96–111 |
+| s7 | kontra, zranienie, krok w gardzie | kat_s7.png | 112–127 |
+| s8 | modlitwa i śmierć | kat_s8.png | 128–143 |
+| s9 | egzekucje | kat_s9.png | 144–159 |
+
+Agent: skopiuj arkusz do `art_src/hd/bohater/gemini/`, potnij `python tools/build_moby.py art_src/hd/bohater/gemini/kat_sN.png kat_sN`, dopisz `"kat_sN": pierwsza klatka` do `art_src/hd/bohater/gemini/arkusze.json` i uruchom `python tools/kat_gemini.py`. Skala i położenie każdej klatki dopasowują się same do starej pozy.
+
+## Przemalowanie
+
+```
+The FIRST attached sheet shows 16 poses. Repaint that sheet frame by frame: keep exactly the same 16 poses in the same cells and order, the same leg positions, body lean, head height, arm, lantern and axe positions. Take only the LOOK from the SECOND image: the darker, detailed, realistic painting, his face, beard, mask, hood, coat, lynx fur and shield. Do not copy the standing pose of the second image. Same size and ground line in every cell. Real transparent background (alpha channel), PNG, no checkerboard.
+```
+
+---
+
+## Historia: pierwsza próba (wymyślanie ruchu od zera)
 
 Nowi wrogowie z Nano Banana są malowani gęściej i mroczniej niż Kat z ChatGPT. Kat jest krępy, ma dużą głowę i wygląda jak figurka z filcu. Robimy **jeden próbny arkusz**: 4 klatki spoczynku i 12 klatek biegu. Gra pokaże go obok starego Kata i nowych wrogów. Dopiero wtedy decydujemy o pozostałych ~9 arkuszach.
 
