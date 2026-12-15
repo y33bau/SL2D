@@ -132,5 +132,41 @@
   "ground": 252.2,
   "stand": 243.0,
   "extra": []
+ },
+ "strzyga_1a": {
+  "cw": 295,
+  "ch": 280,
+  "axis": 123.6,
+  "ground": 251.9,
+  "stand": 238.6,
+  "extra": [],
+  "scale": 0.5303
+ },
+ "strzyga_1b": {
+  "cw": 286,
+  "ch": 280,
+  "axis": 121.0,
+  "ground": 251.8,
+  "stand": 210.8,
+  "extra": [],
+  "scale": 0.51282
+ },
+ "strzyga_2a": {
+  "cw": 389,
+  "ch": 280,
+  "axis": 186.4,
+  "ground": 252.2,
+  "stand": 209.8,
+  "extra": [],
+  "scale": 0.73107
+ },
+ "strzyga_2b": {
+  "cw": 320,
+  "ch": 280,
+  "axis": 161.6,
+  "ground": 251.8,
+  "stand": 168.8,
+  "extra": [],
+  "scale": 0.60086
  }
 }

@@ -9,7 +9,8 @@ cw, ch  wielkość klatki,
 axis    oś ciała od lewego brzegu klatki,
 ground  linia stóp od góry klatki,
 stand   wysokość postaci w pierwszej klatce (od stóp do czubka),
-extra   prostokąty dodatków [x, y, w, h].
+extra   prostokąty dodatków [x, y, w, h],
+scale   piksele atlasu na piksel arkusza (arkusze jednego bossa mają wspólną skalę).
 Uruchom po każdym tools/build_moby.py. Wymaga Pillow.
 """
 import json
@@ -56,7 +57,7 @@ def pack(name):
     out.mkdir(parents=True, exist_ok=True)
     atlas.save(out / f'{name}.webp', quality=90, method=6)
     meta = dict(cw=cw, ch=CH, axis=round(info['axis'] * k, 1), ground=round(info['ground'] * k, 1),
-                stand=round(info['stand'] * k, 1), extra=rects)
+                stand=round(info['stand'] * k, 1), extra=rects, scale=round(k, 5))
     print(name, atlas.size, round((out / f'{name}.webp').stat().st_size / 1024), 'KB')
     return meta
 

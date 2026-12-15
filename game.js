@@ -6256,9 +6256,9 @@
     e.x += (tx - e.w / 2 - e.x) * Math.min(1,(e.shift>0?2.45:1.4)*dt);
     e.y += (ty - e.y) * Math.min(1, 1.4 * dt);
   }
-  function spawnRays(b) {
+  function spawnRays(b, ghost) {
     const px = pcx();
-    const offs = b.phase === 1 ? [0, -72, 72] : [0, -56, 56, -112, 112];
+    const offs = ghost ? [0, -64, 64] : b.phase === 1 ? [0, -72, 72] : [0, -56, 56, -112, 112];
     offs.forEach((o, i) => {
       const x = clamp(px + o, 566 * TS + 10, 616 * TS - 10);
       hazards.push({
@@ -6275,10 +6275,61 @@
     sfx.ray();
   }
   // The first boss teaches: long warnings, honest openings, room for a few mistakes.
+  // Strzyga, painted in Gemini (art_src/moby/strzyga_1a..2b, tools/pakuj_moby.py):
+  // six moves in each form, and in the second form her first soul fights beside her.
   const STRZYGA_RAGE=1.15;
+  const ARENA_L=565*TS, ARENA_R=616*TS;
   function strzygaWind(b) {
-    const base = { sweep:.7, dash:.84, rays:.75 }[b.move];
+    const base = { sweep:.7, dash:.84, rays:.75 }[b.move] || .7;
     return base / (b.phase === 2 ? STRZYGA_RAGE : 1) * (b.combo ? .65 : 1);
+  }
+  // wind: warning, act: how long the move itself lasts, rest: the opening after it
+  const SOUL_MOVES={
+    claws:{wind:.6,act:1.15,rest:.7},
+    dash:{wind:.84,act:.85,rest:.8},
+    dive:{wind:1.05,act:.6,rest:.75},
+    wail:{wind:.7,act:.55,rest:.6},
+    grab:{wind:.7,act:.4,rest:.8},
+    rays:{wind:.75,act:1.1,rest:.35},
+    flurry:{wind:.48,act:.85,rest:.6},
+    leap:{wind:.55,act:1.2,rest:.6},
+    slide:{wind:.6,act:.8,rest:.75},
+    drop:{wind:.5,act:1.6,rest:.75},
+    whirl:{wind:.55,act:.75,rest:.7},
+    scream:{wind:.7,act:.9,rest:.4}
+  };
+  function soulPick(b,d){
+    const two=b.phase===2;
+    let pool;
+    if(two){
+      if(!b.ghost&&b.calls<1)return 'scream';
+      pool=d<74?['flurry','flurry','whirl','leap','drop']:['slide','leap','drop','drop','slide'];
+      if(!b.ghost&&b.calls<3&&Math.random()<.18)return 'scream';
+    }else pool=d<84?['claws','claws','wail','grab','rays']:['dash','dive','rays','dash','dive'];
+    pool=pool.filter(m=>m!==b.last);
+    return b.last=pool[Math.floor(Math.random()*pool.length)];
+  }
+  function soulClaw(b,w,h,dmg,parry){
+    b.atkHit=false;
+    b.atk=Object.assign(front(b,w,h,b.h-h-(b.phase===2?0:14)),{dmg,parry});
+    sfx.swingE();
+  }
+  // the first soul, half seen, floats at the edge of the arena and calls the rays
+  function ghostStep(b,dt){
+    const o=b.ghost;
+    if(!o)return;
+    o.t+=dt;o.cast-=dt;
+    const want=clamp(pcx()+(pcx()<(ARENA_L+ARENA_R)/2?110:-110),ARENA_L+30,ARENA_R-30);
+    o.x+=(want-o.x)*Math.min(1,dt*.9);
+    o.dir=pcx()>o.x?1:-1;
+    if(o.cast<=0&&!o.casting&&b.state!=='dying'){o.casting=0.01}
+    if(o.casting){
+      o.casting+=dt;
+      if(o.casting>.75&&!o.fired){o.fired=true;spawnRays(b,true)}
+      if(o.casting>1.3){o.casting=0;o.fired=false;o.cast=3.2}
+    }
+    if(o.t>o.life||b.state==='dying')o.fade=(o.fade||0)+dt;
+    if(o.fade>1)b.ghost=null;
   }
   function updateBoss(b, dt) {
     const sp = b.phase === 2 ? STRZYGA_RAGE : 1;
@@ -6291,6 +6342,8 @@
       if (!save.bossDead && pcx() > 576 * TS && player.onGround && pAlive()) {
         b.state = 'intro';
         b.t = 0;
+        b.floor = b.y + b.h;
+        b.calls = 0;
         game.bossActive = true;
         banner('Strzyga', 'Ta o dwóch duszach', true);
         sfx.roar();
@@ -6298,6 +6351,9 @@
       }
       return;
     }
+    ghostStep(b,dt);
+    const M=SOUL_MOVES[b.move], x=b.x+b.w/2, floor=b.floor||30*TS;
+    let air=false;
     switch (b.state) {
       case 'intro':
         b.dir = dirTo(b);
@@ -6309,7 +6365,7 @@
       case 'idle': {
         b.dir = dirTo(b);
         const dx = distX(b);
-        b.vx = dx > 66 ? b.dir * 80 * sp : 0;
+        b.vx = dx > (b.phase===2?60:70) ? b.dir * 80 * sp : 0;
         b.cd -= dt;
         if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
           b.state = 'phase';
@@ -6322,68 +6378,161 @@
           break;
         }
         if (b.cd <= 0 && pAlive()) {
-          const r = Math.random();
-          if (dx < 88) b.move = r < 0.6 ? 'sweep' : r < 0.82 ? 'rays' : 'dash';
-          else b.move = r < 0.5 ? 'dash' : 'rays';
+          b.move = soulPick(b,dx);
           b.state = 'windup';
           b.t = 0;
           b.vx = 0;
-          b.combo = 0;
+          b.hits = 0;
+          b.landed = 0;
+          b.caught = false;
+          if(b.move==='rays'||b.move==='scream'||b.move==='wail')sfx.ray();
         }
         break;
       }
       case 'windup': {
-        const wt = strzygaWind(b);
-        if (b.t < wt * 0.6) b.dir = dirTo(b);
+        const wt = M.wind / sp;
         b.vx = 0;
+        if (b.move==='dive') {
+          // she rises and drifts over the pilgrim; her shadow shows where she will fall
+          air=true;
+          const k=clamp(b.t/wt,0,1);
+          b.y=floor-b.h-78*Math.sin(Math.min(1,k*1.4)*Math.PI/2);
+          if(k<.8)b.aim=clamp(pcx(),ARENA_L+20,ARENA_R-20);
+          b.x+=(b.aim-b.w/2-b.x)*Math.min(1,dt*3.2);
+          b.dir=b.aim>=x?1:-1;
+        } else if (b.t < wt * 0.6) b.dir = dirTo(b);
         if (b.t >= wt) {
           b.state = 'strike';
           b.t = 0;
           b.atkHit = false;
           if (b.move === 'rays') spawnRays(b);
-          else sfx.swingE();
+          else if (b.move === 'scream') {
+            spawnRays(b);
+            b.calls++;
+            b.ghost={x:clamp(x-b.dir*120,ARENA_L+30,ARENA_R-30),t:0,life:12,cast:1.4,dir:b.dir};
+          } else if (b.move==='leap') {
+            b.vy=-330;b.vx=b.dir*Math.min(260,distX(b)*1.9);b.onGround=false;sfx.swingE();
+          } else if (b.move==='drop') {
+            sfx.swingE();
+          } else if (b.move!=='claws'&&b.move!=='flurry') sfx.swingE();
         }
         break;
       }
-      case 'strike':
-        if (b.move === 'sweep') {
-          b.vx = b.dir * 90;
-          b.atk = Object.assign(front(b, b.phase === 2 ? 46 : 58, 46, b.h - 50), { dmg: 15, parry: true });
-          if (b.t > 0.17) {
-            b.atk = null;
-            if (b.phase === 2 && b.combo === 0) {
-              b.combo = 1;
-              b.state = 'windup';
-              b.t = 0;
-            } else {
-              b.state = 'recover';
-              b.t = 0;
-              b.rec = 0.55;
-            }
+      case 'strike': {
+        const t=b.t;
+        let done=false;
+        b.atk=null;
+        switch(b.move){
+          case 'claws': {
+            // two or three cuts; read the third
+            const n=b.combo3?3:2, i=Math.floor(t/.38);
+            if(t<dt*1.5)b.combo3=Math.random()<.55;
+            if(i<n&&t-i*.38<.17){
+              if(b.hits<=i){b.hits=i+1;b.dir=dirTo(b);soulClaw(b,i===2?52:58,i===2?64:46,15,true)}
+              else b.atk=Object.assign(front(b,i===2?52:58,i===2?64:46,b.h-(i===2?64:46)-14),{dmg:15,parry:true});
+              b.vx=b.dir*70;
+            }else b.vx=0;
+            done=t>n*.38;
+            break;
           }
-        } else if (b.move === 'dash') {
-          b.vx = b.dir * 370 * sp;
-          const dh = b.phase === 2 ? 40 : 58;
-          b.atk = { x: b.x - 6, y: b.y + b.h - dh, w: b.w + 12, h: dh, dmg: 19, parry: false };
-          emit(b.x + b.w / 2, b.y + 20, 2, { colors: ['#e8e0d0', '#c8b8a0'], spread: 10, life: 0.3, grav: 0 });
-          if (b.t > 0.85 || b.hitWall) {
+          case 'flurry': {
+            const i=Math.floor(t/.28);
+            if(i<3&&t-i*.28<.14){
+              if(b.hits<=i){b.hits=i+1;b.dir=dirTo(b);soulClaw(b,48,i===2?50:36,14,true)}
+              else b.atk=Object.assign(front(b,48,i===2?50:36,b.h-(i===2?50:36)),{dmg:14,parry:true});
+              b.vx=b.dir*90;
+            }else b.vx=0;
+            done=t>.84;
+            break;
+          }
+          case 'dash': case 'slide': {
+            b.vx = b.dir * 370 * sp;
+            const dh = b.move==='slide' ? 34 : 58;
+            b.atk = { x: b.x - 6, y: b.y + b.h - dh, w: b.w + 12, h: dh, dmg: 19, parry: false };
+            done=t > M.act || b.hitWall;
             if (b.hitWall) shake(5);
-            b.atk = null;
-            b.state = 'recover';
-            b.t = 0;
-            b.rec = 0.8;
+            break;
           }
-        } else if (b.t > 1.1) {
-          b.state = 'recover';
-          b.t = 0;
-          b.rec = 0.35;
+          case 'dive': {
+            air=true;
+            const k=clamp(t/.2,0,1);
+            b.y=floor-b.h-78*(1-k*k);
+            b.vx=0;
+            if(k>=1&&!b.landed){
+              b.landed=t;shake(6);sfx.quake();
+              b.atk={x:x-44,y:floor-50,w:88,h:50,dmg:20,parry:false};
+              emit(x,floor-2,22,{colors:['#c8b8a0','#8a7f72','#e8e0d0'],spread:90,vy:-80,life:.7,grav:200});
+            }else if(b.landed&&t-b.landed<.12)b.atk={x:x-44,y:floor-50,w:88,h:50,dmg:20,parry:false};
+            done=t>M.act;
+            break;
+          }
+          case 'wail':
+            // the scream throws the pilgrim back; the guard does not stop it
+            if(t<.45){
+              b.atk=Object.assign(front(b,120,70,b.h-70),{dmg:8,parry:false});
+              if(b.atkHit&&!b.pushed){b.pushed=true;player.vx=b.dir*330;player.vy=-120}
+            }
+            done=t>M.act;
+            break;
+          case 'grab':
+            if(!b.caught){
+              b.vx=t<.28?b.dir*240:0;
+              b.atk=t<.3?Object.assign(front(b,30,50,b.h-62),{dmg:24,parry:false}):null;
+              if(b.atkHit){b.caught=true;b.t=0;player.vy=-300;player.vx=b.dir*190;sfx.roar()}
+              done=t>M.act;
+            }else{b.vx=0;done=t>.6}
+            break;
+          case 'rays': case 'scream':
+            done=t>M.act;
+            break;
+          case 'leap':
+            if(!b.landed){
+              if(b.onGround&&t>.12){
+                b.landed=t;b.vx=0;shake(4);
+                emit(x+b.dir*20,floor-2,16,{colors:['#c8b8a0','#8a7f72','#5c544c'],spread:70,vy:-60,life:.6,grav:160});
+              }else if(t>1.4)b.landed=t;
+              b.atk=b.onGround?null:Object.assign(front(b,36,36,b.h-40),{dmg:16,parry:false});
+            }else{
+              b.atk=t-b.landed<.15?Object.assign(front(b,56,30,b.h-30),{dmg:20,parry:false}):null;
+              done=t>b.landed+.3;
+            }
+            break;
+          case 'drop': {
+            // up out of sight; the shadow follows the pilgrim, stops, and she falls on it
+            air=true;b.vx=0;
+            if(t<.25){b.y=floor-b.h-220*(t/.25)*(t/.25);b.aim=clamp(pcx(),ARENA_L+30,ARENA_R-30)}
+            else if(t<.75){b.hidden=true;if(t<.55)b.aim=clamp(pcx(),ARENA_L+30,ARENA_R-30);b.x=b.aim-b.w/2;b.y=floor-b.h-220}
+            else{
+              b.hidden=false;
+              const k=clamp((t-.75)/.22,0,1);
+              b.y=floor-b.h-220*(1-k*k);
+              if(k>=1&&!b.landed){
+                b.landed=t;shake(8);sfx.quake();
+                emit(x,floor-2,26,{colors:['#c8b8a0','#8a7f72','#e8e0d0'],spread:110,vy:-90,life:.8,grav:200});
+              }
+              if(b.landed&&t-b.landed<.14)b.atk={x:x-50,y:floor-46,w:100,h:46,dmg:22,parry:false};
+            }
+            done=t>M.act;
+            break;
+          }
+          case 'whirl':
+            b.atk=t>.08&&t<.62?{x:x-58,y:floor-50,w:116,h:50,dmg:15,parry:false}:null;
+            if(b.atk&&b.atkHit&&t<.62&&Math.floor(t/.27)!==Math.floor((t-dt)/.27))b.atkHit=false;
+            done=t>M.act;
+            break;
+        }
+        if(done){
+          b.atk=null;b.vx=0;b.hidden=false;b.pushed=false;
+          if(b.move==='dive'||b.move==='drop')b.y=floor-b.h;
+          b.state='recover';b.t=0;b.rec=M.rest;
         }
         break;
+      }
       case 'recover':
-        b.vx = backstep(b,b.rec*.45)||b.vx*0.85;
+        b.vx = b.move==='claws'||b.move==='flurry'?backstep(b,b.rec*.45)||0:b.vx*0.85;
         if (b.t > b.rec) {
           b.state = 'idle';
-          b.cd = (0.45 + Math.random() * 0.45) / sp;
+          b.cd = (0.4 + Math.random() * 0.4) / sp;
         }
         break;
       case 'stun':
@@ -6403,15 +6552,16 @@
           const mid = b.x + b.w / 2;
           b.w = 62;
           b.h = 46;
-          b.x = clamp(mid - b.w / 2, 565 * TS, 616 * TS - b.w);
+          b.x = clamp(mid - b.w / 2, ARENA_L, ARENA_R - b.w);
           b.y = feet - b.h;
           b.phase = 2;
           b.state = 'idle';
           b.cd = 0.3;
+          b.last = null;
         }
         break;
       case 'dying':
-        b.vx = 0;
+        b.vx = 0;b.hidden=false;
         emit(b.x + b.w / 2, b.y + rand(0, b.h), 3, {
           colors: ['#fff4d0', '#e8c070'],
           spread: 60,
@@ -6424,7 +6574,8 @@
     }
     if (!boss) return;
     if (b.state !== 'strike') b.atk = null;
-    physics(b, dt);
+    if (air) { b.vy = 0; b.onGround = false; b.x = clamp(b.x, ARENA_L, ARENA_R - b.w) }
+    else physics(b, dt);
     if (b.atk) checkEnemyAttack(b);
   }
   // Shared pace. Warnings and damage stay as drawn; only the dead time between blows shrinks.
@@ -7828,7 +7979,124 @@
     }
   }
 
+  // Strzyga from Gemini: four sheets of 16 frames, one action in each row (art_src/ZLECENIE_BOSSY_GEMINI.md)
+  const SOUL_SHEETS=['strzyga_1a','strzyga_1b','strzyga_2a','strzyga_2b'];
+  const soulArt={};
+  if(!WOOD&&!SALT&&!HIGH&&!passage)for(const n of SOUL_SHEETS)
+    if(MOBY[n]){soulArt[n]=new Image();soulArt[n].src='assets/moby/'+n+'.webp'}
+  const SOUL_TALL=100; // the first form, standing, in world units; the others keep the sheets' common scale
+  // [sheet, frame] for the boss's state; frames counted from 0 in each sheet
+  function soulCel(b){
+    const t=b.t,two=b.phase===2,mv=b.move,st=b.state;
+    const A=two?2:0,B=two?3:1;
+    const step=(n,rate)=>Math.min(n-1,Math.floor(t*rate));
+    const walk=()=>[A,b.vx?Math.floor(b.anim*(two?9:6))%4:[0,0,3,3][Math.floor(b.anim*1.5)%4]];
+    if(st==='dying')return [3,t<1.2?14:15];
+    if(st==='dormant')return [0,0];
+    if(st==='intro')return [1,[0,1,2,3,2,3][step(6,3)]];
+    if(st==='phase')return [1,t<.8?14:15];
+    if(st==='stun')return [B,13];
+    if(st==='idle')return b.flash>.06?[B,12]:walk();
+    const W=SOUL_MOVES[mv]?.wind/(two?STRZYGA_RAGE:1)||1,k=t/W;
+    if(st==='windup')switch(mv){
+      case 'claws':return [0,4];
+      case 'dash':return [0,k<.6?8:9];
+      case 'dive':return [0,k<.45?12:13];
+      case 'wail':return [1,k<.55?0:1];
+      case 'grab':return [1,4];
+      case 'rays':return [1,k<.5?8:9];
+      case 'flurry':return [2,4];
+      case 'leap':return [2,8];
+      case 'slide':return [2,k<.55?12:13];
+      case 'drop':return [3,0];
+      case 'whirl':return [3,4];
+      case 'scream':return [3,k<.5?8:9];
+    }
+    if(st==='strike')switch(mv){
+      case 'claws':return [0,[5,6,7][Math.min(2,Math.floor(t/.38))]];
+      case 'flurry':return [2,[5,6,7][Math.min(2,Math.floor(t/.28))]];
+      case 'dash':return [0,10];
+      case 'slide':return [2,14];
+      case 'dive':return [0,b.landed?15:14];
+      case 'wail':return [1,t<.25?2:3];
+      case 'grab':return [1,b.caught?(t<.3?6:7):5];
+      case 'rays':return [1,t<.5?10:11];
+      case 'leap':return [2,b.landed?11:b.vy<0?9:10];
+      case 'drop':return [3,b.landed?3:t<.75?1:2];
+      case 'whirl':return [3,Math.floor(t/.12)%2?6:5];
+      case 'scream':return [3,t<.3?10:11];
+    }
+    // recover
+    switch(mv){
+      case 'claws':return t<.25?[0,7]:walk();
+      case 'flurry':return t<.2?[2,7]:walk();
+      case 'dash':return [0,11];
+      case 'slide':return [2,15];
+      case 'dive':return t<.4?[0,15]:walk();
+      case 'wail':return t<.3?[1,3]:walk();
+      case 'grab':return t<.35?[1,7]:walk();
+      case 'rays':return [1,t<.2?11:8];
+      case 'leap':return t<.3?[2,11]:walk();
+      case 'drop':return t<.4?[3,3]:walk();
+      case 'whirl':return [3,7];
+      case 'scream':return t<.3?[3,11]:walk();
+    }
+    return walk();
+  }
+  function paintSoul(cel,x,y,dir,alpha,flash){
+    const n=SOUL_SHEETS[cel[0]],im=soulArt[n],m=MOBY[n],f=cel[1];
+    if(!im||!ready(im))return false;
+    const s=MOBY.strzyga_1a,k=SOUL_TALL/(s.stand/s.scale)/m.scale;
+    g.save();g.translate(x,y);g.scale(dir,1);g.globalAlpha=alpha;
+    if(flash)g.filter='brightness(180%)';
+    g.drawImage(im,f%4*m.cw,(f>>2)*m.ch,m.cw,m.ch,-m.axis*k,-m.ground*k,m.cw*k,m.ch*k);
+    g.restore();
+    return true;
+  }
+  function groundShade(x,y,r,a){
+    g.save();g.globalAlpha=a;g.fillStyle='#000';
+    g.beginPath();g.ellipse(x,y,r,r*.18,0,0,Math.PI*2);g.fill();g.restore();
+  }
+  function drawStrzyga(b){
+    if(!SOUL_SHEETS.every(n=>soulArt[n]&&ready(soulArt[n])))return false;
+    const cx=b.x+b.w/2,by=b.y+b.h+1,two=b.phase===2,st=b.state,floor=(b.floor||30*TS)+1;
+    // the first soul at the edge of the arena, pale and half there
+    const o=b.ghost;
+    if(o){
+      const a=.42*clamp(o.t/.6,0,1)*(1-clamp(o.fade||0,0,1));
+      const cel=o.casting?[1,o.casting<.25?8:o.casting<.75?9:o.casting<1?10:11]:[0,Math.floor(o.t*4)%4];
+      g.save();g.globalCompositeOperation='lighter';
+      paintSoul(cel,o.x,floor-4-3*Math.sin(o.t*2),o.dir,a,false);
+      g.restore();
+      addLight(o.x,floor-50,70,.5*a,'rgba(220,60,60,');
+    }
+    // where she will fall
+    if((b.move==='dive'||b.move==='drop')&&(st==='windup'||st==='strike'&&!b.landed)){
+      const k=b.move==='dive'?clamp(st==='windup'?b.t/(SOUL_MOVES.dive.wind/(two?STRZYGA_RAGE:1)):1,0,1):clamp(st==='strike'?b.t/.75:0,0,1);
+      groundShade(b.move==='dive'?cx:b.aim??cx,floor,20+16*k,.25+.35*k);
+    }
+    if(b.hidden)return true;
+    const dash=(b.move==='dash'||b.move==='slide')&&(st==='windup'||st==='strike');
+    if(dash)redAura(cx,by-b.h/2,b.w/2+14,b.h/2+12,b.t);
+    let fl=b.flash>0?.7:0,alpha=st==='dying'&&b.t>1.8?Math.max(0,(2.6-b.t)/.8):1;
+    if(st==='windup')fl=Math.max(fl,tele(b,b.combo?.15:.35));
+    const cel=soulCel(b);
+    if(dash&&st==='strike')for(let k=3;k>0;k--)paintSoul(cel,cx-b.dir*k*12,by,b.dir,.25/k,false);
+    // scream, wail and the call: a crimson ring from her throat
+    const loud=st==='strike'&&['rays','wail','scream'].includes(b.move);
+    const ring=st==='intro'?b.t/1.2:st==='phase'?b.t%.85/.85:loud?b.t/.5:-1;
+    if(ring>=0&&ring<1)vfx('strzyga',3,cx,b.y+b.h*.4,(two?60:70)+ring*(loud?(b.move==='wail'?150:90):150),1,(1-ring)*2.4);
+    if(dash&&st==='strike'||(b.move==='dash'||b.move==='slide')&&st==='recover'&&b.t<.3)
+      vfx('strzyga',2,cx-b.dir*(two?52:58),by-(two?28:44),two?140:150,b.dir,1.3*(st==='strike'?Math.min(1,b.t/.08):1-b.t/.3));
+    paintSoul(cel,cx,by,b.dir,alpha,fl);
+    if(b.atk&&(b.move==='claws'||b.move==='flurry'))
+      vfx('strzyga',0,cx+b.dir*(two?30:36),by-(two?38:52),two?92:110,b.dir,1.8,1);
+    if(b.move==='whirl'&&b.atk)vfx('strzyga',3,cx,by-24,120,1,1.4);
+    if(st==='stun')stunMark(cx,b.y-10);
+    return true;
+  }
   function spriteBoss(b) {
+    if (drawStrzyga(b)) return true;
     if (!hasSprite('strzyga') || !hasSprite('strzyga2')) return false;
     const cx = b.x + b.w / 2;
     const by = b.y + b.h + 1;
