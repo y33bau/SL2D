@@ -12,23 +12,39 @@
   "blisko": 0.768
  },
  "jura": {
-  "srodek": 0.755,
+  "srodek": 0.759,
   "blisko": 0.75
  },
  "pieniny": {
-  "srodek": 0.826,
+  "srodek": 0.838,
   "blisko": 0.824
  },
  "tatry": {
-  "srodek": 0.66,
+  "srodek": 0.663,
   "blisko": 0.771
  },
  "zrodlo": {
-  "srodek": 0.821,
-  "blisko": 0.749
+  "srodek": 0.702,
+  "blisko": 0.75
  },
  "zywiec": {
   "srodek": 0.707,
   "blisko": 0.825
+ },
+ "jura_grota": {
+  "srodek": 0.745,
+  "blisko": 0.819
+ },
+ "jura_nawa": {
+  "srodek": 0.745,
+  "blisko": 0.819
+ },
+ "tatry_gory": {
+  "srodek": 0.66,
+  "blisko": 0.771
+ },
+ "zrodlo_korzenie": {
+  "srodek": 0.698,
+  "blisko": 0.749
  }
 }

@@ -245,9 +245,12 @@
   const VALLEY_LAND = SALT ? 'zupa' : SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') : HIGH ? 'poloniny' : WOOD ? 'knieja' : null;
   const VALLEY_INFO = (window.GROMNICA_WARSTWY || {})[VALLEY_LAND];
   // [file, speed, where the ground of the picture stands on the screen, shift]
-  // In the Source the town of Żywiec (fields 520–637) takes the place of the forest.
+  // Some stretches have bands of their own, faded in at the edges: the town of
+  // Żywiec and the roots in the Source, the grotto and the nave in Jura, the heights in the Tatras.
   const VALLEY_ALL = window.GROMNICA_WARSTWY || {};
-  const VALLEY_TOWN = SOURCE && VALLEY_ALL.zywiec ? [520, 637] : null;
+  const VALLEY_SPANS = (SOURCE ? [['zywiec', 520, 637], ['zrodlo_korzenie', 807, 2000]]
+    : TATRY ? [['tatry_gory', 400, 2000]]
+    : passage && !pieniny ? [['jura_grota', 337, 565], ['jura_nawa', 758, 2000]] : []).filter(([land]) => VALLEY_ALL[land]);
   const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]]).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
@@ -255,11 +258,9 @@
       return { im, top: at - info[n] * 320 };
     };
     const band = { speed, off, base: look(VALLEY_LAND, VALLEY_INFO) };
-    if (VALLEY_TOWN && VALLEY_ALL.zywiec[n]) {
-      band.town = look('zywiec', VALLEY_ALL.zywiec);
-      // where the band stands when these fields are in the middle of the view
-      band.span = VALLEY_TOWN.map(t => (t * TS - W / 2) * speed + off + W / 2);
-    }
+    // where the band stands when these fields are in the middle of the view
+    band.alts = VALLEY_SPANS.filter(([land]) => VALLEY_ALL[land][n]).map(([land, a, b]) =>
+      ({ look: look(land, VALLEY_ALL[land]), span: [a, b].map(t => (t * TS - W / 2) * speed + off + W / 2) }));
     return band;
   }) : [];
   // part [a, b) of tile i of the band, a and b counted along the band
@@ -281,32 +282,32 @@
     for (const b of valley) {
       const base = b.base.im;
       if (!base.complete || !base.naturalWidth) continue;
-      const town = b.town && b.town.im.complete && b.town.im.naturalWidth ? b.town : null;
+      const alts = b.alts.filter(a => a.look.im.complete && a.look.im.naturalWidth);
       const w = snap(320 * base.naturalWidth / base.naturalHeight);
       const fall = -(cy - 270) * b.speed * 0.32 - lift;
       const yOf = look => snap(look.top + fall);
       const at = snap(cx * b.speed + b.off);
-      // how much of the town shows at a point of the band
-      const share = u => town ? clamp((u - b.span[0] + fade / 2) / fade, 0, 1) * clamp((b.span[1] + fade / 2 - u) / fade, 0, 1) : 0;
+      // which stretch a point of the band is in, and how much of it shows there
+      const altAt = u => alts.find(a => u > a.span[0] - fade / 2 && u < a.span[1] + fade / 2);
+      const share = (a, u) => a ? clamp((u - a.span[0] + fade / 2) / fade, 0, 1) * clamp((a.span[1] + fade / 2 - u) / fade, 0, 1) : 0;
       let low = H;
       for (let i = Math.floor(at / w); i * w < at + W; i++) {
         const a = Math.max(i * w, at), e = Math.min((i + 1) * w, at + W);
         for (let u = a; u < e; ) {
-          const k = share(u);
-          // whole stretches of one picture, thin slices where the two meet
+          const k = share(altAt(u), u);
+          // whole stretches of one picture, thin slices where two meet
           let v = e;
-          if (town) {
-            for (const edge of [b.span[0] - fade / 2, b.span[0] + fade / 2, b.span[1] - fade / 2, b.span[1] + fade / 2])
+          for (const t of alts)
+            for (const edge of [t.span[0] - fade / 2, t.span[0] + fade / 2, t.span[1] - fade / 2, t.span[1] + fade / 2])
               if (edge > u && edge < v) v = edge;
-            if (k > 0 && k < 1) v = Math.min(v, u + 2);
-          }
-          const m = share((u + v) / 2);
+          if (k > 0 && k < 1) v = Math.min(v, u + 2);
+          const mid = (u + v) / 2, t = altAt(mid), m = share(t, mid);
           if (m < 1) valleyPiece(b.base, w, i, u, v, at, yOf(b.base), 1 - m);
-          if (m > 0) valleyPiece(town, w, i, u, v, at, yOf(town), m);
+          if (m > 0) valleyPiece(t.look, w, i, u, v, at, yOf(t.look), m);
           u = v;
         }
       }
-      for (const look of town ? [b.base, b.town] : [b.base]) low = Math.min(low, yOf(look) + 320);
+      for (const look of [b.base, ...alts.map(t => t.look)]) low = Math.min(low, yOf(look) + 320);
       if (low < H) {
         g.fillStyle = '#0b0809';
         g.fillRect(0, low - 1, W, H - low + 1);
@@ -2864,38 +2865,36 @@
   }
   const atOak=()=>oakTrail&&!echoRoom&&Math.abs(pcx()-oakX)<48&&Math.abs(player.y+PH-27*TS)<3;
   const hills={};
+  // the far paintings from Gemini (tools/build_krainy.py), horizon in the middle
+  const FAR={jura:'jura0',ruiny:'jura1',grota:'jura2',klasztor:'jura3',nawa:'jura4',dunajec:pieniny?'pieniny0':'tatry0',sokolica:'pieniny1',korony:'pieniny2'};
+  const farView=name=>painting(new Image(),'kraina_'+name,'assets/krainy/'+name+'.webp');
+  const farRise=c=>.5+(c-270)/1570;
   const trailViews=pieniny?['dunajec','sokolica','korony','dunajec']:['jura','ruiny','grota','klasztor','nawa'];
   if(passage){
-    for(const n of new Set([...trailViews,pieniny?'topielica':'chorzysta'])){
-      const folder=n==='jura'?'zrodlo':n==='klasztor'?'wosk':'jura';
-      hills[n]=painting(new Image(),n==='jura'?n:'szlak_'+n,'assets/'+folder+'/'+n+'.webp');
-    }
+    for(const n of new Set(trailViews))hills[n]=farView(FAR[n]);
+    const n=pieniny?'topielica':'chorzysta';
+    hills[n]=painting(new Image(),'szlak_'+n,'assets/jura/'+n+'.webp');
   }
   function trailBackdrop(cx,cy){
     g.fillStyle=pieniny?'#152426':'#241b17';g.fillRect(0,0,W,H);
     roadPanorama(cx,cy,trailViews.map(n=>hills[n]),pieniny?[0,286,533,751,900]:[0,142,337,565,758,900],
-      pieniny?[3,0,2]:[2,0,0,1],c=>.42+(c-190)/620);
+      pieniny?[3,0,2]:[2,0,0,1],farRise);
     g.fillStyle='rgba(17,12,15,.19)';g.fillRect(0,0,W,H);
     drawValley(cx,cy);
   }
   if(SOURCE){
     hills.chata=painting(new Image(),'chataMacieja','assets/zrodlo/chata.webp');
     hills.moby=new Image();hills.moby.src='assets/zrodlo/moby.webp';
-    for(let i=0;i<9;i++){
-      const view=hills['szlak'+i]=new Image();
-      painting(view,'szlak'+i,'assets/zrodlo/szlak'+i+'.webp');
-    }
-    for(const n of ['widok6','wrogowie']){
-      const im=hills[n]=new Image();
-      painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
-    }
-  }else if(TATRY)for(const n of ['dunajec','widok1','widok2','widok3','widok4','widok5','widok6','gazda','wrogowie']){
-    const im=hills[n]=new Image();
-    painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
+    for(let i=0;i<9;i++)hills['szlak'+i]=farView('wisla'+(i+1));
+    hills.widok6=farView('tatry6');
+    hills.wrogowie=painting(new Image(),'wrogowie','assets/tatry/wrogowie.webp');
+  }else if(TATRY){
+    hills.dunajec=farView('tatry0');
+    for(let i=1;i<7;i++)hills['widok'+i]=farView('tatry'+i);
+    for(const n of ['gazda','wrogowie'])hills[n]=painting(new Image(),n,'assets/tatry/'+n+'.webp');
   }
   if(HIGH)for(const n of passage?['wrogowie','przedmioty']:TATRY?['przedmioty']:['widok0','widok1','widok2','widok3','grzbiet','wrogowie','przedmioty','pani']){
-    const im=hills[n]=new Image();
-    painting(im,n.replace('widok','poloniny'),'assets/poloniny/'+n+'.webp');
+    hills[n]=n.startsWith('widok')?farView(n.replace('widok','poloniny')):painting(new Image(),n,'assets/poloniny/'+n+'.webp');
   }
   const ridgePanels=[
     ['widok0',-15,730,305],['widok1',730,1330,311,3],
@@ -2933,7 +2932,7 @@
     const borders=[0,32,123,281,394,520,637,720,807,866,LW];
     g.fillStyle='#283337';g.fillRect(0,0,W,H);
     roadPanorama(cx,cy,borders.slice(1).map((_,i)=>i?hills['szlak'+(i-1)]:hills.widok6),borders,
-      [0,2,3,0,2,3,2,3,2],c=>c/400);
+      [0,2,3,0,2,3,2,3,2],farRise);
     g.fillStyle='rgba(9,15,24,.23)';g.fillRect(0,0,W,H);
     drawValley(cx,cy);
     const time=save.time,wind=mountainWind();
@@ -2952,7 +2951,7 @@
   function tatryBackdrop(cx,cy){
     const x=(cx+W/2)/TS,bounds=[0,81,171,290,400,518,650,LW];
     g.fillStyle='#282936';g.fillRect(0,0,W,H);
-    roadPanorama(cx,cy,bounds.slice(1).map((_,i)=>hills[i?'widok'+i:'dunajec']),bounds,[3,0,0,0,0,0],.4);
+    roadPanorama(cx,cy,bounds.slice(1).map((_,i)=>hills[i?'widok'+i:'dunajec']),bounds,[3,0,0,0,0,0],farRise);
     g.fillStyle='rgba(12,15,28,.21)';g.fillRect(0,0,W,H);
     drawValley(cx,cy);
     if(Math.abs(x-530)<25){
@@ -3001,7 +3000,7 @@
     if(SOURCE)return sourceBackdrop(cx,cy);
     if(TATRY)return tatryBackdrop(cx,cy);
     g.fillStyle='#32201d';g.fillRect(0,0,W,H);
-    drawPanorama(cx,cy,ridgePanels,hills,.20);
+    roadPanorama(cx,cy,['widok0','widok1','widok2','widok3'].map(n=>hills[n]),[0,228,415,608,LW],[3,2,3],farRise);
     if(cx>7600&&saltReady(hills.grzbiet)){
       const w=590,off=Math.round((cx-7600)*.39),y=H-178;
       g.save();

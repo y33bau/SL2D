@@ -29,6 +29,11 @@ LANDS = {
     'zrodlo':   ('Wisła',    (40, 54, 40),  .24, .85, .92),
     # Żywiec: miasto zamiast lasu na odcinku 520–637 Źródła
     'zywiec':   ('Żywiec new', (44, 48, 44), .24, .85, .92),
+    # pasy jednego odcinka krainy (VALLEY_SPANS w game.js)
+    'jura_grota':      ('Jura grota',     (30, 32, 36), .24, .80, .90),
+    'jura_nawa':       ('Jura nawa',      (44, 32, 26), .24, .80, .90),
+    'tatry_gory':      ('Tatry góry',     (86, 98, 112), .22, .88, .94),
+    'zrodlo_korzenie': ('Wisła korzenie', (28, 36, 30), .24, .82, .90),
 }
 SIZE = (1536, 1024)
 
