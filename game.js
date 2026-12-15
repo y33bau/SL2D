@@ -2783,7 +2783,7 @@
     };
   }
   const grove={};
-  if(WOOD&&!HIGH)for(const name of ['sztolnia','las','polana','brzezina','topiel','moby','leszy','rekwizyty','mamuna_arkusz']){
+  if(WOOD&&!HIGH)for(const name of ['moby','leszy','rekwizyty','mamuna_arkusz']){
     const im=grove[name]=new Image();
     if(name==='rekwizyty')im.onload=()=>strips.clear();
     painting(im,name,'assets/knieja/'+name+'.png');
@@ -2888,7 +2888,7 @@
       const lift=typeof rise==='function'?rise(restCam(bounds[i],bounds[i+1])):rise;
       g.drawImage(im,(iw-w/k)/2,0,w/k,ih,x,snap((H-h)*clamp(lift,0,1)),w,h);
     }
-    const art=jointArt();
+    const art=SALT?saltReady(connectors)&&connectors:jointArt();
     if(art)for(let i=1;i<n;i++){
       const x=at[i]-scroll;
       if(x>-80&&x<W+80)paintJoint(x,restCam(bounds[i]-20,bounds[i]+20),joins[i-1],i%2===0,art,art.width/4);
@@ -3337,10 +3337,12 @@
       else vfx('poloniny',3,x,426,76,1,Math.sin(Math.PI*k));
     }
   }
+  const forestViews=WOOD&&!HIGH?[0,1,2,3,4,3].map(i=>farView('knieja'+i)):[];
   function forestBackdrop(cx,cy){
     const center=(cx+W/2)/TS,m=UX/TS;
     g.fillStyle='#192623';g.fillRect(0,0,W,H);
-    drawPanorama(cx,cy,forestPanels,grove,.32);
+    // the mine mouth, birches, the bog, the clearing, the belfry, the heart of the wood
+    roadPanorama(cx,cy,forestViews,[0,80,180,370,490,630,LW],[3,2,3,2,3],farRise);
     const deep=clamp((center-460)/95,0,1)*clamp((640-center)/50,0,1);
     g.fillStyle='rgba(8,24,22,'+(.15+deep*.18)+')';g.fillRect(0,0,W,H);
     drawValley(cx,cy);
@@ -4877,18 +4879,20 @@
   const openGrille=()=>save.wheels[0]||(save.wheels[1]&&save.wheels[2]);
   const nearWheel=()=>wheels.findIndex(([x,y],i)=>!save.wheels[i]&&Math.abs(pcx()-x*TS-8)<24&&Math.abs(player.y+PH-y*TS)<4);
   const saltImages={};
-  if(SALT) for(const n of ['kopalnia','galeria','zupa','obsada','ruch','props','pomosty','wywiew']){
+  if(SALT) for(const n of ['obsada','ruch','props','pomosty','wywiew']){
     const im=saltImages[n]=new Image();
     if(n==='pomosty') im.onload=()=>strips.clear();
     if(n==='galeria')im.onerror=()=>{im.onerror=null;im.src='assets/zupa/jezi.png'};
     painting(im,n,n==='galeria'?'assets/hd/pan_galeria.webp':'assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png');
   }
+  const mineViews=SALT?[0,2,1,0,3].map(i=>farView('zupa'+i)):[];
   const post=SALT&&FINE.podpora?painting(new Image(),'podpora','assets/zupa/props.png'):null;
   const saltReady=im=>im&&im.complete&&im.naturalWidth;
   function paintMine(cx,cy){
     g.save();
     g.fillStyle='#100f21';g.fillRect(0,0,W,H);
-    drawPanorama(cx,cy,minePanels,saltImages,.34);
+    // the shaft, the boiling house, the brine lake, the shaft again, the salt chapel
+    roadPanorama(cx,cy,mineViews,[0,71,140,206,341,LW],[0,1,0,1],farRise);
     const fog=g.createLinearGradient(0,0,0,H);
     fog.addColorStop(0,'rgba(9,8,22,.04)');fog.addColorStop(.7,'rgba(11,10,26,.34)');fog.addColorStop(1,'#0e091b');
     g.fillStyle=fog;g.fillRect(0,0,W,H);

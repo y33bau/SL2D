@@ -2,7 +2,7 @@
 
 Użycie: python tools/build_krainy.py <folder z obrazami>
 
-Szuka w folderze plików "<Kraina> tło N.png" (Jura 0–4, Pieniny 0–2,
+Szuka w folderze plików "<Kraina> tło N.png" (Żupa 0–3, Knieja 0–4, Jura 0–4, Pieniny 0–2,
 Połoniny 0–3, Tatry 0–6, Wisła 1–9) i zapisuje je jako
 assets/krainy/<klucz>N.webp w 1920×1080. Wymaga Pillow.
 """
@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'krainy'
-LANDS = {'jura': 'Jura', 'pieniny': 'Pieniny', 'poloniny': 'Połoniny', 'tatry': 'Tatry', 'wisla': 'Wisła'}
+LANDS = {'zupa': 'Żupa', 'knieja': 'Knieja', 'jura': 'Jura', 'pieniny': 'Pieniny', 'poloniny': 'Połoniny', 'tatry': 'Tatry', 'wisla': 'Wisła'}
 
 
 def main():
