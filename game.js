@@ -240,6 +240,39 @@
       else im.src = file;
     }
   }
+  // The valley in two bands behind the hero (tools/build_warstwy_tla.py): a middle
+  // and a near one, each tiled mirrored so the seam never shows.
+  const VALLEY_LAND = SALT ? 'zupa' : SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') : HIGH ? 'poloniny' : WOOD ? 'knieja' : null;
+  const VALLEY_INFO = (window.GROMNICA_WARSTWY || {})[VALLEY_LAND];
+  // [file, speed, where the ground of the picture stands on the screen, shift]
+  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]]).map(([n, speed, at, off]) => {
+    const im = new Image();
+    im.src = 'assets/warstwy_tla/' + VALLEY_LAND + '_' + n + '.webp';
+    return { im, speed, top: at - VALLEY_INFO[n] * 320, off };
+  }) : [];
+  function drawValley(cx, cy) {
+    const lift = touchMode ? 16 : 0;
+    for (const b of valley) {
+      if (!b.im.complete || !b.im.naturalWidth) continue;
+      const w = snap(320 * b.im.naturalWidth / b.im.naturalHeight);
+      const y = snap(b.top - lift - (cy - 270) * b.speed * 0.32);
+      const at = cx * b.speed + b.off;
+      const first = Math.floor(at / w);
+      for (let i = first, x = -snap(at - first * w); x < W; i++, x += w) {
+        if (i & 1) {
+          g.save();
+          g.translate(x + w, y);
+          g.scale(-1, 1);
+          g.drawImage(b.im, 0, 0, w, 320);
+          g.restore();
+        } else g.drawImage(b.im, x, y, w, 320);
+      }
+      if (y + 320 < H) {
+        g.fillStyle = '#0b0809';
+        g.fillRect(0, y + 319, W, H - y - 319);
+      }
+    }
+  }
   // draws a prop standing on (x, by), h units tall (its own height by default)
   function prop(c, name, x, by, h, flip, img) {
     const [sx, sy, sw, sh] = HD.props[name];
@@ -2653,15 +2686,31 @@
     ['kopalnia',1300,1920,354,1,true],
     ['zupa',1920,2600,382,0,true]
   ];
+  // Where the view rests over a stretch of road: the far paintings stand there
+  // and do not follow jumps or climbs, so nothing in the distance swims.
+  const restCams=new Map();
+  function restCam(t0,t1){
+    t0=clamp(Math.floor(t0),0,LW-1);t1=clamp(Math.ceil(t1),t0+1,LW);
+    const key=t0+','+t1+','+feetLine();
+    if(!restCams.has(key)){
+      const rows=[];
+      for(let t=t0;t<t1;t+=2){const r=surfaceRow(t);if(r<LH)rows.push(r)}
+      rows.sort((a,b)=>a-b);
+      restCams.set(key,(rows.length?rows[rows.length>>1]:LH-4)*TS-H*feetLine());
+    }
+    return restCams.get(key);
+  }
   function drawPanorama(cx,cy,panels,images,speed){
     // the last painting has to reach the edge of a wider view
     const reach=(panels[panels.length-1][2]-W)/(LW*TS-W);
-    const scroll=snap(cx*Math.min(speed,reach));
+    const s=Math.min(speed,reach),scroll=snap(cx*s);
     for(const [name,left,right,h,join,flip] of panels){
       const x=left-scroll,w=right-left;
       if(x>W+80||x+w<0)continue;
       const im=images[name];
       if(!saltReady(im))continue;
+      // the road under this painting, from when it enters until it leaves the view
+      cy=restCam((left-W)/s/TS,right/s/TS+W/TS);
       let y=-(h-H)*.69-(cy-233)*.18;
       if(name==='sztolnia')y=Math.max(416-cy,205)-h*.77;
       if(name==='topiel')y=-102-(cy-210)*.44;
@@ -2708,12 +2757,13 @@
       const x=at[i]-scroll,w=at[i+1]-at[i],im=views[i];
       if(x>W||x+w<0||!saltReady(im))continue;
       const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(w/iw,(H+28)/ih),h=ih*k;
-      g.drawImage(im,(iw-w/k)/2,0,w/k,ih,x,snap((H-h)*clamp(rise,0,1)),w,h);
+      const lift=typeof rise==='function'?rise(restCam(bounds[i],bounds[i+1])):rise;
+      g.drawImage(im,(iw-w/k)/2,0,w/k,ih,x,snap((H-h)*clamp(lift,0,1)),w,h);
     }
     const art=jointArt();
     if(art)for(let i=1;i<n;i++){
       const x=at[i]-scroll;
-      if(x>-80&&x<W+80)paintJoint(x,cy,joins[i-1],i%2===0,art,art.width/4);
+      if(x>-80&&x<W+80)paintJoint(x,restCam(bounds[i]-20,bounds[i]+20),joins[i-1],i%2===0,art,art.width/4);
     }
   }
   // The salt pillar becomes plain mountain rock: warm limestone in Jura and Pieniny, cold granite further on.
@@ -2749,12 +2799,6 @@
     painting(trunk,'dabMacieja','assets/wosk/dab.webp');
   }
   const atOak=()=>oakTrail&&!echoRoom&&Math.abs(pcx()-oakX)<48&&Math.abs(player.y+PH-27*TS)<3;
-  const woodTrees=[
-    [35,0,232],[88,0,271],[127,0,208],[158,1,245],
-    [200,0,273],[239,1,278],[276,0,225],[311,1,254],[346,0,295],
-    [383,1,260],[422,0,270],[462,1,224],[493,0,221],[531,1,262],
-    [559,0,201],[604,0,268]
-  ];
   const hills={};
   const trailViews=pieniny?['dunajec','sokolica','korony','dunajec']:['jura','ruiny','grota','klasztor','nawa'];
   if(passage){
@@ -2766,8 +2810,9 @@
   function trailBackdrop(cx,cy){
     g.fillStyle=pieniny?'#152426':'#241b17';g.fillRect(0,0,W,H);
     roadPanorama(cx,cy,trailViews.map(n=>hills[n]),pieniny?[0,286,533,751,900]:[0,142,337,565,758,900],
-      pieniny?[3,0,2]:[2,0,0,1],.42+(cy-190)/620);
+      pieniny?[3,0,2]:[2,0,0,1],c=>.42+(c-190)/620);
     g.fillStyle='rgba(17,12,15,.19)';g.fillRect(0,0,W,H);
+    drawValley(cx,cy);
   }
   if(SOURCE){
     hills.chata=painting(new Image(),'chataMacieja','assets/zrodlo/chata.webp');
@@ -2780,7 +2825,7 @@
       const im=hills[n]=new Image();
       painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
     }
-  }else if(TATRY)for(const n of ['dunajec','hale','widok1','widok2','widok3','widok4','widok5','widok6','gazda','wrogowie']){
+  }else if(TATRY)for(const n of ['dunajec','widok1','widok2','widok3','widok4','widok5','widok6','gazda','wrogowie']){
     const im=hills[n]=new Image();
     painting(im,n.replace('widok','tatry'),'assets/tatry/'+n+'.webp');
   }
@@ -2824,8 +2869,9 @@
     const borders=[0,32,123,281,394,520,637,720,807,866,LW];
     g.fillStyle='#283337';g.fillRect(0,0,W,H);
     roadPanorama(cx,cy,borders.slice(1).map((_,i)=>i?hills['szlak'+(i-1)]:hills.widok6),borders,
-      [0,2,3,0,2,3,2,3,2],cy/400);
+      [0,2,3,0,2,3,2,3,2],c=>c/400);
     g.fillStyle='rgba(9,15,24,.23)';g.fillRect(0,0,W,H);
+    drawValley(cx,cy);
     const time=save.time,wind=mountainWind();
     g.save();
     g.fillStyle=x<123?'#e1ebff':x>637?'#a1f9ff':'#ffce87';
@@ -2844,22 +2890,7 @@
     g.fillStyle='#282936';g.fillRect(0,0,W,H);
     roadPanorama(cx,cy,bounds.slice(1).map((_,i)=>hills[i?'widok'+i:'dunajec']),bounds,[3,0,0,0,0,0],.4);
     g.fillStyle='rgba(12,15,28,.21)';g.fillRect(0,0,W,H);
-    if(saltReady(hills.hale)){
-      const src=[[25,5,638,600],[695,0,530,616],[10,649,720,592],[768,619,380,631]];
-      for(const [tx,id,h] of [[4,1,206],[20,0,108],[34,3,80],[49,2,70],[57,1,160],
-        [73,0,86],[83,1,145],[111,3,98],[122,2,75],[130,1,170],[152,1,184],
-        [159,2,93],[173,3,70],[182,2,109],[201,2,124],[221,3,88],[238,2,135],
-        [257,1,145],[281,1,183],[290,2,136],[310,0,108],[335,3,80],[353,0,98],[392,1,155],
-        [401,2,130],[420,2,93],[451,3,78],[474,2,128],[500,1,137],[518,1,182],[539,2,83],
-        [579,1,162],[595,3,72],[617,2,90],[648,2,147],[673,2,109],[707,3,83],[750,2,116],[791,2,102],[865,3,84]]){
-        if(Math.abs(tx*TS-cx-W/2)>W/2+150)continue;
-        const z=zoomOf(hills.hale),rect=src[id].map(v=>v*z),w=h*rect[2]/rect[3];
-        // crosses keep clear of planks, rocks their lower half, trees only need footing
-        const at=flatX(tx*TS,w*.22,[0,0,h*.5,h*.9][id],[0,0,w*.3,w*.42][id]),x=at-cx;
-        if(!at)continue;
-        g.drawImage(hills.hale,...rect,x-w/2,surfaceRow(Math.floor(at/TS))*TS-cy-h+4,w,h);
-      }
-    }
+    drawValley(cx,cy);
     if(Math.abs(x-530)<25){
       const sx=530.5*TS-cx,sy=27*TS-cy;
       g.save();
@@ -2908,7 +2939,7 @@
     g.fillStyle='#32201d';g.fillRect(0,0,W,H);
     drawPanorama(cx,cy,ridgePanels,hills,.20);
     if(cx>7600&&saltReady(hills.grzbiet)){
-      const w=590,off=Math.round((cx-7600)*.39),y=H-178-clamp((cy-200)*.1,-15,14);
+      const w=590,off=Math.round((cx-7600)*.39),y=H-178;
       g.save();
       g.globalAlpha=.88*clamp((cx-7600)/900,0,1);
       for(let i=Math.floor(off/w);i*w<off+W;i++){
@@ -2924,17 +2955,9 @@
     shade.addColorStop(0,'rgba(20,14,24,.03)');shade.addColorStop(.8,'rgba(15,9,20,.36)');
     shade.addColorStop(1,'rgba(14,8,12,.72)');
     g.fillStyle=shade;g.fillRect(0,0,W,H);
+    drawValley(cx,cy);
     g.save();g.translate(-cx,-cy);
     const art=hills.przedmioty;
-    for(const [tx,id,size] of [[22,14,68],[52,14,83],[71,15,62],[109,12,100],[134,10,57],[165,9,126],
-      [168,10,67],[198,9,97],[208,10,74],[244,9,103],[266,10,79],[308,9,105],[326,15,91],[364,12,89],
-      [385,15,96],[415,15,85],[429,12,94],[452,11,45],[476,15,72],[505,14,75],[540,12,94],
-      [562,14,71],[584,14,79],[604,15,84],[646,12,70],[667,14,66],[695,12,82],[751,15,80],[787,14,60],[811,12,76],[873,14,66]]){
-      const x=flatX(tx*TS,size*.22)||tx*TS,y=surfaceRow(Math.floor(x/TS))*TS;
-      if(Math.abs(x-cx-W/2)>W/2+160)continue;
-      highSprite(art,id,x,y+3,size,tx%2?1:-1);
-      if(id===9||id===11)addLight(x,y-14,58,.68,'rgba(255,113,36,');
-    }
     for(const [a,b] of paths){
       for(const [x,y] of [a,b])highSprite(art,8,x*TS+8,y*TS,52);
     }
@@ -3180,21 +3203,10 @@
     drawPanorama(cx,cy,forestPanels,grove,.32);
     const deep=clamp((center-460)/95,0,1)*clamp((640-center)/50,0,1);
     g.fillStyle='rgba(8,24,22,'+(.15+deep*.18)+')';g.fillRect(0,0,W,H);
+    drawValley(cx,cy);
     g.save();g.translate(-cx,-cy);
-    for(const [tx,oak,h] of woodTrees){
-      if(Math.abs(tx-center)>26+m)continue;
-      // by a step the trunk goes down to the lower ground; the higher one hides it
-      const row=Math.max(...[-2,-1,0,1,2].map(d=>surfaceRow(tx+d)).filter(r=>r<LH&&r-surfaceRow(tx)<5));
-      groveProp(g,oak,tx*TS,row*TS+10,h*(oak?.91:.58),h,tx%2===0);
-    }
-    g.globalAlpha=1;
     if(namedOak&&Math.abs(center-oakX/TS)<25+m)
       g.drawImage(namedOak,oakX-104,27*TS-302,208,312);
-    for(const tx of [116,130,144,375,465,578,628])groveProp(g,7,tx*TS,surfaceRow(tx)*TS+2,37,56,tx===130);
-    for(const tx of [188,204,229,242,265,281,307,323,345,356]){
-      if(Math.abs(tx-center)<22+m)groveProp(g,2,tx*TS,155+tx%5*11,46,99);
-    }
-    if(Math.abs(center-577)<35+m)groveProp(g,3,577*TS,surfaceRow(577)*TS+4,134,249);
     if(center>165-m&&center<379+m){
       const water=g.createLinearGradient(0,465,0,518);
       water.addColorStop(0,'rgba(77,114,95,0)');water.addColorStop(.4,'#405950');water.addColorStop(1,'#101d1c');
@@ -3762,13 +3774,7 @@
     const fog=g.createLinearGradient(0,0,0,H);
     fog.addColorStop(0,'rgba(9,8,22,.04)');fog.addColorStop(.7,'rgba(11,10,26,.34)');fog.addColorStop(1,'#0e091b');
     g.fillStyle=fog;g.fillRect(0,0,W,H);
-    // Mine supports at different depths.
-    for(let i=0;i<10;i++){
-      const x=198+i*385-cx*.72;
-      if(x<-115||x>W+115)continue;
-      if(saltReady(post)&&post.plainWidth)blitSalt('post',post,0,0,post.naturalWidth,post.naturalHeight,x,297,315,i%2?1:-1,1);
-      else blitSalt('support',saltImages.props,1783,35,369,650,x,297,315,i%2?1:-1,1);
-    }
+    drawValley(cx,cy);
     g.restore();
   }
   function drawMineProps(cx,cy){
