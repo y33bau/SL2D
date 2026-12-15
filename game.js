@@ -2792,6 +2792,25 @@
     ['widok0',-15,730,305],['widok1',730,1330,311,3],
     ['widok2',1330,1945,303,2],['widok3',1945,3295,286,3]
   ];
+  // The nearest place, at most four tiles away, where a thing stands on one
+  // level of solid ground instead of over a step's edge, and, given its
+  // height and width, with no plank or rock across it. NaN when there is none.
+  const flatSpots=new Map();
+  function flatX(x,half,h=0,wide=half){
+    const key=[x,half,h,wide].map(Math.round).join();
+    if(flatSpots.has(key))return flatSpots.get(key);
+    const flat=c=>{
+      const row=surfaceRow(Math.floor(c/TS));
+      for(let t=Math.floor((c-half)/TS);t<=Math.floor((c+half)/TS);t++)if(surfaceRow(t)!==row||T(t,row)!==1)return false;
+      for(let t=Math.floor((c-wide)/TS);t<=Math.floor((c+wide)/TS);t++)
+        for(let r=row-Math.ceil(h/TS);r<row;r++)if(T(t,r)===1||T(t,r)===2)return false;
+      return true;
+    };
+    let best=NaN;
+    for(let d=0;d<=64;d+=4){if(flat(x+d)){best=x+d;break}if(flat(x-d)){best=x-d;break}}
+    flatSpots.set(key,best);
+    return best;
+  }
   function highSprite(sheet,i,x,by,size,dir=1,opacity=1,flash=false){
     if(!saltReady(sheet)||Math.abs(x-game.camX-W/2)>W/2+size)return;
     g.save();g.translate(snap(x),snap(by));g.scale(dir,1);
@@ -2813,8 +2832,8 @@
     const count=x<123?Math.round(95-70*x/123):32;
     for(let j=0;j<count;j++){
       const drift=wind?-35*Math.cos(time*1.35):6*Math.sin(time+j);
-      const px=((j*137.1-cx*.52+drift)%W+W)%W;
-      const py=((j*71.2+(x>637?-1:1)*time*(10+j%16)-cy*.25)%H+H)%H;
+      const px=((j*.6180339887%1*W-cx*.52+drift)%W+W)%W;
+      const py=((j*.7548776662%1*H+(x>637?-1:1)*time*(10+j%16)-cy*.25)%H+H)%H;
       g.globalAlpha=.42+.26*Math.sin(j+time*2);
       g.fillRect(px,py,1+Math.abs(wind)/22,.9+j%3*.22);
     }
@@ -2833,10 +2852,12 @@
         [257,1,145],[281,1,183],[290,2,136],[310,0,108],[335,3,80],[353,0,98],[392,1,155],
         [401,2,130],[420,2,93],[451,3,78],[474,2,128],[500,1,137],[518,1,182],[539,2,83],
         [579,1,162],[595,3,72],[617,2,90],[648,2,147],[673,2,109],[707,3,83],[750,2,116],[791,2,102],[865,3,84]]){
-        const x=tx*TS-cx;
-        if(x<-150||x>W+150)continue;
+        if(Math.abs(tx*TS-cx-W/2)>W/2+150)continue;
         const z=zoomOf(hills.hale),rect=src[id].map(v=>v*z),w=h*rect[2]/rect[3];
-        g.drawImage(hills.hale,...rect,x-w/2,surfaceRow(tx)*TS-cy-h+4,w,h);
+        // crosses keep clear of planks, rocks their lower half, trees only need footing
+        const at=flatX(tx*TS,w*.22,[0,0,h*.5,h*.9][id],[0,0,w*.3,w*.42][id]),x=at-cx;
+        if(!at)continue;
+        g.drawImage(hills.hale,...rect,x-w/2,surfaceRow(Math.floor(at/TS))*TS-cy-h+4,w,h);
       }
     }
     if(Math.abs(x-530)<25){
@@ -2869,12 +2890,13 @@
       }
       g.restore();
     }
+    // Flakes spread by the golden ratio: no two fall in the same column.
     const gust=mountainWind(),time=save.time;
     g.save();g.fillStyle='rgba(236,245,255,.62)';
     for(let i=0;i<95;i++){
       const drift=gust?-(52/1.35)*Math.cos(time*1.35):4*Math.sin(time);
-      const x=((i*137.1-cx*.52+drift)%W+W)%W;
-      const y=((i*71.2+time*(13+i%16)-cy*.25)%H+H)%H;
+      const x=((i*.6180339887%1*W-cx*.52+drift)%W+W)%W;
+      const y=((i*.7548776662%1*H+time*(13+i%16)-cy*.25)%H+H)%H;
       g.fillRect(x,y,Math.sign(gust||1)*(1+Math.abs(gust)/28),.7+i%3*.23);
     }
     g.restore();
@@ -2905,10 +2927,10 @@
     g.save();g.translate(-cx,-cy);
     const art=hills.przedmioty;
     for(const [tx,id,size] of [[22,14,68],[52,14,83],[71,15,62],[109,12,100],[134,10,57],[165,9,126],
-      [170,10,67],[198,9,97],[208,10,74],[244,9,103],[266,10,79],[308,9,105],[326,15,91],[364,12,89],
+      [168,10,67],[198,9,97],[208,10,74],[244,9,103],[266,10,79],[308,9,105],[326,15,91],[364,12,89],
       [385,15,96],[415,15,85],[429,12,94],[452,11,45],[476,15,72],[505,14,75],[540,12,94],
       [562,14,71],[584,14,79],[604,15,84],[646,12,70],[667,14,66],[695,12,82],[751,15,80],[787,14,60],[811,12,76],[873,14,66]]){
-      const x=tx*TS,y=surfaceRow(tx)*TS;
+      const x=flatX(tx*TS,size*.22)||tx*TS,y=surfaceRow(Math.floor(x/TS))*TS;
       if(Math.abs(x-cx-W/2)>W/2+160)continue;
       highSprite(art,id,x,y+3,size,tx%2?1:-1);
       if(id===9||id===11)addLight(x,y-14,58,.68,'rgba(255,113,36,');
@@ -2918,7 +2940,7 @@
     }
     highSprite(art,8,498*TS,21*TS,55);
     if(!save.wax)highSprite(art,11,561*TS,18*TS,41);
-    highSprite(art,game.state==='ostap'?ostapLines[game.menu][0]:0,173.6*TS,29*TS,70,-1);
+    highSprite(art,game.state==='ostap'?ostapLines[game.menu][0]:0,172.1*TS,29*TS,70,-1);
     if(!save.bossDead&&cx>580*TS&&cx<640*TS){
       const a=clamp(1-Math.abs(cx/TS-611)/14,0,1);
       highSprite(hills.pani,0,632*TS,25*TS,73,-1,a*.82);
@@ -3210,7 +3232,7 @@
       Math.abs(pcx()/TS-sealTile)<1.6&&player.y+PH===18*TS?'Wydobądź pieczęć ze śniegu':'';
     if(!player.onGround||!pAlive()||echoRoom)return '';
     const x=pcx()/TS,y=(player.y+PH)/TS;
-    if(Math.abs(x-171.5)<1.35&&y===29)return 'Porozmawiaj z Ostapem';
+    if(Math.abs(x-170.5)<1.35&&y===29)return 'Porozmawiaj z Ostapem';
     if(Math.abs(x-498)<1.6&&y===21&&!save.peace)return 'Ukołysz Czuhajstra';
     if(Math.abs(x-561)<1.6&&y===18&&!save.wax)return 'Zapal watrę';
     return '';
@@ -3715,6 +3737,7 @@
   }
   function drawMineProps(cx,cy){
     g.save();
+    for(const [u,v] of vents)if(Math.abs(u*TS+8-cx-W/2)<W/2+20)ventPipe(u*TS+8,v*TS);
     if(cx<220*TS&&cx+W>60*TS){
       const top=(30+Number(save.wheels[1])+Number(save.wheels[2]))*TS-10;
       let grad=g.createLinearGradient(0,top,0,top+55);
@@ -3747,6 +3770,26 @@
   }
   const ventPhase=u=>(game.t+u*.13)%3.8;
   const scalding=t=>t>2.65&&t<3.36;
+  // A vent set in a walkway would hang in the air: a rusty pipe carries it
+  // down to the rock below.
+  function ventPipe(x,y){
+    const tx=Math.floor(x/TS);
+    if(T(tx,Math.floor(y/TS))!==2)return;
+    let r=Math.floor(y/TS)+1;
+    while(r<LH&&T(tx,r)!==1)r++;
+    const top=y+24,bottom=Math.min(r*TS+4,y+420);
+    const iron=g.createLinearGradient(x-6,0,x+6,0);
+    iron.addColorStop(0,'#2a1a14');iron.addColorStop(.3,'#6d4330');iron.addColorStop(.55,'#8a5a3e');
+    iron.addColorStop(.8,'#4a2c1f');iron.addColorStop(1,'#1d120e');
+    g.fillStyle=iron;g.fillRect(x-5.5,top,11,bottom-top);
+    for(let k=top+22;k<bottom-6;k+=46){
+      g.fillStyle='#3b2419';g.fillRect(x-7.5,k,15,3.2);
+      g.fillStyle='rgba(198,150,110,.35)';g.fillRect(x-7.5,k,15,.8);
+    }
+    const shade=g.createLinearGradient(0,top,0,top+14);
+    shade.addColorStop(0,'rgba(10,8,16,.55)');shade.addColorStop(1,'rgba(10,8,16,0)');
+    g.fillStyle=shade;g.fillRect(x-6,top,12,14);
+  }
   function paintVent(x,y,t){
     const art=saltImages.wywiew, blast=scalding(t);
     const heat=clamp((t-1.6)/1.05,0,1)*clamp((3.75-t)/.39,0,1);
