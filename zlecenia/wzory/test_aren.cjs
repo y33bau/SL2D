@@ -17,10 +17,17 @@ for (const name in DUELS) for (let seed = 1; seed <= 20; seed++) {
     else if (busy && m.kind === 'bolts' && d.marks.length) {
       const free = x => d.marks.every(n => Math.abs(n - x) > 30);
       if (!free(mid)) for (let n = 0; n < 200; n += 4) { if (mid + n < 460 && free(mid + n)) { go = n; break; } if (mid - n > 20 && free(mid - n)) { go = -n; break; } }
+    } else if (busy && m.kind === 'dive' && d.t > m.warn * .5) {
+      go = (mid < d.goal ? -1 : 1) * 80;
+    } else if (busy && (m.kind === 'leap' || (m.kind === 'low' && m.h > 30))) {
+      // wysoki krąg i skok: odejść od miejsca ciosu
+      const at = m.kind === 'leap' ? d.goal : d.x;
+      go = Math.abs(mid - at) < m.reach + 30 ? (mid < at ? -1 : 1) * 60 : 0;
+      if (mid < 30 || mid > 450) go = (mid < at ? 1 : -1) * 0;
     } else if (busy && m.kind === 'twins') { go = d.twins.length ? d.twins[d.real] - mid : 0; if (Math.abs(go) < 34) go = 0; }
     else if (!busy && Math.abs(d.x - mid) > 34) go = d.x - mid;
-    if (busy && ['low', 'twins'].includes(m.kind) && left() < .2) jump = true;
-    for (const w of d.waves) if (w.delay <= 0) { const eta = (mid - w.x) * w.dir / DUELS[name].waveSpeed; if (eta > 0 && eta < .34) jump = true; }
+    if (busy && ['low', 'twins', 'hook'].includes(m.kind) && !(m.h > 30) && left() < .2) jump = true;
+    for (const w of d.waves) if (w.delay <= 0) { const eta = (mid - w.x) * w.dir / (w.speed || DUELS[name].waveSpeed); if (eta > 0 && eta < .34) jump = true; }
     if (jump && ground) me.vy = -365;
     me.x += Math.sign(go) * Math.min(Math.abs(go), SPEED * DT) + d.push * DT;
     me.x = Math.max(0, Math.min(468, me.x));

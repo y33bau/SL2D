@@ -240,5 +240,185 @@
   "stand": 444,
   "extra": [],
   "scale": 1
+ },
+ "wdowa_1a": {
+  "cw": 496,
+  "ch": 531,
+  "axis": 233,
+  "ground": 478,
+  "stand": 460,
+  "extra": [],
+  "scale": 1
+ },
+ "wdowa_1b": {
+  "cw": 469,
+  "ch": 546,
+  "axis": 230,
+  "ground": 491,
+  "stand": 366,
+  "extra": [],
+  "scale": 1
+ },
+ "wdowa_2a": {
+  "cw": 521,
+  "ch": 528,
+  "axis": 236,
+  "ground": 475,
+  "stand": 467,
+  "extra": [],
+  "scale": 1
+ },
+ "wdowa_2b": {
+  "cw": 554,
+  "ch": 520,
+  "axis": 231,
+  "ground": 468,
+  "stand": 460,
+  "extra": [],
+  "scale": 1
+ },
+ "gazda_1a": {
+  "cw": 566,
+  "ch": 540,
+  "axis": 240,
+  "ground": 486,
+  "stand": 469,
+  "extra": [],
+  "scale": 1
+ },
+ "gazda_1b": {
+  "cw": 536,
+  "ch": 541,
+  "axis": 209,
+  "ground": 487,
+  "stand": 479,
+  "extra": [],
+  "scale": 1
+ },
+ "gazda_2a": {
+  "cw": 536,
+  "ch": 545,
+  "axis": 208,
+  "ground": 490,
+  "stand": 458,
+  "extra": [],
+  "scale": 1
+ },
+ "gazda_2b": {
+  "cw": 526,
+  "ch": 554,
+  "axis": 231,
+  "ground": 499,
+  "stand": 477,
+  "extra": [],
+  "scale": 1
+ },
+ "kantor_1a": {
+  "cw": 476,
+  "ch": 527,
+  "axis": 206,
+  "ground": 474,
+  "stand": 443,
+  "extra": [],
+  "scale": 1
+ },
+ "kantor_1b": {
+  "cw": 529,
+  "ch": 512,
+  "axis": 206,
+  "ground": 461,
+  "stand": 437,
+  "extra": [],
+  "scale": 1
+ },
+ "kantor_2a": {
+  "cw": 590,
+  "ch": 525,
+  "axis": 231,
+  "ground": 472,
+  "stand": 458,
+  "extra": [],
+  "scale": 1
+ },
+ "kantor_2b": {
+  "cw": 552,
+  "ch": 531,
+  "axis": 236,
+  "ground": 478,
+  "stand": 426,
+  "extra": [],
+  "scale": 1
+ },
+ "matka_1a": {
+  "cw": 462,
+  "ch": 530,
+  "axis": 173,
+  "ground": 477,
+  "stand": 449,
+  "extra": [],
+  "scale": 1
+ },
+ "matka_1b": {
+  "cw": 439,
+  "ch": 541,
+  "axis": 197,
+  "ground": 487,
+  "stand": 403,
+  "extra": [],
+  "scale": 1
+ },
+ "matka_2a": {
+  "cw": 542,
+  "ch": 541,
+  "axis": 241,
+  "ground": 487,
+  "stand": 429,
+  "extra": [],
+  "scale": 1
+ },
+ "matka_2b": {
+  "cw": 535,
+  "ch": 527,
+  "axis": 229,
+  "ground": 474,
+  "stand": 466,
+  "extra": [],
+  "scale": 1
+ },
+ "flisak_1a": {
+  "cw": 571,
+  "ch": 532,
+  "axis": 241,
+  "ground": 479,
+  "stand": 466,
+  "extra": [],
+  "scale": 1
+ },
+ "flisak_1b": {
+  "cw": 430,
+  "ch": 550,
+  "axis": 196,
+  "ground": 495,
+  "stand": 427,
+  "extra": [],
+  "scale": 1
+ },
+ "flisak_2a": {
+  "cw": 610,
+  "ch": 555,
+  "axis": 267,
+  "ground": 500,
+  "stand": 492,
+  "extra": [],
+  "scale": 1
+ },
+ "flisak_2b": {
+  "cw": 557,
+  "ch": 540,
+  "axis": 218,
+  "ground": 486,
+  "stand": 478,
+  "extra": [],
+  "scale": 1
  }
 }

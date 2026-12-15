@@ -3232,6 +3232,7 @@
   function paintLady(b){
     if(SOURCE)return paintReflection(b);
     if(!TATRY&&sheetReady('pani'))return paintPani(b);
+    if(TATRY&&sheetReady('gazda'))return paintGazdaNew(b);
     const t=b.t,x=b.x+b.w/2,storm=b.phase===2;
     let i=0;
     switch(b.state){
@@ -3405,7 +3406,7 @@
     for(const r of roots){
       r.t+=dt;
       if(!r.hit&&r.t>r.delay&&r.t<r.delay+.32&&aabb({x:r.x-17,y:435,w:34,h:45},p))
-        r.hit=hitPlayer(24,r.x,false);
+        r.hit=hitPlayer(r.damage||24,r.x,false);
     }
     roots=roots.filter(r=>r.t<r.delay+.48);
   }
@@ -3935,8 +3936,9 @@
     b.t+=b.state==='recover'?dt*(TATRY||SOURCE?HASTE:1.1):dt;b.flash=Math.max(0,b.flash-dt);
     function change(state){b.state=state;b.atk=null;b.t=0;b.atkHit=false}
     const storm=b.phase===2;
-    const fresh=!TATRY&&!SOURCE&&sheetReady('pani');
+    const fresh=!TATRY&&!SOURCE&&sheetReady('pani'),gazda=TATRY&&sheetReady('gazda');
     if(fresh){bossRest(b);paniSickle(b,dt)}
+    if(gazda){bossRest(b);gazdaBits(b,dt)}
     if(b.state==='dormant'){
       if(pcx()>814*TS&&player.onGround&&pAlive()){
         game.bossActive=true;b.round=0;sfx.bell();change('intro');
@@ -3947,7 +3949,7 @@
       return;
     }
     if(b.state==='dying'){
-      roots=[];b.sickle=null;
+      roots=[];b.sickle=b.axe=b.hail=b.waves=null;
       if(b.t>2.6)finishBoss();
       return;
     }
@@ -3983,6 +3985,7 @@
       return;
     }
     if(fresh)return paniFight(b,dt);
+    if(gazda)return gazdaFight(b,dt);
     if(b.state==='pursue'){
       b.dir=dirTo(b);
       if(distX(b)>59)b.x+=b.dir*(storm?112:98)*dt;
@@ -4117,8 +4120,10 @@
   function sheetLoad(p){
     for(const s of SHEETS){const n=p+'_'+s;if(MOBY[n]){sheetArt[n]=new Image();sheetArt[n].src='assets/moby/'+n+'.webp'}}
   }
-  if(WOOD)sheetLoad('leszy');
-  if(HIGH&&!TATRY&&!SOURCE)sheetLoad('pani');
+  if(WOOD&&!passage)sheetLoad('leszy');
+  if(HIGH&&!TATRY&&!SOURCE&&!passage)sheetLoad('pani');
+  if(SALT)sheetLoad('wdowa');
+  if(TATRY)sheetLoad('gazda');
   const sheetReady=p=>SHEETS.every(s=>sheetArt[p+'_'+s]&&ready(sheetArt[p+'_'+s]));
   // tall: the first frame of sheet 1a, in world units; every sheet of a boss keeps that scale
   function paintSheet(p,tall,cel,x,y,dir,alpha,flash){
@@ -4140,6 +4145,187 @@
   function bossRest(b){
     if(b.y0==null)b.y0=b.y;
     if(b.state!=='strike'){b.y=b.y0;b.lift=0;b.hidden=false}
+  }
+
+  // ---- Opętany Gazda ----
+  const GAZDA_L=807*TS,GAZDA_R=896*TS,GAZDA_TALL=118;
+  const GAZDA_MOVES={cuts:{w:.5,a:.7,r:.8},slam:{w:.55,a:1.1,r:.8},throw:{w:.55,a:1.5,r:.5},bolt:{w:.75,a:.6,r:.7},
+    hop:{w:.35,a:.9,r:.5},stomp:{w:.6,a:.45,r:.8},line:{w:.6,a:.8,r:.7},charge:{w:.55,a:.6,r:.9},
+    hail:{w:.7,a:1.1,r:.7},wave:{w:.6,a:.6,r:.8},great:{w:1,a:1.4,r:1},triple:{w:.4,a:1,r:.7}};
+  function gazdaFight(b,dt){
+    const M=GAZDA_MOVES[b.move]||{w:.5,a:.5,r:.5},x=b.x+b.w/2,two=b.phase===2,floor=b.y0+b.h;
+    const fit=v=>clamp(v,GAZDA_L+14,GAZDA_R-14);
+    const bolt=(v,delay,damage=24)=>roots.push({x:fit(v),t:0,delay,damage});
+    if(b.state==='pursue'){
+      b.dir=dirTo(b);
+      if(distX(b)>62)b.x+=b.dir*(two?110:94)*dt;
+      if((distX(b)<76&&b.t>.25)||b.t>1.5){
+        b.move=two?bossPick(b,['triple','triple','wave','great','line'],['line','charge','hail','great'],76)
+          :bossPick(b,['cuts','cuts','stomp','hop','slam'],['throw','bolt','slam','bolt'],76);
+        bossGo(b,'warn');b.hits=0;b.landed=0;
+        if(['bolt','line','hail','great'].includes(b.move))sfx.rise();
+      }
+    }else if(b.state==='warn'){
+      if(b.t<M.w*.6)b.dir=dirTo(b);
+      if(b.t>=M.w){
+        bossGo(b,'strike');
+        switch(b.move){
+          case 'bolt':bolt(pcx(),.45);bolt(pcx()+player.vx*.4,.75);sfx.bell();break;
+          case 'line':for(let i=1;i<=6;i++)bolt(x+b.dir*i*44,.25+i*.1,22);sfx.bell();break;
+          case 'great':{
+            // the whole arena is struck; only the glowing spot is spared
+            b.safe=fit(clamp(pcx()+(Math.random()<.5?-1:1)*rand(60,120),GAZDA_L+40,GAZDA_R-40));
+            for(let v=GAZDA_L+20;v<GAZDA_R;v+=34)if(Math.abs(v-b.safe)>30)bolt(v,1.1,30);
+            sfx.bell();shake(3);break;
+          }
+          case 'hail':
+            b.hail=[];
+            for(let i=0;i<7;i++)b.hail.push({x:fit(i===0?pcx():GAZDA_L+rand(20,GAZDA_R-GAZDA_L-20)),y:floor-300,vy:0,delay:.35+i*.14});
+            break;
+          case 'throw':b.axe={x0:x,x,y:floor-52,dir:b.dir,t:0};sfx.swingE();break;
+          case 'slam':b.vy=-380;b.jx=b.dir*Math.min(240,distX(b)*1.5);sfx.swingE();break;
+          case 'hop':b.vy=-260;b.jx=-b.dir*200;break;
+          case 'wave':shake(5);sfx.quake();b.waves=[{x,dir:1,t:0},{x,dir:-1,t:0}];break;
+          default:sfx.swingE();
+        }
+      }
+    }else if(b.state==='strike'){
+      const t=b.t;let done=t>M.a;
+      const air=()=>{
+        if(b.landed)return;
+        b.lift=(b.lift||0)-b.vy*dt;b.vy+=1100*dt;b.x+=b.jx*dt;
+        if(b.lift<=0&&t>.1){b.lift=0;b.landed=t;shake(b.move==='slam'?6:2);if(b.move==='slam')sfx.quake()}
+        b.y=b.y0-(b.lift||0);
+      };
+      switch(b.move){
+        case 'cuts':case 'triple':{
+          const n=b.move==='cuts'?2:3,i=Math.floor(t/.32);
+          if(i<n&&t-i*.32<.14){
+            if(b.hits<=i){b.hits=i+1;b.atkHit=false;b.dir=dirTo(b);if(i)sfx.swingE()}
+            b.atk={...front(b,72,56,b.h-62),parry:true,dmg:b.move==='cuts'?22:24};
+          }
+          break;
+        }
+        case 'slam':
+          air();
+          if(b.landed&&t-b.landed<.15)b.atk={x:x-70,y:floor-46,w:140,h:46,dmg:28,parry:false};
+          done=b.landed&&t>b.landed+.4||t>2;
+          break;
+        case 'hop':
+          air();
+          if(b.landed&&!b.hits){b.hits=1;b.dir=dirTo(b);bolt(pcx(),.4)}
+          done=b.landed&&t>b.landed+.3||t>2;
+          break;
+        case 'stomp':
+          if(t<.05)return;
+          if(t<.2){if(!b.hits){b.hits=1;shake(5);sfx.quake()}b.atk={x:x-64,y:floor-24,w:128,h:24,dmg:18,parry:false}}
+          break;
+        case 'throw':done=!b.axe&&t>.5;break;
+        case 'charge':
+          b.x+=b.dir*380*dt;
+          b.atk={...front(b,46,52,b.h-56),parry:true,dmg:30};
+          if(b.x<=GAZDA_L||b.x>=GAZDA_R-b.w)done=true;
+          break;
+      }
+      if(done){b.lift=0;b.y=b.y0;b.landed=0;bossGo(b,'recover')}
+    }else if(b.state==='recover'&&b.t>M.r)bossGo(b,'pursue');
+    b.x=clamp(b.x,GAZDA_L,GAZDA_R-b.w);
+    if(b.atk)checkEnemyAttack(b);
+  }
+  // the ciupaga that flies out and comes back, the hail and the shock wave on the ground
+  function gazdaBits(b,dt){
+    const floor=b.y0+b.h,a=b.axe;
+    if(a){
+      a.t+=dt;
+      a.x=a.x0+a.dir*190*Math.sin(Math.PI*Math.min(1,a.t/1.3));
+      let end=a.t>1.3;
+      if(!end&&aabb({x:a.x-11,y:a.y-9,w:22,h:18},player)){
+        const r=hitPlayer(18,a.x,true);
+        if(r==='parry'){parryFx();end=true}
+        else if(r)a.hit=true;
+      }
+      if(end)b.axe=null;
+    }
+    if(b.hail){
+      for(const h of b.hail){
+        h.delay-=dt;
+        if(h.delay>0)continue;
+        h.vy+=900*dt;h.y+=h.vy*dt;
+        if(!h.hit&&aabb({x:h.x-8,y:h.y-8,w:16,h:16},player)&&hitPlayer(14,h.x,false))h.hit=true;
+        if(h.y>=floor){h.dead=true;emit(h.x,floor-4,8,{colors:['#eef6ff','#a9c6e6'],spread:70,vy:-60,life:.4,grav:300})}
+      }
+      b.hail=b.hail.filter(h=>!h.dead&&!h.hit);
+      if(!b.hail.length)b.hail=null;
+    }
+    if(b.waves){
+      for(const w of b.waves){
+        w.t+=dt;w.x+=w.dir*230*dt;
+        if(!w.hit&&aabb({x:w.x-12,y:floor-22,w:24,h:22},player)&&hitPlayer(20,w.x,false))w.hit=true;
+      }
+      b.waves=b.waves.filter(w=>w.t<1.2&&w.x>GAZDA_L-20&&w.x<GAZDA_R+20);
+      if(!b.waves.length)b.waves=null;
+    }
+  }
+  function gazdaCel(b){
+    const t=b.t,two=b.phase===2,st=b.state,mv=b.move,A=two?2:0,B=two?3:1;
+    const walk=()=>[A,distX(b)>62||two?Math.floor(t*(two?5:6))%4:0];
+    if(st==='dying')return [3,t<1.2?14:15];
+    if(st==='intro'||st==='dormant')return [1,st==='dormant'?0:Math.min(3,Math.floor(t*2.5))];
+    if(st==='phase')return [1,t<.9?14:15];
+    if(st==='stun')return [B,13];
+    if(st==='pursue')return b.flash>.06?[B,12]:walk();
+    const M=GAZDA_MOVES[mv]||{w:1},k=t/M.w;
+    if(st==='warn')return {cuts:[0,4],slam:[0,8],throw:[0,12],bolt:[1,k<.5?0:1],hop:[1,4],stomp:[1,8],
+      line:[2,4],charge:[2,8],hail:[2,12],wave:[3,0],great:[3,k<.5?4:5],triple:[3,8]}[mv]||walk();
+    if(st==='strike')switch(mv){
+      case 'cuts':return [0,t<.16?5:t<.32?6:7];
+      case 'slam':return [0,b.landed?11:t<.15?9:10];
+      case 'throw':return [0,t<.15?13:b.axe?14:15];
+      case 'bolt':return [1,t<.3?2:3];
+      case 'hop':return [1,b.landed?7:t<.15?5:6];
+      case 'stomp':return [1,t<.15?9:t<.3?10:11];
+      case 'line':return [2,t<.25?5:t<.5?6:7];
+      case 'charge':return [2,10+Math.floor(t*8)%2];
+      case 'hail':return [2,13+Math.floor(t*5)%3];
+      case 'wave':return [3,t<.2?1:t<.45?2:3];
+      case 'great':return [3,t<.5?6:7];
+      case 'triple':return [3,[9,10,11][Math.min(2,Math.floor(t/.32))]];
+    }
+    const last={cuts:[0,7],slam:[0,11],throw:[0,15],bolt:[1,3],hop:[1,7],stomp:[1,11],line:[2,7],charge:[2,11],
+      hail:[2,15],wave:[3,3],great:[3,7],triple:[3,11]}[mv];
+    return last&&t<.35?last:walk();
+  }
+  function paintGazdaNew(b){
+    const x=b.x+b.w/2,st=b.state,two=b.phase===2,t=b.t,floor=b.y0+b.h+1;
+    if(Math.abs(x-game.camX-W/2)>W/2+170)return;
+    const float=two&&st!=='dying'&&st!=='phase'?-10-3*Math.sin(game.t*2.4):0;
+    const by=b.y+b.h+1+float;
+    if((b.move==='slam'||b.move==='hop')&&st==='strike'&&!b.landed)fallShadow(x,floor,26,.4);
+    if(b.move==='great'&&b.safe!=null&&(st==='strike'||st==='recover'&&t<.4)){
+      vfx(ZAP,8,b.safe,floor-6,60,1,1.4);
+      addLight(b.safe,floor-20,50,.9,'rgba(255,214,120,');
+    }
+    for(const h of b.hail||[]){
+      if(h.delay>0)vfx(ZAP,1,h.x,floor-3,34,1,.6+.8*(1-h.delay));
+      else vfx(MAT,8,h.x,h.y,30,1,1,1,30);
+    }
+    for(const w of b.waves||[])vfx('gazda',2,w.x,floor-14,70,w.dir,1.4*clamp(1.2-w.t,0,1));
+    const fl=b.flash>0?.62:st==='warn'?tele(b,GAZDA_MOVES[b.move].w*.5):0;
+    const alpha=st==='dying'?clamp((2.6-t)*1.5,0,1):1;
+    if(b.move==='charge'&&st==='strike')for(let k=3;k>0;k--)paintSheet('gazda',GAZDA_TALL,gazdaCel(b),x-b.dir*k*14,by,b.dir,.22/k,0);
+    paintSheet('gazda',GAZDA_TALL,gazdaCel(b),x,by,b.dir,alpha,fl);
+    if(b.axe){
+      const a=b.axe;
+      vfx('gazda',1,a.x,a.y,36,Math.floor(a.t*10)%2?1:-1,1.4);
+      addLight(a.x,a.y,26,.4,'rgba(150,200,255,');
+    }
+    const blade=b.atk&&['cuts','triple','charge'].includes(b.move);
+    if(blade)vfx('gazda',1,x+b.dir*40,by-46,96,b.dir,1.5);
+    if(b.move==='charge'&&st==='strike')vfx('gazda',3,x-b.dir*40,by-40,110,b.dir,1);
+    if((b.move==='stomp'&&st==='strike'&&t<.4)||(b.move==='slam'&&b.landed&&t-b.landed<.4))
+      vfx('gazda',2,x,floor-10,80+180*(b.move==='slam'?t-b.landed:t),1,1.5*(1-(b.move==='slam'?t-b.landed:t)/.4));
+    if(two&&st!=='dying')addLight(x,by-70,80,.7,'rgba(120,196,255,');
+    if(st==='phase')vfx('gazda',0,x,by-120,60,1,clamp(1.8-t,0,1)*1.5);
   }
 
   // ---- Leszy ----
@@ -4895,6 +5081,172 @@
       }else if(groundAhead(e)&&!wallAhead(e))e.vx=d.speed*e.dir;
     }
   }
+  // ---- Słona Wdowa ----
+  const WDOWA_L=361*TS,WDOWA_R=411*TS,WDOWA_TALL=112;
+  const WDOWA_MOVES={claws:{w:.6,a:.4,r:.8},veil:{w:.65,a:.4,r:.8},pillars:{w:.7,a:.9,r:.7},tide:{w:.75,a:.5,r:.8},
+    rain:{w:.7,a:1.1,r:.7},vanish:{w:.4,a:1.1,r:.7},blades:{w:.45,a:.85,r:.7},shards:{w:.6,a:.4,r:.7},
+    whirl:{w:.5,a:1.1,r:.8},spikes:{w:.65,a:.8,r:.7},statue:{w:.5,a:.8,r:.6},lunge:{w:.5,a:.5,r:.8}};
+  function widowFight(b,dt){
+    const M=WDOWA_MOVES[b.move]||{w:.5,a:.5,r:.5},x=b.x+b.w/2,two=b.phase===2,floor=b.y0+b.h;
+    const fit=v=>clamp(v,WDOWA_L+12,WDOWA_R-12);
+    if(b.state==='idle'){
+      b.dir=dirTo(b);
+      if(distX(b)>60)b.x+=b.dir*(two?96:84)*dt;
+      if((distX(b)<78&&b.t>.3)||b.t>1.5){
+        b.move=two?bossPick(b,['blades','blades','whirl','statue','spikes'],['shards','lunge','spikes','whirl'],78)
+          :bossPick(b,['claws','claws','veil','pillars','vanish'],['veil','tide','rain','pillars'],78);
+        bossGo(b,'warn');b.hits=0;
+        if(['pillars','rain','tide','spikes','statue','vanish'].includes(b.move))sfx.ray();
+      }
+    }else if(b.state==='warn'){
+      if(b.t<M.w*.6)b.dir=dirTo(b);
+      if(b.move==='vanish')b.aim=fit(pcx()+dirTo(b)*52);
+      if(b.t>=M.w){
+        bossGo(b,'strike');
+        switch(b.move){
+          case 'pillars':for(const o of [0,-62,62])hazards.push({x:fit(pcx()+o),gy:floor,t:0,warn:.5+Math.abs(o)/420,strike:.25,salt:true});break;
+          case 'rain':
+            for(let i=0;i<5;i++)hazards.push({x:fit(WDOWA_L+(i+.5)*(WDOWA_R-WDOWA_L)/5+rand(-14,14)),gy:floor,t:0,warn:.6+i*.13,strike:.22,salt:true});
+            hazards.push({x:fit(pcx()),gy:floor,t:0,warn:.85,strike:.22,salt:true});break;
+          case 'tide':saltWave(x,floor,b.dir,0,18,true);if(two)saltWave(x,floor,b.dir,.9,14,true);break;
+          case 'spikes':for(let i=1;i<=6;i++)hazards.push({x:fit(x+b.dir*i*34),gy:floor,t:0,warn:.18+i*.08,strike:.25,salt:true});break;
+          case 'shards':b.shards=[-1,0,1].map(k=>({x:x+b.dir*20,y:floor-62,vx:b.dir*230,vy:k*55-20,t:0,dir:b.dir}));sfx.swingE();break;
+          case 'statue':b.statue={x,dir:b.dir,t:0};break;
+          default:sfx.swingE();
+        }
+      }
+    }else if(b.state==='strike'){
+      const t=b.t;let done=t>M.a;
+      switch(b.move){
+        case 'claws':
+          if(t<.25)b.x+=b.dir*160*dt;
+          if(t>.08&&t<.28)b.atk={...front(b,60,50,b.h-60),parry:true,dmg:18};
+          break;
+        case 'veil':if(t>.1&&t<.28)b.atk={...front(b,110,22,b.h-62),parry:true,dmg:16};break;
+        case 'vanish':
+          b.hidden=t<.55;
+          if(b.hidden)b.x=b.aim-b.w/2;
+          else if(!b.landed){b.landed=1;b.dir=dirTo(b);sfx.swingE()}
+          if(t>.7&&t<.9)b.atk={...front(b,62,50,b.h-60),parry:true,dmg:17};
+          break;
+        case 'blades':{
+          const i=Math.floor(t/.38);
+          if(i<2&&t-i*.38<.15){
+            if(b.hits<=i){b.hits=i+1;b.atkHit=false;b.dir=dirTo(b);if(i)sfx.swingE()}
+            b.atk={...front(b,70,60,b.h-70),parry:true,dmg:21};
+          }
+          break;
+        }
+        case 'whirl':
+          // a spinning blade of salt: it cuts again every third of a second
+          b.x+=b.dir*170*dt;
+          if(Math.floor(t/.3)!==b.hits){b.hits=Math.floor(t/.3);b.atkHit=false;sfx.swingE()}
+          b.atk={x:b.x-10,y:b.y+20,w:b.w+20,h:b.h-20,dmg:9,parry:false};
+          if(b.x<=WDOWA_L||b.x>=WDOWA_R-b.w)done=true;
+          break;
+        case 'statue':if(t<.4)b.x-=b.dir*150*dt;break;
+        case 'lunge':
+          if(t<.3)b.x+=b.dir*330*dt;
+          if(t<.35)b.atk={...front(b,56,30,b.h-36),parry:true,dmg:22};
+          break;
+      }
+      if(done){b.hidden=false;b.landed=0;bossGo(b,'recover')}
+    }else if(b.state==='recover'&&b.t>M.r)bossGo(b,'idle');
+    b.x=clamp(b.x,WDOWA_L,WDOWA_R-b.w);
+    if(b.atk)checkEnemyAttack(b);
+  }
+  // salt shards to parry, and the empty crust she leaves, which bursts
+  function widowBits(b,dt){
+    const floor=b.y0+b.h;
+    if(b.shards){
+      for(const s of b.shards){
+        s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=60*dt;
+        if(s.t>1.6||s.y>floor||s.x<WDOWA_L-30||s.x>WDOWA_R+30){s.dead=true;continue}
+        if(aabb({x:s.x-7,y:s.y-5,w:14,h:10},player)){
+          const r=hitPlayer(14,s.x,true);
+          if(r==='parry')parryFx();
+          if(r)s.dead=true;
+        }
+        if(s.dead)emit(s.x,s.y,8,{colors:['#eef4fa','#bcd8e6'],spread:60,vy:-40,life:.4,grav:200});
+      }
+      b.shards=b.shards.filter(s=>!s.dead);
+      if(!b.shards.length)b.shards=null;
+    }
+    const s=b.statue;
+    if(s){
+      s.t+=dt;
+      if(s.t>1.3&&!s.boom){
+        s.boom=true;shake(5);sfx.quake();
+        emit(s.x,floor-40,24,{colors:['#eef4fa','#bcd8e6','#f2d6dc'],spread:150,vy:-90,life:.7,grav:300});
+        if(aabb({x:s.x-60,y:floor-70,w:120,h:70},player))hitPlayer(22,s.x,false);
+      }
+      if(s.t>1.8)b.statue=null;
+    }
+  }
+  function widowCel(b){
+    const t=b.t,two=b.phase===2,st=b.state,mv=b.move,A=two?2:0,B=two?3:1;
+    const walk=()=>[A,distX(b)>60?Math.floor(t*6)%4:0];
+    if(st==='dying')return [3,t<1?14:15];
+    if(st==='intro'||st==='dormant')return [0,st==='dormant'?0:Math.floor(t*4)%4];
+    if(st==='phase')return [1,t<.9?14:15];
+    if(st==='stun')return [B,13];
+    if(st==='idle')return b.flash>.06?[B,12]:walk();
+    const M=WDOWA_MOVES[mv]||{w:1},k=t/M.w;
+    if(st==='warn')return {claws:[0,k<.5?4:5],veil:[0,k<.5?8:9],pillars:[0,k<.5?12:13],tide:[1,k<.5?0:1],rain:[1,k<.5?4:5],
+      vanish:[1,8],blades:[2,4],shards:[2,k<.5?8:9],whirl:[2,12],spikes:[3,k<.5?0:1],statue:[3,4],lunge:[3,8]}[mv]||walk();
+    if(st==='strike')switch(mv){
+      case 'claws':return [0,t<.15?6:7];
+      case 'veil':return [0,t<.22?10:11];
+      case 'pillars':return [0,t<.4?14:15];
+      case 'tide':return [1,t<.2?2:3];
+      case 'rain':return [1,t<.5?6:7];
+      case 'vanish':return [1,t<.55?9:t<.7?10:11];
+      case 'blades':return [2,t<.19?5:t<.38?6:t<.57?5:7];
+      case 'shards':return [2,t<.2?10:11];
+      case 'whirl':return [2,13+Math.floor(t*10)%2];
+      case 'spikes':return [3,t<.3?2:3];
+      case 'statue':return [3,t<.3?5:7];
+      case 'lunge':return [3,t<.15?9:t<.35?10:11];
+    }
+    const last={claws:[0,7],veil:[0,11],pillars:[0,15],tide:[1,3],rain:[1,7],vanish:[1,11],blades:[2,7],shards:[2,11],
+      whirl:[2,15],spikes:[3,3],statue:[3,7],lunge:[3,11]}[mv];
+    return last&&t<.35?last:walk();
+  }
+  function paintWidowNew(b){
+    const x=b.x+b.w/2,by=b.y+b.h+2,st=b.state,floor=b.y0+b.h,two=b.phase===2;
+    if(Math.abs(x-game.camX-W/2)>W/2+170)return;
+    const s=b.statue;
+    if(s){
+      const quake=s.t>.9&&!s.boom?Math.sin(game.t*60)*1.5:0;
+      if(!s.boom)paintSheet('wdowa',WDOWA_TALL,[3,4],s.x+quake,floor+2,s.dir,.8,1);
+      else vfx('wdowa',3,s.x,floor-24,120,1,clamp(2*(1-(s.t-1.3)/.5),0,1));
+      addLight(s.x,floor-50,50,s.boom?1:.4,'rgba(200,232,255,');
+    }
+    if(b.move==='vanish'&&(st==='warn'&&b.t>.2||st==='strike'&&b.hidden))vfx(ZAP,3,b.aim,floor-3,44,1,1.2);
+    if(b.move==='tide'&&st==='warn')vfx(ZAP,3,x+b.dir*60,floor-3,110,b.dir,1+.4*Math.sin(game.t*10));
+    for(const p of b.shards||[]){
+      vfx('wdowa',3,p.x,p.y,22,p.dir,1);
+      addLight(p.x,p.y,20,.5,'rgba(200,232,255,');
+    }
+    if(!b.hidden){
+      const fl=b.flash>0?.62:st==='warn'?tele(b,WDOWA_MOVES[b.move].w*.5):0;
+      const alpha=st==='dying'&&b.t>1.6?Math.max(0,(2.3-b.t)/.7):1;
+      if(st==='strike'&&(b.move==='whirl'||b.move==='lunge'))for(let k=3;k>0;k--)
+        paintSheet('wdowa',WDOWA_TALL,widowCel(b),x-b.dir*k*14,by,b.dir,.22/k,0);
+      paintSheet('wdowa',WDOWA_TALL,widowCel(b),x,by,b.dir,alpha,fl);
+    }
+    if(st==='strike'){
+      const t=b.t;
+      if(b.move==='claws'&&t<.35)vfx('wdowa',2,x+b.dir*30,by-50,80,b.dir,1,.3+.7*clamp(t/.2,0,1));
+      if(b.move==='veil'&&t<.35)vfx('wdowa',2,x+b.dir*62,by-62,124,b.dir,.9,.3+.7*clamp(t/.2,0,1),26);
+      if(b.move==='blades'&&t<.76)vfx('wdowa',2,x+b.dir*34,by-60,84,b.dir,1-(t%.38)/.38);
+      if(b.move==='lunge'&&t<.4)vfx('wdowa',2,x+b.dir*34,by-30,80,b.dir,1,1,24);
+      if(b.move==='whirl')vfx('wdowa',3,x,by-50,96,Math.floor(t*10)%2?1:-1,.8);
+      if(b.move==='vanish'&&t>.55&&t<.9)vfx('wdowa',3,x,by-20,60,1,clamp((.9-t)*3,0,1));
+    }
+    if(st==='phase')vfx('wdowa',3,x,by-18,36+40*clamp(b.t/.5,0,1),1,clamp((1.8-b.t)*2,0,1));
+    if(st!=='dying')addLight(x,by-60,two?70:56,.55,'rgba(139,217,243,');
+  }
   function widowStep(b,dt){
     b.t+=b.state==='recover'?dt*1.15:dt;b.flash=Math.max(0,b.flash-dt);
     const change=state=>{b.state=state;b.t=0;b.atk=null;b.vx=0};
@@ -4906,8 +5258,10 @@
       }
       return;
     }
+    const fresh=sheetReady('wdowa');
+    if(fresh){bossRest(b);widowBits(b,dt)}
     if(b.state==='dying'){
-      b.double=null;echoes=[];if(b.t>2.3)finishBoss();return;
+      b.double=null;echoes=[];b.shards=b.statue=null;if(b.t>2.3)finishBoss();return;
     }
     if(b.phase===1&&b.hp<=b.maxHp/2){
       b.phase=2;change('phase');echoes=[];hazards=[];b.double=null;shake(6);sfx.bell();
@@ -4919,6 +5273,7 @@
     if(b.state==='stun'){
       b.stun-=dt;if(b.stun<=0){b.riposte=false;change('idle')}return;
     }
+    if(fresh)return widowFight(b,dt);
     if(b.state==='idle'){
       b.dir=dirTo(b);
       if(distX(b)>80)b.x+=b.dir*dt*(b.phase===1?92:106);
@@ -5017,6 +5372,7 @@
     }
   }
   function widowPaint(b){
+    if(sheetReady('wdowa'))return paintWidowNew(b);
     if(Math.abs(b.x-game.camX-W/2)>W/2+118)return;
     const x=b.x+b.w/2,y=30*TS,wind=b.state==='windup',cast=b.move==='sweep'?2:1;
     const frame=b.state==='dying'||b.state==='stun'?3:b.state==='strike'||wind&&b.t>.57?cast:b.state==='phase'?1:0;
@@ -10135,14 +10491,20 @@
     foe:'kantor_ruch',floor:'posadzka',song:true,heard:'kantorHeard',duration:4,
     intro:['Mrokowidzie, ty wiesz, jak długo','człowiek czeka na pozwolenie'],
     phase:'Spod posadzki odpowiedział chór',
-    hints:{sciana:'Jedno miejsce w chórze jest puste',stula:'Uniósł stułę  ·  Paruj'},
+    hints:{sciana:'Jedno miejsce w chórze jest puste',stula:'Uniósł stułę  ·  Paruj',uderz:'Uniósł śpiewnik  ·  Paruj',
+      wyrok:'Wskazał cię  ·  Zejdź z miejsca',spiew:'Śpiewa  ·  Odejdź od niego',kartki:'Płonące karty  ·  Paruj albo unikaj',
+      odstep:' ',popiol:'Popiół po ziemi  ·  Przeskocz',skok:'Skacze na ciebie  ·  Uciekaj z cienia',trzy:'Trzy słupy  ·  Stań między nimi',
+      zwrotka:'Ostatnia zwrotka  ·  Podejdź i przerwij',podwojna:'Stuła dwa razy  ·  Paruj'},
     wave:['Popiół z lewej  ·  Przeskocz','Popiół z prawej  ·  Przeskocz'],
     exit:(r,key)=>r.reading&&!r.song.done?'Ostatnia karta wypalona.':r.reading?'Ostatnia karta wypalona.  ·  '+key+' do dzwonu':key+'  ·  Otwórz śpiewnik'
   };
   ARENY[4]={
     title:'Przełom Dunajca · Flisak',backdrop:'dunajec',folder:'jura',duel:'flisak',
     foe:'flisak_ruch',fight:'flisak_walka',floor:'tratwa',phase:'Oba brzegi ciągną do siebie',
-    hints:{pchniecie:'Cofnął żerdź  ·  Paruj',zamach:'Zamach nisko  ·  Przeskocz',
+    hints:{pchniecie:'Cofnął żerdź  ·  Paruj',zamach:'Zamach nisko  ·  Przeskocz',cios:'Drąg z góry  ·  Paruj',
+      skok:'Skacze nad tobą  ·  Uciekaj z cienia',obrot:'Obrót na drągu  ·  Przeskocz',odpych:' ',hak:'Bosak nisko  ·  Przeskocz',
+      kombo:'Trzy ciosy bosakiem  ·  Paruj',plucie:'Pluje wodą  ·  Paruj',oszczep:'Rzuca drągiem  ·  Paruj',
+      nurek:'Zanurkował  ·  Odejdź od kręgu',
       prad:['Nurt znosi w prawo','Nurt znosi w lewo']},
     wave:['Fala z lewej  ·  Przeskocz','Fala z prawej  ·  Przeskocz'],second:'  ·  Druga z naprzeciwka',
     exit:(r,key)=>r.reading?'„Od lat nie mogę ich przewieźć”.  ·  '+key+' do dzwonu':key+'  ·  Wysłuchaj Flisaka'
@@ -10151,7 +10513,10 @@
     title:'Matka Niepogody',backdrop:'diablak',folder:'matka',duel:'matka',
     foe:'matka_ruch',fight:'matka_walka',bolt:'blyskawica',floor:'grunt',heard:'matkaHeard',duration:4.5,
     intro:['Idź za dzwonami. I nie pozwól jej zgasnąć.'],phase:'Na Diablaku zebrał się sabat',
-    hints:{kostur:'Uniosła kostur  ·  Paruj',klatwa:'Zejdź z kręgu',burza:'Stań między kręgami',sabat:'Płomień zna prawdziwą'},
+    hints:{kostur:'Uniosła kostur  ·  Paruj',klatwa:'Zejdź z kręgu',sabat:'Płomień zna prawdziwą',
+      ptaki:'Ptaki nisko  ·  Przeskocz',wir:' ',uderz:'Kostur w ziemię  ·  Przeskocz',seria:'Pioruny w linii  ·  Zejdź z linii',
+      burza:'Wir burzy  ·  Paruj',spadek:'Spada z góry  ·  Uciekaj z cienia',sciana:'Ściana deszczu  ·  Znajdź przerwę',
+      zamach:'Kostur nisko  ·  Przeskocz'},
     wave:['Wiatr z lewej  ·  Przeskocz','Wiatr z prawej  ·  Przeskocz'],
     bell:true,exit:(r,key)=>key+'  ·  Uderz w ósmy dzwon'
   };
@@ -10159,6 +10524,7 @@
     awaitArt();
     const cfg=ARENY[index];
     const art=n=>n?painting(new Image(),'arena_'+n,'assets/'+cfg.folder+'/'+n+'.webp'):null;
+    if(ARENA_CELS[cfg.duel]&&!sheetArt[cfg.duel+'_1a'])sheetLoad(cfg.duel);
     const stone=cfg.floor==='grunt';
     echoRoom={arena:true,index,cfg,backdrop:stone?art(cfg.backdrop):hills[cfg.backdrop],
       foe:art(cfg.foe),duel:createDuel(cfg.duel),fight:art(cfg.fight),bolt:art(cfg.bolt),
@@ -10238,7 +10604,7 @@
     singStep(r,dt);
     if(d.push&&pAlive())player.x=clamp(player.x+d.push*dt,0,468);
     if(!player.hitbox)r.struck=false;
-    else if(!r.struck&&aabb(player.hitbox,d.body())){
+    else if(!r.struck&&!d.hidden&&aabb(player.hitbox,d.body())){
       r.struck=true;
       const counter=d.stun>0&&d.riposte;
       const third=gift(0,1)&&player.combo===2&&!player.heavy&&!player.air;
@@ -10294,7 +10660,7 @@
         const rise=warn?clamp((d.t-j*.3)/.45,0,1):1;
         if(rise>0)r.ghosts.push({x:r.side>0?40+j*80:440-j*80,rise});
       }
-      if(d.move==='sciana')for(let i=0;i<6;i++)if(i!==d.gap)r.ghosts.push({x:i*80+40,rise:1});
+      if(d.move==='sciana'||d.move==='zwrotka')for(let i=0;i<6;i++)if(i!==d.gap)r.ghosts.push({x:i*80+40,rise:1});
     }
   }
   function stormStep(r,dt,warn,m){
@@ -10375,8 +10741,20 @@
       duelCuts(d);
     }
     // the wind comes as a wall of slanting rain
-    for(const wave of d.waves)if(wave.delay<=0)vfx('matka',1,wave.x,196,90,wave.dir,1.6);
+    for(const wave of d.waves)if(wave.delay<=0&&!wave.shot)vfx('matka',1,wave.x,196,90,wave.dir,1.6);
+    if(d.move==='sciana'&&d.gap>=0){
+      const mm=DUELS.matka.moves.sciana;
+      for(let i=0;i<6;i++)if(i!==d.gap){
+        if(d.state==='warn')vfx(ZAP,6,i*80+40,221,70,1,.5+1.2*d.t/mm.warn);
+        else vfx('matka',1,i*80+40,140,90,1,1.6,1,170);
+      }
+      addLight(d.gap*80+40,210,44,.8,'rgba(255,214,120,');
+    }
     if(!ready(hills.moby))return;
+    for(const w of d.waves)if(w.shot==='ptaki'&&w.delay<=0){
+      g.save();g.translate(w.x,224-w.top+w.tall/2+Math.sin(game.t*14+w.x)*2);g.scale(w.dir,1);
+      g.drawImage(hills.moby,55+480*(Math.floor(game.t*12)%2),962,303,310,-15,-15,30,30);g.restore();
+    }
     for(const bird of r.ravens){
       g.save();g.translate(bird.x,bird.y);g.scale(Math.sign(bird.vx),1);g.globalAlpha=bird.alpha;
       g.shadowColor='rgba(214,190,255,.85)';g.shadowBlur=5;
@@ -10394,9 +10772,15 @@
     const m=DUELS[d.name].moves[d.move],strike=d.state==='strike';
     if(m&&(strike||d.state==='recover'&&d.t<.25)){
       const a=strike?1:1-d.t/.25,k=strike?clamp(d.t/(m.active*.8),0,1):1;
-      if(d.move==='stula')vfx('kantor',2,d.x+d.dir*34,188,86,d.dir,a*1.5,.3+.7*k);
+      if(d.move==='stula'||d.move==='podwojna')vfx('kantor',2,d.x+d.dir*34,188,86,d.dir,a*1.5,.3+.7*k);
+      if(d.move==='spiew'&&strike)vfx(SWI,3,d.x,212,170,1,1.4*a);
+      if(d.move==='uderz'&&d.name==='matka'||d.move==='zamach')vfx('matka',2,d.x+d.dir*30,214,120,d.dir,a*1.6,.3+.7*k);
+      if(d.move==='burza'&&strike)vfx('matka',1,d.x,190,80,d.dir,1.2);
+      if(m.kind==='leap'&&strike&&!d.lift)vfx(d.name==='matka'?'matka':'kantor',d.name==='matka'?2:0,d.x,212,130,d.dir,1.4*a);
       if(d.move==='pchniecie')vfx('flisak',1,d.x+d.dir*74,198,62*(.7+.3*k),1,a);
-      if(d.move==='zamach')vfx('flisak',3,d.x,204,150,d.dir,a,.3+.7*k);
+      if(d.move==='zamach'||d.move==='obrot')vfx('flisak',3,d.x,204,150,d.dir,a,.3+.7*k);
+      if(d.move==='cios'||d.move==='nurek')vfx('flisak',0,d.x+d.dir*(d.move==='cios'?44:0),206,90,d.dir,a);
+      if(d.move==='kombo'||d.move==='hak'&&!d.caught)vfx('flisak',1,d.x+d.dir*70,198,70,1,a);
       if(d.move==='kostur')vfx('matka',2,d.x+d.dir*34,186,90,d.dir,a*2,.3+.7*k);
     }
     if(d.move==='prad'&&strike)for(const j of [0,1,2]){
@@ -10406,7 +10790,47 @@
     if(d.state==='phase'&&d.name==='kantor')for(const j of [0,1,2])
       vfx('kantor',3,d.x+(j-1)*46,160-d.t*40-j*14,44,j%2?1:-1,clamp(1.5-d.t,0,1));
   }
+  // Kantor and the Mother from their Gemini sheets: [sheet, warning frames, strike frames, frame after]
+  const ARENA_CELS={
+    kantor:{uderz:[0,[4],[5,6],7],wyrok:[0,[8,9],[10],11],spiew:[0,[12,13],[14,13],15],kartki:[1,[0,1],[2],3],
+      odstep:[1,[4],[4,5],6],chor:[1,[8,9],[10],11],stula:[2,[4],[5,6],7],popiol:[2,[8,9],[10],11],skok:[2,[12],[13,14],15],
+      trzy:[3,[0,1],[2],3],zwrotka:[3,[4,5,6,7,6,7],[5],4],podwojna:[3,[8],[9,10],11]},
+    flisak:{pchniecie:[0,[4],[5,6],7],zamach:[0,[8],[9,10],11],cios:[0,[12],[13,14],15],nurt:[0,[12],[14],15],
+      skok:[1,[0],[1,2],3],obrot:[1,[4],[5,6],7],odpych:[1,[8],[9,10],11],hak:[2,[4],[5,6],7],plucie:[2,[8,9],[10],11],
+      oszczep:[2,[12],[13,14],15],brzegi:[3,[0],[1,2],3],nurek:[3,[4,5,6],[7],7],kombo:[3,[8],[9,10,11],11],prad:[3,[0],[2],3]},
+    matka:{kostur:[0,[4],[5,6],7],klatwa:[0,[8,9],[10],11],wiatr:[0,[12],[13,14],15],ptaki:[1,[0,1],[2],3],wir:[1,[4],[5,6,5,6],7],
+      uderz:[1,[8],[9,10],11],seria:[2,[4],[5,6,7],7],burza:[2,[12],[13,14,13,14],15],spadek:[3,[0,1],[2,3],3],
+      sciana:[3,[4,5],[6],7],zamach:[3,[8],[9,10],11],sabat:[2,[0,1,2,3],[1],0]}
+  };
+  const ARENA_TALL={kantor:96,matka:100,flisak:96};
+  function arenaCel(r){
+    const d=r.duel,A=d.phase===2?2:0,B=d.phase===2?3:1,m=DUELS[d.name].moves[d.move],C=ARENA_CELS[d.name][d.move];
+    if(!d.hp){r.diedAt??=game.t;return [3,game.t-r.diedAt<.8?14:15]}
+    if(d.state==='phase')return [1,d.t<.8?14:15];
+    if(d.state==='stun')return [B,13];
+    if(d.flash>.07&&d.state!=='warn'&&d.state!=='strike')return [B,12];
+    const pick=(list,k)=>list[Math.min(list.length-1,Math.floor(k*list.length))];
+    if(C&&d.state==='warn')return [C[0],pick(C[1],d.t/m.warn)];
+    if(C&&d.state==='strike')return [C[0],pick(C[2],d.t/m.active)];
+    if(C&&d.state==='recover'&&d.t<.35)return [C[0],C[3]];
+    const moving=Math.abs(d.x-(r.lastX??d.x))>.1;
+    r.lastX=d.x;
+    return [A,moving||d.name==='matka'&&d.phase===2?Math.floor(game.t*6)%4:0];
+  }
+  const arenaSheets=r=>ARENA_CELS[r.cfg.duel]&&sheetReady(r.cfg.duel);
+  function paintArena(r,x,dir,alpha){
+    const d=r.duel,m=DUELS[d.name].moves[d.move];
+    const floor=(r.cfg.duel==='matka'?234:226)+r.bob;
+    let lift=d.lift||0;
+    if(m?.drop&&d.state==='warn')lift=m.lift*Math.min(1,1.5*d.t/m.warn);
+    const float=d.name==='matka'&&d.phase===2&&d.hp?10+3*Math.sin(game.t*2.4):0;
+    if(m?.kind==='leap'&&(d.state==='warn'&&d.t>m.warn*.4||d.state==='strike'&&lift>0))fallShadow(d.goal??x,floor-2,24,.45);
+    // under the water only rings show where he will come up
+    if(d.hidden){vfx(MAT,5,d.goal??x,floor-3,40+6*Math.sin(game.t*8),1,1);return}
+    paintSheet(d.name,ARENA_TALL[d.name],arenaCel(r),x,floor+2-lift-float,dir,alpha,d.flash>0&&d.hp?1:0);
+  }
   function passageActor(r,pose,x,dir,alpha=1){
+    if(arenaSheets(r))return paintArena(r,x,dir,alpha);
     const sheet=r.activeSheet&&r.duel.hp?r.fight:r.foe;
     if(!ready(sheet))return;
     const w=sheet.naturalWidth/3,h=sheet.naturalHeight/2;
@@ -10436,7 +10860,7 @@
     g.save();
     if(r.ghosts.length&&ready(hills.chorzysta)){
       const im=hills.chorzysta,w=im.naturalWidth/2,h=im.naturalHeight/2;
-      g.save();g.globalAlpha=d.move==='sciana'?.8:.55;
+      g.save();g.globalAlpha=d.move==='sciana'||d.move==='zwrotka'?.8:.55;
       for(const ghost of r.ghosts){
         const k=ghost.rise;
         g.drawImage(im,w,0,w,h*k,ghost.x-39,224-98*k,78,98*k);
@@ -10445,8 +10869,8 @@
     }
     // the choir's voice rises from the floor as ash and embers
     if(d.name==='kantor')for(const ghost of r.ghosts)
-      vfx('kantor',1,ghost.x,224-46*ghost.rise,62,1,ghost.rise*(d.move==='sciana'?.9:1.2),1,92*ghost.rise);
-    if(d.gap>=0&&d.move==='sciana'){
+      vfx('kantor',1,ghost.x,224-46*ghost.rise,62,1,ghost.rise*(d.move==='sciana'||d.move==='zwrotka'?.9:1.2),1,92*ghost.rise);
+    if(d.gap>=0&&(d.move==='sciana'||d.move==='zwrotka')&&r.cfg.duel!=='matka'){
       const x=d.gap*80+40;
       if(!r.beam){
         const beam=r.beam=document.createElement('canvas');
@@ -10478,6 +10902,13 @@
     else{
       passageActor(r,r.pose??0,d.x,d.dir);
       duelCuts(d);
+      // the cantor points: a column of embers rises where the pilgrim stood
+      const mm=DUELS[d.name].moves[d.move];
+      for(const x of d.marks){
+        if(d.state==='warn')vfx(ZAP,0,x,222,40,1,.6+1.2*d.t/mm.warn);
+        else vfx('kantor',1,x,174,42,1,1.4*clamp(1-d.t/.3,0,1),1,104);
+        addLight(x,210,40,.8,'rgba(255,127,30,');
+      }
     }
     if(d.state==='warn'&&d.move==='stula'){
       addLight(d.x+d.dir*10,163,40,1,'rgba(255,145,35,');
@@ -10490,6 +10921,13 @@
     }
     if(r.waveArt&&ready(r.waveArt))for(const w of d.waves){
       if(w.delay>0)continue;
+      if(w.shot==='kartki'&&vfx('kantor',3,w.x,224-w.top+w.tall/2,30,w.dir,1.5))continue;
+      if(w.shot==='plucie'&&vfx(MAT,4,w.x-w.dir*10,224-w.top+w.tall/2,40,w.dir,1))continue;
+      if(w.shot==='oszczep'){
+        const y=224-w.top+w.tall/2;
+        g.save();g.strokeStyle='#4a3a2a';g.lineWidth=2.4;g.beginPath();g.moveTo(w.x-w.dir*34,y+2);g.lineTo(w.x+w.dir*14,y);g.stroke();
+        g.strokeStyle='#7d6a58';g.lineWidth=1;g.stroke();g.restore();continue;
+      }
       if(d.name!=='matka'&&vfx(d.name,0,w.x,204,84,w.dir,d.name==='kantor'?1.8:1))continue;
       g.save();g.translate(w.x,226);g.scale(w.dir,1);
       g.drawImage(r.waveArt,r.frame*256,river?256:0,256,256,-26,-40,52,40);

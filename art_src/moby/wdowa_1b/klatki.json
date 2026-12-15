@@ -1,0 +1,91 @@
+{
+ "size": [
+  469,
+  546
+ ],
+ "ground": 491,
+ "axis": 230,
+ "stand": 366,
+ "frames": [
+  {
+   "frame": 0,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 1,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 2,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 3,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 4,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 5,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 6,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 7,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 8,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 9,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 10,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 11,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 12,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 13,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 14,
+   "air": 0,
+   "touches_edge": false
+  },
+  {
+   "frame": 15,
+   "air": 0,
+   "touches_edge": false
+  }
+ ]
+}
