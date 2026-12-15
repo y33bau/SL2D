@@ -114,8 +114,32 @@
     im.addEventListener('load', () => awaited.delete(im));
     return im;
   }
+  // Until the title pictures arrive, the others wait their turn: on a slow
+  // phone they would all share the line and the menu would come last.
+  let waiting = [];
   function Image() {
-    return expect(new window.Image());
+    const im = expect(new window.Image());
+    if (!waiting) return im;
+    let later = '';
+    Object.defineProperty(im, 'src', {
+      configurable: true,
+      get: () => later,
+      set: v => {
+        if (!later) waiting.push(im);
+        later = v;
+      },
+    });
+    return im;
+  }
+  const early = im => (delete im.src, im);
+  function letGo() {
+    const list = waiting;
+    waiting = null;
+    for (const im of list) {
+      const v = im.src;
+      delete im.src;
+      im.src = v;
+    }
   }
   // Rooms and arenas bring their own paintings.
   function awaitArt() {
@@ -124,7 +148,9 @@
   function artMissing(dt) {
     if (!loading.on) return false;
     const title = game.state === 'title';
+    if (waiting && !title) letGo();
     const left = (title ? [painted.czuwanie, painted.tytul] : [...awaited]).filter(im => !im.complete).length;
+    if (waiting && !left) letGo();
     loading.t += dt;
     loading.total = Math.max(loading.total, left);
     loading.done = 1 - left / loading.total;
@@ -7664,15 +7690,15 @@
   function loadDawnMenu(){
     try{
       if(JSON.parse(localStorage.getItem(SOURCE_KEY))?.finished)
-        painted.dawn ||= painting(new Image(),'finale_swit','assets/epilog/swit.webp');
+        painted.dawn ||= painting(early(new Image()),'finale_swit','assets/epilog/swit.webp');
     }catch{}
   }
   loadDawnMenu();
   for(const name of ['czuwanie','tytul']){
-    painting(painted[name]=new Image(),name,'assets/interfejs/'+name+'.webp');
+    painting(painted[name]=early(new Image()),name,'assets/interfejs/'+name+'.webp');
   }
   for (const id of ['okucia','pokutnik','kapliczka']) {
-    const img = painted[id] = new Image();
+    const img = painted[id] = id==='okucia'?early(new Image()):new Image();
     if(id==='pokutnik')img.src='assets/hd/rys_menu.webp';
     else slim(img,'assets/interfejs/'+id+'.png');
   }
