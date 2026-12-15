@@ -24,6 +24,20 @@ base = Image.open(SRC + 'stary_atlas.webp').convert('RGBA')
 images = [base.crop((x, y, x + w, y + h)) for x, y, w, h, *_ in frames]
 
 
+def lone(im):
+    # odcina oderwane okruchy: kawałki toporów z sąsiednich pól arkusza
+    import cv2
+    a = np.array(im)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 24).astype(np.uint8), 8)
+    if n <= 2:
+        return im
+    big = st[1:, cv2.CC_STAT_AREA].max()
+    for k in range(1, n):
+        if st[k, cv2.CC_STAT_AREA] < big * .04:
+            a[lab == k, 3] = 0
+    return Image.fromarray(a)
+
+
 def torso(im, dx, dw):
     # middle of the body between 35 and 60% of its height, in game units
     a = np.array(im.getchannel('A')) > 60
@@ -34,13 +48,13 @@ for name, first in json.load(open(SRC + 'arkusze.json', encoding='utf-8')).items
     axis = json.load(open('art_src/moby/%s/klatki.json' % name, encoding='utf-8'))['axis']
     cut, left = [], []
     for i in range(16):
-        im = Image.open('art_src/moby/%s/k%02d.png' % (name, i)).convert('RGBA')
+        im = lone(Image.open('art_src/moby/%s/k%02d.png' % (name, i)).convert('RGBA'))
         box = im.getbbox()
         cut.append(im.crop(box))
         left.append(box[0] - axis)
     # Gemini repaints the old poses: the scale is the old height over the new one
     unit = float(np.median([frames[first + i][7] / cut[i].height for i in range(16)]))
-    was = np.mean([torso(images[first + i], frames[first + i][4], frames[first + i][6]) for i in range(16)])
+    was = [torso(images[first + i], frames[first + i][4], frames[first + i][6]) for i in range(16)]
     for i, im in enumerate(cut):
         old = frames[first + i]
         dw, dh = im.width * unit, im.height * unit
@@ -49,11 +63,13 @@ for name, first in json.load(open(SRC + 'arkusze.json', encoding='utf-8')).items
         # feet where the old pose had them (in the air for a leap), centre set below
         frames[first + i] = [0, 0, im.width, im.height, round(left[i] * unit, 2),
                              round(old[5] + old[7] - dh, 2), round(dw, 2), round(dh, 2)]
-    # the new poses stand where the old ones stood, on average over the sheet
-    now = np.mean([torso(images[first + i], frames[first + i][4], frames[first + i][6]) for i in range(16)])
+    # each new pose stands where its old pose stood: a roll or a fall keeps its travel
+    shift = []
     for i in range(16):
-        frames[first + i][4] = round(frames[first + i][4] + was - now, 2)
-    print(name, 'skala %.4f' % unit, 'przesunięcie', round(was - now, 2))
+        d = was[i] - torso(images[first + i], frames[first + i][4], frames[first + i][6])
+        frames[first + i][4] = round(frames[first + i][4] + d, 2)
+        shift.append(d)
+    print(name, 'skala %.4f' % unit, 'przesunięcie średnio %.2f, najwyżej %.2f' % (np.mean(shift), np.abs(shift).max()))
 
 # pakowanie półkami, od najwyższych
 order = sorted(range(len(images)), key=lambda n: -images[n].height)

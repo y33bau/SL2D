@@ -1257,12 +1257,12 @@
     ['popielnik',26,30],['popielnik',46,28],['ognik',68,19],
     ['utopiec',120,30],['ognik',131,16],['utopiec',146,32],
     ['ognik',161,16],['utopiec',174,30],
-    ['bies',192,28],['popielnik',211,26],['ognik',219,20],['bies',231,24],
-    ['ognik',281,10],['bies',292,16],['popielnik',305,16],
+    ['bies',192,28],['popielnik',211,26],['ognik',219,20],['pokutnik',231,24],
+    ['ognik',281,10],['poludnica',292,16],['popielnik',305,16],
     ['popielnik',318,19],['bies',331,22],['popielnik',349,25],
-    ['popielnik',382,16],['bies',395,16],['ognik',421,12],
+    ['popielnik',382,16],['pokutnik',395,16],['ognik',421,12],
     ['popielnik',433,25],['bies',446,28],['ognik',457,12],
-    ['bies',475,23],['popielnik',491,26],['popielnik',535,26]
+    ['poludnica',475,23],['popielnik',491,26],['popielnik',535,26]
   ];
   const SIGNS = [
     {
@@ -1341,11 +1341,11 @@
     const BELL={x:404*TS,y:30*TS};
     const SPAWNS=[
       ['wozak',24,16],['warzelnik',48,22],['wozak',89,16],
-      ['warzelnik',116,16],['zupnik',153,16],['warzelnik',181,16],
-      ['solnica',91,28],['solnica',110,31],['wozak',148,29],
+      ['warzelnik',116,16],['posag',153,16],['skarbnik',181,16],
+      ['solnica',91,28],['solnica',110,31],['skarbnik',148,29],
       ['solnica',158,32],['solnica',186,30],
-      ['zupnik',239,25],['wozak',275,16],['solnica',295,19],
-      ['warzelnik',313,22],['zupnik',329,25]];
+      ['zupnik',239,25],['wozak',275,16],['skarbnik',295,19],
+      ['warzelnik',313,22],['posag',329,25]];
     const SIGNS=[
       {tx:12,lines:['Wózek słychać na długo przed uderzeniem.','Przeskocz go albo przetocz się za plecy Wozaka.']},
       {tx:62,lines:['Górą do kołowrotu. Dołem do dwóch śluz.','Jedna z tych dróg otworzy kratę do Chóru.']},
@@ -1383,12 +1383,12 @@
       .map(([tx,ty,name],id)=>({id,tx,ty,name}));
     const URNS=[[49,19,65],[95,24,55],[138,21,80],[233,15,85],[283,16,75],[308,32,120],[442,24,85],[523,20,90],[534,32,65],[591,18,110]];
     const SPAWNS=[
-      ['popielnik',28,26],['bladnik',54,22],['bartnik',81,26],['bladnik',103,20],
+      ['popielnik',28,26],['bladnik',54,22],['wilkolak',81,26],['bladnik',103,20],
       ['bladnik',144,22],['popielnik',154,28],
-      ['bartnik',194,17],['bladnik',219,13],['bartnik',253,16],['bladnik',287,12],['bartnik',320,15],['bladnik',345,12],
+      ['bartnik',194,17],['bladnik',219,13],['wilkolak',253,16],['bladnik',287,12],['bartnik',320,15],['bladnik',345,12],
       ['utopiec',199,32],['mamuna',226,32],['utopiec',245,32],['mamuna',263,32],['utopiec',285,32],['mamuna',300,32],['utopiec',337,32],
-      ['bartnik',396,24],['bladnik',413,23],['popielnik',471,26],
-      ['bartnik',510,26],['bladnik',523,15],['mamuna',535,32],['bartnik',567,27],['bladnik',589,14],['popielnik',605,25]
+      ['wilkolak',396,24],['bladnik',413,23],['popielnik',471,26],
+      ['bartnik',510,26],['bladnik',523,15],['mamuna',535,32],['wilkolak',567,27],['bladnik',589,14],['popielnik',605,25]
     ];
     const SIGNS=[
       [17,'Dzwon w Żupie zamilkł.','Dlaczego słyszę go przed sobą?'],
@@ -1429,13 +1429,13 @@
       const [x,y]=ledges[n];return [x+3,y,110+i*10];
     });
     const SPAWNS=[
-      ['niawka',44],['bladnik',65],['wypalony',79],['weglarz',99],
-      ['niawka',137],['wypalony',193],['bladnik',211],['weglarz',232],
-      ['czuhajster',254],['niawka',275],['wypalony',312],['bladnik',330],
+      ['wodnik',44],['bladnik',65],['juhas',79],['weglarz',99],
+      ['wodnik',137],['wypalony',193],['bladnik',211],['weglarz',232],
+      ['czuhajster',254],['wodnik',275],['juhas',312],['bladnik',330],
       ['jedza',350],['czuhajster',366],['jedza',444],['bladnik',462],
-      ['wypalony',481],['weglarz',512],['skazaniec',584],['bladnik',599],
+      ['wodnik',481],['weglarz',512],['skazaniec',584],['bladnik',599],
       ['skazaniec',627],['czuhajster',647],['wislanica',664],['bladnik',688],
-      ['wislanica',694],['wypalony',760],['bladnik',775],['weglarz',785]
+      ['wislanica',694],['wypalony',760],['bladnik',775],['wodnik',785]
     ].map(([type,x])=>[type,x,surfaceRow(x)-(type==='bladnik'?6:0)]);
     const SIGNS=[
       [16,'Siódmy dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
@@ -1485,14 +1485,14 @@
     const URNS=[[40,21,100],[71,18,110],[138,14,140],[178,14,140],[219,17,110],
       [276,12,175],[323,12,150],[426,14,140],[449,8,210],[490,17,130],
       [604,16,170],[638,25,130],[700,11,220],[775,17,180]];
-    const SPAWNS=[['niawka',30,27],['bladnik',45,24],['wypalony',60,27],
-      ['bladnik',121,17],['niawka',132,21],['wypalony',151,24],
-      ['bladnik',174,14],['czuhajster',189,21],['niawka',218,21],
-      ['weglarz',237,18],['wypalony',268,24],['bladnik',286,13],['niawka',305,24],
-      ['weglarz',326,21],['czuhajster',418,21],['bladnik',440,10],['wypalony',458,15],
-      ['weglarz',476,18],['niawka',505,24],['niawka',585,27],['bladnik',599,14],
-      ['wypalony',619,27],['czuhajster',643,30],['bladnik',662,18],['wypalony',678,24],
-      ['weglarz',690,21],['bladnik',710,12],['czuhajster',764,24],['wypalony',787,27]];
+    const SPAWNS=[['juhas',30,27],['bladnik',45,24],['wypalony',60,27],
+      ['bladnik',121,17],['niawka',132,21],['planetnik',151,24],
+      ['bladnik',174,14],['czuhajster',189,21],['skalnik',218,21],
+      ['weglarz',237,18],['juhas',268,24],['bladnik',286,13],['niawka',305,24],
+      ['planetnik',326,21],['czuhajster',418,21],['bladnik',440,10],['skalnik',458,15],
+      ['weglarz',476,18],['juhas',505,24],['niawka',585,27],['bladnik',599,14],
+      ['planetnik',619,27],['czuhajster',643,30],['bladnik',662,18],['wypalony',678,24],
+      ['skalnik',690,21],['bladnik',710,12],['czuhajster',764,24],['juhas',787,27]];
     const SIGNS=[
       [14,'Pod lodem Dunajca słychać kroki.','Ktoś idzie pod prąd.'],
       [54,'Przytrzymaj skok, kiedy opadasz.','Wiatr z połonin poniesie cię nad żlebem.'],
@@ -1537,12 +1537,12 @@
     const URNS=[[43,22,80],[94,21,75],[143,20,90],[270,19,90],[298,19,90],[340,18,85],[391,21,90],
       [440,18,105],[510,19,115],[571,15,120],[592,15,115],[671,21,95],[744,19,105],[780,21,95]];
     const SPAWNS=[
-      ['niawka',34,28],['bladnik',62,23],['wypalony',96,25],['weglarz',114,23],['bladnik',155,20],
-      ['weglarz',200,25],['wypalony',248,28],['bladnik',259,19],['weglarz',272,31],['wypalony',288,17],
-      ['niawka',313,25],['bladnik',334,17],['weglarz',375,28],['niawka',397,28],['bladnik',421,20],
-      ['wypalony',438,22],['weglarz',494,28],['czuhajster',510,31],['niawka',519,21],
-      ['bladnik',553,17],['wypalony',584,19],['niawka',664,28],['bladnik',657,16],
-      ['niawka',733,25],['bladnik',744,15],['wypalony',758,22],['niawka',784,25]
+      ['niawka',34,28],['bladnik',62,23],['owczarz',96,25],['weglarz',114,23],['bladnik',155,20],
+      ['dziad',200,25],['wypalony',248,28],['bladnik',259,19],['weglarz',272,31],['owczarz',288,17],
+      ['niawka',313,25],['bladnik',334,17],['weglarz',375,28],['dziad',397,28],['bladnik',421,20],
+      ['wypalony',438,22],['owczarz',494,28],['czuhajster',510,31],['niawka',519,21],
+      ['bladnik',553,17],['dziad',584,19],['niawka',664,28],['bladnik',657,16],
+      ['owczarz',733,25],['bladnik',744,15],['wypalony',758,22],['niawka',784,25]
     ];
     const SIGNS=[
       {tx:13,lines:['Idź w górę potoku, aż poczujesz dym.','Tam jeszcze czuwają węglarze.']},
@@ -1599,28 +1599,28 @@
     waves:pieniny?(i%2?[['rusalka','bladnik'],['zbojnik','wypalony']]:[['zbojnik','bladnik'],['rusalka','weglarz']]):
       i%2?[['krukarz','bladnik'],['halabardnik','weglarz']]:[['halabardnik','bladnik'],['krukarz','krukarz']]
   })):SOURCE?[
-    {id:'brod',name:'Pusty bród',left:153,right:180,waves:[['niawka','bladnik'],['weglarz','wypalony']]},
+    {id:'brod',name:'Pusty bród',left:153,right:180,waves:[['wodnik','bladnik'],['weglarz','wypalony']]},
     {id:'diablak',name:'Sąd na Diablaku',left:399,right:426,waves:[['wypalony','jedza'],['czuhajster','niawka']]},
     {id:'most',name:'Świadkowie z mostu',left:540,right:567,waves:[['weglarz','skazaniec'],['bladnik','wypalony']]},
-    {id:'korzenie',name:'Zapomniane imiona',left:724,right:748,waves:[['niawka','wislanica'],['czuhajster','wypalony']]}
+    {id:'korzenie',name:'Zapomniane imiona',left:724,right:748,waves:[['wodnik','wislanica'],['czuhajster','wypalony']]}
   ]:TATRY?[
-    {id:'hala',name:'Głuche dzwonki',left:85,right:111,waves:[['niawka','bladnik'],['wypalony','niawka']]},
-    {id:'redyk',name:'Ostatni redyk',left:356,right:388,waves:[['weglarz','bladnik'],['weglarz','wypalony']]},
-    {id:'staw',name:'Pod taflą',left:541,right:572,waves:[['niawka','niawka'],['bladnik','czuhajster']]},
-    {id:'gran',name:'Zaginiona wyprawa',left:722,right:749,waves:[['wypalony','weglarz'],['czuhajster','wypalony']]}
+    {id:'hala',name:'Głuche dzwonki',left:85,right:111,waves:[['niawka','bladnik'],['juhas','niawka']]},
+    {id:'redyk',name:'Ostatni redyk',left:356,right:388,waves:[['weglarz','bladnik'],['skalnik','wypalony']]},
+    {id:'staw',name:'Pod taflą',left:541,right:572,waves:[['planetnik','niawka'],['bladnik','czuhajster']]},
+    {id:'gran',name:'Zaginiona wyprawa',left:722,right:749,waves:[['juhas','planetnik'],['czuhajster','wypalony']]}
   ]:HIGH?[
     {id:'wypal',name:'Czarny wypał',left:211,right:236,waves:[['weglarz','bladnik'],['wypalony','weglarz']]},
-    {id:'watra',name:'Ostatnia watra',left:452,right:478,waves:[['niawka','wypalony'],['weglarz','bladnik']]},
-    {id:'wiatr',name:'Żniwo wichru',left:693,right:720,waves:[['niawka','bladnik'],['wypalony','niawka']]}
+    {id:'watra',name:'Ostatnia watra',left:452,right:478,waves:[['niawka','wypalony'],['owczarz','bladnik']]},
+    {id:'wiatr',name:'Żniwo wichru',left:693,right:720,waves:[['niawka','bladnik'],['dziad','niawka']]}
   ]:WOOD?[
     {id:'kolyski',name:'Puste kołyski',left:145,right:161,waves:[['popielnik','bladnik'],['mamuna']]},
-    {id:'sabat',name:'Sabat pod barciami',left:464,right:480,waves:[['popielnik','bartnik'],['mamuna','bladnik']]}
+    {id:'sabat',name:'Sabat pod barciami',left:464,right:480,waves:[['popielnik','wilkolak'],['mamuna','bladnik']]}
   ]:SALT?[
     {id:'szychta',name:'Ostatnia szychta',left:13,right:31,waves:[['wozak'],['warzelnik','wozak']]},
-    {id:'chor',name:'Chór zasolonych',left:264,right:286,waves:[['solnica','wozak'],['zupnik','warzelnik']]}
+    {id:'chor',name:'Chór zasolonych',left:264,right:286,waves:[['solnica','wozak'],['posag','skarbnik']]}
   ]:[
-    {id:'pogrzeb',name:'Pogrzeb bez księdza',left:204,right:225,waves:[['popielnik','ognik'],['popielnik']]},
-    {id:'procesja',name:'Procesja potępionych',left:376,right:401,waves:[['popielnik','popielnik'],['bies','ognik']]}
+    {id:'pogrzeb',name:'Pogrzeb bez księdza',left:204,right:225,waves:[['popielnik','ognik'],['poludnica']]},
+    {id:'procesja',name:'Procesja potępionych',left:376,right:401,waves:[['popielnik','popielnik'],['pokutnik','ognik']]}
   ];
   if(!save.gatherings){
     save.gatherings={};
@@ -3475,20 +3475,72 @@
       e.cd=.55;change('chase');
     }
   }
-  // Four foes painted with Nano Banana (art_src/moby, tools/pakuj_moby.py):
-  // Krukarz and Halabardnik in the Jura, Rusałka and Zbójnik in the Pieniny.
-  // Sixteen frames each: 1-2 rest, 3-6 walk, 7-9, 10-12 and 13-14 three
-  // moves, 15 hit, 16 death.
-  const GEM_TYPES=new Set(['krukarz','halabardnik','rusalka','zbojnik']);
+  // Foes painted with Nano Banana (art_src/moby, tools/pakuj_moby.py), two or
+  // three for each land. Sixteen frames each: 1-2 rest, 3-6 walk, then three
+  // moves on frames 7-9, 10-12 and 13-14 (slots a, b, c), 15 hit, 16 death.
+  const GEM_TYPES=new Set(['krukarz','halabardnik','rusalka','zbojnik','planetnik','skalnik','juhas',
+    'dziad','owczarz','wilkolak','skarbnik','posag','poludnica','pokutnik','wodnik']);
   const MOBY=window.GROMNICA_MOBY||{};
+  const GEM_LAND=passage?(pieniny?['rusalka','zbojnik']:['krukarz','halabardnik']):SOURCE?['wodnik','juhas']:
+    TATRY?['planetnik','skalnik','juhas']:HIGH?['dziad','owczarz']:WOOD?['wilkolak']:SALT?['skarbnik','posag']:['poludnica','pokutnik'];
+  // their blows grow with the road: gentler in the first lands, harder by the source
+  const GEM_TIER=passage?1:SOURCE?1.1:TATRY?1.05:HIGH?1:WOOD?.95:SALT?.9:.85;
   const gem={};
-  if(passage)for(const n of pieniny?['rusalka','zbojnik']:['krukarz','halabardnik'])
+  if(castleRoom<0)for(const n of GEM_LAND)
     if(MOBY[n]){gem[n]=new Image();gem[n].src='assets/moby/'+n+'.webp'}
   // how tall the first frame stands, from the feet to the top, in world units
-  const GEM_TALL={krukarz:58,halabardnik:76,rusalka:62,zbojnik:62};
+  const GEM_TALL={krukarz:58,halabardnik:76,rusalka:62,zbojnik:62,planetnik:66,skalnik:84,juhas:62,dziad:56,
+    owczarz:60,wilkolak:50,skarbnik:54,posag:74,poludnica:62,pokutnik:84,wodnik:54};
   const GEM_WIND={peck:.45,leap:.5,crow:.75,chop:.8,thrust:.6,sweep:.7,lash:.65,grasp:.5,scream:.85,cuts:.42,pounce:.5};
   const GEM_REST={peck:.5,leap:.6,crow:.6,chop:1,thrust:.65,sweep:.7,lash:.6,grasp:.6,scream:.8,cuts:.7,pounce:.7};
-  const GEM_GLOW={krukarz:'rgba(255,178,53,',halabardnik:'rgba(255,150,70,',rusalka:'rgba(130,234,255,',zbojnik:'rgba(190,214,220,'};
+  const GEM_GLOW={krukarz:'rgba(255,178,53,',halabardnik:'rgba(255,150,70,',rusalka:'rgba(130,234,255,',zbojnik:'rgba(190,214,220,',
+    planetnik:'rgba(200,225,255,',skalnik:'rgba(255,140,60,',juhas:'rgba(170,225,255,',dziad:'rgba(220,205,180,',
+    owczarz:'rgba(255,140,40,',wilkolak:'rgba(255,90,60,',skarbnik:'rgba(255,215,120,',posag:'rgba(235,240,255,',
+    poludnica:'rgba(255,220,140,',pokutnik:'rgba(255,200,90,',wodnik:'rgba(120,220,200,'};
+  // walking speed and the distance each keeps from the pilgrim
+  const GEM_WALK={krukarz:[58,30],halabardnik:[36,44],rusalka:[46,56],zbojnik:[96,30],planetnik:[50,60],skalnik:[28,40],
+    juhas:[40,46],dziad:[30,40],owczarz:[42,60],wilkolak:[105,30],skarbnik:[40,36],posag:[32,44],poludnica:[56,44],
+    pokutnik:[30,44],wodnik:[38,60]};
+  // The moves of the newer foes. slot: which frames; at: distance it is used
+  // at; kind: hit (a blow in front, off = its top above the feet, gap = how
+  // far in front it starts), dash, ring (around itself), shot, spikes, sink
+  // (under the ground and up beside the pilgrim), buff (rage or armour).
+  const GEM_MOVES={
+    planetnik:{rope:{slot:'a',at:[0,104],wind:.55,rest:.6,kind:'hit',w:100,h:16,off:46,dmg:18,parry:true,dur:.3},
+      hail:{slot:'b',at:[60,230],wind:.6,rest:.6,kind:'shot',shot:'hail',speed:170,dmg:15,parry:true},
+      storm:{slot:'c',at:[30,96],wind:.8,rest:.8,kind:'hit',w:34,h:80,off:80,gap:40,dmg:22,parry:false,dur:.35,bolt:true}},
+    skalnik:{smash:{slot:'a',at:[0,58],wind:.85,rest:1,kind:'hit',w:60,h:50,off:50,dmg:30,parry:false,dur:.3,quake:3},
+      roll:{slot:'b',at:[72,210],wind:.6,rest:.8,kind:'dash',speed:230,dur:.8,h:40,dmg:24,parry:false},
+      stomp:{slot:'c',at:[0,90],wind:.7,rest:.8,kind:'ring',r:84,h:16,dmg:18,parry:false,dur:.3,quake:4}},
+    juhas:{hook:{slot:'a',at:[0,84],wind:.55,rest:.6,kind:'hit',w:80,h:18,off:44,dmg:20,parry:true,dur:.28},
+      slide:{slot:'b',at:[64,170],wind:.5,rest:.7,kind:'dash',speed:210,dur:.45,h:18,dmg:18,parry:false},
+      frost:{slot:'c',at:[30,100],wind:.7,rest:.8,kind:'hit',w:96,h:26,off:50,dmg:18,parry:false,dur:.5}},
+    dziad:{staff:{slot:'a',at:[0,60],wind:.6,rest:.7,kind:'hit',w:58,h:30,off:50,dmg:18,parry:true,dur:.25},
+      ash:{slot:'b',at:[30,92],wind:.55,rest:.7,kind:'hit',w:82,h:34,off:54,dmg:12,parry:false,dur:.4},
+      dirge:{slot:'c',at:[0,70],wind:.8,rest:.9,kind:'ring',r:64,dmg:15,parry:false,dur:.55}},
+    owczarz:{crook:{slot:'a',at:[50,118],wind:.55,rest:.65,kind:'hit',w:112,h:16,off:44,dmg:15,parry:true,dur:.25,pull:true},
+      fire:{slot:'b',at:[0,92],wind:.6,rest:.7,kind:'hit',w:92,h:18,off:18,dmg:22,parry:false,dur:.35},
+      horn:{slot:'c',at:[0,150],wind:.75,rest:.8,kind:'hit',w:150,h:50,off:56,dmg:6,parry:false,dur:.4}},
+    wilkolak:{claws:{slot:'a',at:[0,52],wind:.4,rest:.55,kind:'twice',w:48,h:34,off:46,dmg:15,parry:true},
+      spring:{slot:'b',at:[70,170],wind:.5,rest:.7,kind:'jump',vy:-250,dmg:24,parry:false},
+      howl:{slot:'c',at:[0,400],wind:.6,rest:.4,kind:'buff',rage:4,every:4}},
+    skarbnik:{pick:{slot:'a',at:[0,58],wind:.65,rest:.8,kind:'hit',w:56,h:40,off:50,dmg:24,parry:true,dur:.25,quake:2},
+      lantern:{slot:'b',at:[20,100],wind:.6,rest:.7,kind:'hit',w:96,h:40,off:58,dmg:10,parry:false,dur:.3,glare:true},
+      sink:{slot:'c',at:[90,260],wind:.3,rest:.5,kind:'sink',r:40,dmg:18,parry:false}},
+    posag:{blade:{slot:'a',at:[0,64],wind:.8,rest:.9,kind:'hit',w:66,h:56,off:58,dmg:28,parry:true,dur:.3,quake:3},
+      charge:{slot:'b',at:[72,200],wind:.6,rest:.8,kind:'dash',speed:240,dur:.55,dmg:22,parry:true},
+      spikes:{slot:'c',at:[40,140],wind:.7,rest:.8,kind:'spikes',reach:130,dmg:20,parry:false}},
+    poludnica:{sickle:{slot:'a',at:[0,70],wind:.5,rest:.6,kind:'hit',w:70,h:30,off:46,dmg:20,parry:true,dur:.26},
+      rush:{slot:'b',at:[80,200],wind:.45,rest:.65,kind:'dash',speed:280,dur:.32,dmg:18,parry:true},
+      heat:{slot:'c',at:[0,62],wind:.7,rest:.8,kind:'ring',r:62,dmg:15,parry:false,dur:.45}},
+    pokutnik:{crossdown:{slot:'a',at:[0,66],wind:.8,rest:.9,kind:'hit',w:70,h:60,off:62,dmg:28,parry:true,dur:.3,quake:3},
+      crosswide:{slot:'b',at:[0,84],wind:.7,rest:.8,kind:'hit',w:84,h:22,off:34,dmg:24,parry:true,dur:.3},
+      penance:{slot:'c',at:[0,400],wind:.9,rest:.3,kind:'buff',armor:6,every:3}},
+    wodnik:{net:{slot:'a',at:[40,120],wind:.6,rest:.7,kind:'hit',w:118,h:40,off:50,dmg:12,parry:true,dur:.3},
+      spit:{slot:'b',at:[60,220],wind:.55,rest:.6,kind:'shot',shot:'water',speed:210,dmg:14,parry:true},
+      dive:{slot:'c',at:[90,260],wind:.3,rest:.5,kind:'sink',r:40,dmg:18,parry:false}}
+  };
+  const gemMove=e=>GEM_MOVES[e.type]?.[e.move];
   function gemPick(e,d){
     const n=e.combo=(e.combo||0)+1;
     switch(e.type){
@@ -3497,49 +3549,166 @@
       case 'rusalka':return d<40?(n%2?'grasp':'scream'):d<102?'lash':null;
       case 'zbojnik':return d<50?'cuts':d>66&&d<150?'pounce':null;
     }
+    const all=GEM_MOVES[e.type];
+    if(!all)return null;
+    const fit=Object.keys(all).filter(k=>{
+      const m=all[k];
+      if(m.kind==='buff')return n%m.every===0&&!(e.rage>0)&&!(e.armor>0)&&d<200;
+      return d>=m.at[0]&&d<m.at[1];
+    });
+    // the only move that reaches is not used twice running: it steps closer instead
+    const buff=fit.find(k=>all[k].kind==='buff');
+    if(buff)return e.last=buff;
+    const pick=fit.length?fit[n%fit.length]:null;
+    if(fit.length===1&&pick===e.last){e.last=null;return null}
+    return e.last=pick;
   }
-  // the crow flies on by itself once it is let go; it falls when parried
-  function crowStep(e,dt){
-    const c=e.crowShot;
+  // shots fly on by themselves once let go: the crow, hail, a jet of water
+  function shotStep(e,dt){
+    const c=e.shot;
     if(!c)return;
-    c.t+=dt;c.x+=c.dir*185*dt;
-    const y=c.y+Math.sin(c.t*9)*3;
-    if(c.t>1.5||T(Math.floor(c.x/TS),Math.floor(y/TS))===1){e.crowShot=null;return}
-    if(aabb({x:c.x-10,y:y-7,w:20,h:14},player)){
-      const r=hitPlayer(16,c.x-c.dir*20,true);
+    c.t+=dt;c.x+=c.dir*c.speed*dt;
+    const y=c.y+(c.kind==='crow'?Math.sin(c.t*9)*3:c.kind==='hail'?c.t*c.t*40:0);
+    if(c.kind==='water'&&Math.random()<.5)emit(c.x,y,1,{colors:['#9fe3dc','#5fb0a8'],spread:10,vy:10,life:.35,grav:200});
+    if(c.t>1.5||T(Math.floor(c.x/TS),Math.floor(y/TS))===1){e.shot=null;return}
+    if(aabb({x:c.x-9,y:y-7,w:18,h:14},player)){
+      const r=hitPlayer(Math.round(c.dmg),c.x-c.dir*20,true);
       if(r){
-        e.crowShot=null;
-        if(r==='parry'){parryFx();emit(c.x,y,10,{colors:['#151318','#3b3640','#7a7078'],spread:50,vy:-30,life:.8,grav:120})}
+        e.shot=null;
+        if(r==='parry'){parryFx();emit(c.x,y,10,{colors:c.kind==='crow'?['#151318','#3b3640','#7a7078']:['#e8f6ff','#9fd0e8','#ffffff'],spread:50,vy:-30,life:.8,grav:120})}
       }
     }
   }
+  // a place on firm ground beside the pilgrim, behind him if it can be
+  function besidePilgrim(e){
+    const px=player.x+player.w/2,feet=player.y+player.h;
+    for(const side of [-player.dir,player.dir]){
+      const x=px+side*46,col=Math.floor(x/TS),row=Math.floor((feet+2)/TS);
+      if(e.bound&&gathering&&(x<gathering.left*TS+12||x>gathering.right*TS-12))continue;
+      if(T(col,row)===1&&T(col,row-1)!==1&&T(col,row-3)!==1)return {x:x-e.w/2,y:feet-e.h,dir:-side};
+    }
+    return null;
+  }
+  function gemStrike(e,dt,M,x,free){
+    const t=e.t,dmg=M.dmg*GEM_TIER;
+    switch(M.kind){
+      case 'hit':{
+        if(t<M.dur){
+          const box=front(e,M.w,M.h,e.h-M.off);
+          if(M.gap)box.x+=e.dir*M.gap;
+          e.atk={...box,dmg,parry:M.parry,pull:M.pull};
+        }else e.atk=null;
+        return t>M.dur+.05;
+      }
+      case 'twice':
+        if(t<.16)e.atk={...front(e,M.w,M.h,e.h-M.off),dmg,parry:M.parry};
+        else if(t<.3){if(e.atk){e.atk=null;e.atkHit=false;e.dir=dirTo(e);sfx.swingE()}}
+        else if(t<.46)e.atk={...front(e,M.w+6,M.h+6,e.h-M.off-6),dmg,parry:M.parry};
+        else e.atk=null;
+        return t>.5;
+      case 'dash':{
+        const go=t<M.dur&&free;
+        e.vx=go?e.dir*M.speed:0;
+        const h=M.h||e.h;
+        e.atk=go?{x:e.x-4,y:e.y+e.h-h,w:e.w+8,h,dmg,parry:M.parry}:null;
+        if(go&&Math.random()<.5)emit(x-e.dir*8,e.y+e.h-2,1,{colors:['#c9bba6','#8a7f72'],spread:16,vy:-20,life:.4,grav:80});
+        return t>M.dur+.08;
+      }
+      case 'ring':{
+        const h=M.h||e.h+10;
+        e.atk=t<M.dur?{x:x-M.r,y:e.y+e.h-h,w:M.r*2,h,dmg,parry:false}:null;
+        return t>M.dur+.05;
+      }
+      case 'jump':
+        if(!e.landed){
+          if(e.onGround&&t>.12){
+            e.landed=t;e.vx=0;shake(3);
+            emit(x+e.dir*20,e.y+e.h-2,14,{colors:['#c9bba6','#8a7f72','#5c544c'],spread:60,vy:-50,life:.6,grav:160});
+          }else if(t>1.2)e.landed=t;
+          e.atk=e.onGround?null:{...front(e,26,30,e.h-40),dmg:dmg*.8,parry:true};
+          return false;
+        }
+        e.atk=t-e.landed<.18?{...front(e,46,26,e.h-26),dmg,parry:false}:null;
+        return t>e.landed+.25;
+      case 'shot':return t>.3;
+      case 'spikes':{
+        const k=clamp(t/.5,0,1),sx=x+e.dir*(24+k*M.reach);
+        e.atk=t<.55?{x:sx-13,y:e.y+e.h-24,w:26,h:24,dmg,parry:false}:null;
+        if(t<.5&&Math.random()<.6)emit(sx,e.y+e.h-4,1,{colors:['#f4f8ff','#cfd8e6','#ffffff'],spread:20,vy:-60,life:.45,grav:200});
+        return t>.6;
+      }
+      case 'sink':{
+        e.atk=null;
+        if(t<.45)return false;
+        if(t<.85){
+          if(!e.hidden){e.hidden=true;emit(x,e.y+e.h-2,14,{colors:e.type==='wodnik'?['#9fe3dc','#5fb0a8','#e8fffb']:['#f4f8ff','#cfd8e6','#a9b3c2'],spread:40,vy:-50,life:.6,grav:160})}
+          if(t>.6&&!e.moved){
+            e.moved=true;
+            const to=besidePilgrim(e);
+            if(to){e.x=to.x;e.y=to.y;e.dir=to.dir}
+          }
+          return false;
+        }
+        if(e.hidden){
+          e.hidden=false;sfx.rise();shake(2);
+          emit(e.x+e.w/2,e.y+e.h-2,18,{colors:e.type==='wodnik'?['#9fe3dc','#5fb0a8','#e8fffb']:['#f4f8ff','#cfd8e6','#a9b3c2'],spread:60,vy:-90,life:.7,grav:200});
+        }
+        e.atk=t<1.05?{x:e.x+e.w/2-M.r,y:e.y+10,w:M.r*2,h:e.h-10,dmg,parry:false}:null;
+        return t>1.15;
+      }
+      case 'buff':
+        e.atk=null;
+        if(t<dt*1.5){
+          if(M.rage)e.rage=M.rage;
+          if(M.armor){e.armor=M.armor;glints.push({x,y:e.y+10,s:6,col:'#ffd98a'})}
+          emit(x,e.y+e.h*.4,16,{colors:M.rage?['#ff7a50','#ffd0a0']:['#ffe6a0','#ffcc55','#fff6d8'],spread:50,vy:-40,life:.7,grav:40,glow:true});
+        }
+        return t>.6;
+    }
+    return true;
+  }
   function gemWalker(e,dt){
-    crowStep(e,dt);
-    if(walkerCommon(e,dt))return;
+    shotStep(e,dt);
+    if(e.rage>0)e.rage-=dt;
+    if(e.armor>0)e.armor-=dt;
+    if(walkerCommon(e,dt)){e.hidden=false;return}
     const x=e.x+e.w/2,d=distX(e),free=groundAhead(e)&&!wallAhead(e);
     const change=s=>{e.state=s;e.t=0;e.atk=null};
+    const M=gemMove(e);
     if(e.state==='chase'){
       e.dir=dirTo(e);
       if(!pAlive()||(!e.bound&&(d>300||distY(e)>90))){e.state='patrol';return}
       if(e.cd<=0){
-        const move=gemPick(e,d);
-        if(move&&distY(e)<(move==='crow'?80:46)){e.move=move;e.vx=0;change('windup');sfx.rise();return}
+        const move=gemPick(e,d),N=GEM_MOVES[e.type]?.[move];
+        const reachY=move==='crow'||N?.kind==='shot'||N?.kind==='sink'?80:N?.kind==='buff'?200:46;
+        if(move&&distY(e)<reachY){e.move=move;e.vx=0;change('windup');sfx.rise();return}
       }
-      const speed={krukarz:58,halabardnik:36,rusalka:46,zbojnik:96}[e.type];
-      const keep={krukarz:30,halabardnik:44,rusalka:56,zbojnik:30}[e.type];
-      e.vx=d>keep&&free?e.dir*speed:0;
+      const [speed,keep]=GEM_WALK[e.type];
+      e.vx=d>keep&&free?e.dir*speed*(e.rage>0?1.45:1):0;
       return;
     }
     if(e.state==='windup'){
       e.vx=0;
       if(e.t<.25)e.dir=dirTo(e);
-      if(e.t<GEM_WIND[e.move])return;
-      change('strike');e.atkHit=false;e.landed=false;
+      if(e.t<(M?M.wind:GEM_WIND[e.move]))return;
+      change('strike');e.atkHit=false;e.landed=false;e.moved=false;
       const m=e.move;
+      if(M){
+        if(M.kind==='jump'){e.vy=M.vy;e.vx=e.dir*Math.min(200,d*2.3);e.onGround=false;sfx.swingE()}
+        else if(M.kind==='shot'){
+          e.shot={x:x+e.dir*22,y:clamp(player.y+player.h*.4,e.y+8,e.y+e.h-12),dir:e.dir,t:0,speed:M.speed,dmg:M.dmg*GEM_TIER,kind:M.shot};
+          sfx.swingE();
+        }else if(M.kind==='ring'||M.kind==='buff'||M.glare||M.bolt)sfx.bell();
+        else if(M.kind!=='sink')sfx.swingE();
+        if(M.quake)shake(M.quake);
+        if(M.glare){addLight(x+e.dir*30,e.y+e.h-50,140,1,GEM_GLOW.skarbnik);glints.push({x:x+e.dir*22,y:e.y+e.h-50,s:10,col:'#fff1c0'})}
+        if(M.bolt){shake(4);game.flash=Math.max(game.flash,.18)}
+        return;
+      }
       if(m==='leap'||m==='pounce'){
         e.vy=m==='leap'?-185:-230;e.vx=e.dir*Math.min(m==='leap'?165:180,d*2.3);e.onGround=false;sfx.swingE();
       }else if(m==='crow'){
-        e.crowShot={x:x+e.dir*18,y:clamp(player.y+player.h*.4,e.y,e.y+e.h-12),dir:e.dir,t:0};sfx.bell();
+        e.shot={x:x+e.dir*18,y:clamp(player.y+player.h*.4,e.y,e.y+e.h-12),dir:e.dir,t:0,speed:185,dmg:16,kind:'crow'};sfx.bell();
       }else if(m==='scream'){
         sfx.bell();emit(x,e.y+e.h-30,22,{colors:['#d9f6ff','#9fdcef','#ffffff'],spread:120,vy:-30,life:.5,grav:60});
       }else sfx.swingE();
@@ -3547,6 +3716,10 @@
       return;
     }
     if(e.state==='strike'){
+      if(M){
+        if(gemStrike(e,dt,M,x,free)){e.vx=0;e.hidden=false;change('recover')}
+        return;
+      }
       const t=e.t,m=e.move;
       let end=.25;
       switch(m){
@@ -3586,24 +3759,38 @@
     }
     if(e.state==='recover'){
       e.vx=0;
-      if(e.t>GEM_REST[e.move]){e.cd=.5;change('chase')}
+      if(e.t>(M?M.rest:GEM_REST[e.move])){e.cd=e.rage>0?.2:.5;change('chase')}
     }
   }
+  const GEM_SLOT={a:[6,7,8],b:[9,10,11],c:[12,13,13]};
   function gemFrame(e){
-    const t=e.t,m=e.move,st=e.state;
+    const t=e.t,m=e.move,st=e.state,M=gemMove(e);
     if(e.flash>0||st==='stagger'||st==='stun')return 14;
-    if(st==='windup')return {peck:6,leap:9,crow:12,chop:6,thrust:9,sweep:12,lash:6,grasp:9,scream:12,cuts:6,pounce:10}[m];
-    if(st==='strike')switch(m){
-      case 'lash':return t<.12?7:8;
-      case 'cuts':return t<.18?7:t<.36?8:9;
-      case 'pounce':return e.landed?12:11;
-      default:return {peck:7,leap:10,crow:13,chop:7,thrust:10,sweep:13,grasp:10,scream:13}[m];
+    if(M&&(st==='windup'||st==='strike'||st==='recover')){
+      const [w,s,after]=GEM_SLOT[M.slot];
+      if(st==='windup')return w;
+      if(st==='strike'){
+        if(M.kind==='twice')return t<.16?s:t<.3?after:s;
+        if(M.kind==='jump')return e.landed?after:s;
+        if(M.kind==='sink')return t<.45?w:s;
+        if(M.kind==='dash')return t<M.dur?s:after;
+        return s;
+      }
+      if(t<.3)return after;
+    }else{
+      if(st==='windup')return {peck:6,leap:9,crow:12,chop:6,thrust:9,sweep:12,lash:6,grasp:9,scream:12,cuts:6,pounce:10}[m];
+      if(st==='strike')switch(m){
+        case 'lash':return t<.12?7:8;
+        case 'cuts':return t<.18?7:t<.36?8:9;
+        case 'pounce':return e.landed?12:11;
+        default:return {peck:7,leap:10,crow:13,chop:7,thrust:10,sweep:13,grasp:10,scream:13}[m];
+      }
+      if(st==='recover'){
+        const after={peck:8,leap:11,crow:13,chop:8,thrust:11,sweep:13,lash:8,grasp:11,scream:13,cuts:9,pounce:13}[m];
+        if(t<(m==='chop'?.7:.3))return after;
+      }
     }
-    if(st==='recover'){
-      const after={peck:8,leap:11,crow:13,chop:8,thrust:11,sweep:13,lash:8,grasp:11,scream:13,cuts:9,pounce:13}[m];
-      if(t<(m==='chop'?.7:.3))return after;
-    }
-    if(Math.abs(e.vx)>4&&e.onGround)return 2+Math.floor(e.anim*(e.type==='zbojnik'?10:7))%4;
+    if(Math.abs(e.vx)>4&&e.onGround)return 2+Math.floor(e.anim*(e.type==='zbojnik'||e.type==='wilkolak'?10:7))%4;
     return Math.floor(e.anim*2.2)%2;
   }
   function paintGem(type,f,x,y,dir,alpha,flash){
@@ -3617,12 +3804,21 @@
     g.restore();
     return true;
   }
+  const GEM_RING={skalnik:'#c9bba6',dziad:'#d8d0c4',poludnica:'#ffd98a'};
   function drawGem(e){
-    const x=e.x+e.w/2,float=e.type==='rusalka'?-3-1.5*Math.sin(game.t*3+e.hx):0,y=e.y+e.h+float;
-    const f=gemFrame(e);
+    const x=e.x+e.w/2,M=gemMove(e);
+    const float=e.type==='rusalka'?-3-1.5*Math.sin(game.t*3+e.hx):e.type==='planetnik'?-5-2*Math.sin(game.t*2.4+e.hx):0;
+    const y=e.y+e.h+float;
     if(e.state==='windup'){
       addLight(x,y-30,55,.9,GEM_GLOW[e.type]);
       glints.push({x:x+e.dir*14,y:y-36,s:4,col:'#ffe6ad'});
+      if(M?.bolt){
+        // where the bolt will fall
+        const bx=x+e.dir*(e.w/2+M.gap+M.w/2),k=clamp(e.t/M.wind,0,1);
+        g.save();g.globalAlpha=.25+.5*k;g.fillStyle='#d8ecff';
+        g.beginPath();g.ellipse(bx,e.y+e.h-1,10+8*k,2.5,0,0,Math.PI*2);g.fill();g.restore();
+        addLight(bx,e.y+e.h-6,30+30*k,.6*k,GEM_GLOW.planetnik);
+      }
     }
     if(e.state==='strike'&&e.move==='scream'){
       const r=20+e.t*90;
@@ -3630,13 +3826,52 @@
       g.beginPath();g.ellipse(x,y-28,r,r*.7,0,0,Math.PI*2);g.stroke();g.restore();
       addLight(x,y-28,70,.8,GEM_GLOW.rusalka);
     }
-    paintGem(e.type,f,x,y,e.dir,e.arrive>0?.55:1,e.flash>0);
-    const c=e.crowShot,crow=MOBY.krukarz&&MOBY.krukarz.extra[0];
-    if(c&&crow&&ready(gem.krukarz)){
-      const k=GEM_TALL.krukarz/MOBY.krukarz.stand*.8,cy=c.y+Math.sin(c.t*9)*3;
-      g.save();g.translate(c.x,cy);g.scale(c.dir,1);
-      g.drawImage(gem.krukarz,crow[0],crow[1],crow[2],crow[3],-crow[2]*k/2,-crow[3]*k/2,crow[2]*k,crow[3]*k);
+    if(e.state==='strike'&&M?.kind==='ring'){
+      const k=clamp(e.t/M.dur,0,1),r=M.r*(.3+.7*k);
+      g.save();g.globalAlpha=(1-k)*.8;g.strokeStyle=GEM_RING[e.type]||'#ffffff';g.lineWidth=2;
+      g.beginPath();g.ellipse(x,M.h?e.y+e.h-3:y-e.h/2,r,M.h?r*.18:r*.75,0,0,Math.PI*2);g.stroke();g.restore();
+      addLight(x,y-20,r+20,.6*(1-k),GEM_GLOW[e.type]);
+    }
+    if(e.state==='strike'&&M?.bolt&&e.t<M.dur){
+      const bx=x+e.dir*(e.w/2+M.gap+M.w/2);
+      addLight(bx,e.y+e.h-40,110,1-e.t/M.dur,GEM_GLOW.planetnik);
+    }
+    if(e.state==='strike'&&M?.kind==='spikes'){
+      // salt crystals left along the ground, crumbling away
+      const reach=clamp(e.t/.5,0,1)*M.reach;
+      g.save();g.globalAlpha=clamp(1.2-e.t,0,1);g.fillStyle='#e8eef8';g.strokeStyle='#9aa6b8';g.lineWidth=.8;
+      for(let s=24;s<24+reach;s+=13){
+        const sx=x+e.dir*s,hh=10+((s*7)%9);
+        g.beginPath();g.moveTo(sx-5,e.y+e.h);g.lineTo(sx+e.dir*2,e.y+e.h-hh);g.lineTo(sx+5,e.y+e.h);g.closePath();g.fill();g.stroke();
+      }
       g.restore();
+    }
+    if(e.armor>0){
+      addLight(x,y-30,40,.5*Math.min(1,e.armor),GEM_GLOW.pokutnik);
+      if(Math.random()<.15)glints.push({x:x+rand(-10,10),y:y-rand(10,60),s:3,col:'#ffd98a'});
+    }
+    if(e.rage>0&&Math.random()<.2)emit(x+rand(-8,8),y-40,1,{colors:['#ff7a50','#ffb080'],spread:6,vy:-20,life:.4,grav:0});
+    if(e.hidden){
+      // only the ripple of salt or water shows where it went down
+      g.save();g.globalAlpha=.5;g.strokeStyle=e.type==='wodnik'?'#9fe3dc':'#e8eef8';g.lineWidth=1.2;
+      g.beginPath();g.ellipse(x,e.y+e.h-1,12+4*Math.sin(game.t*8),2.5,0,0,Math.PI*2);g.stroke();g.restore();
+    }else paintGem(e.type,gemFrame(e),x,y,e.dir,e.arrive>0?.55:1,e.flash>0);
+    const c=e.shot;
+    if(c){
+      const cy=c.y+(c.kind==='crow'?Math.sin(c.t*9)*3:c.kind==='hail'?c.t*c.t*40:0);
+      const host=c.kind==='crow'?'krukarz':c.kind==='hail'?'planetnik':null,part=host&&MOBY[host]?.extra[0];
+      if(part&&ready(gem[host])){
+        const k=GEM_TALL[host]/MOBY[host].stand*(c.kind==='crow'?.8:1);
+        g.save();g.translate(c.x,cy);g.scale(c.dir,1);
+        if(c.kind==='hail')g.rotate(c.t*8);
+        g.drawImage(gem[host],part[0],part[1],part[2],part[3],-part[2]*k/2,-part[3]*k/2,part[2]*k,part[3]*k);
+        g.restore();
+        if(c.kind==='hail')addLight(c.x,cy,18,.5,GEM_GLOW.planetnik);
+      }else if(c.kind==='water'){
+        g.save();g.fillStyle='rgba(150,225,215,.85)';
+        g.beginPath();g.ellipse(c.x,cy,7,3.5,0,0,Math.PI*2);g.fill();
+        g.globalAlpha=.4;g.beginPath();g.ellipse(c.x-c.dir*8,cy,9,2.5,0,0,Math.PI*2);g.fill();g.restore();
+      }
     }
     if(e.state==='stun')stunMark(x,e.y-12);
   }
@@ -4420,6 +4655,12 @@
     if(o&&o.move==='sweep'&&o.t>.85)vfx('wdowa',2,o.x+o.dir*20,y-32,70,o.dir,.75*clamp((1.45-o.t)*4,0,1));
     if(b.state==='phase')vfx('wdowa',3,x,y-18,36+24*clamp(b.t/.5,0,1),1,clamp((1.8-b.t)*2,0,1));
   }
+  // width, height, health and ash; health follows the land like their blows
+  function gemKinds(list){
+    const o={};
+    for(const [k,[w,h,hp,ash]] of Object.entries(list))o[k]={w,h,hp:Math.round(hp*GEM_TIER),ash:Math.round(ash*GEM_TIER)};
+    return o;
+  }
   const ETYPES = {
     hajduk:{w:22,h:51,hp:65,ash:65},dama:{w:20,h:52,hp:57,ash:80},
     marszalek:{w:32,h:65,hp:164,ash:210},
@@ -4427,6 +4668,9 @@
     wislanica:{w:22,h:54,hp:78,ash:85,row:2},
     krukarz:{w:20,h:48,hp:72,ash:75},halabardnik:{w:24,h:58,hp:125,ash:100},
     rusalka:{w:20,h:52,hp:76,ash:80},zbojnik:{w:22,h:54,hp:98,ash:90},
+    ...gemKinds({planetnik:[22,54,90,90],skalnik:[36,70,170,120],juhas:[20,54,95,85],dziad:[20,50,80,75],
+      owczarz:[22,54,95,85],wilkolak:[30,44,85,85],skarbnik:[22,48,100,95],posag:[26,62,150,110],
+      poludnica:[20,54,80,75],pokutnik:[26,58,120,95],wodnik:[22,48,95,90]}),
     weglarz:{w:29,h:56,hp:93,ash:73},wypalony:{w:20,h:51,hp:62,ash:55},
     niawka:{w:21,h:54,hp:79,ash:68},czuhajster:{w:46,h:79,hp:315,ash:370},
     bartnik:{w:23,h:54,hp:64,ash:61},bladnik:{w:19,h:25,hp:32,ash:40,fly:true},mamuna:{w:23,h:54,hp:70,ash:65},
@@ -5162,7 +5406,7 @@
   }
   function invulnerable(e) {
     // nobody can be cut down before they have fully risen or entered the seal
-    if(e.arrive>0||e.state==='kneel'||e.state==='rise')return true;
+    if(e.arrive>0||e.state==='kneel'||e.state==='rise'||e.hidden)return true;
     return e.type === 'boss' && ['dormant', 'intro', 'phase', 'dying'].includes(e.state);
   }
   function damageEnemy(e, dmg, dir, kb, finisher) {
@@ -5185,6 +5429,7 @@
     if(e.type==='hajduk'&&dir===-e.dir&&e.state==='chase'&&!finisher&&!rip){
       mult*=.3;sfx.clang();
     }
+    if(e.armor>0){mult*=.5;glints.push({x:e.x+e.w/2,y:e.y+e.h*.4,s:6,col:'#ffd98a'})}
     const d = Math.round(dmg * mult);
     e.hp -= d;
     e.flash = 0.12;
@@ -5209,8 +5454,8 @@
       killEnemy(e);
       return;
     }
-    const light = ['krukarz','rusalka','zbojnik','hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
-    const heavyHit = ['halabardnik','skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
+    const light = ['krukarz','rusalka','zbojnik','planetnik','juhas','dziad','owczarz','wilkolak','skarbnik','poludnica','wodnik','hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
+    const heavyHit = ['halabardnik','skalnik','posag','pokutnik','skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
     if ((light || heavyHit) && e.state !== 'stun') {
       e.state = 'stagger';
       e.t = 0;
@@ -5746,6 +5991,8 @@
     if (!e.atk || e.atkHit || !aabb(e.atk, player)) return;
     const r = hitPlayer(e.atk.dmg, e.x + e.w / 2, e.atk.parry);
     if (r) e.atkHit = true;
+    // the shepherd's crook drags the pilgrim in instead of throwing him back
+    if (r === 'hit' && e.atk.pull) player.vx = -player.vx * 1.2;
     if (r === 'parry') parried(e);
   }
   function walkerCommon(e, dt) {
@@ -6234,6 +6481,7 @@
         continue;
       }
       if(castleRoom>=0&&e.type!=='utopiec')castleGuard(e,dt);
+      else if(GEM_TYPES.has(e.type))gemWalker(e,dt);
       else if(HIGH)highWalker(e,dt);
       else if(WOOD&&(e.type==='bartnik'||e.type==='mamuna'))woodWalker(e,dt);
       else if(SALT)minerStep(e,dt);
@@ -7971,7 +8219,8 @@
       for (const c of corpses) if (c.type !== 'ognik') drawCorpse(c);
       for (const e of enemies) {
         if (!e.alive || (gathering&&!e.bound)) continue;
-        if(HIGH)highEnemy(e);
+        if(gem[e.type]&&ready(gem[e.type]))drawGem(e);
+        else if(HIGH)highEnemy(e);
         else if(WOOD&&['mamuna','bartnik','bladnik'].includes(e.type))groveEnemy(e);
         else if(SALT)minerPaint(e);
         else if(e.type==='popielnik')spritePopielnik(e);

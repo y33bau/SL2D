@@ -1,3 +1,12 @@
 {
- "kat_bieg": 16
+ "kat_s0": 0,
+ "kat_bieg": 16,
+ "kat_s2": 32,
+ "kat_s3": 48,
+ "kat_s4": 64,
+ "kat_s5": 80,
+ "kat_s6": 96,
+ "kat_s7": 112,
+ "kat_s8": 128,
+ "kat_s9": 144
 }

@@ -1,6 +1,6 @@
 """Składa klatki wrogów z art_src/moby/<nazwa>/ w atlasy gry.
 
-Użycie: python tools/pakuj_moby.py [nazwy...]   (domyślnie wszystkie cztery)
+Użycie: python tools/pakuj_moby.py [nazwy...]   (domyślnie wszystkie)
 
 Każdy wróg dostaje assets/moby/<nazwa>.webp: 16 klatek w siatce 4x4, a
 dodatki (kruk Krukarza) w piątym rzędzie. Opis siatki trafia do
@@ -20,7 +20,8 @@ from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
 CH = 280  # wysokość klatki w atlasie
-ALL = ['krukarz', 'halabardnik', 'rusalka', 'zbojnik']
+ALL = ['krukarz', 'halabardnik', 'rusalka', 'zbojnik', 'planetnik', 'skalnik', 'juhas', 'dziad', 'owczarz',
+       'wilkolak', 'skarbnik', 'posag', 'poludnica', 'pokutnik', 'wodnik']
 
 
 def dim(im):
