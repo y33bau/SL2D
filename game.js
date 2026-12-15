@@ -1561,7 +1561,7 @@
       plat(x-3,x+1,y-3);plat(x+4,x+9,y-rise);plat(x+12,x+16,row(x+12)-3);
       URNS.push([x+7,y-rise,95+10*i]);
     }
-    const roster=pieniny?['niawka','wypalony','bladnik','weglarz','wypalony']:['weglarz','bladnik','niawka','wypalony','weglarz'];
+    const roster=pieniny?['zbojnik','rusalka','bladnik','weglarz','wypalony']:['weglarz','bladnik','krukarz','halabardnik','weglarz'];
     const SPAWNS=(pieniny?[30,44,63,118,137,172,198,219,239,254,273,335,355,367,396,417,433,476,490,505,521,569,584,611,623,663,692,714,766,783,806]:[24,39,58,73,114,127,169,188,203,220,241,261,274,339,366,379,397,418,444,478,499,517,568,589,609,653,675,701,766,786,803]).map((x,i)=>{
       const type=roster[i%roster.length];return [type,x,row(x)-(type==='bladnik'?4:0)];
     });
@@ -1581,7 +1581,8 @@
   const gatherings=passage?[[81,104],[293,311],pieniny?[540,560]:[533,555],[729,750]].map(([left,right],i)=>({
     left,right,id:'szlak'+i,
     name:(pieniny?['Ci, co czekają','Głosy w jarze','Korona cierni','Zatopiony orszak']:['Straż bramy','Bezsenna warta','Chór spod ziemi','Bracia popielni'])[i],
-    waves:i%2?[['wypalony','bladnik'],['weglarz','niawka']]:[['weglarz','bladnik'],['wypalony','wypalony']]
+    waves:pieniny?(i%2?[['rusalka','bladnik'],['zbojnik','wypalony']]:[['zbojnik','bladnik'],['rusalka','weglarz']]):
+      i%2?[['krukarz','bladnik'],['halabardnik','weglarz']]:[['halabardnik','bladnik'],['krukarz','krukarz']]
   })):SOURCE?[
     {id:'brod',name:'Pusty bród',left:153,right:180,waves:[['niawka','bladnik'],['weglarz','wypalony']]},
     {id:'diablak',name:'Sąd na Diablaku',left:399,right:426,waves:[['wypalony','jedza'],['czuhajster','niawka']]},
@@ -3148,6 +3149,7 @@
     g.restore();
   }
   function highEnemy(e){
+    if(gem[e.type]&&ready(gem[e.type]))return drawGem(e);
     if(passage&&e.type===(pieniny?'wypalony':'weglarz')){
       const im=hills[pieniny?'topielica':'chorzysta'];
       if(ready(im)){
@@ -3458,7 +3460,173 @@
       e.cd=.55;change('chase');
     }
   }
+  // Four foes painted with Nano Banana (art_src/moby, tools/pakuj_moby.py):
+  // Krukarz and Halabardnik in the Jura, Rusałka and Zbójnik in the Pieniny.
+  // Sixteen frames each: 1-2 rest, 3-6 walk, 7-9, 10-12 and 13-14 three
+  // moves, 15 hit, 16 death.
+  const GEM_TYPES=new Set(['krukarz','halabardnik','rusalka','zbojnik']);
+  const MOBY=window.GROMNICA_MOBY||{};
+  const gem={};
+  if(passage)for(const n of pieniny?['rusalka','zbojnik']:['krukarz','halabardnik'])
+    if(MOBY[n]){gem[n]=new Image();gem[n].src='assets/moby/'+n+'.webp'}
+  // how tall the first frame stands, from the feet to the top, in world units
+  const GEM_TALL={krukarz:58,halabardnik:76,rusalka:62,zbojnik:62};
+  const GEM_WIND={peck:.45,leap:.5,crow:.75,chop:.8,thrust:.6,sweep:.7,lash:.65,grasp:.5,scream:.85,cuts:.42,pounce:.5};
+  const GEM_REST={peck:.5,leap:.6,crow:.6,chop:1,thrust:.65,sweep:.7,lash:.6,grasp:.6,scream:.8,cuts:.7,pounce:.7};
+  const GEM_GLOW={krukarz:'rgba(255,178,53,',halabardnik:'rgba(255,150,70,',rusalka:'rgba(130,234,255,',zbojnik:'rgba(190,214,220,'};
+  function gemPick(e,d){
+    const n=e.combo=(e.combo||0)+1;
+    switch(e.type){
+      case 'krukarz':return d<42?'peck':d<120&&n%3?'leap':d<210?'crow':null;
+      case 'halabardnik':return d<54?(n%2?'chop':'sweep'):d<98?'thrust':null;
+      case 'rusalka':return d<40?(n%2?'grasp':'scream'):d<102?'lash':null;
+      case 'zbojnik':return d<50?'cuts':d>66&&d<150?'pounce':null;
+    }
+  }
+  // the crow flies on by itself once it is let go; it falls when parried
+  function crowStep(e,dt){
+    const c=e.crowShot;
+    if(!c)return;
+    c.t+=dt;c.x+=c.dir*185*dt;
+    const y=c.y+Math.sin(c.t*9)*3;
+    if(c.t>1.5||T(Math.floor(c.x/TS),Math.floor(y/TS))===1){e.crowShot=null;return}
+    if(aabb({x:c.x-10,y:y-7,w:20,h:14},player)){
+      const r=hitPlayer(16,c.x-c.dir*20,true);
+      if(r){
+        e.crowShot=null;
+        if(r==='parry'){parryFx();emit(c.x,y,10,{colors:['#151318','#3b3640','#7a7078'],spread:50,vy:-30,life:.8,grav:120})}
+      }
+    }
+  }
+  function gemWalker(e,dt){
+    crowStep(e,dt);
+    if(walkerCommon(e,dt))return;
+    const x=e.x+e.w/2,d=distX(e),free=groundAhead(e)&&!wallAhead(e);
+    const change=s=>{e.state=s;e.t=0;e.atk=null};
+    if(e.state==='chase'){
+      e.dir=dirTo(e);
+      if(!pAlive()||(!e.bound&&(d>300||distY(e)>90))){e.state='patrol';return}
+      if(e.cd<=0){
+        const move=gemPick(e,d);
+        if(move&&distY(e)<(move==='crow'?80:46)){e.move=move;e.vx=0;change('windup');sfx.rise();return}
+      }
+      const speed={krukarz:58,halabardnik:36,rusalka:46,zbojnik:96}[e.type];
+      const keep={krukarz:30,halabardnik:44,rusalka:56,zbojnik:30}[e.type];
+      e.vx=d>keep&&free?e.dir*speed:0;
+      return;
+    }
+    if(e.state==='windup'){
+      e.vx=0;
+      if(e.t<.25)e.dir=dirTo(e);
+      if(e.t<GEM_WIND[e.move])return;
+      change('strike');e.atkHit=false;e.landed=false;
+      const m=e.move;
+      if(m==='leap'||m==='pounce'){
+        e.vy=m==='leap'?-185:-230;e.vx=e.dir*Math.min(m==='leap'?165:180,d*2.3);e.onGround=false;sfx.swingE();
+      }else if(m==='crow'){
+        e.crowShot={x:x+e.dir*18,y:clamp(player.y+player.h*.4,e.y,e.y+e.h-12),dir:e.dir,t:0};sfx.bell();
+      }else if(m==='scream'){
+        sfx.bell();emit(x,e.y+e.h-30,22,{colors:['#d9f6ff','#9fdcef','#ffffff'],spread:120,vy:-30,life:.5,grav:60});
+      }else sfx.swingE();
+      if(m==='chop')shake(2);
+      return;
+    }
+    if(e.state==='strike'){
+      const t=e.t,m=e.move;
+      let end=.25;
+      switch(m){
+        case 'peck':e.vx=t<.1?e.dir*60:0;e.atk={...front(e,36,26,e.h-40),dmg:19,parry:true};end=.22;break;
+        case 'leap':
+          e.atk=e.onGround&&t>.12?null:{...front(e,22,30,e.h-36),dmg:21,parry:true};
+          if((e.onGround&&t>.12)||t>1.2){e.vx=0;change('recover')}
+          return;
+        case 'crow':end=.3;break;
+        case 'chop':
+          e.atk=t<.2?{...front(e,66,58,e.h-58),dmg:30,parry:true}:null;
+          if(t<dt*1.5)emit(x+e.dir*50,e.y+e.h-2,12,{colors:['#c9bba6','#8a7f72','#5c544c'],spread:50,vy:-40,life:.6,grav:160});
+          end=.3;break;
+        case 'thrust':e.vx=t<.15&&free?e.dir*110:0;e.atk={...front(e,96,14,e.h-42),dmg:24,parry:true};end=.25;break;
+        case 'sweep':e.atk={...front(e,78,14,e.h-14),dmg:22,parry:false};end=.26;break;
+        case 'lash':e.atk=t>.08?{...front(e,104,16,e.h-46),dmg:20,parry:true}:null;end=.3;break;
+        case 'grasp':e.vx=t<.18&&free?e.dir*190:0;e.atk={...front(e,30,30,e.h-44),dmg:18,parry:true};end=.26;break;
+        case 'scream':e.atk={x:x-50,y:e.y-10,w:100,h:e.h+10,dmg:16,parry:false};end=.35;break;
+        case 'cuts':
+          if(t<.18)e.atk={...front(e,50,34,e.h-44),dmg:17,parry:true};
+          else if(t<.36){if(e.atk){e.atk=null;e.atkHit=false;e.dir=dirTo(e);sfx.swingE()}}
+          else e.atk={...front(e,54,40,e.h-50),dmg:17,parry:true};
+          end=.54;break;
+        case 'pounce':
+          if(!e.landed){
+            if(e.onGround&&t>.12){
+              e.landed=t;e.vx=0;shake(3);
+              emit(x+e.dir*20,e.y+e.h-2,14,{colors:['#c9bba6','#8a7f72','#5c544c'],spread:60,vy:-50,life:.6,grav:160});
+            }else if(t>1.2)e.landed=t;
+            e.atk=null;return;
+          }
+          e.atk=t-e.landed<.18?{...front(e,46,26,e.h-26),dmg:27,parry:false}:null;
+          end=e.landed+.25;break;
+      }
+      if(t>end){e.vx=0;change('recover')}
+      return;
+    }
+    if(e.state==='recover'){
+      e.vx=0;
+      if(e.t>GEM_REST[e.move]){e.cd=.5;change('chase')}
+    }
+  }
+  function gemFrame(e){
+    const t=e.t,m=e.move,st=e.state;
+    if(e.flash>0||st==='stagger'||st==='stun')return 14;
+    if(st==='windup')return {peck:6,leap:9,crow:12,chop:6,thrust:9,sweep:12,lash:6,grasp:9,scream:12,cuts:6,pounce:10}[m];
+    if(st==='strike')switch(m){
+      case 'lash':return t<.12?7:8;
+      case 'cuts':return t<.18?7:t<.36?8:9;
+      case 'pounce':return e.landed?12:11;
+      default:return {peck:7,leap:10,crow:13,chop:7,thrust:10,sweep:13,grasp:10,scream:13}[m];
+    }
+    if(st==='recover'){
+      const after={peck:8,leap:11,crow:13,chop:8,thrust:11,sweep:13,lash:8,grasp:11,scream:13,cuts:9,pounce:13}[m];
+      if(t<(m==='chop'?.7:.3))return after;
+    }
+    if(Math.abs(e.vx)>4&&e.onGround)return 2+Math.floor(e.anim*(e.type==='zbojnik'?10:7))%4;
+    return Math.floor(e.anim*2.2)%2;
+  }
+  function paintGem(type,f,x,y,dir,alpha,flash){
+    const im=gem[type],m=MOBY[type];
+    if(!im||!ready(im))return false;
+    const k=GEM_TALL[type]/m.stand;
+    g.save();g.translate(x,y);g.scale(dir,1);
+    g.globalAlpha=alpha;
+    if(flash)g.filter='brightness(180%)';
+    g.drawImage(im,f%4*m.cw,(f>>2)*m.ch,m.cw,m.ch,-m.axis*k,-m.ground*k,m.cw*k,m.ch*k);
+    g.restore();
+    return true;
+  }
+  function drawGem(e){
+    const x=e.x+e.w/2,float=e.type==='rusalka'?-3-1.5*Math.sin(game.t*3+e.hx):0,y=e.y+e.h+float;
+    const f=gemFrame(e);
+    if(e.state==='windup'){
+      addLight(x,y-30,55,.9,GEM_GLOW[e.type]);
+      glints.push({x:x+e.dir*14,y:y-36,s:4,col:'#ffe6ad'});
+    }
+    if(e.state==='strike'&&e.move==='scream'){
+      const r=20+e.t*90;
+      g.save();g.globalAlpha=clamp(1-e.t/.35,0,1)*.8;g.strokeStyle='#cdefff';g.lineWidth=2;
+      g.beginPath();g.ellipse(x,y-28,r,r*.7,0,0,Math.PI*2);g.stroke();g.restore();
+      addLight(x,y-28,70,.8,GEM_GLOW.rusalka);
+    }
+    paintGem(e.type,f,x,y,e.dir,e.arrive>0?.55:1,e.flash>0);
+    const c=e.crowShot,crow=MOBY.krukarz&&MOBY.krukarz.extra[0];
+    if(c&&crow&&ready(gem.krukarz)){
+      const k=GEM_TALL.krukarz/MOBY.krukarz.stand*.8,cy=c.y+Math.sin(c.t*9)*3;
+      g.save();g.translate(c.x,cy);g.scale(c.dir,1);
+      g.drawImage(gem.krukarz,crow[0],crow[1],crow[2],crow[3],-crow[2]*k/2,-crow[3]*k/2,crow[2]*k,crow[3]*k);
+      g.restore();
+    }
+    if(e.state==='stun')stunMark(x,e.y-12);
+  }
   function highWalker(e,dt){
+    if(GEM_TYPES.has(e.type))return gemWalker(e,dt);
     if(ETYPES[e.type].row!=null)return beskidWalker(e,dt);
     if(e.type==='niawka'){woodWalker(e,dt);return}
     if(walkerCommon(e,dt))return;
@@ -4242,6 +4410,8 @@
     marszalek:{w:32,h:65,hp:164,ash:210},
     jedza:{w:23,h:55,hp:85,ash:85,row:0},skazaniec:{w:27,h:62,hp:112,ash:90,row:1},
     wislanica:{w:22,h:54,hp:78,ash:85,row:2},
+    krukarz:{w:20,h:48,hp:72,ash:75},halabardnik:{w:24,h:58,hp:125,ash:100},
+    rusalka:{w:20,h:52,hp:76,ash:80},zbojnik:{w:22,h:54,hp:98,ash:90},
     weglarz:{w:29,h:56,hp:93,ash:73},wypalony:{w:20,h:51,hp:62,ash:55},
     niawka:{w:21,h:54,hp:79,ash:68},czuhajster:{w:46,h:79,hp:315,ash:370},
     bartnik:{w:23,h:54,hp:64,ash:61},bladnik:{w:19,h:25,hp:32,ash:40,fly:true},mamuna:{w:23,h:54,hp:70,ash:65},
@@ -5024,8 +5194,8 @@
       killEnemy(e);
       return;
     }
-    const light = ['hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
-    const heavyHit = ['skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
+    const light = ['krukarz','rusalka','zbojnik','hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
+    const heavyHit = ['halabardnik','skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
     if ((light || heavyHit) && e.state !== 'stun') {
       e.state = 'stagger';
       e.t = 0;
@@ -5054,7 +5224,7 @@
       save.castleGuards=(save.castleGuards||0)|(1<<castleRoom);
       banner(rooms[castleRoom],castleClue[castleRoom]);
     }
-    if(!SALT&&!HIGH&&castleRoom<0)corpses.push({ type: e.type, x: cx, by: e.y + e.h, dir: e.dir, t: 0 });
+    if(GEM_TYPES.has(e.type)||!SALT&&!HIGH&&castleRoom<0)corpses.push({ type: e.type, x: cx, by: e.y + e.h, dir: e.dir, t: 0 });
     emit(cx, cy, 30, {
       colors: ETYPES[e.type].fly ? ['#9fffe8', '#4ad0c0', '#fff'] : BLOOD,
       spread: 130,
@@ -7299,6 +7469,7 @@
   }
   function drawCorpse(c) {
     const a = c.t > 1.1 ? Math.max(0, (1.8 - c.t) / 0.7) : 1;
+    if(GEM_TYPES.has(c.type)&&paintGem(c.type,15,c.x,c.by,c.dir,a,false))return;
     if(c.type==='mamuna')return blitSalt('mam7',grove.mamuna_arkusz,1152,512,384,460,c.x,c.by+1,136,c.dir,a);
     if(c.type==='popielnik'&&saltReady(ashMan))return paintAshMan(c.t<.3?6:7,c.x,c.by,c.dir,0,a);
     if (!hasSprite(c.type)) return;
@@ -10285,6 +10456,8 @@
       playing: Object.keys(tracks).filter(k => tracks[k].on)
     }),
     tile: (tx, ty) => T(tx, ty),
+    row: tx => surfaceRow(tx),
+    spawn: (type, tx) => { const e = makeEnemy(type, tx, surfaceRow(tx)); enemies.push(e); return e; },
     get urns() { return URNS; },
     get paths() { return typeof paths === 'undefined' ? [] : paths; },
     teleport(tx, ty) {

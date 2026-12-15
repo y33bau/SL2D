@@ -126,7 +126,7 @@ def main():
         info.append(dict(frame=i, air=f['air'], touches_edge=f['touch']))
     for k, (i, part, x, y) in enumerate(extras):
         Image.fromarray(part).save(out / f'dodatek{k}_z_klatki{i:02d}.png')
-    (out / 'klatki.json').write_text(json.dumps(dict(size=[w, h], ground=round(h * .9), frames=info), indent=1), 'utf-8')
+    (out / 'klatki.json').write_text(json.dumps(dict(size=[w, h], ground=round(h * .9), axis=round(left), stand=round(h * .9 - (frames[0]['top'] + round(h * .9 - frames[0]['bottom']) )), frames=info), indent=1), 'utf-8')
     # podgląd: 16 klatek na ciemnym tle z linią ziemi
     s = 220 / h
     pw, ph = int(w * s), 220

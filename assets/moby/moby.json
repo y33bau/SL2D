@@ -1,0 +1,41 @@
+{
+ "krukarz": {
+  "cw": 301,
+  "ch": 280,
+  "axis": 133.6,
+  "ground": 252.1,
+  "stand": 243.0,
+  "extra": [
+   [
+    0,
+    1120,
+    76,
+    71
+   ]
+  ]
+ },
+ "halabardnik": {
+  "cw": 296,
+  "ch": 280,
+  "axis": 126.5,
+  "ground": 251.9,
+  "stand": 248.3,
+  "extra": []
+ },
+ "rusalka": {
+  "cw": 261,
+  "ch": 280,
+  "axis": 119.3,
+  "ground": 252.1,
+  "stand": 246.1,
+  "extra": []
+ },
+ "zbojnik": {
+  "cw": 250,
+  "ch": 280,
+  "axis": 106.2,
+  "ground": 252.3,
+  "stand": 231.3,
+  "extra": []
+ }
+}
