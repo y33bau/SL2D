@@ -1944,6 +1944,9 @@
     roadSoil.onload = () => strips.clear();
     slim(roadSoil, 'assets/hd/grunt.png');
   }
+  // A step down beside this surface tile: open air on that side at the walking level.
+  const dropAt = (tx, side) => tx + side >= 0 && tx + side < LW && T(tx + side, surfaceRow(tx)) !== 1 && T(tx + side, surfaceRow(tx)) !== 2;
+  const stepRound = (tx, side) => 8 + 4 * mulberry32(tx * 13 + side + 7)();
   // Keep the painted lip anchored to each ledge across cached strip boundaries.
   function paintRoadSoil(c,x0,x1,groundOf) {
     const cuts={ziemia:[76,129,330,.83],skala:[374,405,614,.69],popiol:[662,689,883,.76]};
@@ -1963,6 +1966,13 @@
       }
       const [top,edge,bottom,opacity]=cuts[kind];
       const rand=mulberry32(1351+start);
+      // the lip of a run is painted apart, so that at a step its ends can bend round the corner
+      // only the part of the run inside this strip
+      const above=12,deep=40,tw=(end-start)*TS,lx0=Math.max(start*TS,x0-24),lw=Math.min(end*TS,x1+24)-lx0;
+      const lip=mk(Math.ceil(lw*RS),deep*RS),lc=lip.getContext('2d');
+      lc.setTransform(RS,0,0,RS,-lx0*RS,(above-row*TS)*RS);
+      lc.imageSmoothingQuality='high';
+      const outer=c;c=lc;
       c.save();
       c.globalAlpha=opacity;
       for(let x=start*TS;x<end*TS;){
@@ -1978,6 +1988,27 @@
         x+=width;
       }
       c.restore();
+      c=outer;
+      const dl=dropAt(start,-1),dr=dropAt(end-1,1);
+      if(dl||dr){
+        lc.setTransform(RS,0,0,RS,-lx0*RS,0);
+        const rl=dl?stepRound(start,-1)+above-6:0,rr=dr?stepRound(end-1,1)+above-6:0;
+        lc.globalCompositeOperation='destination-in';
+        lc.beginPath();lc.roundRect(start*TS,0,tw,deep,[rl,rr,dr?deep*.6:0,dl?deep*.6:0]);lc.fill();
+        // a soft fall-off right at the corner, never a hard cut
+        lc.globalCompositeOperation='destination-out';
+        for(const [on,a,b] of [[dl,start*TS,start*TS+3],[dr,end*TS,end*TS-3]])if(on){
+          const f=lc.createLinearGradient(a,0,b,0);
+          f.addColorStop(0,'rgba(0,0,0,.8)');f.addColorStop(1,'rgba(0,0,0,0)');
+          lc.fillStyle=f;lc.fillRect(Math.min(a,b),0,3,deep);
+          // the soil under the turf is no cut cake: it melts into the face of the step
+          const e=lc.createLinearGradient(a,0,a+(b-a)*6,0);
+          e.addColorStop(0,'rgba(0,0,0,.95)');e.addColorStop(1,'rgba(0,0,0,0)');
+          lc.fillStyle=e;lc.fillRect(Math.min(a,a+(b-a)*6),above+6,18,deep);
+          lc.fillStyle=e;lc.globalAlpha=.5;lc.fillRect(Math.min(a,a+(b-a)*6),above+3,18,3);lc.globalAlpha=1;
+        }
+      }
+      c.drawImage(lip,lx0,row*TS-above,lw,deep);
     }
   }
   const roadBeams = SALT ? null : new Image();
@@ -2051,12 +2082,30 @@
         for (const side of [-1, 1]) {
           if (T(tx + side, ty) === 1 || tx + side < 0 || tx + side >= LW) continue;
           const ex = side > 0 ? (tx + 1) * TS : tx * TS;
-          for (let k = 0; k < 4; k++) {
+          // a crumbling bank: lumps of the same earth or stone pushed out of the face
+          for (let k = 0; k < 5; k++) {
             c.beginPath();
-            c.ellipse(ex - side, ty * TS + 3 + k * 4, 2 + r() * 2.2, 2 + r() * 3, r(), 0, 7);
+            c.ellipse(ex + side * (r() * 3 - 1), ty * TS + 1 + k * 3.4, 2.4 + r() * 3.4, 2.2 + r() * 3, r() * 3, 0, 7);
             c.fill();
           }
         }
+      }
+    }
+    // the outer corner of every step is worn round instead of cut square
+    c.globalCompositeOperation = 'destination-out';
+    for (let tx = t0; tx <= t1; tx++) {
+      const ty = surfaceRow(tx);
+      if (ty < 1 || ty >= LH) continue;
+      for (const side of [-1, 1]) {
+        if (!dropAt(tx, side)) continue;
+        // a rounded shoulder, then an uneven face down to the lower ground
+        const R = stepRound(tx, side), ex = side > 0 ? (tx + 1) * TS : tx * TS, top = ty * TS;
+        c.beginPath();
+        c.moveTo(ex + side * 8, top - 1);
+        for (let k = -1; k <= R; k += 1)
+          c.lineTo(ex - side * (R - Math.sqrt(Math.max(0, R * R - (R - k) * (R - k)))), top + k);
+        c.lineTo(ex + side * 8, top + R);
+        c.fill();
       }
     }
     // stone gives way to earth gradually
@@ -2064,6 +2113,19 @@
     shadeMap = shadeMap || groundShade();
     c.imageSmoothingEnabled = true;
     c.drawImage(shadeMap, 0, 0, LW * TS, LH * TS);
+    // the face of a step turns away from the light
+    for (let tx = t0; tx <= t1; tx++) {
+      const ty = surfaceRow(tx);
+      if (ty < 1 || ty >= LH) continue;
+      for (const side of [-1, 1]) {
+        if (!dropAt(tx, side)) continue;
+        const ex = side > 0 ? (tx + 1) * TS : tx * TS, top = ty * TS, bottom = Math.min(LH, surfaceRow(tx + side)) * TS;
+        const f = c.createLinearGradient(ex, 0, ex - side * 14, 0);
+        f.addColorStop(0, 'rgba(6,3,7,.62)');f.addColorStop(.45, 'rgba(6,3,7,.3)');f.addColorStop(1, 'rgba(6,3,7,0)');
+        c.fillStyle = f;
+        c.fillRect(side > 0 ? ex - 14 : ex, top + 3, 14, bottom - top - 3);
+      }
+    }
     if(WOOD){c.fillStyle=SOURCE?'rgba(13,40,47,.23)':TATRY?'rgba(26,38,65,.32)':HIGH?'rgba(75,35,12,.19)':'rgba(12,37,29,.28)';c.fillRect(X0,0,STRIP,LH*TS)}
     if(!SALT&&!WOOD && X1>270*TS && X0<468*TS){
       c.fillStyle='rgba(16,8,12,.44)';
