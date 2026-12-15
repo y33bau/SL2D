@@ -21,6 +21,8 @@ from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
 CH = 280  # wysokość klatki w atlasie
+# bossowie bez zmniejszania: są duzi, a w 280 px mieli o połowę mniej pikseli na jednostkę niż Kat
+FULL = ('strzyga', 'wdowa', 'leszy', 'pani', 'kantor', 'flisak', 'gazda', 'matka')
 ALL = ['krukarz', 'halabardnik', 'rusalka', 'zbojnik', 'planetnik', 'skalnik', 'juhas', 'dziad', 'owczarz',
        'wilkolak', 'skarbnik', 'posag', 'poludnica', 'pokutnik', 'wodnik']
 
@@ -38,25 +40,26 @@ def pack(name):
     src = ROOT / 'art_src' / 'moby' / name
     info = json.loads((src / 'klatki.json').read_text('utf-8'))
     w, h = info['size']
-    k = CH / h
+    k = 1 if name.startswith(FULL) else CH / h
     cw = round(w * k)
     extras = sorted(src.glob('dodatek*.png'))
     rows = 4 + (1 if extras else 0)
-    atlas = Image.new('RGBA', (cw * 4, CH * rows))
+    ch = round(h * k)
+    atlas = Image.new('RGBA', (cw * 4, ch * rows))
     for i in range(16):
-        fr = dim(Image.open(src / f'k{i:02d}.png').convert('RGBA')).resize((cw, CH), Image.LANCZOS)
-        atlas.alpha_composite(fr, (i % 4 * cw, i // 4 * CH))
+        fr = dim(Image.open(src / f'k{i:02d}.png').convert('RGBA')).resize((cw, ch), Image.LANCZOS)
+        atlas.alpha_composite(fr, (i % 4 * cw, i // 4 * ch))
     rects, x = [], 0
     for e in extras:
         im = dim(Image.open(e).convert('RGBA'))
         im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-        atlas.alpha_composite(im, (x, CH * 4))
-        rects.append([x, CH * 4, im.width, im.height])
+        atlas.alpha_composite(im, (x, ch * 4))
+        rects.append([x, ch * 4, im.width, im.height])
         x += im.width + 4
     out = ROOT / 'assets' / 'moby'
     out.mkdir(parents=True, exist_ok=True)
     atlas.save(out / f'{name}.webp', quality=90, method=6)
-    meta = dict(cw=cw, ch=CH, axis=round(info['axis'] * k, 1), ground=round(info['ground'] * k, 1),
+    meta = dict(cw=cw, ch=ch, axis=round(info['axis'] * k, 1), ground=round(info['ground'] * k, 1),
                 stand=round(info['stand'] * k, 1), extra=rects, scale=round(k, 5))
     print(name, atlas.size, round((out / f'{name}.webp').stat().st_size / 1024), 'KB')
     return meta
