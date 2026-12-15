@@ -4696,6 +4696,7 @@
   const SPARK = ['#fff4c0', '#ffd070', '#ffb040'];
   const EMBER = ['#ff9a40', '#ffcf70', '#ff6a30'];
   const GHOST = ['#c8fff0', '#8ae8d4', '#ffffff', '#5ab8a8'];
+  const SOUL_SPARK = ['#ffd8c4', '#ff7a62', '#e8303a', '#ffe8a0'];
   function float(x, y, text, col) {
     floaters.push({ x, y, text, col: col || '#e8d8a8', t: 0 });
   }
@@ -5735,7 +5736,8 @@
         strike: 0.28,
         hit: false,
         gy: 30 * TS,
-        boom: false
+        boom: false,
+        soul: true
       });
     });
     sfx.ray();
@@ -6049,7 +6051,7 @@
         h.boom = true;
         sfx.rayHit();
         shake(3);
-        emit(h.x, h.gy - 2, 18, { colors: GHOST, spread: 120, vy: -110, life: 0.7, glow: true, grav: -80 });
+        emit(h.x, h.gy - 2, 18, { colors: h.soul ? SOUL_SPARK : GHOST, spread: 120, vy: -110, life: 0.7, glow: true, grav: -80 });
       }
       if (h.t >= h.warn && h.t < h.warn + h.strike && !h.hit) {
         if (aabb({ x: h.x - 11, y: h.fire?h.gy-96:0, w: 22, h: h.fire?96:h.gy }, player) && hitPlayer(h.fire?17:SALT?20:18, h.x, false)) h.hit = true;
@@ -7207,6 +7209,32 @@
   }
   const souls = new Image();
   if (!WOOD && !SALT && window.STRZYGA_FRAMES) souls.src = 'assets/hd/dwie_dusze.webp';
+  // Strzyga's own light, painted by Gemini: claws, ray, rush and scream (tools/build_efekty.py).
+  const soulFx = new Image();
+  if (!WOOD && !SALT && window.STRZYGA_FRAMES) soulFx.src = 'assets/efekty/strzyga.webp';
+  const FX_RECTS = { strzyga: [[0,0,562,509],[566,0,227,593],[0,597,601,284],[605,597,628,628]] };
+  // One effect added as light, centred on x,y and w wide, mirrored for dir -1.
+  // alpha above 1 lays it on twice; wipe (0..1) uncovers it from behind.
+  // false while the picture is missing.
+  function lightFx(img, rect, x, y, w, dir, alpha, wipe = 1, h = w * rect[3] / rect[2]) {
+    if (!img.complete || !img.naturalWidth) return false;
+    if (alpha <= 0) return true;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.translate(x, y);
+    g.scale(dir, 1);
+    if (wipe < 1) {
+      g.beginPath();
+      g.rect(-w / 2, -h / 2, w * wipe, h);
+      g.clip();
+    }
+    for (let a = alpha; a > 0; a--) {
+      g.globalAlpha = Math.min(1, a);
+      g.drawImage(img, ...rect, -w / 2, -h / 2, w, h);
+    }
+    g.restore();
+    return true;
+  }
 
   // Four poses each for movement, claws, rush and invocation.
   function soulPose(b) {
@@ -7279,8 +7307,18 @@
     if (dash && st==='strike') {
       for(let k=3;k>0;k--) paint(cx-b.dir*k*12,0,.25/k);
     }
+    const fx = FX_RECTS.strzyga;
+    // the scream: a crimson ring grows from her throat
+    const ring = st==='intro' ? b.t/1.2 : st==='phase' ? b.t%.85/.85 : st==='strike'&&b.move==='rays' ? b.t/.5 : -1;
+    if (ring>=0 && ring<1) lightFx(soulFx,fx[3],cx,b.y+b.h*.4,(two?60:70)+ring*(st==='strike'?90:150),1,(1-ring)*2.4);
+    // the rush leaves a smear of mist and feathers behind her
+    if (b.move==='dash' && (st==='strike' || st==='recover'&&b.t<.3))
+      lightFx(soulFx,fx[2],cx-b.dir*(two?52:58),by-(two?28:44),two?140:150,b.dir,1.3*(st==='strike'?Math.min(1,b.t/.08):1-b.t/.3));
     paint(cx,fl,alpha);
-    if (st === 'strike' && b.move === 'sweep') {
+    const claws = b.move==='sweep' && (st==='strike' || st==='recover'&&b.t<.25);
+    const painted = claws && lightFx(soulFx,fx[0],cx+b.dir*(two?30:36),by-(two?38:52),two?92:110,b.dir,
+      1.8*(st==='strike'?1:1-b.t/.25),st==='strike'?.25+clamp(b.t/.17,0,1)*.75:1);
+    if (!painted && st === 'strike' && b.move === 'sweep') {
       // Start at the outstretched fingers and sweep down with the hand.
       const k = clamp(b.t/.17,0,1);
       for (let j=0;j<3;j++) {
@@ -7709,7 +7747,7 @@
       if (boss) addLight(boss.x + boss.w / 2, boss.y + 22, 96, 0.7, 'rgba(255,230,190,');
       for (const p of projs) addLight(p.x, p.y, 34, 0.9, p.friendly ? 'rgba(255,200,100,' : 'rgba(80,230,210,');
       for (const h of hazards)
-        if (h.t > 0) addLight(h.x, h.gy - 30, h.t >= h.warn ? 110 : 40, 0.9, 'rgba(140,255,220,');
+        if (h.t > 0) addLight(h.x, h.gy - 30, h.t >= h.warn ? 110 : 40, 0.9, h.soul ? 'rgba(255,90,70,' : 'rgba(140,255,220,');
       if (!echoRoom && shadeHere()) addLight(save.shade.x + 6, save.shade.y + PH - 20, 50, 0.7, 'rgba(150,90,255,');
     }
     dctx.globalCompositeOperation = 'source-over';
@@ -7808,11 +7846,13 @@
         fire.addColorStop(0,'rgba(250,60,8,0)');fire.addColorStop(.7,'#ed5f22');fire.addColorStop(1,'#ffec96');
         g.save();g.globalAlpha=intensity;g.fillStyle=fire;g.fillRect(h.x-11,h.gy-96,22,96);g.restore();continue;
       }
+      if (h.soul && h.t >= h.warn &&
+        lightFx(soulFx, FX_RECTS.strzyga[1], h.x, (cy + h.gy + 10) / 2, 46, 1, 1.3 * (1 - (h.t - h.warn) / (h.strike + 0.25)), 1, h.gy + 10 - cy)) continue;
       if (h.t < h.warn) {
         const a = 0.15 + (h.t / h.warn) * 0.35 + (Math.floor(h.t * 20) % 2) * 0.1;
-        g.fillStyle = 'rgba(170,255,230,' + a + ')';
+        g.fillStyle = h.soul ? 'rgba(255,120,105,' + a + ')' : 'rgba(170,255,230,' + a + ')';
         g.fillRect(h.x - 1, cy, 2, h.gy - cy);
-        g.fillStyle = 'rgba(120,230,200,' + a * 0.5 + ')';
+        g.fillStyle = h.soul ? 'rgba(230,60,60,' + a * 0.5 + ')' : 'rgba(120,230,200,' + a * 0.5 + ')';
         g.fillRect(h.x - 10, h.gy - 3, 20, 3);
       } else {
         const k = 1 - (h.t - h.warn) / (h.strike + 0.25);
