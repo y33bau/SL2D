@@ -7742,56 +7742,6 @@
       if (player && !spritePlayer()) drawPlayer();
     }
   }
-  // The layer in front of everything: branches hanging from the top of the
-  // screen and grass, stones and fences at its foot, cut from ChatGPT sheets
-  // by tools/build_warstwy.py ([x, y, w, h, 1 = hangs from the top]).
-  // They pass faster than the world and never reach the middle of the screen.
-  const FG_RECTS = {
-    jura:[[0,0,318,175,1],[322,0,256,216,1],[582,0,291,199,1],[877,0,231,212,0],[1112,0,189,258,0],[0,262,232,266,0],[236,262,234,220,0]],
-    knieja:[[0,0,349,183,1],[353,0,258,173,1],[615,0,292,194,1],[911,0,231,227,0],[0,231,282,165,0],[286,231,228,237,0],[518,231,241,221,0]],
-    lancut:[[0,0,349,256,1],[353,0,251,193,1],[608,0,248,240,1],[860,0,206,222,0],[1070,0,228,160,0],[0,260,206,222,0],[210,260,278,123,0]],
-    pieniny:[[0,0,342,162,1],[346,0,282,172,1],[632,0,71,183,1],[707,0,197,256,0],[908,0,264,114,0],[0,260,269,168,0],[273,260,161,279,0]],
-    poloniny:[[0,0,291,171,1],[295,0,263,191,1],[562,0,291,189,1],[857,0,213,219,0],[1074,0,250,180,0],[0,223,241,170,0],[245,223,239,141,0]],
-    rozstaje:[[0,0,250,240,1],[254,0,322,192,1],[580,0,229,232,1],[813,0,239,206,0],[1056,0,132,228,0],[0,244,221,171,0],[225,244,255,200,0]],
-    tatry:[[0,0,295,182,1],[299,0,258,159,1],[561,0,254,171,1],[819,0,246,194,0],[1069,0,261,164,0],[0,198,185,194,0],[189,198,206,250,0]],
-    zrodlo:[[0,0,291,208,1],[295,0,179,219,1],[478,0,338,178,1],[820,0,232,205,0],[1056,0,218,165,0],[0,223,223,193,0],[227,223,246,198,0]],
-    zupa:[[0,0,448,155,1],[452,0,201,209,1],[657,0,267,251,1],[928,0,217,194,0],[1149,0,176,231,0],[0,255,256,171,0],[260,255,281,148,0]],
-  };
-  const FG_PASS = 1.4, FG_SLOT = 150, FG_NEAR = 1.7;
-  const fgArt = {};
-  function frontSheet() {
-    if (castleRoom >= 0) return 'lancut';
-    return SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') :
-      HIGH ? 'poloniny' : WOOD ? 'knieja' : SALT ? 'zupa' : 'rozstaje';
-  }
-  function drawFront(cx) {
-    if (!hdReady || echoRoom || game.state === 'title') return;
-    const name = frontSheet();
-    let im = fgArt[name];
-    if (!im) { im = fgArt[name] = new window.Image(); im.src = 'assets/warstwy/' + name + '.webp'; }
-    if (!im.complete || !im.naturalWidth) return;
-    const rects = FG_RECTS[name], tops = rects.filter(r => r[4]), feet = rects.filter(r => !r[4]);
-    const run = cx * FG_PASS + (castleRoom >= 0 ? castleRoom * 977 : 0);
-    g.save();
-    for (const [list, top, chance, most] of [[feet, 0, .45, H * .2], [tops, 1, .75, H * .2]]) {
-      if (!list.length) continue;
-      for (let k = Math.floor((run - 160) / FG_SLOT); k * FG_SLOT < run + W + 40; k++) {
-        const r = mulberry32((k * 7919 + top * 104729 + name.length * 31) >>> 0);
-        if (r() > chance) continue;
-        const e = list[Math.floor(r() * list.length)];
-        // drawn large, as if right at the lens, and partly past the edge of the
-        // screen, so only its end reaches into the band
-        const h = e[3] / 6 * FG_NEAR * (.85 + r() * .15), w = h * e[2] / e[3];
-        const shown = Math.min(h, most * (.85 + r() * .15));
-        const x = k * FG_SLOT + r() * (FG_SLOT - 30) - run, flip = r() < .5;
-        // nothing hangs over the health bars and the ash counter
-        if (top && (x + w / 2 < 135 || x + w / 2 > W - 60)) continue;
-        g.setTransform(flip ? -RS : RS, 0, 0, RS, (flip ? x + w : x) * RS, (top ? shown - h : H - shown) * RS);
-        g.drawImage(im, e[0], e[1], e[2], e[3], 0, 0, w, h);
-      }
-    }
-    g.restore();
-  }
   function render() {
     if(echoRoom?.nawia===5||echoRoom?.nawia===7||echoRoom?.nawia===9){
       vctx.setTransform(K,0,0,K,0,0);
@@ -8020,7 +7970,6 @@
     }
     if (vignette.width !== W) paintVignette();
     g.drawImage(vignette, 0, 0);
-    drawFront(cx);
     if (game.flash > 0) {
       g.fillStyle = 'rgba(255,245,220,' + game.flash * 0.6 + ')';
       g.fillRect(0, 0, W, H);
