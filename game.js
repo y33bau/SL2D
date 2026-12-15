@@ -245,31 +245,71 @@
   const VALLEY_LAND = SALT ? 'zupa' : SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') : HIGH ? 'poloniny' : WOOD ? 'knieja' : null;
   const VALLEY_INFO = (window.GROMNICA_WARSTWY || {})[VALLEY_LAND];
   // [file, speed, where the ground of the picture stands on the screen, shift]
+  // In the Source the town of Żywiec (fields 520–637) takes the place of the forest.
+  const VALLEY_ALL = window.GROMNICA_WARSTWY || {};
+  const VALLEY_TOWN = SOURCE && VALLEY_ALL.zywiec ? [520, 637] : null;
   const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]]).map(([n, speed, at, off]) => {
-    const im = new Image();
-    im.src = 'assets/warstwy_tla/' + VALLEY_LAND + '_' + n + '.webp';
-    return { im, speed, top: at - VALLEY_INFO[n] * 320, off };
+    const look = (land, info) => {
+      const im = new Image();
+      im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp';
+      return { im, top: at - info[n] * 320 };
+    };
+    const band = { speed, off, base: look(VALLEY_LAND, VALLEY_INFO) };
+    if (VALLEY_TOWN && VALLEY_ALL.zywiec[n]) {
+      band.town = look('zywiec', VALLEY_ALL.zywiec);
+      // where the band stands when these fields are in the middle of the view
+      band.span = VALLEY_TOWN.map(t => (t * TS - W / 2) * speed + off + W / 2);
+    }
+    return band;
   }) : [];
+  // part [a, b) of tile i of the band, a and b counted along the band
+  function valleyPiece(look, w, i, a, b, at, y, alpha) {
+    const im = look.im, k = im.naturalWidth / w, X = i * w, l0 = a - X, l1 = b - X;
+    if (l1 <= l0) return;
+    g.globalAlpha = alpha;
+    if (i & 1) {
+      g.save();
+      g.translate(X - at + w, y);
+      g.scale(-1, 1);
+      g.drawImage(im, (w - l1) * k, 0, (l1 - l0) * k, im.naturalHeight, w - l1, 0, l1 - l0, 320);
+      g.restore();
+    } else g.drawImage(im, l0 * k, 0, (l1 - l0) * k, im.naturalHeight, X - at + l0, y, l1 - l0, 320);
+    g.globalAlpha = 1;
+  }
   function drawValley(cx, cy) {
-    const lift = touchMode ? 16 : 0;
+    const lift = touchMode ? 16 : 0, fade = 40;
     for (const b of valley) {
-      if (!b.im.complete || !b.im.naturalWidth) continue;
-      const w = snap(320 * b.im.naturalWidth / b.im.naturalHeight);
-      const y = snap(b.top - lift - (cy - 270) * b.speed * 0.32);
-      const at = cx * b.speed + b.off;
-      const first = Math.floor(at / w);
-      for (let i = first, x = -snap(at - first * w); x < W; i++, x += w) {
-        if (i & 1) {
-          g.save();
-          g.translate(x + w, y);
-          g.scale(-1, 1);
-          g.drawImage(b.im, 0, 0, w, 320);
-          g.restore();
-        } else g.drawImage(b.im, x, y, w, 320);
+      const base = b.base.im;
+      if (!base.complete || !base.naturalWidth) continue;
+      const town = b.town && b.town.im.complete && b.town.im.naturalWidth ? b.town : null;
+      const w = snap(320 * base.naturalWidth / base.naturalHeight);
+      const fall = -(cy - 270) * b.speed * 0.32 - lift;
+      const yOf = look => snap(look.top + fall);
+      const at = snap(cx * b.speed + b.off);
+      // how much of the town shows at a point of the band
+      const share = u => town ? clamp((u - b.span[0] + fade / 2) / fade, 0, 1) * clamp((b.span[1] + fade / 2 - u) / fade, 0, 1) : 0;
+      let low = H;
+      for (let i = Math.floor(at / w); i * w < at + W; i++) {
+        const a = Math.max(i * w, at), e = Math.min((i + 1) * w, at + W);
+        for (let u = a; u < e; ) {
+          const k = share(u);
+          // whole stretches of one picture, thin slices where the two meet
+          let v = e;
+          if (town) {
+            for (const edge of [b.span[0] - fade / 2, b.span[0] + fade / 2, b.span[1] - fade / 2, b.span[1] + fade / 2])
+              if (edge > u && edge < v) v = edge;
+            if (k > 0 && k < 1) v = Math.min(v, u + 2);
+          }
+          const m = share((u + v) / 2);
+          if (m < 1) valleyPiece(b.base, w, i, u, v, at, yOf(b.base), 1 - m);
+          if (m > 0) valleyPiece(town, w, i, u, v, at, yOf(town), m);
+          u = v;
+        }
       }
-      if (y + 320 < H) {
+      for (const look of town ? [b.base, b.town] : [b.base]) low = Math.min(low, yOf(look) + 320);
+      if (low < H) {
         g.fillStyle = '#0b0809';
-        g.fillRect(0, y + 319, W, H - y - 319);
+        g.fillRect(0, low - 1, W, H - low + 1);
       }
     }
   }

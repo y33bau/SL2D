@@ -27,6 +27,8 @@ LANDS = {
     'pieniny':  ('Pieniny',  (38, 54, 56),  .24, .85, .92),
     'tatry':    ('Tatry',    (86, 98, 112), .22, .88, .94),
     'zrodlo':   ('Wisła',    (40, 54, 40),  .24, .85, .92),
+    # Żywiec: miasto zamiast lasu na odcinku 520–637 Źródła
+    'zywiec':   ('Żywiec new', (44, 48, 44), .24, .85, .92),
 }
 SIZE = (1536, 1024)
 

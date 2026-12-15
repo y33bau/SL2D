@@ -26,5 +26,9 @@
  "zrodlo": {
   "srodek": 0.821,
   "blisko": 0.749
+ },
+ "zywiec": {
+  "srodek": 0.707,
+  "blisko": 0.825
  }
 }
