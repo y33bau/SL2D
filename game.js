@@ -3069,8 +3069,13 @@
       const k=r.t-r.delay,fade=clamp((.48-k)*6,0,1),side=Math.round(r.x)&1?1:-1;
       if(SOURCE){
         // painted crest only; the old drawn splash stays for a missing sheet
-        if(k<0?vfx('odbicie',2,r.x,478,26+18*r.t/r.delay,1,.9*r.t/r.delay)
-          :vfx('odbicie',3,r.x,450,44+30*Math.min(1,k*5),side,1.6*clamp(1-k*3.5,0,1)))continue;
+        const p=clamp(r.t/r.delay,0,1),out=clamp(1-k*3,0,1);
+        if(k<0){
+          vfx(ZAP,6,r.x,477,46+12*p,1,.6+1.4*p);
+          addLight(r.x,470,30+30*p,.4+.6*p,'rgba(120,230,255,');
+        }else addLight(r.x,448,70,out,'rgba(140,235,255,');
+        if(k<0?vfx('odbicie',2,r.x,478,34+30*p,1,.6+1.2*p)
+          :vfx('odbicie',3,r.x,434,64+34*Math.min(1,k*5),side,2.2*out,1,96))continue;
       }else if(k>=0&&TATRY&&vfx('gazda',0,r.x,(game.camY+486)/2,74,side,fade*1.8,1,486-game.camY)){
         vfx('gazda',2,r.x,468,96,1,fade*1.4);
         addLight(r.x,458,64,1,'rgba(120,196,255,');continue;
