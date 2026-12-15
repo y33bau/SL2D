@@ -7,6 +7,9 @@ z tabeli, skleja jego koniec z początkiem i wyrównuje głośność. Wynik zapi
 potem jako MP3 (96 kb/s, walka 128) w assets/audio/music_<nazwa>.mp3.
 Wypisane długości wpisz do MUSIC w game.js. Oba końce pliku powtarzają 0,3 s
 pętli, więc opóźnienie kodera MP3 nie tworzy dziury.
+
+Utwór tytułowy (music_tytul) to cały Muzyka/do_suno_A_cichy.wav, 48 kHz: przeliczony
+na 44,1 kHz przez widmo, cut(x, 1.0, 166.0), zakodowany lameenc 96 kb/s.
 """
 import sys
 import wave

@@ -708,6 +708,7 @@
   // to the sample, measured on the decoded files: a length rounded to the
   // millisecond leaves a click at the seam
   const MUSIC = {
+    tytul: [165.973016, 0],
     piesn: [73.905964, 11],
     droga: [90.194376, 0],
     gory: [68.271905, 0],
@@ -11844,7 +11845,8 @@
     else if(echoRoom?.nawia||st==='sourceWhite')setMusic('piesn',.35);
     // po ukończeniu gry w menu jest świt
     else if(st==='title'&&painted.dawn)setMusic('swit',1);
-    else if (st === 'title' || st === 'ending' || st === 'wax') setMusic('piesn', 1);
+    else if (st === 'title') setMusic('tytul', 1);
+    else if (st === 'ending' || st === 'wax') setMusic('piesn', 1);
     else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('walka', st === 'pause' || st === 'map' ? 0.4 : 1);
     else setMusic(castleRoom>=0?'zamek':HIGH&&!SOURCE?'gory':'droga', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
