@@ -32,14 +32,15 @@ Sprawdź arkusz przed zapisaniem:
 - jest dokładnie 16 postaci w 4 rzędach po 4;
 - w każdej klatce to ta sama postać, ten sam strój, ta sama broń, ta sama wielkość;
 - postać zawsze patrzy w prawo;
-- tło jest jednolicie purpurowe (#FF00FF), bez cienia, podłogi i gradientu;
+- tło jest naprawdę przezroczyste: po otwarciu w podglądzie Windows widać za postacią czarne albo białe tło okna, a nie namalowaną szachownicę; bez cienia i podłogi;
+- plik jest w PNG (JPEG nie zapisuje przezroczystości);
 - postać nie dotyka brzegu swojego pola i nie wchodzi w pole obok;
 - nie ma napisów, numerów ani ramek.
 
 Najczęstsze poprawki do wklejenia:
 - „Keep exactly the same character in all 16 frames, same size, same colors.”
 - „All frames facing right, feet on the same ground line in every cell.”
-- „Pure flat magenta background #FF00FF, no shadow, no floor.”
+- „Real transparent background (alpha channel), PNG, no checkerboard pattern, no shadow, no floor.”
 - „Exactly 4 rows and 4 columns, one pose per cell, no numbers.”
 
 ---
@@ -57,8 +58,8 @@ STYLE
 
 EVERY IMAGE
 - Pure side view, the character faces RIGHT.
-- The background is ONE perfectly flat solid color: pure magenta #FF00FF. No gradient, no noise, no floor, no cast shadow, no scenery.
-- The character itself never contains magenta or pink.
+- Real transparent background (alpha channel), saved as PNG. Do NOT paint a checkerboard pattern. No floor, no cast shadow, no scenery, no background color.
+- Clean soft edges on hair, feathers, cloth and mist, without any colored halo.
 - No text, numbers, logos, UI, frames, borders or watermarks.
 
 CHARACTER REFERENCE: one full-body figure, standing at rest, centered, filling about 80% of the image height. Square image 1:1.
@@ -72,7 +73,7 @@ Reply "Ready" and wait.
 
 ## Jura
 
-### Krukarz (`krukarz_wzor.png`, `krukarz_ruch.png`)
+### Krukarz (`krukarz_wzor.png`, `krukarz_ruch.png`) — gotowy, zrobiony jeszcze na purpurze
 
 Wzór postaci (dołącz `wzór Jura.jpg`):
 ```
