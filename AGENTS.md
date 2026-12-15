@@ -87,6 +87,8 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
+2026-12-16 — Claude, na prośbę autora. Pełny audyt gry w zlecenia/AUDYT_2026-12-16.md (ocena 7,5/10), a plan poprawek z gotowymi rozwiązaniami (H1–H11, potem G3 i propozycje po 1.0) w zlecenia/08_PO_AUDYCIE.md. Gałąź claude/sl2d-setup-fa326d (nowe tła Żupy i Kniei, propozycje muzyki) jest scalona z codex/final, tylko lokalnie. Wbudowana przeglądarka 960×540: Żupa (10, 100, 172, 370), Knieja (130, 420) oraz 740×340 Knieja (560), bez błędów konsoli i brakujących plików. Bez telefonu.
+
 2026-12-16 — Claude. Nowe tła z Gemini w Żupie i Kniei (Tła Gemini/nowe, Zupa_Lez.zip i Knieja_Zablakanych.zip). Tła dalekie assets/krainy/zupa0–3 i knieja0–4 (tools/build_krainy.py), pasy zupa i knieja w assets/warstwy_tla. Obie krainy przeszły z drawPanorama na roadPanorama z farRise. Żupa: szyb, warzelnia, jezioro, szyb, kaplica, granice 0, 71, 140, 206, 341, a łączniki zachowują sól. Knieja: sztolnia, brzezina, topiel, polana, dzwonnica, polana, granice 0, 80, 180, 370, 490, 630. Stare pliki pan_*.webp zostały, bo korzystają z nich wspomnienia. Wbudowana przeglądarka 960×540: Żupa (30, 100, 175, 330), Knieja (30, 250, 520), bez błędów konsoli. Bez telefonu.
 
 2026-12-15 — Claude, na prośbę autora. W menu tytułowym gra music_tytul z Muzyka/do_suno_A_cichy.wav (pętla 165,97 s, 2 MB, opis w tools/petle.py), Pieśń zostaje przy zakończeniach rozdziałów, wosku i w Nawii, Świt w menu po ukończeniu gry. Sprawdzono dekodowanie w przeglądarce, bez odsłuchu.
