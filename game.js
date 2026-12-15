@@ -2480,6 +2480,8 @@
     fade: 1,
     camX: 4 * TS,
     camY: 300,
+    camVY: 0,
+    footing: 0,
     banner: null,
     area: -1,
     bossActive: false,
@@ -5882,17 +5884,28 @@
   // ---------------------------------------------------------------- camera
   // where the road sits on screen; higher on phones, where buttons cover the bottom
   const feetLine = () => (SALT||WOOD)&&game.bossActive?.72:(touchMode ? 0.72 : 0.79);
+  // The view follows the ground under the feet, not the jump itself. Otherwise every hop
+  // slides the ledges against the distant painting and they seem to bounce.
+  const HEADROOM=14;
+  function trackFooting(){
+    const feet=player.y+player.h,row=Math.floor((feet+1)/TS);
+    if(feet>game.footing)game.footing=feet;
+    if(!player.onGround)return;
+    // A single ledge over the road fits in view, so only solid ground or a real climb moves it.
+    const solid=T(Math.floor(player.x/TS),row)===1||T(Math.floor((player.x+player.w-.01)/TS),row)===1;
+    game.footing=Math.min(game.footing,feet+(solid?0:!touchMode?64:gathering?10:52));
+  }
   function camTarget() {
     if(echoRoom)return {x:-UX,y:0};
     if(castleRoom>=0){
       const base=480-(touchMode?205:237);
       // Keep the head in view at the apex of a jump off the choir balcony.
-      const y=castleRoom===7||castleRoom===9?clamp(player.y-66,TALL_TOP,base):base;
+      const y=castleRoom===7||castleRoom===9?clamp(Math.min(game.footing-126,player.y-HEADROOM),TALL_TOP,base):base;
       return {x:clamp(pcx()-W/2,castleBase,castleBase+roomWidth()-W),y};
     }
     const p = player;
     let x = p.x + p.w / 2 - W / 2 + p.dir * 28;
-    let y = p.y + p.h - H * feetLine();
+    let y = Math.min(game.footing - H * feetLine(), p.y - HEADROOM);
     let minX = 0;
     let maxX = LW * TS - W;
     if(gathering){
@@ -5900,7 +5913,7 @@
       x=(a.left+a.right)*TS/2-W/2;
       if(touchMode)x+=clamp((pcx()-x-W+235)*.57,0,Math.max(0,85-UX));
       const floor=surfaceRow(a.right-1)*TS;
-      y=touchMode?Math.min(floor-158,p.y-40):Math.min(floor-H*feetLine(),Math.max(y,floor-H+23));
+      y=touchMode?Math.min(floor-158,game.footing-140,p.y-HEADROOM):Math.min(floor-H*feetLine(),Math.max(y,floor-H+23));
     }
     if (game.bossActive) {
       minX = (HIGH?807:WOOD?630:SALT?360:565)*TS;
@@ -5911,14 +5924,20 @@
     return { x: clamp(x, minX, maxX), y: clamp(y, 0, LH * TS - H) };
   }
   function snapCamera() {
+    game.footing = player.y + player.h;
+    game.camVY = 0;
     const c = camTarget();
     game.camX = c.x;
     game.camY = c.y;
   }
   function updateCamera(dt) {
+    trackFooting();
     const c = camTarget();
     game.camX += (c.x - game.camX) * Math.min(1, 5 * dt);
-    game.camY += (c.y - game.camY) * Math.min(1, 4 * dt);
+    // A spring without overshoot: the view starts and stops gently after a landing.
+    if(echoRoom){game.camY=c.y;game.camVY=0;return}
+    game.camVY += ((c.y - game.camY) * 64 - game.camVY * 16) * dt;
+    game.camY += game.camVY * dt;
   }
 
   // ---------------------------------------------------------------- step
