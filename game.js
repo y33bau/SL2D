@@ -3229,6 +3229,7 @@
   }
   function paintLady(b){
     if(SOURCE)return paintReflection(b);
+    if(!TATRY&&sheetReady('pani'))return paintPani(b);
     const t=b.t,x=b.x+b.w/2,storm=b.phase===2;
     let i=0;
     switch(b.state){
@@ -3904,6 +3905,8 @@
     b.t+=b.state==='recover'?dt*(TATRY||SOURCE?HASTE:1.1):dt;b.flash=Math.max(0,b.flash-dt);
     function change(state){b.state=state;b.atk=null;b.t=0;b.atkHit=false}
     const storm=b.phase===2;
+    const fresh=!TATRY&&!SOURCE&&sheetReady('pani');
+    if(fresh){bossRest(b);paniSickle(b,dt)}
     if(b.state==='dormant'){
       if(pcx()>814*TS&&player.onGround&&pAlive()){
         game.bossActive=true;b.round=0;sfx.bell();change('intro');
@@ -3914,7 +3917,7 @@
       return;
     }
     if(b.state==='dying'){
-      roots=[];
+      roots=[];b.sickle=null;
       if(b.t>2.6)finishBoss();
       return;
     }
@@ -3949,6 +3952,7 @@
       if(b.stun<=0){b.riposte=false;change('pursue')}
       return;
     }
+    if(fresh)return paniFight(b,dt);
     if(b.state==='pursue'){
       b.dir=dirTo(b);
       if(distX(b)>59)b.x+=b.dir*(storm?112:98)*dt;
@@ -4076,6 +4080,363 @@
       if(e.t>.75){e.cd=bee?1.35:.52;e.state='chase'}
     }
   }
+  // Leszy and the Lady of the Meadows from Gemini: four sheets of 16 frames each,
+  // one action in each row (art_src/ZLECENIE_BOSSY_GEMINI.md). The old fights stay
+  // as a fallback while the sheets load.
+  const SHEETS=['1a','1b','2a','2b'],sheetArt={};
+  function sheetLoad(p){
+    for(const s of SHEETS){const n=p+'_'+s;if(MOBY[n]){sheetArt[n]=new Image();sheetArt[n].src='assets/moby/'+n+'.webp'}}
+  }
+  if(WOOD)sheetLoad('leszy');
+  if(HIGH&&!TATRY&&!SOURCE)sheetLoad('pani');
+  const sheetReady=p=>SHEETS.every(s=>sheetArt[p+'_'+s]&&ready(sheetArt[p+'_'+s]));
+  // tall: the first frame of sheet 1a, in world units; every sheet of a boss keeps that scale
+  function paintSheet(p,tall,cel,x,y,dir,alpha,flash){
+    const n=p+'_'+SHEETS[cel[0]],im=sheetArt[n],m=MOBY[n],s=MOBY[p+'_1a'],f=cel[1];
+    if(!im||!ready(im))return false;
+    const k=tall/(s.stand/s.scale)/m.scale;
+    g.save();g.translate(x,y);g.scale(dir,1);g.globalAlpha=alpha;
+    if(flash)g.filter='brightness(180%)';
+    g.drawImage(im,f%4*m.cw,(f>>2)*m.ch,m.cw,m.ch,-m.axis*k,-m.ground*k,m.cw*k,m.ch*k);
+    g.restore();
+    return true;
+  }
+  function bossPick(b,near,far,reach){
+    const pool=(distX(b)<reach?near:far).filter(m=>m!==b.last);
+    return b.last=pool[Math.floor(Math.random()*pool.length)];
+  }
+  function bossGo(b,s){b.state=s;b.t=0;b.atk=null;b.atkHit=false}
+  // after a jump, a dive or a burrow the body goes back where it stands
+  function bossRest(b){
+    if(b.y0==null)b.y0=b.y;
+    if(b.state!=='strike'){b.y=b.y0;b.lift=0;b.hidden=false}
+  }
+
+  // ---- Leszy ----
+  const LESZY_L=631*TS,LESZY_R=712*TS,LESZY_TALL=150;
+  // w: warning, a: the move itself, r: the opening after it
+  const LESZY_MOVES={slam:{w:.8,a:.45,r:.9},sweep:{w:.65,a:.45,r:.8},roots:{w:.7,a:.9,r:.8},bell:{w:.6,a:.55,r:.6},
+    log:{w:.75,a:.5,r:.7},sink:{w:.55,a:1.2,r:.5},combo:{w:.45,a:.95,r:.7},grab:{w:.55,a:.9,r:.7},
+    rampage:{w:.6,a:1.2,r:.8},spikes:{w:.7,a:.9,r:.7},toll:{w:1,a:.6,r:1},leap:{w:.45,a:1.2,r:.6}};
+  function leszyFight(b,dt){
+    const M=LESZY_MOVES[b.move],x=b.x+b.w/2,two=b.phase===2,floor=b.y0+b.h;
+    if(b.state==='pursue'){
+      b.dir=dirTo(b);
+      if(distX(b)>64)b.x+=b.dir*(two?105:82)*dt;
+      if((distX(b)<80&&b.t>.25)||b.t>1.6){
+        b.move=two?bossPick(b,['combo','combo','grab','spikes','toll'],['rampage','leap','grab','toll'],80)
+          :bossPick(b,['slam','slam','sweep','bell','roots'],['roots','log','sink','log'],80);
+        bossGo(b,'warn');b.hits=0;b.landed=0;b.caught=0;b.pushed=false;
+        if(b.move==='bell'||b.move==='toll')sfx.bell();
+      }
+    }else if(b.state==='warn'){
+      if(b.t<M.w*.6)b.dir=dirTo(b);
+      if(b.move==='sink')b.aim=clamp(pcx()+(pcx()<(LESZY_L+LESZY_R)/2?55:-55),LESZY_L+b.w/2,LESZY_R-b.w/2);
+      if(b.t>=M.w){
+        bossGo(b,'strike');
+        const target=clamp(pcx(),LESZY_L,LESZY_R);
+        if(b.move==='roots')for(const o of [0,-70,70])roots.push({x:target+o,y:floor,t:0,delay:.35+Math.abs(o)/390,damage:25});
+        if(b.move==='spikes')for(const o of [-48,48,-96,96,-144,144])roots.push({x:x+o,y:floor,t:0,delay:.12+Math.abs(o)/600,damage:24});
+        if(b.move==='log'){b.log={x:x+b.dir*30,y:floor-100,vx:b.dir*240,vy:-90,t:0,dir:b.dir};sfx.swingE()}
+        if(b.move==='leap'){b.vy=-430;b.jx=b.dir*Math.min(280,distX(b)*1.6);sfx.swingE()}
+        if(['slam','sweep','combo','rampage','grab'].includes(b.move))sfx.swingE();
+        if(b.move==='bell'||b.move==='toll'){sfx.bell();shake(b.move==='toll'?8:4)}
+        if(b.move==='slam')shake(4);
+      }
+    }else if(b.state==='strike'){
+      const t=b.t;let done=t>M.a;
+      switch(b.move){
+        case 'slam':if(t<.2)b.atk={...front(b,78,56,b.h-56),parry:true,dmg:29};break;
+        case 'sweep':if(t>.05&&t<.3)b.atk={...front(b,96,26,b.h-26),parry:false,dmg:22};break;
+        case 'bell':
+          // the toll throws the pilgrim off; the guard does not hold it
+          if(t<.3){b.atk={x:x-80,y:floor-70,w:160,h:70,dmg:12,parry:false};
+            if(b.atkHit&&!b.pushed){b.pushed=true;player.vx=(pcx()<x?-1:1)*320;player.vy=-140}}
+          break;
+        case 'toll':if(t>.05&&t<.35)b.atk={x:x-170,y:floor-80,w:340,h:80,dmg:30,parry:false};break;
+        case 'sink':
+          b.hidden=t<.6;
+          if(b.hidden)b.x=b.aim-b.w/2;
+          else if(!b.landed){b.landed=t;shake(5);sfx.quake();b.dir=dirTo(b)}
+          if(t>.6&&t<.8)b.atk={x:x-50,y:floor-60,w:100,h:60,dmg:18,parry:false};
+          break;
+        case 'combo':{
+          const i=Math.floor(t/.3);
+          if(i<3&&t-i*.3<.14){
+            if(b.hits<=i){b.hits=i+1;b.atkHit=false;b.dir=dirTo(b);if(i)sfx.swingE()}
+            b.atk={...front(b,72,60,b.h-70),parry:true,dmg:22};
+          }
+          break;
+        }
+        case 'grab':
+          // roots from the fingers: caught, dragged in, struck
+          if(!b.caught){
+            if(t<.35)b.atk={...front(b,112,40,b.h-82),parry:false,dmg:14};
+            if(b.atkHit)b.caught=t;
+            done=t>.7;
+          }else{
+            const k=t-b.caught;
+            player.vx=0;player.x+=(x+b.dir*42-player.w/2-player.x)*Math.min(1,dt*6);
+            if(k>.45&&k<.6){if(!b.hits){b.hits=1;b.atkHit=false}b.atk={...front(b,60,60,b.h-60),parry:false,dmg:18}}
+            done=k>.7;
+          }
+          break;
+        case 'rampage':
+          b.x+=b.dir*300*dt;
+          b.atk={x:b.x-4,y:b.y+20,w:b.w+8,h:b.h-20,dmg:26,parry:false};
+          if(b.x<=LESZY_L||b.x>=LESZY_R-b.w){done=true;shake(6)}
+          break;
+        case 'leap':
+          if(!b.landed){
+            b.lift=(b.lift||0)-b.vy*dt;b.vy+=1100*dt;b.x+=b.jx*dt;
+            if(b.lift<=0&&t>.1){b.lift=0;b.landed=t;shake(7);sfx.quake()}
+          }
+          if(b.landed&&t-b.landed<.15)b.atk={x:x-75,y:floor-50,w:150,h:50,dmg:26,parry:false};
+          done=b.landed&&t>b.landed+.35||t>2;
+          b.y=b.y0-(b.lift||0);
+          break;
+      }
+      if(done){b.hidden=false;b.lift=0;b.y=b.y0;bossGo(b,'recover')}
+    }else if(b.state==='recover'&&b.t>M.r)bossGo(b,'pursue');
+    b.x=clamp(b.x,LESZY_L,LESZY_R-b.w);
+    if(b.atk)checkEnemyAttack(b);
+  }
+  // the thrown log flies in an arc; a parry breaks it
+  function leszyLog(b,dt){
+    const l=b.log;
+    if(!l)return;
+    l.t+=dt;l.x+=l.vx*dt;l.vy+=330*dt;l.y+=l.vy*dt;
+    let end=l.t>2||l.y>b.y0+b.h-6||l.x<LESZY_L-40||l.x>LESZY_R+40;
+    if(!end&&aabb({x:l.x-15,y:l.y-10,w:30,h:20},player)){
+      const r=hitPlayer(20,l.x,true);
+      if(r==='parry')parryFx();
+      if(r)end=true;
+    }
+    if(end){
+      b.log=null;
+      emit(l.x,l.y,16,{colors:['#5b4129','#3a2a1a','#8a6a44'],spread:80,vy:-60,life:.7,grav:300});
+    }
+  }
+  function leszyCel(b){
+    const t=b.t,two=b.phase===2,st=b.state,mv=b.move,A=two?2:0,B=two?3:1;
+    const walk=()=>[A,distX(b)>64?Math.floor(t*(two?7:5))%4:0];
+    if(st==='dying')return [3,t<1?14:15];
+    if(st==='intro'||st==='dormant')return [1,st==='dormant'?0:Math.min(3,Math.floor(t*2.5))];
+    if(st==='phase')return [1,t<.9?14:15];
+    if(st==='stun')return [B,13];
+    if(st==='pursue')return b.flash>.06?[B,12]:walk();
+    const M=LESZY_MOVES[mv]||{w:1},k=t/M.w;
+    if(st==='warn')return {slam:[0,k<.5?4:5],sweep:[0,8],roots:[0,k<.5?12:13],bell:[1,k<.5?0:1],log:[1,k<.5?4:5],
+      sink:[1,k<.5?8:9],combo:[2,4],grab:[2,8],rampage:[2,12],spikes:[3,k<.5?0:1],toll:[3,k<.5?4:5],leap:[3,8]}[mv]||walk();
+    if(st==='strike')switch(mv){
+      case 'slam':return [0,t<.15?6:7];
+      case 'sweep':return [0,t<.15?9:10];
+      case 'roots':return [0,t<.4?14:15];
+      case 'bell':return [1,t<.25?2:3];
+      case 'log':return [1,t<.2?6:7];
+      case 'sink':return [1,t<.6?9:t<.85?10:11];
+      case 'combo':return [2,[5,6,7][Math.min(2,Math.floor(t/.3))]];
+      case 'grab':return [2,b.caught?(t-b.caught<.3?10:11):9];
+      case 'rampage':return [2,13+Math.floor(t*8)%2];
+      case 'spikes':return [3,2];
+      case 'toll':return [3,6];
+      case 'leap':return [3,b.landed?10:9];
+    }
+    return {slam:t<.4?[0,7]:0,sweep:[0,11],roots:[0,15],bell:t<.3?[1,3]:0,log:t<.3?[1,7]:0,sink:[1,11],combo:t<.25?[2,7]:0,
+      grab:[2,11],rampage:[2,15],spikes:[3,3],toll:[3,7],leap:t<.35?[3,11]:0}[mv]||walk();
+  }
+  function paintLeszyNew(b){
+    const x=b.x+b.w/2,by=b.y+b.h+2,st=b.state,two=b.phase===2;
+    if(Math.abs(x-game.camX-W/2)>W/2+170)return;
+    if(b.move==='sink'&&(st==='warn'&&b.t>.3||st==='strike'&&b.hidden))fallShadow(b.aim,b.y0+b.h+1,30,.45);
+    if(b.move==='leap'&&st==='strike'&&!b.landed)fallShadow(x,b.y0+b.h+1,34,.4);
+    if(b.log){
+      const l=b.log;
+      vfx('leszy',3,l.x,l.y,60,l.dir,2.2);
+      addLight(l.x,l.y,30,.3,'rgba(255,170,90,');
+    }
+    if(!b.hidden){
+      const fl=b.flash>0?.62:st==='warn'?tele(b,LESZY_MOVES[b.move].w*.5):0;
+      const alpha=st==='dying'&&b.t>1.6?Math.max(0,(2.25-b.t)/.65):1;
+      if(b.move==='rampage'&&st==='strike')for(let k=3;k>0;k--)paintSheet('leszy',LESZY_TALL,leszyCel(b),x-b.dir*k*14,by,b.dir,.22/k,0);
+      paintSheet('leszy',LESZY_TALL,leszyCel(b),x,by,b.dir,alpha,fl);
+    }
+    // a cracked bell glows from inside in the second form
+    if(two&&st!=='dying')addLight(x,by-80,70,.7,'rgba(255,154,48,');
+    const tolling=(b.move==='bell'||b.move==='toll')&&(st==='strike'||st==='recover'&&b.t<.3);
+    if(tolling){
+      const r=st==='strike'?b.t/.55:(b.t+.55)/.85,big=b.move==='toll';
+      if(r<1)vfx('leszy',0,x,by-84,(big?90:60)+(big?260:130)*r,1,(big?2:1.6)*(1-r));
+    }
+    if((b.move==='slam'||b.move==='combo')&&b.atk)vfx('leszy',1,x+b.dir*56,by-34,110,b.dir,1.4,1);
+    if(b.move==='sweep'&&b.atk)vfx('leszy',1,x+b.dir*60,by-14,130,b.dir,1.3,1);
+    if(b.move==='sink'&&st==='strike'&&b.landed&&b.t-b.landed<.35)vfx('leszy',3,x,by-30,90,1,1.6*(1-(b.t-b.landed)/.35));
+    if(b.move==='leap'&&b.landed&&b.t-b.landed<.35)vfx('leszy',3,x,by-30,130,1,1.2*(1-(b.t-b.landed)/.35));
+    if(st==='phase')vfx('leszy',2,x,by-80,84,1,1.4*Math.sin(Math.PI*clamp(b.t/1.8,0,1)));
+    if(st==='stun')stunMark(x,by-150);
+  }
+
+  // ---- Pani Połonin ----
+  const PANI_L=807*TS,PANI_R=896*TS,PANI_TALL=128;
+  const PANI_MOVES={cut:{w:.6,a:.75,r:.75},mow:{w:.6,a:.5,r:.8},rush:{w:.7,a:.6,r:.8},sickle:{w:.55,a:1.45,r:.5},
+    circle:{w:.35,a:.6,r:.3},wind:{w:.85,a:.7,r:.9},air:{w:.5,a:.95,r:.7},whirl:{w:.6,a:1.4,r:.7},
+    drop:{w:.8,a:.6,r:.75},storm:{w:.7,a:.8,r:.9},thrust:{w:.55,a:.45,r:.75},glide:{w:.15,a:.6,r:.1}};
+  function paniFight(b,dt){
+    const M=PANI_MOVES[b.move],x=b.x+b.w/2,two=b.phase===2,floor=b.y0+b.h;
+    if(b.state==='pursue'){
+      b.dir=dirTo(b);
+      if(distX(b)>59)b.x+=b.dir*(two?112:98)*dt;
+      if((distX(b)<72&&b.t>.22)||b.t>1.4){
+        b.move=two?bossPick(b,['air','air','whirl','thrust','glide'],['drop','storm','thrust','drop'],78)
+          :bossPick(b,['cut','cut','mow','circle','wind'],['rush','sickle','wind','rush'],78);
+        bossGo(b,'warn');b.hits=0;b.landed=0;sfx.rise();
+      }
+    }else if(b.state==='warn'){
+      if(b.t<M.w*.6)b.dir=dirTo(b);
+      if(b.move==='drop'){
+        // she rises; her shadow follows the pilgrim until the last moment
+        const k=clamp(b.t/M.w,0,1);
+        b.lift=90*Math.sin(Math.min(1,k*1.4)*Math.PI/2);b.y=b.y0-b.lift;
+        if(k<.8)b.aim=clamp(pcx(),PANI_L+20,PANI_R-20);
+        b.x+=(b.aim-b.w/2-b.x)*Math.min(1,dt*3.2);
+      }
+      if(b.t>=M.w){
+        bossGo(b,'strike');
+        if(b.move==='wind'||b.move==='storm'){
+          const target=pcx(),n=b.move==='storm'?3:1;
+          for(let j=-n;j<=n;j++)roots.push({x:target+j*51,t:0,delay:.3+Math.abs(j)*.105});
+          sfx.bell();
+        }else sfx.swingE();
+        if(b.move==='sickle')b.sickle={x0:x+b.dir*16,x:x+b.dir*16,y:b.y+38,dir:b.dir,t:0};
+        if(b.move==='circle')b.aim=clamp(pcx()+(x<pcx()?60:-60),PANI_L+20,PANI_R-20);
+        if(b.move==='glide')b.aim=clamp(x-dirTo(b)*140,PANI_L+20,PANI_R-20);
+      }
+    }else if(b.state==='strike'){
+      const t=b.t;let done=t>M.a;
+      const cuts=(n,gap,w,h,dmg)=>{
+        const i=Math.floor(t/gap);
+        if(i<n&&t-i*gap<.14){
+          if(b.hits<=i){b.hits=i+1;b.atkHit=false;b.dir=dirTo(b);if(i)sfx.swingE()}
+          b.atk={...front(b,w,h,b.h-h-4),parry:true,dmg};
+        }
+      };
+      switch(b.move){
+        case 'cut':cuts(2,.35,70,52,21);break;
+        case 'air':cuts(3,.3,66,56,23);break;
+        case 'mow':if(t>.05&&t<.3)b.atk={...front(b,88,24,b.h-24),parry:false,dmg:21};break;
+        case 'rush':
+          b.x+=b.dir*305*dt;
+          b.atk={...front(b,43,49,b.h-52),parry:true,dmg:25};
+          if(b.x<=PANI_L||b.x>=PANI_R-b.w)done=true;
+          break;
+        case 'thrust':if(t>.05&&t<.25)b.atk={...front(b,112,30,b.h-48),parry:true,dmg:24};break;
+        case 'circle':case 'glide':
+          b.x+=(b.aim-b.w/2-b.x)*Math.min(1,dt*(b.move==='glide'?5:7));
+          if(b.move==='circle'&&t>.4)b.dir=dirTo(b);
+          break;
+        case 'whirl':{
+          // the whirlwind pulls the pilgrim in and cuts whoever comes close
+          if(t<1.2&&pAlive())player.x+=Math.sign(x-pcx())*55*dt;
+          if(t<1.2){
+            if(Math.floor(t/.35)!==Math.floor((t-dt)/.35))b.atkHit=false;
+            b.atk={x:x-48,y:b.y+10,w:96,h:b.h-10,dmg:12,parry:false};
+          }
+          break;
+        }
+        case 'drop':{
+          const k=clamp(t/.2,0,1);
+          b.lift=90*(1-k*k);b.y=b.y0-b.lift;
+          if(k>=1&&!b.landed){b.landed=t;shake(6);sfx.quake()}
+          if(b.landed&&t-b.landed<.12)b.atk={x:x-50,y:floor-46,w:100,h:46,dmg:26,parry:false};
+          break;
+        }
+      }
+      if(done){b.lift=0;b.y=b.y0;bossGo(b,'recover')}
+      if(b.atk)checkEnemyAttack(b);
+      if(b.state==='stun')return;
+    }else if(b.state==='recover'){
+      b.x+=backstep(b,.5)*dt;
+      if(b.t>M.r)bossGo(b,'pursue');
+    }
+    b.x=clamp(b.x,PANI_L,PANI_R-b.w);
+  }
+  // the sickle flies out and comes back to her hand; a parry knocks it down
+  function paniSickle(b,dt){
+    const s=b.sickle;
+    if(!s)return;
+    s.t+=dt;
+    s.x=s.x0+s.dir*175*Math.sin(Math.PI*Math.min(1,s.t/1.4));
+    let end=s.t>1.4;
+    if(!end&&aabb({x:s.x-10,y:s.y-8,w:20,h:16},player)){
+      const r=hitPlayer(16,s.x,true);
+      if(r==='parry'){parryFx();end=true}
+      else if(r)s.hit=true;
+    }
+    if(end)b.sickle=null;
+  }
+  function paniCel(b){
+    const t=b.t,two=b.phase===2,st=b.state,mv=b.move,A=two?2:0,B=two?3:1;
+    const walk=()=>[A,distX(b)>59?Math.floor(t*6)%4:0];
+    if(st==='dying')return [3,t<1.2?14:15];
+    if(st==='intro'||st==='dormant')return [1,st==='dormant'?8:8+Math.min(3,Math.floor(t*2.2))];
+    if(st==='phase')return [1,t<.9?14:15];
+    if(st==='stun')return [B,13];
+    if(st==='pursue')return b.flash>.06?[B,12]:walk();
+    const M=PANI_MOVES[mv]||{w:1},k=t/M.w;
+    if(st==='warn')return {cut:[0,4],mow:[0,8],rush:[0,12],sickle:[1,k<.5?0:1],circle:[1,4],wind:[1,k<.5?8:9],
+      air:[2,4],whirl:[2,8],drop:[2,k<.5?12:13],storm:[3,k<.5?0:1],thrust:[3,4],glide:[3,8]}[mv]||walk();
+    if(st==='strike')switch(mv){
+      case 'cut':return [0,t<.2?5:t<.35?6:7];
+      case 'air':return [2,[5,6,7][Math.min(2,Math.floor(t/.3))]];
+      case 'mow':return [0,t<.15?9:10];
+      case 'rush':return [0,t<.12?13:14];
+      case 'thrust':return [3,t<.15?5:6];
+      case 'circle':return [1,5+Math.floor(t*8)%2];
+      case 'glide':return [3,9+Math.floor(t*5)%2];
+      case 'whirl':return [2,9+Math.floor(t*8)%2];
+      case 'drop':return [2,b.landed?15:14];
+      case 'sickle':return [1,t<.25?2:3];
+      case 'wind':return [1,t<.3?10:11];
+      case 'storm':return [3,t<.3?2:3];
+    }
+    return {cut:t<.3?[0,7]:0,air:t<.25?[2,7]:0,mow:[0,11],rush:[0,15],thrust:[3,7],circle:[1,7],glide:[3,11],
+      whirl:[2,11],drop:t<.4?[2,15]:0,sickle:0,wind:t<.3?[1,11]:0,storm:t<.3?[3,3]:0}[mv]||walk();
+  }
+  function paintPani(b){
+    const x=b.x+b.w/2,st=b.state,two=b.phase===2,t=b.t;
+    const float=two&&st!=='dying'?-8-3*Math.sin(game.t*2.4):0;
+    const by=b.y+b.h+1+float,floor=b.y0+b.h+1;
+    if(b.move==='drop'&&(st==='warn'||st==='strike'&&!b.landed))
+      fallShadow(b.aim??x,floor,18+14*clamp(st==='warn'?t/PANI_MOVES.drop.w:1,0,1),.4);
+    if(b.sickle){
+      const s=b.sickle;
+      vfx('poloniny',0,s.x,s.y,34,s.t<.7?s.dir:-s.dir,1.5);
+      addLight(s.x,s.y,24,.4,'rgba(255,220,150,');
+    }
+    if(two||st==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
+    if(st==='warn')glints.push({x:x+23*b.dir,y:by-46,s:5,col:'#fff2bd'});
+    const fl=b.flash>0?.62:st==='warn'?tele(b,PANI_MOVES[b.move].w*.5):0;
+    const alpha=st==='dying'?clamp((2.6-t)*1.5,0,1):1;
+    if((b.move==='rush'||b.move==='circle'||b.move==='glide')&&st==='strike')
+      for(let k=3;k>0;k--)paintSheet('pani',PANI_TALL,paniCel(b),x-b.dir*k*12,by,b.dir,.22/k,0);
+    paintSheet('pani',PANI_TALL,paniCel(b),x,by,b.dir,alpha,fl);
+    if(two&&st!=='dying'){
+      g.save();g.fillStyle='#efc071';
+      for(let j=0;j<20;j++){
+        const a=j*7+game.t*5;
+        g.globalAlpha=.55+.3*Math.cos(a);
+        g.fillRect(x+Math.sin(a)*(44+j),475-(j*37+game.t*65)%100,3,1);
+      }
+      g.restore();
+    }
+    const blade=b.atk&&['cut','air','mow','thrust','rush'].includes(b.move);
+    if(blade)vfx('poloniny',0,x+b.dir*(b.move==='thrust'?60:38),by-(b.move==='mow'?14:44),b.move==='thrust'?130:100,b.dir,1.6,1);
+    if(b.move==='rush'&&st==='strike')vfx('poloniny',1,x-b.dir*40,by-40,120,b.dir,1.2);
+    if(b.move==='whirl'&&st==='strike'&&t<1.2)vfx('poloniny',3,x,by-50,110,1,1.3);
+    if(b.move==='drop'&&b.landed&&t-b.landed<.3)vfx('poloniny',2,x,by-24,120,1,1.5*(1-(t-b.landed)/.3));
+    if(st==='phase')vfx('poloniny',3,x,by-60,90+60*clamp(t/1.85,0,1),1,1.4*Math.sin(Math.PI*clamp(t/1.85,0,1)));
+    if(st==='stun')stunMark(x,by-PANI_TALL-6);
+  }
   function leszyStep(b,dt){
     const x=b.x+b.w/2;
     b.t+=b.state==='recover'?dt*HASTE:dt;b.flash=Math.max(0,b.flash-dt);
@@ -4087,8 +4448,10 @@
       }
       return;
     }
+    const fresh=sheetReady('leszy');
+    if(fresh){bossRest(b);leszyLog(b,dt)}
     if(b.state==='dying'){
-      roots=[];if(b.t>2.25)finishBoss();return;
+      roots=[];b.log=null;if(b.t>2.25)finishBoss();return;
     }
     if(b.phase===1&&b.hp<=b.maxHp/2){
       b.phase=2;change('phase');roots=[];sfx.bell();shake(5);
@@ -4100,6 +4463,7 @@
     if(b.state==='stun'){
       b.stun-=dt;if(b.stun<=0){b.riposte=false;change('pursue')}return;
     }
+    if(fresh)return leszyFight(b,dt);
     if(b.state==='pursue'){
       b.dir=dirTo(b);
       if(distX(b)>64)b.x=clamp(b.x+b.dir*(b.phase===1?82:100)*dt,631*TS,712*TS);
@@ -4198,6 +4562,7 @@
     }
   }
   function paintLeszy(b){
+    if(sheetReady('leszy'))return paintLeszyNew(b);
     const x=b.x+b.w/2, by=480;
     if(Math.abs(x-game.camX-W/2)>W/2+150)return;
     const i=b.state==='dying'?5:b.state==='warn'?(b.move==='arm'?2:4):b.state==='strike'?(b.move==='arm'?3:4):
@@ -8053,7 +8418,7 @@
     g.restore();
     return true;
   }
-  function groundShade(x,y,r,a){
+  function fallShadow(x,y,r,a){
     g.save();g.globalAlpha=a;g.fillStyle='#000';
     g.beginPath();g.ellipse(x,y,r,r*.18,0,0,Math.PI*2);g.fill();g.restore();
   }
@@ -8073,7 +8438,7 @@
     // where she will fall
     if((b.move==='dive'||b.move==='drop')&&(st==='windup'||st==='strike'&&!b.landed)){
       const k=b.move==='dive'?clamp(st==='windup'?b.t/(SOUL_MOVES.dive.wind/(two?STRZYGA_RAGE:1)):1,0,1):clamp(st==='strike'?b.t/.75:0,0,1);
-      groundShade(b.move==='dive'?cx:b.aim??cx,floor,20+16*k,.25+.35*k);
+      fallShadow(b.move==='dive'?cx:b.aim??cx,floor,20+16*k,.25+.35*k);
     }
     if(b.hidden)return true;
     const dash=(b.move==='dash'||b.move==='slide')&&(st==='windup'||st==='strike');

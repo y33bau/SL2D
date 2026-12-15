@@ -168,5 +168,77 @@
   "stand": 281,
   "extra": [],
   "scale": 1
+ },
+ "leszy_1a": {
+  "cw": 497,
+  "ch": 544,
+  "axis": 241,
+  "ground": 490,
+  "stand": 481,
+  "extra": [],
+  "scale": 1
+ },
+ "leszy_1b": {
+  "cw": 521,
+  "ch": 547,
+  "axis": 260,
+  "ground": 492,
+  "stand": 452,
+  "extra": [],
+  "scale": 1
+ },
+ "leszy_2a": {
+  "cw": 483,
+  "ch": 540,
+  "axis": 235,
+  "ground": 486,
+  "stand": 478,
+  "extra": [],
+  "scale": 1
+ },
+ "leszy_2b": {
+  "cw": 518,
+  "ch": 547,
+  "axis": 268,
+  "ground": 492,
+  "stand": 467,
+  "extra": [],
+  "scale": 1
+ },
+ "pani_1a": {
+  "cw": 512,
+  "ch": 527,
+  "axis": 212,
+  "ground": 474,
+  "stand": 445,
+  "extra": [],
+  "scale": 1
+ },
+ "pani_1b": {
+  "cw": 554,
+  "ch": 524,
+  "axis": 260,
+  "ground": 472,
+  "stand": 439,
+  "extra": [],
+  "scale": 1
+ },
+ "pani_2a": {
+  "cw": 515,
+  "ch": 544,
+  "axis": 236,
+  "ground": 490,
+  "stand": 466,
+  "extra": [],
+  "scale": 1
+ },
+ "pani_2b": {
+  "cw": 537,
+  "ch": 522,
+  "axis": 230,
+  "ground": 470,
+  "stand": 444,
+  "extra": [],
+  "scale": 1
  }
 }
