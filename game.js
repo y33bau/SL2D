@@ -5604,13 +5604,13 @@
     return o;
   }
   const ETYPES = {
-    hajduk:{w:22,h:51,hp:65,ash:65},dama:{w:20,h:52,hp:57,ash:80},
+    hajduk:{w:22,h:51,hp:78,ash:65},dama:{w:20,h:52,hp:57,ash:80},
     marszalek:{w:32,h:65,hp:164,ash:210},
     jedza:{w:23,h:55,hp:85,ash:85,row:0},skazaniec:{w:27,h:62,hp:112,ash:90,row:1},
     wislanica:{w:22,h:54,hp:78,ash:85,row:2},
     krukarz:{w:20,h:48,hp:72,ash:75},halabardnik:{w:24,h:58,hp:125,ash:100},
     rusalka:{w:20,h:52,hp:76,ash:80},zbojnik:{w:22,h:54,hp:98,ash:90},
-    ...gemKinds({planetnik:[22,54,90,90],skalnik:[36,70,170,120],juhas:[20,54,95,85],dziad:[20,50,80,75],
+    ...gemKinds({planetnik:[22,54,90,90],skalnik:[36,70,170,120],juhas:[20,54,95,85],dziad:[20,50,96,75],
       owczarz:[22,54,95,85],wilkolak:[30,44,85,85],skarbnik:[22,48,100,95],posag:[26,62,150,110],
       poludnica:[20,54,80,75],pokutnik:[26,58,120,95],wodnik:[22,48,95,90]}),
     weglarz:{w:29,h:56,hp:93,ash:73},wypalony:{w:20,h:51,hp:62,ash:55},
@@ -6442,9 +6442,10 @@
     }
     const light = ['krukarz','rusalka','zbojnik','planetnik','juhas','dziad','owczarz','wilkolak','skarbnik','poludnica','wodnik','hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
     const heavyHit = ['halabardnik','skalnik','posag','pokutnik','skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
-    // armed foes finish a raised blow and shake off a stagger under light blows: only the
-    // third blow of a series, a heavy blow or a counter breaks them; small creatures flinch at every blow
-    const steady = ARMED.has(e.type) && !finisher && !rip && ['windup','strike','stagger'].includes(e.state);
+    // armed foes finish a raised blow under any light blow (only a heavy blow or a counter breaks it)
+    // and a light blow does not lengthen their stagger; small creatures flinch at every blow
+    const steady = ARMED.has(e.type) && !rip && !player.heavy &&
+      (e.state === 'windup' || e.state === 'strike' || (e.state === 'stagger' && !finisher));
     if ((light || heavyHit) && e.state !== 'stun' && !steady) {
       e.state = 'stagger';
       e.t = 0;
@@ -9999,7 +10000,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.19';
+  const VERSION = '0.9.20';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
