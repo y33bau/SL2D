@@ -254,7 +254,7 @@
   // Żupa keeps only the middle band: its near one (big trestles and a salt pillar
   // at the scale of the walkways) crowded the mine and hid the far painting.
   // Rozstaje too: its huge dead oak and ruined chapel hid the eclipse and the far views.
-  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !((SALT || VALLEY_LAND === 'rozstaje') && b[0] === 'blisko')).map(([n, speed, at, off]) => {
+  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !(SALT && b[0] === 'blisko') && !(VALLEY_LAND === 'rozstaje')).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
       im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp?b=3';
@@ -2419,13 +2419,17 @@
   function crossroadsBackdrop(cx,cy){
     if(!crossViews.length||!crossViews.every(im=>im.complete&&im.naturalWidth))return false;
     g.fillStyle='#160b0b';g.fillRect(0,0,W,H);
-    const c=(cx+W/2)/TS,B=CROSS_BOUNDS,F=14,lift=clamp(.5+(cy-270)/1570,0,1);
+    const c=(cx+W/2)/TS,B=CROSS_BOUNDS,F=14;
     const view=(i,alpha)=>{
       const im=crossViews[i],iw=im.naturalWidth,ih=im.naturalHeight;
-      const k=Math.max(W/iw,(H+28)/ih)*1.1,w=iw*k,h=ih*k;
-      const p=clamp((c-B[i]+F)/(B[i+1]-B[i]+2*F),0,1);
+      // The eclipse stays in frame and the horizon (villages, church, castle)
+      // sits well above the foreground band, so it is not buried behind it.
+      const k=Math.max(W/iw,(H+28)/ih)*1.15,w=iw*k,h=ih*k;
+      // one common pan for every view, so the eclipse stays put while two of them blend
+      const p=clamp(c/B[B.length-1],0,1);
+      const y=clamp(44-.28*h-(cy-270)*.04,H-h,0);
       g.globalAlpha=alpha;
-      g.drawImage(im,snap(-(w-W)*p),snap((H-h)*lift),w,h);
+      g.drawImage(im,snap(-(w-W)*p),snap(y),w,h);
       g.globalAlpha=1;
     };
     let i=0;while(i<B.length-2&&c>=B[i+1])i++;
@@ -9932,7 +9936,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.13';
+  const VERSION = '0.9.14';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
