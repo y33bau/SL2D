@@ -9662,6 +9662,8 @@
   const uiImg = new Image();
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
+  // raise together with ?v= in index.html at every release
+  const VERSION = '0.9.0';
   const GOLD = '#c99a5b';
   const BRONZE = '#7a4e30';
 
@@ -10532,7 +10534,7 @@
         const i=nearWheel();
         if(i>=0)prompt(key,i?'Zamknij śluzę':'Obróć kołowrót',wheels[i][0]*TS+8-cx,wheels[i][1]*TS-75-cy);
       }
-      if (s&&!game.banner?.sub) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
+      if (s&&!game.banner) prompt(key, 'Pomódl się', s.x + 8 - cx, s.y - (hdReady ? 98 : 68) - cy);
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     if (game.state==='play'&&!echoRoom?.market&&!echoRoom?.nawia) drawHUD();
@@ -11823,6 +11825,7 @@
       box(sx,sy,.42+i%3*.16,.7+i%4*.19,'rgba(255,193,101,'+(.34+.27*Math.sin(t*1.6+i))+')');
     }
     page(()=>drawTitleMenu(chapters,home,sub,current),left);
+    if(home)txt('wersja '+VERSION,W-safeR-8,H-8,6,'#6f5d4c','right',.9);
   }
   function drawTitleMenu(chapters,home,tab,current){
     const t=game.t,x=111,options=titleOptions();
@@ -11953,7 +11956,7 @@
   if(castleTrial&&save.bossDead){game.state='castleChoice';game.menu=0}
 
   // hooks for automated tests
-  window.gromnica = {
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:' || /[?&]test\b/.test(location.search)) window.gromnica = {
     get passage(){return (passage||arena())&&{room:echoRoom?.index,hp:echoRoom?.duel?.hp,duel:echoRoom?.duel,area:game.area,group:gathering?.id}},
     get castleRoom(){return castleRoom},
     game,

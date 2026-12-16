@@ -1,5 +1,5 @@
 // Gra trzy walki uczciwym botem, bez nietykalności. Sprawdza, czy każdy cios da się ominąć.
-const { createDuel, DUELS } = require(process.argv[2] ? require('path').resolve(process.argv[2]) : './areny.js');
+const { createDuel, DUELS } = require(process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', '..', 'areny.js'));
 const DT = 1 / 60, SPEED = 118;
 let bad = 0;
 for (const name in DUELS) for (let seed = 1; seed <= 20; seed++) {
