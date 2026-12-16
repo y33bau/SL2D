@@ -3237,14 +3237,17 @@
       g.strokeStyle=color;g.lineWidth=1.3;g.stroke();
     }
     if(dive){
-      ring(e.pool,y,15+e.t*20);ring(e.pool,y,8+e.t*12);
+      if(!vfx('dodatki',5,e.pool,y-4,(15+e.t*20)*2.6,1,1.4)){ring(e.pool,y,15+e.t*20);ring(e.pool,y,8+e.t*12);}
       addLight(e.pool,y-10,46,.8,'rgba(81,219,253,');
     }
     if(e.move==='curse'&&(wind||strike)){
-      ring(e.mark,e.floor,30);ring(e.mark,e.floor,wind?29*(1-e.t/.95):28);
       addLight(e.mark,e.floor-15,58,.8,'rgba(173,72,255,');
-      if(strike){
-        g.fillStyle='#bd62ff55';g.fillRect(e.mark-30,e.floor-49,60,49);
+      // the witch's mark smoulders on the ground, the curse rises as a column
+      const painted=strike?vfx('dodatki',4,e.mark,e.floor-30,72,1,1.6*clamp(1-e.t/.5,.35,1)):
+        vfx('dodatki',3,e.mark,e.floor-11,74,1,.6+1.1*Math.min(1,e.t/.95));
+      if(!painted){
+        ring(e.mark,e.floor,30);ring(e.mark,e.floor,wind?29*(1-e.t/.95):28);
+        if(strike){g.fillStyle='#bd62ff55';g.fillRect(e.mark-30,e.floor-49,60,49);}
       }
     }
     if(strike&&e.move==='lash'){
@@ -5992,7 +5995,7 @@
   }
   function startRun(fresh) {
     // the hero's sparks and dust are needed from the first blow
-    fxReady('swiatla');fxReady('otoczenie');
+    fxReady('swiatla');fxReady('otoczenie');fxReady('dodatki');
     game.knock=0;
     echoRoom=null;
     if(practice){
@@ -6232,8 +6235,8 @@
     slowMo(1.4, 0.2);
     punch(player.dir, 6, 0.12, x, y);
     game.flash = Math.max(game.flash, 0.4);
-    ring(x, y, 70, '#fff1d6', 0.9);
-    ring(x, y, 38, '#ffb45a', 0.6);
+    ring(x, y, 70, '#fff1d6', 0.9, 1, ['dodatki', 1, 1.7]);
+    ring(x, y, 38, '#ffb45a', 0.6, 1, ['swiatla', 4, 3]);
     emit(x, y, 40, { colors: SPARK.concat(EMBER), spread: 230, life: 0.9, glow: true, grav: 60 });
     sfx.doom();
   }
@@ -6290,7 +6293,7 @@
       // a blow that only found the roll: the world holds its breath
       p.closeCall = true;
       slowMo(0.45, 0.4);
-      ring(pcx(), p.y + 22, 24, '#cfe6ff', 0.38);
+      ring(pcx(), p.y + 22, 24, '#cfe6ff', 0.38, 1, ['dodatki', 0, 2.4]);
       sfx.near();
     }
     if (p.inv > 0 || p.dodging) return null;
@@ -6411,7 +6414,7 @@
     punch(dir, rip ? 5 : finisher ? 3 : 1.4, rip ? 0.075 : finisher ? 0.035 : 0, cx, cy);
     if (rip) {
       slowMo(0.35, 0.35);
-      ring(cx, cy, 30, '#ffd88a', 0.4);
+      ring(cx, cy, 30, '#ffd88a', 0.4, 1, ['swiatla', 4, 3]);
     }
     sfx.hit(rip || finisher);
     if (rip) float(cx, e.y - 8, 'KONTRA ' + d, '#ffd070');
@@ -8576,7 +8579,7 @@
     for(const f of p.impacts){
       const t=f.age,k=clamp(1-t/.12,0,1);
       g.save();g.translate(f.x,f.y);
-      const painted=k>0&&!SALT&&vfx('swiatla',4,0,0,(f.strong?21:13)*(4-k*1.2),1,k*1.3);
+      const painted=k>0&&vfx(SALT?'dodatki':'swiatla',SALT?2:4,0,0,(f.strong?21:13)*(4-k*1.2),1,k*1.3);
       if(k>0&&!painted){
         const radius=(f.strong?21:13)*k;
         const glow=g.createRadialGradient(0,0,0,0,0,radius);
@@ -8817,7 +8820,8 @@
     pool.addColorStop(.7,'rgba(29,40,43,.78)');
     pool.addColorStop(1,'rgba(30,40,45,0)');
     g.save();g.scale(51,5);g.fillStyle=pool;g.fillRect(-1,-1,2,2);g.restore();
-    if(e.alive && (e.state==='hidden'||e.state==='rise')){
+    if(e.alive && (e.state==='hidden'||e.state==='rise') && vfx('dodatki',6,0,-1,72,1,.75+.35*Math.sin(game.t*2.4+x))){}
+    else if(e.alive && (e.state==='hidden'||e.state==='rise')){
       for(let j=0;j<3;j++){
         const f=(game.t*.7+x*.01+j/3)%1;
         g.strokeStyle='rgba(179,205,192,'+(.82*(1-f))+')';
@@ -9034,6 +9038,7 @@
     matka:[1,[[0,0,314,592],[318,0,632,462],[0,596,612,528],[616,596,609,426]]],
     odbicie:[1,[[0,0,593,538],[597,0,667,291],[0,542,698,470],[702,542,582,589]]],
     otoczenie:[0,[[0,0,258,384],[262,0,423,223],[689,0,468,179],[0,388,311,204],[315,388,235,302],[554,388,402,256],[960,388,174,257],[1138,388,214,317],[0,709,146,340]]],
+    dodatki:[1,[[0,0,351,360],[355,0,468,460],[827,0,330,343],[0,464,439,257],[443,464,382,418],[829,464,436,222],[0,886,432,221],[436,886,197,288],[637,886,195,312]]],
     swiatla:[1,[[0,0,271,275],[275,0,224,384],[503,0,286,379],[793,0,191,279],[0,388,377,383],[381,388,419,105],[804,388,376,368],[0,775,305,246],[309,775,302,332]]]
   };
   // A boss's sheet loads when the boss shows up, so the start never waits for it.
@@ -9532,6 +9537,14 @@
   }
   // a candle flame with a soft body and a bright core
   function drawFlame(x, y, t) {
+    // two painted flames take turns, so the candle breathes
+    if (fxReady('dodatki')) {
+      const k = Math.sin(t * 7) * 0.5 + Math.sin(t * 17) * 0.25;
+      const h = 15 + Math.sin(t * 11) * 0.8;
+      vfx('dodatki', 7, x, y + 1.5 - h / 2, h * 197 / 288, 1, 0.9 - k * 0.45, 1, h);
+      vfx('dodatki', 8, x, y + 1.5 - h / 2, h * 195 / 312, 1, 0.9 + k * 0.45, 1, h);
+      return;
+    }
     const lean = Math.sin(t * 5) * 0.5 + Math.sin(t * 13) * 0.25;
     const h = 5.4 + Math.sin(t * 11) * 0.5;
     for (const [w, k, col] of [[1.5, 1, '#e8651a'], [1.05, 0.78, '#ffb640'], [0.55, 0.5, '#fff3c8']]) {
@@ -9919,7 +9932,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.12';
+  const VERSION = '0.9.13';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
