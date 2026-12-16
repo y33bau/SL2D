@@ -10092,7 +10092,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.24';
+  const VERSION = '0.9.25';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -12410,7 +12410,7 @@
 
   // ---------------------------------------------------------------- loop
   let last = performance.now();
-  let acc = 0;
+  let acc = 0, rate = 0;
   function frame(now) {
     const el = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -12427,21 +12427,32 @@
     chooseMusic();
     if (touchMode) touchUI.classList.toggle('menu', game.state !== 'play');
     updateMusic(el);
+    // The screen's clock is never exactly 1/60 s, so a plain count of steps now and then
+    // gives one picture no step and the next one two: a small jerk every second or two.
+    // A screen at 60, 120 or 240 Hz therefore gets an exact share of a step per picture,
+    // and one at 50, 90 or 144 Hz moves the world by the time of its own picture (pace).
+    rate = rate ? rate * 0.95 + el * 0.05 : el;
+    const share = DT / rate, whole = Math.round(share);
+    const even = (share < 0.97 && Math.abs(1 / share - Math.round(1 / share)) < 0.06) || (whole >= 1 && whole <= 4 && Math.abs(share - whole) < 0.06 * whole);
+    const exact = share >= 0.97 ? DT / whole : DT * Math.max(1, Math.round(1 / share));
+    if (even && Math.abs(el - exact) < 0.0012) acc += exact - el;
     let n = 0;
-    while (acc >= DT && n < 6) {
+    const pace = !even;
+    while ((pace ? acc > 1e-6 : acc >= DT - 1e-6) && n < 6) {
+      const d = pace ? Math.min(acc, DT) : DT;
       // Slow time keeps sixty pictures a second, each one moving less.
       let k = 1;
       if (fx.slow > 0 && game.state === 'play') {
-        fx.slow -= DT;
+        fx.slow -= d;
         k = fx.slowK + (1 - fx.slowK) * clamp(1 - fx.slow / 0.25, 0, 1);
       } else fx.slow = 0;
       fx.k = k;
-      step(DT * k);
+      step(d * k);
       fx.k = 1;
-      acc -= DT;
+      acc -= d;
       n++;
     }
-    if (n === 6) acc = 0;
+    if (n === 6 || pace) acc = 0;
     // The world moves 60 times a second. A faster screen would only get
     // copies of the same picture, so they are not drawn.
     if (n || stale) {
