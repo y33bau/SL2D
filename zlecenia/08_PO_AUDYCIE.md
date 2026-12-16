@@ -10,15 +10,15 @@ Punkt 1 audytu jest zrobiony. Gałąź `claude/sl2d-setup-fa326d` (nowe tła Żu
 | --- | --- | --- | --- | --- |
 | H1 | Wysłanie scalenia na GitHub | Claude, po zgodzie autora | 1 min | czeka na zgodę |
 | H2 | Zabezpieczenie repo | Claude | 15 min | do zrobienia |
-| H3 | Pomiar trudności nowych bossów | Claude | długi test, za zgodą | do zrobienia |
-| H4 | Kopia zapisu i ochrona przed skasowaniem | Claude | 1 sesja | do zrobienia |
-| H5 | Wybór rozdziału bez zdradzania fabuły | Codex lub Claude | 1 sesja | do zrobienia |
-| H6 | Telefon: kamera, czcionka, teksty | Claude | 1 sesja | do zrobienia |
-| H7 | Ustawienia: głośność, drżenie, błyski, spowolnienie | Codex lub Claude | 1 sesja | do zrobienia |
-| H8 | Czytelność walki | Claude, decyzja autora | 1 sesja | do zrobienia |
-| H9 | Dokumenty | Claude | 1 sesja | do zrobienia |
-| H10 | Księga dróg i Próby bossów | Codex | 1 sesja | do zrobienia |
-| H11 | Drobne poprawki | Codex | krótko | do zrobienia |
+| H3 | Pomiar trudności nowych bossów | Claude | 1–2 h, za zgodą | do zrobienia |
+| H4 | Kopia zapisu i ochrona przed skasowaniem | Claude | 15 min | do zrobienia |
+| H5 | Wybór rozdziału bez zdradzania fabuły | Claude | 10–15 min | do zrobienia |
+| H6 | Telefon: kamera, czcionka, teksty | Claude | 20 min | do zrobienia |
+| H7 | Ustawienia: głośność, drżenie, błyski, spowolnienie | Claude | 30 min | do zrobienia |
+| H8 | Kolor zapowiedzi: żółty do parowania, czerwony bez | Claude | 15–20 min | do zrobienia |
+| H9 | Dokumenty | Claude | 30 min | do zrobienia |
+| H10 | Księga dróg i Próby bossów | Claude | 30 min | do zrobienia |
+| H11 | Drobne poprawki | Claude | 20 min | do zrobienia |
 | G3 | Wydanie 1.0 (`07_ZAMKNIECIE.md`) | Claude | | po H1–H11 |
 
 Po wydaniu: P1–P6 na końcu pliku.
@@ -227,13 +227,13 @@ Tylko po słowie autora „wyślij”.
    - Przy dotyku tablice (SIGNS), rozmowy i podpowiedzi u dołu dostają rozmiar ×1,15, przez jeden mnożnik `TXT=touchMode?1.15:1` w miejscach, które je rysują.
    - Spis sterowania w pauzie na dotyku pokazuje zamiast klawiszy jedno zdanie: „Gałka: ruch. Przyciski po prawej: walka. Gałka w górę: modlitwa.”
    - Sprawdź każdy ekran, czy nic nie wychodzi poza ramkę przy W=640.
-5. **Test na prawdziwym telefonie:** autor otwiera grę z GitHub Pages na swoim telefonie w poziomie i ocenia Rozstaje i jedną walkę z bossem. Bez tego nie wydajemy 1.0.
 
 **Gotowe, gdy:**
 - w emulacji 844×390 i 740×360 Kat idący w prawo jest przed przyciskami;
 - teksty nie wychodzą poza ramki;
-- przyciski mają czcionkę Texturina;
-- autor potwierdził na telefonie.
+- przyciski mają czcionkę Texturina.
+
+Autor gra na telefonie na bieżąco i sam zgłasza, co mu przeszkadza.
 
 ---
 
@@ -271,20 +271,23 @@ Tylko po słowie autora „wyślij”.
 
 ---
 
-## H8. Czytelność walki
+## H8. Kolor zapowiedzi: żółty do parowania, czerwony bez
 
-**Po co:** Kat i niektórzy wrogowie zlewają się z ruchliwym, brązowym tłem (Połoniny, Rozstaje). Po usunięciu krzyżyków zapowiedź ciosu bez parowania to tylko czerwona poświata, której osoby źle rozróżniające czerwień mogą nie zauważyć.
+**Po co:** po usunięciu krzyżyków zapowiedź ciosu to sama poświata. Gracz nie wie, czy dany cios sparuje, czy musi uciekać.
 
-**Rozwiązanie:**
-1. **Kat.** Przy rysowaniu Kata (`spritePlayer()`) dodaj ciepłą poświatę: `g.shadowColor='rgba(255,214,160,.38)'`, `g.shadowBlur=3*RS`, a po rysunku `shadowBlur=0`.
-2. **Wrogowie.** W `drawRegion()`, w pętli `for (const e of enemies)`, która rysuje zwykłych wrogów (`drawGem`, `highEnemy`, `groveEnemy`, `minerPaint` i reszta), ustaw przed rysunkiem `g.shadowColor='rgba(0,0,0,.55)'`, `g.shadowBlur=2*RS`, a po pętli `g.shadowBlur=0`. Ciemna obwódka odcina sylwetkę od tła. Bossowie bez zmian.
-3. **Zapowiedź ciosu bez parowania** (autor wybiera):
-   - **A. Polecane:** krótki niski dźwięk (dzwon `sfx.doom`, ciszej) i ciemnoczerwony krąg na ziemi pod wrogiem przez czas zamachu (`ring(x, stopy, 30, '#b0201a', wind, .22)`). Bez krzyżyków, to inny znak niż dawny.
-   - **B.** Tylko dźwięk.
-   - **C.** Bez zmian.
-4. Wydajność: cień na jednej postaci jest tani. Sprawdź czas klatki w Tatrach z 6 wrogami na ekranie w emulacji telefonu. Dopuszczalny wzrost to najwyżej 1 ms.
+**Rozwiązanie (pomysł autora):**
+1. Zapowiedź ciosu, który **da się sparować**, ma **żółtą** poświatę `rgba(255,205,70,`.
+2. Zapowiedź ciosu, którego **nie da się sparować**, ma **czerwoną** poświatę `rgba(230,40,30,`.
+3. O kolorze decyduje pole `parry` ruchu:
+   - u wrogów w `GEM_MOVES`;
+   - u bossów w ich tablicach ruchów (`SOUL_MOVES`, ruchy Wdowy, Gazdy, Leszego, Pani, `areny.js`).
 
-**Gotowe, gdy:** zrzuty przed i po w Połoninach (pole 30) i Rozstajach (pole 25) pokazują wyraźniejsze sylwetki, autor wybrał wariant zapowiedzi, a czas klatki się mieści.
+   Jedna funkcja `warnColor(parry)` zwraca kolor i zastępuje dotychczasowe kolory w wywołaniach `addLight` przy zapowiedziach.
+4. Ten sam kolor ma okrąg do parowania wokół pocisków. Pocisk, którego nie da się odbić, nie ma okręgu.
+
+**Gotowe, gdy:** u trzech zwykłych wrogów i dwóch bossów oba rodzaje ciosów mają właściwy kolor, a konsola jest bez błędów.
+
+Do decyzji autora, osobno: obwódka sylwetek Kata i wrogów na ruchliwym tle.
 
 ---
 
