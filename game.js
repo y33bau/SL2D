@@ -2172,6 +2172,8 @@
     // turf: blades and tufts along the edge
     const paintedSoil=roadSoil && roadSoil.complete && roadSoil.naturalWidth;
     if(paintedSoil)paintRoadSoil(c,X0,X1,groundOf);
+    // the roots of a tree go on into the soil and fade there, with a little shade at the foot
+    for (const b of bigDecor()) if (SINK[b[0]] && b[1] > X0 - 110 && b[1] < X1 + 110) rootsInSoil(c, ...b);
     for (let tx = t0; tx <= t1; tx++) {
       const ty = surfaceRow(tx);
       if(groundOf(tx)==='posadzka')continue;
@@ -2326,16 +2328,47 @@
       const name = set[(r() * set.length) | 0];
       const full = HD.props[name][3] / HD.scale;
       const h = (name === 'krzyz' ? 40 : full) * (0.85 + r() * 0.3), flip = r() < 0.5;
-      if (rooted(name, tx * TS + 8, row, h, flip)) bigList.push([name, tx * TS + 8, row * TS + 3 + h * (SINK[name] || 0), h, flip]);
+      if (rooted(name, tx * TS + 8, row, h, flip)) bigList.push([name, tx * TS + 8, row * TS + 3 + (SINK[name] ? 3 + h * SINK[name] : 0), h, flip, row * TS]);
     }
     return bigList;
   }
   // The pictures of trees end in thin root tips, with the thick roots above them: push each
   // tree into the earth by this share of its height, so the roots grow out of the ground
-  const SINK = { drzewo1: 0.06, drzewo2: 0.05, drzewo3: 0.06, drzewo4: 0.07 };
+  // (measured from the pictures: the height where the roots reach 70% of their full spread, plus a little)
+  const SINK = { drzewo1: 0.12, drzewo2: 0.08, drzewo3: 0.13, drzewo4: 0.18 };
   // Where the roots and feet of each picture touch the ground, as a share of its width.
   const FEET = { drzewo1: [0.44, 0.9], drzewo2: [0.29, 0.68], drzewo3: [0.64, 0.83], drzewo4: [0.22, 0.42],
     pien: [0.09, 0.79], totem: [0.18, 0.84], kamien: [0.25, 0.78], plot: [0.05, 0.95], czaszka: [0.19, 0.93] };
+  function rootsInSoil(c, name, x, by, h, flip, ground) {
+    const [sx, sy, sw, sh] = HD.props[name], w = (sw * h) / sh, top = ground - 3, deep = by - top;
+    if (deep <= 1) return;
+    const shade = c.createRadialGradient(x, ground + 1, 0, x, ground + 1, w * 0.4);
+    shade.addColorStop(0, 'rgba(8,5,4,0.55)');
+    shade.addColorStop(1, 'rgba(8,5,4,0)');
+    c.save();
+    c.fillStyle = shade;
+    c.beginPath(); c.ellipse(x, ground + 1, w * 0.4, 5, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    const k = 4, cut = document.createElement('canvas');
+    cut.width = Math.ceil(w * k); cut.height = Math.ceil(deep * k);
+    const cc = cut.getContext('2d');
+    if (flip) { cc.translate(cut.width, 0); cc.scale(-1, 1); }
+    cc.drawImage(hdImg.rekwizyty, sx, sy + ((top - (by - h)) / h) * sh, sw, (deep / h) * sh, 0, 0, cut.width, cut.height);
+    cc.setTransform(1, 0, 0, 1, 0, 0);
+    cc.globalCompositeOperation = 'destination-in';
+    const fade = cc.createLinearGradient(0, 0, 0, cut.height);
+    fade.addColorStop(0, 'rgba(0,0,0,1)');
+    fade.addColorStop(0.25, 'rgba(0,0,0,0.85)');
+    fade.addColorStop(1, 'rgba(0,0,0,0)');
+    cc.fillStyle = fade; cc.fillRect(0, 0, cut.width, cut.height);
+    // a touch of soil colour over the buried part, so it reads as roots under earth
+    cc.globalCompositeOperation = 'source-atop';
+    const soil = cc.createLinearGradient(0, 0, 0, cut.height);
+    soil.addColorStop(0, 'rgba(20,13,9,0)');
+    soil.addColorStop(1, 'rgba(20,13,9,0.6)');
+    cc.fillStyle = soil; cc.fillRect(0, 0, cut.width, cut.height);
+    c.drawImage(cut, x - w / 2, top, w, deep);
+  }
   // Every root has to stand on the same solid ground: none may hang over a step, water or a gap.
   function rooted(name, x, row, h, flip) {
     const [sx, sy, sw, sh] = HD.props[name], w = (sw * h) / sh;
@@ -10003,7 +10036,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.21';
+  const VERSION = '0.9.22';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
