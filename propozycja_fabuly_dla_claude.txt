@@ -79,6 +79,27 @@ z miejscowych legend, historii i ludzkich tragedii.
 Od tamtej pory słońce ani razu nie zaszło.
 Nikt już nie pamięta, ile czasu minęło.
 
+Słońce zgasło jak gromnica przy zmarłym. Dzień, w którym nikt nie może
+umrzeć, nie może się też skończyć. Ze wszystkich poświęconych płomieni
+ocalał tylko jeden: ten w lampionie Kata. Gdy wróci tam, gdzie na niego
+czekają, słońce zajdzie.
+
+PROLOG W GRZE (przed pobudką w chacie, napisy na czarnym tle):
+„W samo południe słońce poczerniało. Dzwony zaczęły bić same.”
+„Umarli przestali odchodzić. Od tamtej pory dzień nie ma końca.”
+„Ze wszystkich świec ocalał jeden płomień. Niesie go kat.
+Ale to nie jest jego płomień.”
+„Ktoś czeka, aż go odniesie.”
+Potem głos szeptuchy: „Idź za dzwonami. I nie pozwól jej zgasnąć.”
+
+CZYTELNOŚĆ DLA GRACZA (zasada):
+Każda postać przy pierwszym pojawieniu dostaje rolę, dopiero potem imię.
+Maciej to „węglarz, jedyny przyjaciel kata”. Żona i syn Kata nie mają
+imion. Kobieta z listu i z epilogu to zawsze „matka Macieja”. Pierwszy
+raz imię Jakub pada z ust Ostapa w IV („Poznaję cię. Jakub, kat”).
+Każdy rozdział zaczyna się pytaniem pod nazwą pierwszego miejsca,
+a lista wspomnień przy kapliczce mówi jednym zdaniem, co Kat już wie.
+
 
 II. CZYM JEST GROMNICA?
 
@@ -385,7 +406,8 @@ Dlaczego go skazano?
 Ostap Węglarz jest pierwszym żyjącym człowiekiem, który rozpoznaje Kata
 i pamięta świat sprzed zaćmienia.
 
-„Poznaję cię, Mrokowidzie. Ino ty już siebie nie pamiętasz.”
+„Poznaję cię. Jakub, kat. Mrokowid, jak cię ludzie wołali.
+Ino ty już siebie nie pamiętasz.”
 
 Maciej każdej jesieni wypalał z nim węgiel. Ostap opowiada o ludziach
 z klasztoru, którzy przyszli po przyjaciela, oraz o złamanej pieczęci
@@ -396,11 +418,12 @@ Wiatr niesie głos. Mnich kładzie na stole dokument.
 
 „Jakubie. Przychodzę w sprawie twojego syna”.
 
-Obraz gaśnie. Pierwszy raz słyszymy imię bohatera. Treść dokumentu
+Obraz gaśnie. Imię bohatera słyszeliśmy już od Ostapa. Treść dokumentu
 pozostaje ukryta.
 
 
 ROZDZIAŁ V — DOLINY I JURA
+Czyja to ręka?
 
 Z połonin schodzimy w doliny. Dalej szlak biegnie wśród wapiennych
 ostańców, ruin zamków i jaskiń Jury Krakowsko-Częstochowskiej.
@@ -435,11 +458,14 @@ Dopiero w Nawii usłyszymy, jak powinna się skończyć.
 
 PIĄTE WSPOMNIENIE
 W świetle gromnicy na ścianie jaskini
-pojawia się cień chłopca. Ojciec prowadzi jego rękę, gdy chłopiec
-uczy się pisać własne imię. Gracz poznaje charakter pisma Jakuba.
+pojawia się cień chłopca. Jakub prowadzi rękę syna, gdy chłopiec
+uczy się pisać imię ojca: „Imię ojca. Jeszcze raz, synku. Teraz sam”.
+Gracz poznaje charakter pisma Jakuba. W IX tym samym ruchem
+Jakub dopisze imię Macieja.
 
 
 ROZDZIAŁ VI — PIENINY
+Kto na niego czeka?
 
 Najpierw wędrujemy doliną Dunajca przez przełom rzeki. Potem szlak
 wznosi się na Sokolicę, prowadzi na Trzy Korony i schodzi ku Podhalu.
@@ -474,6 +500,7 @@ Maciej o czymś wiedział. Nie słyszymy jeszcze reszty rozmowy.
 
 
 ROZDZIAŁ VIII — MATKA NIEPOGODY
+Dlaczego zapomniałem?
 
 Z Tatr schodzimy na zamgloną Orawę. Mijamy torfowiska i opuszczone
 gospodarstwa. Za przełęczą Krowiarki wchodzimy w las pełen amuletów.

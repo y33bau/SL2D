@@ -3401,7 +3401,8 @@
   }
   const sealTile=467;
   const ostapLines=[
-    [1,'Poznaję cię, Mrokowidzie. Ino ty już siebie nie pamiętasz.','Maciej co jesień palił tu ze mną węgiel.'],
+    [1,'Poznaję cię. Jakub, kat. Mrokowid, jak cię ludzie wołali.','Ino ty już siebie nie pamiętasz.'],
+    [1,'Maciej co jesień palił tu ze mną węgiel.','Był ci jak brat. Jedyny wpuszczał kata pod swój dach.'],
     [2,'Zimą spłonął klasztor. Ludzie zginęli.','A kiedy rozgrzebali popiół, brakowało relikwii.'],
     [2,'Przyszli tu po Macieja. Powiedzieli, że to on podpalił.','Nawet nie pytali, gdzie był tamtej nocy.'],
     [3,'Na wyroku widziałem klasztorną pieczęć.','Pękła na pół. Zostało tylko pół dzwonu.'],
@@ -5995,16 +5996,28 @@
     snapCamera();
     if(fresh&&castleRoute&&!castleTrial){
       game.state='waking';
-      game.wake={step:0,t:0,images:Object.fromEntries(['izba','bez_gromnicy','przez_maske','prog','gromnica','maska']
+      game.wake={step:0,t:0,pro:0,images:Object.fromEntries(['izba','bez_gromnicy','przez_maske','prog','gromnica','maska']
         .map(n=>[n,painting(new Image(),'chata_'+n,'assets/chata/'+n+'.webp')]))};
     }
   }
 
   // Taking the candle, putting on the mask, then turning to the door. Seconds into step 3.
   const MASK_ON=.6,MASK_SEE=.85,DOOR_TURN=2.1,DOOR_SEEN=3;
+  // Dzień Bez Jutra: what happened to the world, and what the player carries. Before the voice in the hut.
+  const PROLOG=[
+    ['W samo południe słońce poczerniało.','Dzwony zaczęły bić same.'],
+    ['Umarli przestali odchodzić.','Od tamtej pory dzień nie ma końca.'],
+    ['Ze wszystkich świec ocalał jeden płomień.','Niesie go kat. Ale to nie jest jego płomień.'],
+    ['Ktoś czeka, aż go odniesie.']
+  ];
+  const PROLOG_TIME=4.6;
   function stepWake(dt,action,skip){
     const w=game.wake;
     w.t+=dt;
+    if(!skip&&w.pro<PROLOG.length){
+      if(action&&w.t>.6||w.t>=PROLOG_TIME){w.pro++;w.t=0;}
+      return;
+    }
     if(skip||(w.step===3&&w.t>=DOOR_SEEN&&action)){
       if(!skip)sfx.bell();
       game.wake=null;game.state='play';game.fade=1;return;
@@ -6019,6 +6032,13 @@
     const {step,t,images}=game.wake,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
     area(0,0,W,H,null,'interact');
     box(0,0,W,H,'#000');
+    if(!step&&game.wake.pro<PROLOG.length){
+      const lines=PROLOG[game.wake.pro];
+      vctx.save();vctx.globalAlpha=Math.min(1,t*1.6,(PROLOG_TIME-t)*1.6);
+      lines.forEach((l,i)=>lettering(l,W/2,135+(i-(lines.length-1)/2)*20,13,'#f5dfb9','center',HEAD));
+      vctx.restore();
+      return;
+    }
     if(!step)return lettering('Idź za dzwonami. I nie pozwól jej zgasnąć.',W/2,135,13);
     // Fill the whole view, also on a wide phone. Returns where the painting landed.
     function view(im,zoom,fx,fy,shift=0){
@@ -7787,11 +7807,14 @@
     if(SALT&&ai===1&&player.y+PH<21*TS)ai=4;
     if (ai !== game.area && castleRoom<0) {
       game.area = ai;
-      if(!game.bossActive)banner(WOOD&&!HIGH&&ai===6?'Wiszące barcie':ai===4&&SALT?'Wygasła warzelnia':AREAS[ai].name, SALT&&ai===0?'Tyrawa Solna  ·  Pod opuszczoną warzelnią':'', false);
+      // The first stretch of a land names the chapter and the question the Kat carries through it.
+      const ask=ai===0&&!practice&&CHAPTER_ASK[regionIndex];
+      if(!game.bossActive)banner(WOOD&&!HIGH&&ai===6?'Wiszące barcie':ai===4&&SALT?'Wygasła warzelnia':AREAS[ai].name,
+        ask?'Rozdział '+roman[regionIndex]+'  ·  '+ask:'', false);
     }
     if(SOURCE&&save.eighthFlame&&!save.ninthSeen&&pcx()>=637*TS){
       save.ninthSeen=true;writeSave();
-      banner('Źródło Wisły','Rozdział IX',true);
+      banner('Źródło Wisły','Rozdział IX  ·  '+CHAPTER_ASK[8],true);
     }
     updateCamera(dt);
   }
@@ -8171,6 +8194,8 @@
   ];
   const regions=['Rozstaje Popiołów','Żupa Łez','Knieja Zabłąkanych','Czarne Połoniny','Doliny i Jura','Pieniny','Podhale i Tatry','Matka Niepogody','Źródło Wisły','Nawia'];
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const CHAPTER_ASK=['Kim jestem?','Czy miałem rodzinę?','Kogo straciłem?','Dlaczego go skazano?','Czyja to ręka?',
+    'Kto na niego czeka?','Co zrobiłem?','Dlaczego zapomniałem?','Czy jestem potworem?'];
   let regionIndex=SOURCE?(save.nawia&&!save.finished?9:save.eighthFlame?8:7):TATRY?6:passage?(pieniny?5:4):HIGH?3:WOOD?2:SALT?1:0;
   const scenes=[];
   function titleOptions(){
@@ -9829,7 +9854,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.4';
+  const VERSION = '0.9.5';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -10145,6 +10170,12 @@
   const memoryPage=i=>i<ECHOES.length?0:1+Math.floor((i-ECHOES.length)/waxPageSize);
   const waxKeys=['firstFlame','secondFlame','thirdFlame','fourthFlame','fifthFlame','sixthFlame','seventhFlame','eighthFlame','ninthFlame','tenthFlame'];
   const waxNames=['I   Płomień','II   Dom','III   Maciej','IV   Pęknięta pieczęć','V   Pierwsze litery','VI   List','VII   Oczami Macieja','VIII   Twarz szeptuchy','IX   Własną ręką','X   Oddech'];
+  // What the Kat knows after each bell: names with their roles, for a player who lost the thread.
+  const waxKnow=['Płomień w moim lampionie należy do kogoś innego.','Miałem żonę i syna. Obiecałem, że go nie oddam.',
+    'Maciej, węglarz. Mój jedyny przyjaciel. Wyrzeźbił mi maskę.','Za pożar klasztoru oskarżono mojego syna.',
+    'Uczyłem syna pisać. Prowadziłem jego rękę.','Matka Macieja czeka w oknie na jego gromnicę.',
+    'Maciej wiedział, co zrobiłem. Zapytał tylko o syna.','Szeptucha zabrała mi pamięć. Syn nie wrócił do domu.',
+    'To ja dopisałem imię Macieja do wyroku.','Przełożony zatrzymał śmierć, żeby nie stracić bliskiej osoby.'];
   const waxList=()=>waxKeys.map((key,i)=>save[key]&&i+1).filter(Boolean);
   let waxScene;
   // Widzenia na szlaku nie zmieniają kolejności wspomnień po dzwonach.
@@ -10415,8 +10446,9 @@
       const w=s.mask.naturalWidth/2,h=s.mask.naturalHeight/2;
       vctx.drawImage(s.mask,s.frame%2*w,Math.floor(s.frame/2)*h,w,h,x-116,H-220*s.lift,232,232);
     }
-    txt('Maciej',x,14,10,'#edbb79','center',s.light);
+    txt('Maciej, węglarz · jedyny przyjaciel kata',x,14,10,'#edbb79','center',s.light);
     txt('„W Łańcucie widziałem takiego rysia. Na starym portrecie.”',x,34,11,'#fff0cc','center',s.light);
+    txt('To on wyrzeźbił maskę, którą nosisz.',x,51,10,'#f3d9b4','center',s.light*(1-s.oakAlpha));
     if(s.oakAlpha>0){
       vctx.globalAlpha=s.oakAlpha;
       if(s.oak.naturalWidth)vctx.drawImage(s.oak,UX,0,480,H);
@@ -10436,8 +10468,8 @@
       area(0,0,W,H,null,'interact');
       fadeBand(0,0,W,69,'10,5,4',.85);
       txt('IV   ·   Pęknięta pieczęć',x,14,11,'#edd3a1');
-      txt('Macieja skazano za podpalenie klasztoru.',x,34,12,'#ffebc5');
-      txt('Po pożarze zniknęła relikwia. Potrzebowali winnego.',x,51,10,'#f3d9b4');
+      txt('Spłonął klasztor. Zniknęła relikwia. Potrzebowali winnego.',x,34,12,'#ffebc5');
+      txt('Oskarżyli syna kata. Ścięto Macieja.',x,51,10,'#f3d9b4');
       fadeBand(0,232,W,38,'10,5,4',.86);
       txt(byTouch()?'Dotknij pieczęci, by podnieść wzrok':sceneKey()+'   ·   Podnieś wzrok',x,250,12,'#ffebc5','center',s.light);
     }else if(s.words){
@@ -10554,8 +10586,8 @@
         vctx.restore();
       }
       fadeMemoryEdges();
-      const line=!done?sceneKey()+(letter?'  ·  Rozprostuj list':'  ·  Poprowadź jego rękę'):
-        !letter?'„Jeszcze raz, Jakubie. Teraz sam”.':
+      const line=!done?sceneKey()+(letter?'  ·  Rozprostuj list od matki Macieja':'  ·  Poprowadź rękę syna'):
+        !letter?'„Imię ojca. Jeszcze raz, synku. Teraz sam”.':
         t<3?'„Wieczorem siadam w oknie.':t<6?'Stąd pierwsza zobaczę, jak wracasz.':'Posyłam ci gromnicę. Przynieś ją z powrotem”.';
       fadeBand(UX+34,230,412,38,'7,4,4',.94);
       lettering(line,W/2,247,13,'#ffe7bd','center',HEAD);
@@ -10589,9 +10621,12 @@
         vctx.restore();
       }
       fadeBand(0,0,W,68,'13,6,3',.85);
-      txt('II   ·   Pamięć wosku',W/2,16,10,'#edd3a1');
+      txt('II   ·   Pamięć wosku   ·   Dom kata',W/2,16,10,'#edd3a1');
       if(!done)txt(byTouch()?'Dotknij stołeczka':sceneKey()+'   ·   Przysuń stołeczek',W/2,39,13,'#ffebc5','center',light);
-      else if(words)txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”',W/2,39,13,'#ffebc5','center',words*(1-water));
+      else if(words){
+        txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”',W/2,39,13,'#ffebc5','center',words*(1-water));
+        txt('Żona kata, w noc po pożarze klasztoru.',W/2,56,9,'#f3d9b4','center',words*(1-water));
+      }
       return;
     }
     if(done){
@@ -11627,7 +11662,7 @@
     dim('rgba(6,3,7,.82)');panel(55,y,370,236);
     const wax=waxList(),last=ECHOES.length+wax.length;
     const pages=memoryPages(last),current=memoryPage(Math.min(game.menu,last-1));
-    lettering(current?'Pamięć wosku':'Echa krain',240,y+22,21,'#ffe2ac','center',HEAD);
+    lettering(current?'Pamięć wosku · co pamiętam':'Echa krain',240,y+22,current?19:21,'#ffe2ac','center',HEAD);
     ornament(240,y+39,306);
     if(pages>1){
       lettering('‹',94,y+20,26,'#ffdea4');
@@ -11651,8 +11686,9 @@
       const i=ECHOES.length+start+j,cy=y+60+j*31;
       if(game.menu===i)selection(76,cy,328,29);
       jewel('star',108,cy,17);
-      lettering(waxNames[id-1],136,cy,15,'#ffdea4','left',HEAD);
-      lettering('Odtwórz',382,cy,10,'#dec4a5','right');
+      lettering(waxNames[id-1],136,cy-6,14,'#ffdea4','left',HEAD);
+      lettering(waxKnow[id-1],136,cy+8,9,'#dec4a5','left');
+      lettering('Odtwórz',398,cy-6,9,'#dec4a5','right');
       area(76,cy-15,328,30,i);
     });
     if(!current&&wax.length){
