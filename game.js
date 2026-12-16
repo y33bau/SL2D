@@ -6262,11 +6262,11 @@
   const ATK = [
     { wind: 0.07, act: 0.09, rec: 0.2, dmg: 11, w: 34, h: 44, kb: 90, a0: -1.9, a1: 0.7 },
     { wind: 0.07, act: 0.09, rec: 0.2, dmg: 12, w: 34, h: 44, kb: 90, a0: 1.0, a1: -1.5 },
-    { wind: 0.14, act: 0.11, rec: 0.45, dmg: 22, w: 40, h: 46, kb: 220, a0: -2.6, a1: 1.1 }
+    { wind: 0.14, act: 0.11, rec: 0.40, dmg: 22, w: 40, h: 46, kb: 220, a0: -2.6, a1: 1.1 }
   ];
   // the next blow of a series starts a moment after the last one lands, so mashing the
   // button no longer chains three blows faster than a foe can answer
-  const CHAIN = 0.09;
+  const CHAIN = 0.05;
   const AIR = { wind: 0.05, act: 0.12, rec: 0.16, dmg: 11, w: 38, h: 50, kb: 70, a0: -2.2, a1: 1.6 };
   const HEAVY = { wind:.40, act:.12, rec:.43, dmg:30, w:46, h:54, kb:285, a0:-2.15, a1:.95 };
   const COST={light:[10,12,16],heavy:32,get air(){return wearing('dove')?9:14},
@@ -6394,6 +6394,7 @@
     if(e.arrive>0||e.state==='kneel'||e.state==='rise'||e.hidden)return true;
     return e.type === 'boss' && ['dormant', 'intro', 'phase', 'dying'].includes(e.state);
   }
+  const ARMED = new Set(['zbojnik','hajduk','juhas','dziad','owczarz','planetnik','wodnik','skarbnik','poludnica','bartnik','wilkolak']);
   function damageEnemy(e, dmg, dir, kb, finisher) {
     if (!e.alive || e.hp <= 0) return;
     if (invulnerable(e)) {
@@ -6441,7 +6442,10 @@
     }
     const light = ['krukarz','rusalka','zbojnik','planetnik','juhas','dziad','owczarz','wilkolak','skarbnik','poludnica','wodnik','hajduk','dama','jedza','wislanica','niawka','wypalony','mamuna','bartnik','bladnik','warzelnik','solnica','utopiec','popielnik','ognik'].includes(e.type);
     const heavyHit = ['halabardnik','skalnik','posag','pokutnik','skazaniec','weglarz','czuhajster','zupnik','wozak','bies'].includes(e.type) && (finisher || rip);
-    if ((light || heavyHit) && e.state !== 'stun') {
+    // armed foes finish a raised blow and shake off a stagger under light blows: only the
+    // third blow of a series, a heavy blow or a counter breaks them; small creatures flinch at every blow
+    const steady = ARMED.has(e.type) && !finisher && !rip && ['windup','strike','stagger'].includes(e.state);
+    if ((light || heavyHit) && e.state !== 'stun' && !steady) {
       e.state = 'stagger';
       e.t = 0;
       e.atk = null;
@@ -9995,7 +9999,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.18';
+  const VERSION = '0.9.19';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
