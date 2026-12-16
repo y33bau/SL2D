@@ -87,7 +87,7 @@ Surowe pliki zostają w `art_src/`.
 
 ## Stan prac
 
-2026-12-16 — Claude, H8 na pomysł autora. Gdy wróg lub boss bierze zamach, od ziemi pod nim wstaje łuna: żółta, gdy cios da się sparować, czerwona, gdy trzeba uciekać. Łuna rysuje się za postacią, więc nie zasłania rysunku. Kod: warnGlow(), underGlow(), warnParry(), bossParry() i BOSS_PARRY w game.js, a na arenach pole parry z areny.js. Dawne ciepłe poświaty zapowiedzi mają te same dwa kolory. Nowy ruch bossa, który da się sparować, dopisz do BOSS_PARRY. Sprawdzono tylko start gry i brak błędów konsoli przy zamachach wrogów w Tatrach, kolory ocenia autor na telefonie.
+2026-12-16 — Claude, H8 na pomysł autora. Gdy wróg lub boss bierze zamach, od ziemi pod nim wstaje łuna: żółta, gdy cios da się sparować, czerwona, gdy trzeba uciekać. Na uwagę autora łuna to miękka poświata za postacią (gradient promienisty w trybie screen, bez ostrych krawędzi), a dawne poświaty zapowiedzi mają swoje pierwotne barwy. Kod: warnGlow(), underGlow(), warnParry(), bossParry() i BOSS_PARRY w game.js, a na arenach pole parry z areny.js. Nowy ruch bossa, który da się sparować, dopisz do BOSS_PARRY. Sprawdzono tylko start gry i brak błędów konsoli przy zamachach wrogów w Tatrach, kolory ocenia autor na telefonie.
 
 2026-12-16 — Claude, na prośbę autora. Pełny audyt gry w zlecenia/AUDYT_2026-12-16.md (ocena 7,5/10), a plan poprawek z gotowymi rozwiązaniami (H1–H11, potem G3 i propozycje po 1.0) w zlecenia/08_PO_AUDYCIE.md. Gałąź claude/sl2d-setup-fa326d (nowe tła Żupy i Kniei, propozycje muzyki) jest scalona z codex/final, tylko lokalnie. Wbudowana przeglądarka 960×540: Żupa (10, 100, 172, 370), Knieja (130, 420) oraz 740×340 Knieja (560), bez błędów konsoli i brakujących plików. Bez telefonu.
 
