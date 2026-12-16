@@ -5991,6 +5991,8 @@
     banner('Droga wolna',a.name);
   }
   function startRun(fresh) {
+    // the hero's sparks and dust are needed from the first blow
+    fxReady('swiatla');fxReady('otoczenie');
     game.knock=0;
     echoRoom=null;
     if(practice){
@@ -6208,9 +6210,10 @@
     fx.slowK = fx.slow > 0 ? Math.min(fx.slowK, k) : k;
     fx.slow = Math.max(fx.slow, t);
   }
-  // a wave going out from an impact; flat ones lie on the ground
-  function ring(x, y, r, col, life = 0.35, flat = 1) {
-    if (fx.rings.length < 24) fx.rings.push({ x, y, r, col, life, flat, t: 0 });
+  // a wave going out from an impact; flat ones lie on the ground.
+  // art = [sheet, index, scale, onGround]: a painted effect drawn instead of the line
+  function ring(x, y, r, col, life = 0.35, flat = 1, art) {
+    if (fx.rings.length < 24) fx.rings.push({ x, y, r, col, life, flat, art, t: 0 });
   }
   const DUST = ['#5d5047', '#7a6a5c', '#4a403a', '#8c7b6a'];
   function dust(x, y, n, spread = 1) {
@@ -6220,7 +6223,7 @@
     const big = e.w >= 28, k = clamp((v - 230) / 200, 0, 1), x = e.x + e.w / 2, y = e.y + e.h;
     dust(x, y, Math.round(big ? 8 + k * 14 : 3 + k * 6), big ? 1.6 : 0.8);
     if (big && v > 320) {
-      ring(x, y, e.w * 1.3, '#ffe2bd', 0.42, 0.26);
+      ring(x, y, e.w * 1.3, '#ffe2bd', 0.42, 0.26, ['otoczenie', 1, 2, true]);
       shake(3);
     }
   }
@@ -6359,8 +6362,8 @@
     emit(cx, p.y + 18, 24, { colors: SPARK, spread: 140, life: 0.4, glow: true, grav: 200 });
     // steel on steel: a white burst, two waves and a moment of slow time
     emit(cx, p.y + 18, 18, { colors: ['#ffffff', '#fff4c0'], spread: 280, life: 0.2, glow: true, grav: 0, size: 1.3 });
-    ring(cx, p.y + 18, 32, '#fff3cf', 0.42);
-    ring(cx, p.y + 18, 15, '#ffc35e', 0.26);
+    ring(cx, p.y + 18, 32, '#fff3cf', 0.42, 1, ['swiatla', 5, 3]);
+    ring(cx, p.y + 18, 15, '#ffc35e', 0.26, 1, ['swiatla', 4, 3.4]);
     punch(p.dir, 3, 0.07, cx, p.y + 18);
     slowMo(0.4, 0.3);
     float(cx, p.y - 14, 'SPAROWANO', '#fff0c0');
@@ -6771,7 +6774,7 @@
             strikeFx(p,x,y-1,true);
             emit(x,y-2,14,{colors:['#836145','#594135','#c1a17f'],spread:86,vy:-42,life:.34,size:1.55});
             shake(3);play('quake',.42,1.15);
-            ring(x,y,36,'#ffd9a0',.38,.28);dust(x,y,8,1.3);punch(p.dir,2,.025,x,y-20);
+            ring(x,y,36,'#ffd9a0',.38,.28,['otoczenie',1,2.2,true]);dust(x,y,8,1.3);punch(p.dir,2,.025,x,y-20);
           }
         }
       }else if (p.air) {
@@ -8573,7 +8576,8 @@
     for(const f of p.impacts){
       const t=f.age,k=clamp(1-t/.12,0,1);
       g.save();g.translate(f.x,f.y);
-      if(k>0){
+      const painted=k>0&&!SALT&&vfx('swiatla',4,0,0,(f.strong?21:13)*(4-k*1.2),1,k*1.3);
+      if(k>0&&!painted){
         const radius=(f.strong?21:13)*k;
         const glow=g.createRadialGradient(0,0,0,0,0,radius);
         glow.addColorStop(0,CUT.glow[0]);glow.addColorStop(.26,CUT.glow[1]);glow.addColorStop(1,CUT.glow[2]);
@@ -9675,6 +9679,12 @@
     g.globalCompositeOperation = 'lighter';
     for (const r of fx.rings) {
       const u = r.t / r.life, k = r.r * (0.25 + Math.sqrt(u));
+      if (r.art) {
+        const [name, i, scale, ground] = r.art, w = k * scale, box = FX_RECTS[name][1][i];
+        const y = ground ? r.y - w * box[3] / box[2] / 2 : r.y;
+        if (vfx(name, i, r.x, y, w, 1, (1 - u) * (FX_RECTS[name][0] ? 1.5 : 1))) continue;
+        g.globalCompositeOperation = 'lighter';
+      }
       g.globalAlpha = (1 - u) * 0.8;
       g.strokeStyle = r.col;
       g.lineWidth = 2.6 * (1 - u) + 0.35;
@@ -9909,7 +9919,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.11';
+  const VERSION = '0.9.12';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
