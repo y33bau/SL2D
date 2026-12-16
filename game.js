@@ -2326,10 +2326,13 @@
       const name = set[(r() * set.length) | 0];
       const full = HD.props[name][3] / HD.scale;
       const h = (name === 'krzyz' ? 40 : full) * (0.85 + r() * 0.3), flip = r() < 0.5;
-      if (rooted(name, tx * TS + 8, row, h, flip)) bigList.push([name, tx * TS + 8, row * TS + 3, h, flip]);
+      if (rooted(name, tx * TS + 8, row, h, flip)) bigList.push([name, tx * TS + 8, row * TS + 3 + h * (SINK[name] || 0), h, flip]);
     }
     return bigList;
   }
+  // The pictures of trees end in thin root tips, with the thick roots above them: push each
+  // tree into the earth by this share of its height, so the roots grow out of the ground
+  const SINK = { drzewo1: 0.06, drzewo2: 0.05, drzewo3: 0.06, drzewo4: 0.07 };
   // Where the roots and feet of each picture touch the ground, as a share of its width.
   const FEET = { drzewo1: [0.44, 0.9], drzewo2: [0.29, 0.68], drzewo3: [0.64, 0.83], drzewo4: [0.22, 0.42],
     pien: [0.09, 0.79], totem: [0.18, 0.84], kamien: [0.25, 0.78], plot: [0.05, 0.95], czaszka: [0.19, 0.93] };
@@ -10000,7 +10003,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.20';
+  const VERSION = '0.9.21';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
