@@ -72,7 +72,7 @@
         /* lifts the lowest buttons above the phone's home bar */
         --low: max(0px, calc(env(safe-area-inset-bottom) - 2.5vmin));
         font:
-          4.3vmin Grenze,
+          4.3vmin Texturina,
           Georgia,
           serif;
       }
@@ -203,7 +203,7 @@
         background: #050204;
         color: #f0dcb0;
         font:
-          24px/1.4 Grenze,
+          24px/1.4 Texturina,
           Georgia,
           serif;
       }
@@ -253,6 +253,8 @@
       #tKnob {background:radial-gradient(#9d5834,#46251c);border:.4vmin solid #e8b26b}
       #touch[data-surface=izba] > :not(#tPause){display:none}
       #touch[data-surface=wax]{display:none}
+      /* idle buttons let more of the fight show through */
+      #touch[data-surface=play]:not(.eighth-bell) .tb:not(.on):not(.top){opacity:.72}
       #touch.eighth-bell .tb:not(.top){opacity:.16}
       /* a pad is in use: the buttons come back with the first touch */
       #touch.pad > *{opacity:0!important}

@@ -7681,6 +7681,8 @@
     }
     const p = player;
     let x = p.x + p.w / 2 - W / 2 + p.dir * 28;
+    // on a phone the buttons cover the right third: walking right, the pilgrim stands further left
+    if (touchMode && !gathering && !game.bossActive && p.dir > 0) x += 60;
     let y = Math.min(game.footing - H * feetLine(), p.y - HEADROOM);
     let minX = 0;
     let maxX = LW * TS - W;
@@ -10012,19 +10014,22 @@
     jewel('star',x+w+3,y+h/2,h+6);
     if(bossBar)jewel('star',x-3,y+h/2,h+6);
   }
+  // on a phone the hints and signs are read from further away: a size larger
+  const txtK = () => touchMode ? 1.15 : 1;
   function prompt(key,label,x,y){
-    vctx.font='10px '+BODY;
-    const kw=Math.max(14,vctx.measureText(key).width+8);
-    const w=kw+vctx.measureText(label).width+17;
+    const k=txtK();
+    vctx.font=10*k+'px '+BODY;
+    const kw=Math.max(14*k,vctx.measureText(key).width+8*k);
+    const w=kw+vctx.measureText(label).width+17*k;
     x=clamp(x,safeL+w/2+3,W-safeR-w/2-3);
     const left=x-w/2;
-    fadeBand(left-16,y-10,w+32,20,'6,13,16',.96);
-    for(const dy of [-10,10])fadeBand(left-10,y+dy,w+20,.4,'222,168,103',.94);
-    box(left+3,y-6,kw,12,'#172428');
-    frameRect(left+3,y-6,kw,12,.55,'#d7a262');
-    lettering(key,left+3+kw/2,y,9.3,'#ffdea2');
-    lettering(label,left+kw+9,y,10,'#ffe7bd','left');
-    area(left,y-11,w,22,null,'interact');
+    fadeBand(left-16,y-10*k,w+32,20*k,'6,13,16',.96);
+    for(const dy of [-10,10])fadeBand(left-10,y+dy*k,w+20,.4,'222,168,103',.94);
+    box(left+3,y-6*k,kw,12*k,'#172428');
+    frameRect(left+3,y-6*k,kw,12*k,.55,'#d7a262');
+    lettering(key,left+3+kw/2,y,9.3*k,'#ffdea2');
+    lettering(label,left+kw+9*k,y,10*k,'#ffe7bd','left');
+    area(left,y-11*k,w,22*k,null,'interact');
   }
   function drawStamina(p){
     const x=33,y=23,h=3.6,w=maxStamina()*.72,fill=p.stamina*.72;
@@ -10644,15 +10649,16 @@
       if (d > 70 || (WOOD&&Math.abs(player.y+PH-wy-28)>60) || nearShrine() || (SALT&&s.tx===201&&openGrille()) || (SALT&&Math.abs(player.y+PH-wy-28)>60)) continue;
       const a = clamp((70 - d) / 30, 0, 1);
       const lines = (padKind ? s.pad?.() : touchMode && s.touch) || s.lines;
-      vctx.font = 8.6 + 'px ' + BODY;
+      const k = txtK(), lh = 11 * k;
+      vctx.font = 8.6 * k + 'px ' + BODY;
       const w = Math.max(...lines.map(l => vctx.measureText(l).width)) + 70;
       const x = clamp(wx - cx, safeL + w / 2 - 24, W - safeR - w / 2 + 24);
       const y = wy - cy - (SALT?62:46);
       vctx.globalAlpha = a;
-      fadeBand(x - w / 2, y - 9, w, lines.length * 11 + 7, '8,2,5', 0.72);
+      fadeBand(x - w / 2, y - 9, w, lines.length * lh + 7, '8,2,5', 0.72);
       fadeBand(x - w / 2, y - 9, w, 0.6, '201,154,91', 0.6);
-      fadeBand(x - w / 2, y - 2 + lines.length * 11, w, 0.6, '201,154,91', 0.6);
-      lines.forEach((l, i) => txt(l, x, y + i * 11, 7.05, i ? '#cdb898' : '#f4e2bd', 'center', a));
+      fadeBand(x - w / 2, y - 2 + lines.length * lh, w, 0.6, '201,154,91', 0.6);
+      lines.forEach((l, i) => txt(l, x, y + i * lh, 7.05 * k, i ? '#cdb898' : '#f4e2bd', 'center', a));
     }
     const victim=game.state==='play' && player.stamina+1e-8>=COST.heavy && executionTarget(player);
     if(echoRoom?.nawia&&game.state==='play'){
@@ -11786,6 +11792,12 @@
       padKind?[['Ruch','Lewa gałka / krzyżak'],['Skok',padName(0)],['Atak',padName(2)+' / '+padName(5)],['Mocny cios',padName(7)],['Unik',padName(1)+' / '+padName(6)],['Paruj / blok',padName(4)+' (trzymaj)'],
         ['Gromnica',padName(3)],['Modlitwa','↑'],['Mapa / pauza',padName(8)+' / '+padName(9)]]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Paruj / blok','L / V (trzymaj)'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
+    if(byTouch()&&!padKind){
+      ['Gałka: ruch.','Przyciski po prawej: walka.','Gałka w górę: modlitwa.'].forEach((l,i)=>lettering(l,318,y+88+i*18,10.5,'#ffdfb4'));
+      fadeBand(94,y+169,292,.4,'204,140,80',.75);
+      lettering('Dotknij wybranej opcji',240,y+181,8.6,'#dec29d');
+      return;
+    }
     if(practice||echoRoom)keys.splice(padKind?7:6,padKind?1:2);
     if(padKind&&(practice||echoRoom))keys[7]=['Pauza',padName(9)];
     keys.forEach(([label,key],i)=>{
