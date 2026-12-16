@@ -1122,7 +1122,7 @@
   const wearing=id=>save.equipped.includes(id);
   const pathsOfPenance=[
     ['Kat','Ostrze','Trzeci szybki cios zadaje o 25% więcej obrażeń.','Wyrok','Egzekucja odnawia 16 wytrzymałości.','Ostatni sąd','Egzekucja bossa jest możliwa od 15% jego zdrowia.'],
-    ['Pokutnik','Równy oddech','Wytrzymałość wraca o 6 punktów szybciej na sekundę.','Żelazna wola','Po trafieniu nietykalność trwa o 0,15 s dłużej.','Kamienna skóra','Ciosy wrogów zadają o 12% mniej obrażeń.'],
+    ['Pokutnik','Równy oddech','Wytrzymałość odnawia się szybciej o 6 punktów na sekundę.','Żelazna wola','Po trafieniu nietykalność trwa o 0,15 s dłużej.','Kamienna skóra','Ciosy wrogów zadają o 12% mniej obrażeń.'],
     ['Pielgrzym','Jasny knot','Gromnica leczy 55% zamiast 45% zdrowia.','Ciepło dłoni','Leczenie odnawia też 30 wytrzymałości.','Ostatni płomień','Śmiertelny cios zużywa gromnicę i zostawia 1 PŻ, raz na odpoczynek.']
   ];
   const giftCost=[500,1400,3000];
@@ -1369,7 +1369,7 @@
       {tx:356,lines:['Spójrz pod nogi Wdowy.','Odbicie wykonuje gest jako pierwsze.']}];
     const AREAS=[
       {x0:0,name:'Szyb po zmarłych',short:'Szyb'},
-      {x0:71,name:'Czarne Jezioro',short:'Warzelnia Jezioro'},
+      {x0:71,name:'Czarne Jezioro',short:'Jezioro'},
       {x0:206,name:'Chór Głuchych',short:'Chór Głuchych'},
       {x0:341,name:'Kaplica Siedmiu Łez',short:'Kaplica'}];
     return {SHRINES,BELL,URNS,SPAWNS,SIGNS,AREAS};
@@ -1455,7 +1455,7 @@
       [16,'Siódmy dzwon jeszcze drży.','Przytrzymaj skok w locie. Szybuj ku tafli.'],
       [109,'Śnieg tu topnieje. Popiół zostaje.','Na zachodzie ktoś woła przez wodę.'],
       [143,'Przy brodzie wiszą mokre kaptury.','Żaden z nich nie rzuca cienia.'],
-      [241,'Na Orawie mówili o kacie,','który umiał pisać, lecz milczał na sądzie.'],
+      [241,'Na Orawie mówili o Kacie,','który umiał pisać, lecz milczał na sądzie.'],
       [296,'Za Krowiarkami wiatr znów chwyta płaszcz.','Trzymaj się korzeni lub idź górą.'],
       [328,'Babia Jędza przyzywa kruki.','Zejdź z fioletowego kręgu, nim padnie klątwa.'],
       [432,'Z Diablaka widać ognie Żywca.','Pod nimi srebrzy się Soła.'],
@@ -1466,7 +1466,7 @@
       [653,'Wiślanica znika pod wodą.','Wypatruj kręgów i przeskocz falę.'],
       [752,'Dwa potoki. Trzeci głos.','Pod jodłą woda płynie pod górę.'],
       [802,'Przeskocz falę, gdy rozbłyśnie woda.','Paruj własny zamach.'],
-      [875,'„Na dębie wyciąłem imię niewinnego.','Wcześniej dopisałem je do wyroku.”']
+      [875,'„Na dębie wyciąłem imię niewinnego.','Wcześniej dopisałem je do wyroku”.']
     ].map(([tx,...lines])=>({tx,lines}));
     const AREAS=[[0,'Zejście z Rysów','Rysy'],[49,'Nad Czarnym Stawem','Staw'],
       [123,'Podhale · Czarny Dunajec','Bród'],[202,'Torfowiska Orawy','Orawa'],
@@ -1560,7 +1560,7 @@
     ];
     const SIGNS=[
       {tx:13,lines:['Idź w górę potoku, aż poczujesz dym.','Tam jeszcze czuwają węglarze.']},
-      {tx:166,lines:['Ostap znał Macieja.','Szukaj go przy ostatnim mielerzu.']},
+      {tx:166,lines:['Ostap znał Macieja.','Szukaj Ostapa przy ostatnim mielerzu.']},
       {tx:243,lines:['Po kładkach nad dymem lub dołem przez wypał.','Z drugiego końca otworzysz skrót.']},
       {tx:484,lines:['Czuhajster strzeże jaru. Daj mu odpocząć.','Uderz w dzwonek przy górnej kładce.']},
       {tx:643,lines:['Wiatr niesie cię nad trawami.','Skacz z wiatrem. Pod wiatr użyj uniku.']},
@@ -4189,7 +4189,7 @@
       if(atOak()&&(pressed.up||pressed.interact)){
         if(!save.oakRead){save.oakRead=true;writeSave()}
         tone(220,1.8,'sine',.065,.5);
-        banner('Maciej',save.thirdFlame?'„Zostawiłeś mi maskę. Ja tobie tylko imię.”':'„Znam te litery. Tak stawiam je tylko ja.”');
+        banner('Maciej',save.thirdFlame?'„Zostawiłem ci maskę. Ty mnie tylko imię na wyroku”.':'„Znam te litery. Tak stawiam je tylko ja”.');
       }
       const pass=nearPass();
       if(pass&&(pressed.up||pressed.interact)&&!nearShrine()){
@@ -7338,7 +7338,7 @@
           sfx.roar();
           sfx.quake();
           shake(8);
-          banner('', 'Budzi się druga dusza strzygi.');
+          banner('', 'Budzi się druga dusza Strzygi.');
           break;
         }
         if (b.cd <= 0 && pAlive()) {
@@ -9909,7 +9909,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.9';
+  const VERSION = '0.9.10';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -10215,7 +10215,7 @@
       const upper=SALT||castleRoom===5;
       const y=touchMode?59:upper?36:252, len=touchMode?178:upper?151:233;
       fadeBand(upper&&!touchMode?164:72,y-24,upper&&!touchMode?168:336,32,'10,3,6',.72);
-      lettering(SOURCE?'Odbicie Kata':TATRY?'Opętany Gazda':HIGH?'Pani Połonin, Ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, Ta o dwóch duszach',240,y-11,14,'#ffe1ac','center',HEAD);
+      lettering(SOURCE?'Odbicie Kata':TATRY?'Opętany Gazda':HIGH?'Pani Połonin, ta, której wiatr niesie imię':WOOD?'Leszy, który niesie dzwon':SALT?'Słona Wdowa':'Strzyga, ta o dwóch duszach',240,y-11,14,'#ffe1ac','center',HEAD);
       rail(240-len/2,y,len,4.6,boss.hp/boss.maxHp,0,true);
     }
   }
@@ -10502,7 +10502,7 @@
       vctx.drawImage(s.mask,s.frame%2*w,Math.floor(s.frame/2)*h,w,h,x-116,H-220*s.lift,232,232);
     }
     txt('Maciej, węglarz · jedyny przyjaciel Kata',x,14,10,'#edbb79','center',s.light);
-    txt('„W Łańcucie widziałem takiego rysia. Na starym portrecie.”',x,34,11,'#fff0cc','center',s.light);
+    txt('„W Łańcucie widziałem takiego rysia. Na starym portrecie”.',x,34,11,'#fff0cc','center',s.light);
     txt('To on wyrzeźbił maskę, którą nosisz.',x,51,10,'#f3d9b4','center',s.light*(1-s.oakAlpha));
     if(s.oakAlpha>0){
       vctx.globalAlpha=s.oakAlpha;
@@ -10529,7 +10529,8 @@
       txt(byTouch()?'Dotknij pieczęci, by podnieść wzrok':sceneKey()+'   ·   Podnieś wzrok',x,250,12,'#ffebc5','center',s.light);
     }else if(s.words){
       fadeBand(0,206,W,64,'5,4,7',.87*s.words);
-      txt('„Jakubie. Przychodzę w sprawie twojego syna.”',x,236,14,'#ffebc5','center',s.words);
+      txt('Przełożony klasztoru',x,217,10,'#edbb79','center',s.words);
+      txt('„Jakubie. Przychodzę w sprawie twojego syna”.',x,239,14,'#ffebc5','center',s.words);
       box(0,0,W,H,'rgba(0,0,0,'+s.fade+')');
     }
   }
@@ -10679,7 +10680,7 @@
       txt('II   ·   Pamięć wosku   ·   Dom Kata',W/2,16,10,'#edd3a1');
       if(!done)txt(byTouch()?'Dotknij stołeczka':sceneKey()+'   ·   Przysuń stołeczek',W/2,39,13,'#ffebc5','center',light);
       else if(words){
-        txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”',W/2,39,13,'#ffebc5','center',words*(1-water));
+        txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna”.',W/2,39,13,'#ffebc5','center',words*(1-water));
         txt('Żona Kata w noc po pożarze klasztoru.',W/2,56,9,'#f3d9b4','center',words*(1-water));
       }
       return;
@@ -10885,7 +10886,7 @@
         lettering(label,240,cy,14,'#ffe2ac');
         area(103,cy-15,274,30,i);
       });
-      lettering('Od nowa zastąpi tylko zapis próby zamku.',240,192,9,'#dabfa7');
+      lettering('Rozpoczęcie od nowa zastąpi tylko zapis próby zamku.',240,192,9,'#dabfa7');
     });
   }
   const ECHOES=[
@@ -11385,9 +11386,9 @@
     player=makePlayer(65,224-PH);
     game.fade=.55;
   }
-  const wifeLines=['Jakubie, znalazłam go.','Zostawiałam ci nitki przy drogach. Wiedziałam, że pójdziesz za światłem.',
-    'Najpierw zobacz, po co im był potrzebny.','On czeka przy wodzie. Chodź.'];
-  const breathLines=['Maciej umarł. Ktoś inny nabrał tchu.','Przełożony nie umiał się pożegnać.','Od tamtej chwili nikt nie mógł odejść.'];
+  const wifeLines=['Jakubie, znalazłam naszego syna.','Zostawiałam ci nitki przy drogach. Wiedziałam, że pójdziesz za światłem.',
+    'Najpierw zobacz, po co był potrzebny klasztorowi.','On czeka przy wodzie. Chodź.'];
+  const breathLines=['Maciej umarł. Ktoś inny nabrał tchu.','Przełożony klasztoru nie umiał się pożegnać.','Od tamtej chwili nikt nie mógł odejść.'];
   function nawiaLine(line,color){
     fadeBand(0,225,W,45,'5,4,7',.94);
     lettering(line,W/2,246,line.length>58?11:13,color);
@@ -11446,8 +11447,8 @@
   // Na przeprawie przed ostatnią nutą powtarzają się 72 i 71.
   const crossingSong=[...SONG.flat().slice(0,-1),72,71,68];
   const cottageGestures=['Zdejmij maskę','Podaj gromnicę','Odłóż topór'];
-  const cottageLines=['Przyniosłem pani jego płomień.','Długo ci zeszło, Jakubie.',
-    'Wybaczcie mi.','Ja ci już dawno wybaczyłam. To ty nie umiesz.'];
+  const cottageLines=['Przyniosłem wam jego płomień, matko.','Długo ci zeszło, Jakubie.',
+    'Wybaczcie mi.','Ja ci już dawno wybaczyłam. To ty nie umiesz sobie wybaczyć.'];
   function atLastDoor(r){
     return !r.knocking&&player.onGround&&Math.abs(pcx()-310)<=22;
   }
@@ -11477,7 +11478,7 @@
     if(ready(painted.tytul))vctx.drawImage(painted.tytul,W/2-120,70,240,80);
     if(r.elapsed<41.4)return;
     area(0,0,W,H,null,'interact');
-    lettering('Twórca - Adrian Penny',W/2,174,17,'#ffebc5');
+    lettering('Twórca – Adrian Penny',W/2,174,17,'#ffebc5');
   }
   function stepCottage(r,dt){
     nawiaArt.step(r,dt);
@@ -11893,7 +11894,7 @@
     const y=touchMode?46:36;
     panel(57,y-14,366,217);
     lettering(roman[regionIndex]+'   ·   '+regions[regionIndex].toUpperCase(),240,y+1,8.6,'#dfba80','center',BODY,1.15);
-    lettering(practice?(trialWon()?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
+    lettering(practice?(trialWon()?'Próba ukończona':'Próba · Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
     const opts=['Wznów','Mapa','Ustawienia','Relikwie','Wyjdź do menu'];
     if(echoRoom)opts[1]=arena()?'Wróć do kapliczki':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
@@ -11912,7 +11913,7 @@
     box(224,y+54,.45,110,'#956938');
     for(const yy of [54,109,164])diamond(224,y+yy,1.6,'#e1b572');
     lettering('Sterowanie',318,y+60,14,'#e5bf89','center',HEAD);
-    const keys=byTouch()?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Trzymaj Paruj'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
+    const keys=byTouch()?[['Ruch','Gałka po lewej'],['Skok i atak','Skok / Atak'],['Ciężkie cięcie','Mocny'],['Blok','Paruj (trzymaj)'],['Unik','Unik'],['Gromnica','Lecz'],['Modlitwa','Gałka w górę'],['Mapa','Pauza → Mapa']]:
       padKind?[['Ruch','Lewa gałka / krzyżak'],['Skok',padName(0)],['Atak',padName(2)+' / '+padName(5)],['Mocny cios',padName(7)],['Unik',padName(1)+' / '+padName(6)],['Paruj / blok',padName(4)+' (trzymaj)'],
         ['Gromnica',padName(3)],['Modlitwa','↑'],['Mapa / pauza',padName(8)+' / '+padName(9)]]:
       [['Ruch','A / D, strzałki'],['Skok','Spacja'],['Atak / mocny cios','J lub X / U'],['Unik','K / Shift / C'],['Paruj / blok','L / V (trzymaj)'],['Gromnica','F / R'],['Modlitwa','E / W'],['Mapa','Tab'],['Pauza / wyciszenie','Esc / M']];
