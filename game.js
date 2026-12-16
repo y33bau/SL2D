@@ -251,7 +251,9 @@
   const VALLEY_SPANS = (SOURCE ? [['zywiec', 520, 637], ['zrodlo_korzenie', 807, 2000]]
     : TATRY ? [['tatry_gory', 400, 2000]]
     : passage && !pieniny ? [['jura_grota', 337, 565], ['jura_nawa', 758, 2000]] : []).filter(([land]) => VALLEY_ALL[land]);
-  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]]).map(([n, speed, at, off]) => {
+  // Żupa keeps only the middle band: its near one (big trestles and a salt pillar
+  // at the scale of the walkways) crowded the mine and hid the far painting.
+  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !(SALT && b[0] === 'blisko')).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
       im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp';
@@ -2939,7 +2941,8 @@
   const hills={};
   // the far paintings from Gemini (tools/build_krainy.py), horizon in the middle
   const FAR={jura:'jura0',ruiny:'jura1',grota:'jura2',klasztor:'jura3',nawa:'jura4',dunajec:pieniny?'pieniny0':'tatry0',sokolica:'pieniny1',korony:'pieniny2'};
-  const farView=name=>painting(new Image(),'kraina_'+name,'assets/krainy/'+name+'.webp');
+  // ?w=2720: the full-size paintings, a new address so no phone keeps the old small ones
+  const farView=name=>painting(new Image(),'kraina_'+name,'assets/krainy/'+name+'.webp?w=2720');
   const farRise=c=>.5+(c-270)/1570;
   const trailViews=pieniny?['dunajec','sokolica','korony','dunajec']:['jura','ruiny','grota','klasztor','nawa'];
   if(passage){
@@ -9826,7 +9829,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.1';
+  const VERSION = '0.9.2';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}

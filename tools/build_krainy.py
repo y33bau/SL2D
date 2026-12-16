@@ -24,9 +24,13 @@ def main():
             src = folder / f'{name} tło {n}.png'
             if not src.exists():
                 continue
-            im = Image.open(src).convert('RGB').resize((1920, 1080), Image.LANCZOS)
+            # pełna rozdzielczość od Gemini: zmniejszone do 1920 tła z tyłu były
+            # na dużym ekranie wyraźnie miększe niż pasy doliny przed nimi
+            im = Image.open(src).convert('RGB')
+            if im.width > 2720:
+                im = im.resize((2720, round(im.height * 2720 / im.width)), Image.LANCZOS)
             dst = OUT / f'{key}{n}.webp'
-            im.save(dst, quality=86, method=5)
+            im.save(dst, quality=88, method=6)
             print(dst.name, round(dst.stat().st_size / 1e3), 'KB')
 
 
