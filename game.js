@@ -3222,7 +3222,7 @@
     }
     if(e.state==='stun')stunMark(x,e.y-12);
     if(wind){
-      addLight(x,y-40,50,.8,'rgba(255,228,170,');
+      addLight(x,y-40,50,.8,warnParry(e)===false?WARN_COL.flee:WARN_COL.parry);
       if(e.move==='flock')ring(x,y-83,13);
     }
     g.translate(x,y);g.scale(e.dir,1);
@@ -3254,7 +3254,7 @@
     const i=fly?4+Math.floor(e.anim*6)%4:4*row+(TATRY?(e.state==='windup'?1:e.state==='strike'?2:e.flash>0?3:0):e.state==='windup'?2:e.state==='strike'?3:Math.floor(e.anim*5)%2);
     highSprite(fly?hills.przedmioty:hills.wrogowie,i,x,y,fly?39:giant?115:row===0?82:78,e.dir,e.arrive>0?.55:1,e.flash>0);
     if(e.state==='windup'||e.state==='charge'){
-      addLight(x,y-22,53,1,giant?'rgba(255,49,32,':'rgba(255,178,53,');
+      addLight(x,y-22,53,1,warnParry(e)===false?WARN_COL.flee:WARN_COL.parry);
     }
     if(giant&&e.hp<e.maxHp){g.fillStyle='#35110e';g.fillRect(x-29,y-99,58,3);g.fillStyle='#e2aa58';g.fillRect(x-29,y-99,58*e.hp/e.maxHp,2)}
   }
@@ -3285,7 +3285,7 @@
     if(b.state==='warn'){
       const k=clamp(t/reflWarn(b),0,1);
       // a soft glow grows around the reflection while it winds up
-      addLight(x,440,60+40*k,.35+.75*k,b.move==='grass'?'rgba(120,230,255,':'rgba(255,236,170,');
+      addLight(x,440,60+40*k,.35+.75*k,b.move==='grass'?WARN_COL.flee:WARN_COL.parry);
     }
     mountainCuts(b,x,'odbicie',[0,1.5],[1,1.3]);
     if(b.state==='phase'){
@@ -3319,7 +3319,7 @@
     }
     const by=i===11?462:480;
     highSprite(TATRY?hills.gazda:hills.pani,i,x-(!TATRY&&i<8?13:0)*b.dir,TATRY?480:by,128,b.dir,b.state==='dying'?clamp((2.6-t)*1.5,0,1):1,b.flash>0);
-    if(storm||b.state==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
+    if(storm||b.state==='warn')addLight(x,431,97,.86,b.state==='warn'?(bossParry(b)?WARN_COL.parry:WARN_COL.flee):'rgba(255,193,73,');
     if(storm&&b.state!=='dying'){
       g.save();g.fillStyle='#efc071';
       for(let j=0;j<20;j++){
@@ -3618,6 +3618,53 @@
       dive:{slot:'c',at:[90,260],wind:.3,rest:.5,kind:'sink',r:40,dmg:18,parry:false}}
   };
   const gemMove=e=>GEM_MOVES[e.type]?.[e.move];
+  // Warning glow. While a foe winds up, light rises from the ground under it:
+  // yellow when the blow can be parried, red when the only answer is to get away.
+  const WARN_COL={parry:'rgba(255,205,70,',flee:'rgba(235,40,28,'};
+  const WALK_PARRY={peck:1,leap:1,crow:1,chop:1,thrust:1,lash:1,grasp:1,cuts:1};
+  const BOSS_PARRY={wdowa:['claws','veil','vanish','blades','lunge','shards'],leszy:['slam','combo','log'],
+    pani:['cut','air','rush','thrust','sickle'],gazda:['cuts','triple','charge','throw'],strzyga:['claws','flurry']};
+  function bossParry(b){
+    const m=b.move,has=k=>BOSS_PARRY[k].includes(m);
+    if(SOURCE)return m!=='grass';
+    if(TATRY)return GAZDA_MOVES[m]?has('gazda'):m!=='grass';
+    if(HIGH)return PANI_MOVES[m]?has('pani'):m!=='grass';
+    if(WOOD)return LESZY_MOVES[m]?has('leszy'):true;
+    if(SALT)return WDOWA_MOVES[m]?has('wdowa'):true;
+    return SOUL_MOVES[m]?has('strzyga'):true;
+  }
+  // true or false while the foe winds up, undefined otherwise
+  function warnParry(e){
+    if(e.state!=='windup'&&e.state!=='warn'&&e.state!=='charge')return;
+    if(e===boss)return bossParry(e);
+    if(GEM_MOVES[e.type])return !!gemMove(e)?.parry;
+    if(GEM_TYPES.has(e.type))return !!WALK_PARRY[e.move];
+    if(e.type==='czuhajster'||e.type==='wozak')return false;
+    if(e.type==='bies')return e.move==='swipe';
+    if(e.type==='dama')return false;
+    return true;
+  }
+  function underGlow(x,floor,w,parry,k){
+    const col=parry?WARN_COL.parry:WARN_COL.flee,a=.18+.5*clamp(k,0,1),rx=w*.9+14,ry=rx*.32;
+    g.save();g.globalCompositeOperation='lighter';
+    g.translate(x,floor-2);g.scale(1,ry/rx);
+    let gr=g.createRadialGradient(0,0,0,0,0,rx);
+    gr.addColorStop(0,col+a+')');gr.addColorStop(.55,col+a*.45+')');gr.addColorStop(1,col+'0)');
+    g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);
+    g.setTransform(g.getTransform().scale(1,rx/ry));
+    const up=w*1.6+30;
+    gr=g.createLinearGradient(0,0,0,-up);
+    gr.addColorStop(0,col+a*.55+')');gr.addColorStop(1,col+'0)');
+    g.fillStyle=gr;g.fillRect(-w*.75-6,-up,w*1.5+12,up);
+    g.restore();
+  }
+  function warnGlow(e){
+    if(!e||(e.alive===false))return;
+    const parry=warnParry(e);
+    if(parry===undefined)return;
+    const wind=e===boss?.9:gemMove(e)?.wind||.7;
+    underGlow(e.x+e.w/2,e.y+e.h,e.w,parry,e.t/wind);
+  }
   function gemPick(e,d){
     const n=e.combo=(e.combo||0)+1;
     switch(e.type){
@@ -3889,7 +3936,7 @@
     const float=e.type==='rusalka'?-3-1.5*Math.sin(game.t*3+e.hx):e.type==='planetnik'?-5-2*Math.sin(game.t*2.4+e.hx):0;
     const y=e.y+e.h+float;
     if(e.state==='windup'){
-      addLight(x,y-30,55,.9,GEM_GLOW[e.type]);
+      addLight(x,y-30,55,.9,warnParry(e)===false?WARN_COL.flee:WARN_COL.parry);
       if(M?.bolt){
         // where the bolt will fall
         const bx=x+e.dir*(e.w/2+M.gap+M.w/2),k=clamp(e.t/M.wind,0,1);
@@ -4701,7 +4748,7 @@
       vfx('poloniny',0,s.x,s.y,34,s.t<.7?s.dir:-s.dir,1.5);
       addLight(s.x,s.y,24,.4,'rgba(255,220,150,');
     }
-    if(two||st==='warn')addLight(x,431,97,.86,'rgba(255,193,73,');
+    if(two||st==='warn')addLight(x,431,97,.86,st==='warn'?(bossParry(b)?WARN_COL.parry:WARN_COL.flee):'rgba(255,193,73,');
     const fl=b.flash>0?.62:st==='warn'?tele(b,PANI_MOVES[b.move].w*.5):0;
     const alpha=st==='dying'?clamp((2.6-t)*1.5,0,1):1;
     if((b.move==='rush'||b.move==='circle'||b.move==='glide')&&st==='strike')
@@ -5789,6 +5836,7 @@
     if(n===6)drawBell();
     if(shadeHere())drawShade(save.shade);
     for(const e of enemies)if(e.alive){
+      warnGlow(e);
       if(e.type==='utopiec'){
         millRipples(e);
         if(!spriteUtopiec(e))drawUtopiec(e);
@@ -5797,6 +5845,7 @@
       g.fillStyle='#280e08';g.fillRect(e.x+e.w/2-19,e.y-16,38,3);
       g.fillStyle='#d3a062';g.fillRect(e.x+e.w/2-19,e.y-16,38*e.hp/e.maxHp,2);
     }
+    if(boss)warnGlow(boss);
     if(boss&&!spriteBoss(boss))drawBoss(boss);
     if(heroReady)for(const cut of player.cuts)drawCut(cut);
     if(!spritePlayer())drawPlayer();
@@ -9318,6 +9367,7 @@
       for (const c of corpses) if (c.type !== 'ognik') drawCorpse(c);
       for (const e of enemies) {
         if (!e.alive || (gathering&&!e.bound)) continue;
+        warnGlow(e);
         if(gem[e.type]&&ready(gem[e.type]))drawGem(e);
         else if(HIGH)highEnemy(e);
         else if(WOOD&&['mamuna','bartnik','bladnik'].includes(e.type))groveEnemy(e);
@@ -9329,6 +9379,7 @@
           if (!spriteBies(e)) drawBies(e);
         }
       }
+      if(boss)warnGlow(boss);
       if(boss&&HIGH)paintLady(boss);else if(boss&&WOOD)paintLeszy(boss);else if(boss&&SALT)widowPaint(boss);else if (boss && !spriteBoss(boss)) drawBoss(boss);
       if(player&&heroReady)for(const cut of player.cuts)drawCut(cut);
       if (player && !spritePlayer()) drawPlayer();
@@ -10900,6 +10951,7 @@
     if(m?.kind==='leap'&&(d.state==='warn'&&d.t>m.warn*.4||d.state==='strike'&&lift>0))fallShadow(d.goal??x,floor-2,24,.45);
     // under the water only rings show where he will come up
     if(d.hidden){vfx(MAT,5,d.goal??x,floor-3,40+6*Math.sin(game.t*8),1,1);return}
+    if(d.state==='warn'&&m&&!d.hidden)underGlow(x,floor+2,40,!!m.parry,d.t/(m.warn||.7));
     paintSheet(d.name,ARENA_TALL[d.name],arenaCel(r),x,floor+2-lift-float,dir,alpha,d.flash>0&&d.hp?1:0);
   }
   function passageActor(r,pose,x,dir,alpha=1){
