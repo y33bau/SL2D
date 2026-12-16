@@ -4185,6 +4185,7 @@
       if(b.stun<=0){b.riposte=false;change('pursue')}
       return;
     }
+    if(handOver(b,fresh||gazda,'pursue'))return;
     if(fresh)return paniFight(b,dt);
     if(gazda)return gazdaFight(b,dt);
     if(b.state==='pursue'){
@@ -4887,6 +4888,7 @@
     if(b.state==='stun'){
       b.stun-=dt;if(b.stun<=0){b.riposte=false;change('pursue')}return;
     }
+    if(handOver(b,fresh,'pursue'))return;
     if(fresh)return leszyFight(b,dt);
     if(b.state==='pursue'){
       b.dir=dirTo(b);
@@ -5470,6 +5472,14 @@
     if(st==='phase')vfx('wdowa',3,x,by-18,36+40*clamp(b.t/.5,0,1),1,clamp((1.8-b.t)*2,0,1));
     if(st!=='dying')addLight(x,by-60,two?70:56,.55,'rgba(139,217,243,');
   }
+  // A boss sheet can finish loading in the middle of a blow drawn without it.
+  // The painted fight does not know that blow, so the boss starts again from rest
+  // instead of standing frozen in its windup.
+  function handOver(b,fresh,rest){
+    const was=b.fresh;b.fresh=fresh;
+    if(!fresh||was!==false||['idle','pursue','stun','phase','intro','dying','dormant'].includes(b.state))return false;
+    b.state=rest;b.t=0;b.atk=null;b.vx=0;return true;
+  }
   function widowStep(b,dt){
     b.t+=b.state==='recover'?dt*1.15:dt;b.flash=Math.max(0,b.flash-dt);
     const change=state=>{b.state=state;b.t=0;b.atk=null;b.vx=0};
@@ -5496,6 +5506,7 @@
     if(b.state==='stun'){
       b.stun-=dt;if(b.stun<=0){b.riposte=false;change('idle')}return;
     }
+    if(handOver(b,fresh,'idle'))return;
     if(fresh)return widowFight(b,dt);
     if(b.state==='idle'){
       b.dir=dirTo(b);
@@ -8876,7 +8887,11 @@
     pool.addColorStop(.7,'rgba(29,40,43,.78)');
     pool.addColorStop(1,'rgba(30,40,45,0)');
     g.save();g.scale(51,5);g.fillStyle=pool;g.fillRect(-1,-1,2,2);g.restore();
-    if(e.alive && (e.state==='hidden'||e.state==='rise') && vfx('dodatki',6,0,-1,72,1,.75+.35*Math.sin(game.t*2.4+x))){}
+    // the rings lie flat on the water, so they never reach down into the earth below the pond
+    g.save();g.beginPath();g.rect(-60,-30,120,32);g.clip();
+    const rings=e.alive && (e.state==='hidden'||e.state==='rise') && vfx('dodatki',6,0,-5,78,1,1.05+.35*Math.sin(game.t*2.4+x),1,16);
+    g.restore();
+    if(rings){}
     else if(e.alive && (e.state==='hidden'||e.state==='rise')){
       for(let j=0;j<3;j++){
         const f=(game.t*.7+x*.01+j/3)%1;
@@ -10036,7 +10051,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.22';
+  const VERSION = '0.9.23';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -12405,6 +12420,8 @@
     get passage(){return (passage||arena())&&{room:echoRoom?.index,hp:echoRoom?.duel?.hp,duel:echoRoom?.duel,area:game.area,group:gathering?.id}},
     get castleRoom(){return castleRoom},
     game,
+    // draws one picture by hand, for tests in a page the browser keeps in the background
+    render,
     get player() {
       return player;
     },
