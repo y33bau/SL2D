@@ -730,16 +730,20 @@
   const SETTINGS_KEY = 'gromnica_kampania_settings_v1';
   let muted = false;
   let musicOn = true;
+  // volumes 0–10; shaking, full flashes and slowed time can be turned off
+  const prefs = { sfx: 10, mus: 10, shake: true, flash: true, slow: true };
   try {
     const st = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
     muted = !!st.muted;
     musicOn = st.music !== false;
+    for (const k in prefs) if (st[k] !== undefined) prefs[k] = st[k];
+    if (st.mus === undefined && !musicOn) prefs.mus = 0;
   } catch (err) {
     /* no saved settings */
   }
   function saveSettings() {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ muted, music: musicOn }));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ muted, music: musicOn, ...prefs }));
     } catch (err) {
       /* storage may be unavailable */
     }
@@ -762,6 +766,7 @@
     comp.ratio.value = 6;
     master.connect(comp).connect(AC.destination);
     sfxBus = AC.createGain();
+    sfxBus.gain.value = prefs.sfx / 10;
     sfxBus.connect(master);
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -844,7 +849,7 @@
     const h = htmlSounds[name];
     if (h) {
       const a = h.cloneNode();
-      a.volume = Math.max(0, Math.min(1, gain * 0.5));
+      a.volume = Math.max(0, Math.min(1, gain * 0.5 * prefs.sfx / 10));
       a.playbackRate = r;
       if (from) a.currentTime = from;
       a.play().catch(() => {});
@@ -866,7 +871,7 @@
     for (const name in tracks) {
       const tr = tracks[name];
       if(silence)tr.vol=0;
-      const target = name === music.name && musicOn && !muted && !silence ? MUSIC_VOL * music.level : 0;
+      const target = name === music.name && musicOn && !muted && !silence ? MUSIC_VOL * music.level * prefs.mus / 10 : 0;
       const speed = target > tr.vol ? 0.5 : 0.8;
       if (target > 0 && !tr.on) startTrack(name, tr);
       if (!tr.on) {
@@ -1165,7 +1170,11 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (err) {
-      /* storage may be unavailable; the run still works */
+      // the run still works; say it once, so nobody plays an evening for nothing
+      if (!game.saveWarned) {
+        game.saveWarned = true;
+        banner('', 'Nie udało się zapisać postępu. Wyjdź z trybu prywatnego przeglądarki.');
+      }
     }
   }
   let save = loadSave() || freshSave();
@@ -6105,16 +6114,19 @@
     game.banner = { title, sub: sub || '', t: 0, big: !!big };
   }
   function shake(a) {
+    if (!prefs.shake) return;
     game.shake = Math.max(game.shake, a);
   }
   // Weight of a blow. The view leans with it and closes in, and time slows
   // for the moments that matter: a parry, a dodge at the last instant, the end of a boss.
   const fx = { k: 1, kick: 0, zoom: 0, zoomNow: 0, zx: 0, zy: 0, slow: 0, slowK: 1, rings: [], ghosts: [], ghostT: 0 };
   function punch(dir, a, zoom, x, y) {
+    if (!prefs.shake) return;
     if (a >= Math.abs(fx.kick)) fx.kick = dir * a;
     if (zoom && zoom >= fx.zoom) Object.assign(fx, { zoom, zx: x, zy: y });
   }
   function slowMo(t, k) {
+    if (!prefs.slow) return;
     fx.slowK = fx.slow > 0 ? Math.min(fx.slowK, k) : k;
     fx.slow = Math.max(fx.slow, t);
   }
@@ -7792,7 +7804,7 @@
     game.fade = 1;
   }
   // A direction held in a menu keeps moving, but stops at the end of the list.
-  const MENUS = ['title', 'pause', 'shrine', 'relics', 'penance', 'memories', 'map'];
+  const MENUS = ['title', 'pause', 'settings', 'shrine', 'relics', 'penance', 'memories', 'map'];
   let menuHold = null;
   let menuRepeat = false;
   function holdMenu(dt) {
@@ -7850,8 +7862,13 @@
       case 'title': {
         if(SOURCE)regionIndex=save.nawia&&!save.finished?9:save.eighthFlame?8:7;
         const opts=titleOptions();
+        if(game.titlePage==='sound'){
+          if(conf)audioInit();
+          if(settingsInput(conf,back))returnToTitle();
+          updateParticles(dt);
+          break;
+        }
         if(moveMenu(opts.length))game.deniedIX=false;
-        if(game.titlePage==='sound'&&game.menu<2&&sideways())selectTitle(opts[game.menu]);
         if(back&&game.titlePage!=='home')returnToTitle();
         else if(conf){
           audioInit();
@@ -7935,27 +7952,22 @@
         break;
       }
       case 'pause': {
-        const moved=moveMenu(6);
+        const moved=moveMenu(5);
         if(echoRoom?.nawia&&game.menu===1)game.menu=moved<0?0:2;
-        if(sideways()){
-          if(game.menu===2)toggleMute();
-          if(game.menu===3)toggleMusic();
-        }
         if (pressed.pause || pressed.dodge) {
           if(trialWon())startRun(false);
           else game.state = 'play';
         }
         else if (!practice && !echoRoom && pressed.map) openMap('pause');
         else if (conf) {
-          if(game.menu===4)openRelics();
-          else if(practice && game.menu===5) location.replace(trialWon()?'index.html':'proby.html');
+          if(game.menu===3)openRelics();
+          else if(game.menu===2){game.state='settings';openSettings()}
+          else if(practice && game.menu===4) location.replace(trialWon()?'index.html':'proby.html');
           else if(trialWon() && game.menu===1) location.replace('proby.html');
           else if(practice && (game.menu===1 || (trialWon() && game.menu===0))) startRun(false);
           else if (game.menu === 0) game.state = 'play';
           else if (game.menu === 1 && echoRoom) leaveEcho();
           else if (game.menu === 1) openMap('pause');
-          else if (game.menu === 2) toggleMute();
-          else if (game.menu === 3) toggleMusic();
           else {
             writeSave();
             if(castleTrial){location.replace('index.html');break}
@@ -7967,6 +7979,9 @@
         }
         break;
       }
+      case 'settings':
+        if(settingsInput(conf,back)){game.state='pause';game.menu=2}
+        break;
       case 'shrine': {
         updateParticles(dt);
         const rows = UPGRADES.length + 5;
@@ -8156,7 +8171,7 @@
   function titleOptions(){
     switch(game.titlePage){
       case 'chapters':return [...regions,'Wróć'];
-      case 'sound':return ['Dźwięk','Muzyka','Wróć'];
+      case 'sound':return settingsRows();
       case 'restart':return ['Wróć','Zacznij od nowa'];
       default:return [...(hasSave?['Kontynuuj']:[]),'Nowa pokuta','Wybór rozdziału','Ustawienia'];
     }
@@ -8166,6 +8181,132 @@
     const choice=from[game.titlePage];
     game.titlePage='home';game.menu=titleOptions().indexOf(choice);sfx.menu();
   }
+  // ---------------------------------------------------------------- settings
+  // One list for the title menu and the pause. Left and right change a value,
+  // confirm steps it; "Kopia zapisu" saves every gromnica_ key to a file and back.
+  const SETTING_ROWS=['Głośność efektów','Głośność muzyki','Drżenie obrazu','Błyski','Spowolnienie czasu','Kopia zapisu','Wróć'];
+  function settingsRows(){
+    return game.setPage==='backup'?['Zapisz kopię do pliku','Wczytaj kopię z pliku','Wróć']:
+      game.setPage==='restore'?['Wróć','Wczytaj']:SETTING_ROWS;
+  }
+  function settingValue(i){
+    if(game.setPage!=='main')return null;
+    return [String(prefs.sfx),String(prefs.mus),prefs.shake?'Wł.':'Wył.',prefs.flash?'Pełne':'Słabe',prefs.slow?'Wł.':'Wył.'][i]??null;
+  }
+  function changeSetting(i,d){
+    if(i<2){
+      const k=i?'mus':'sfx';
+      let v=prefs[k]+(d||1);
+      if(!d&&v>10)v=0;
+      prefs[k]=clamp(v,0,10);
+      if(muted&&prefs[k]>0){muted=false;if(master)master.gain.value=.5}
+      if(i===0&&sfxBus)sfxBus.gain.value=prefs.sfx/10;
+      if(i===1)musicOn=prefs.mus>0;
+    }else{
+      const k=['shake','flash','slow'][i-2];
+      prefs[k]=!prefs[k];
+      if(k==='shake')shake(3);
+      if(k==='flash')game.flash=.35;
+    }
+    saveSettings();sfx.menu();
+  }
+  function exportSave(){
+    if(game.state!=='title')writeSave();
+    const zapisy={};
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k.startsWith('gromnica_'))zapisy[k]=localStorage.getItem(k);
+      }
+    }catch{}
+    const data=new Date().toISOString().slice(0,10);
+    const blob=new Blob([JSON.stringify({gra:'Gromnica',wersja:1,data,zapisy})],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='gromnica-zapis-'+data+'.json';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    game.backupNote='Kopia zapisana';sfx.menu();
+  }
+  const backupInput=document.getElementById('kopia');
+  function pickBackup(){
+    if(!backupInput)return;
+    game.backupNote=padKind?'Użyj klawiatury lub dotyku':'';
+    backupInput.value='';backupInput.click();
+  }
+  backupInput?.addEventListener('change',()=>{
+    const f=backupInput.files?.[0];
+    if(!f)return;
+    f.text().then(t=>{
+      const o=JSON.parse(t),z=o?.zapisy,keys=z&&typeof z==='object'?Object.keys(z):[];
+      if(o?.gra!=='Gromnica'||!keys.length||keys.some(k=>!k.startsWith('gromnica_')||typeof z[k]!=='string'))throw new Error('obcy plik');
+      game.pendingBackup=z;game.setPage='restore';game.menu=0;game.backupNote='';sfx.menu();
+    }).catch(()=>{game.backupNote='To nie jest kopia zapisu Gromnicy.';sfx.deny()});
+  });
+  function applyBackup(){
+    const z=game.pendingBackup;
+    if(!z)return;
+    try{
+      Object.keys(localStorage).filter(k=>k.startsWith('gromnica_')).forEach(k=>localStorage.removeItem(k));
+      for(const k in z)localStorage.setItem(k,z[k]);
+    }catch{game.backupNote='Nie udało się wczytać kopii.';sfx.deny();return}
+    location.reload();
+  }
+  // returns true when the list closes
+  function settingsInput(conf,back){
+    const rows=settingsRows(),page=game.setPage;
+    moveMenu(rows.length);
+    if(page==='main'&&game.menu<5&&sideways())changeSetting(game.menu,pressed.right?1:-1);
+    if(back){
+      if(page==='main')return true;
+      game.setPage=page==='restore'?'backup':'main';game.menu=page==='restore'?1:5;
+      game.pendingBackup=null;game.backupNote='';sfx.menu();
+      return false;
+    }
+    if(!conf)return false;
+    if(page==='main'){
+      if(game.menu<5)changeSetting(game.menu,0);
+      else if(game.menu===5){game.setPage='backup';game.menu=0;game.backupNote='';sfx.menu()}
+      else return true;
+    }else if(page==='backup'){
+      if(game.menu===0)exportSave();
+      else if(game.menu===1)pickBackup();
+      else{game.setPage='main';game.menu=5;game.backupNote='';sfx.menu()}
+    }else if(game.menu===1)applyBackup();
+    else{game.setPage='backup';game.menu=1;game.pendingBackup=null;sfx.menu()}
+    return false;
+  }
+  function openSettings(){game.setPage='main';game.menu=0;game.backupNote='';sfx.menu()}
+  // one row of the list: name on the left, value between two arrows on the right
+  function settingRow(i,x0,x1,yy,size,sel,name){
+    const v=settingValue(i),col=sel?'#fff1c8':'#e4d8c2';
+    if(v==null){lettering(name,(x0+x1)/2,yy,size,col,'center',BODY,.4);area(x0,yy-9,x1-x0,18,i);return}
+    lettering(name,x0+12,yy,size,col,'left');
+    const vx=x1-30;
+    lettering('‹',vx-20,yy,size,sel?'#ffcf86':'#8f7a63');
+    lettering(v,vx,yy,size-1,'#ffcf86');
+    lettering('›',vx+20,yy,size,sel?'#ffcf86':'#8f7a63');
+    area(vx-32,yy-9,22,18,i,'left');area(vx+10,yy-9,22,18,i,'right');
+    area(x0,yy-9,x1-x0,18,i);
+  }
+  function drawSettings(){
+    dim('rgba(6,3,6,.68)');
+    const y=touchMode?46:36,page=game.setPage;
+    panel(110,y-14,260,217);
+    lettering(page==='main'?'Ustawienia':'Kopia zapisu',240,y+14,24,'#f9d9a7','center',HEAD);
+    ornament(240,y+32,200);
+    if(page==='restore'){
+      lettering('Wczytać kopię?',240,y+62,13,'#fff0d3');
+      lettering('Obecny postęp zostanie zastąpiony.',240,y+78,9.5,'#e5c7a6');
+    }
+    settingsRows().forEach((name,i)=>{
+      const yy=page==='restore'?y+110+i*22:page==='backup'?y+60+i*24:y+50+i*19,sel=game.menu===i;
+      if(sel)selection(124,yy,232,18);
+      settingRow(i,124,356,yy,11.5,sel,name);
+    });
+    if(game.backupNote)lettering(game.backupNote,240,y+188,9,'#ffcb94');
+    else lettering(byTouch()?'Dotknij wybranej opcji':menuKeys('W / S   Wybór      A / D   Zmień      Esc   Wróć','Wróć'),240,y+188,8.4,'#dec29d');
+  }
+
   // How far the campaign has come. Chapters past it stay hidden on the list,
   // so a new player does not read the whole story from the menu.
   // ?wszystkie in the address shows them all, for testing.
@@ -8198,7 +8339,7 @@
       });
       sfx.menu();return;
     }
-    if(choice==='Ustawienia'){game.titlePage='sound';game.menu=0;sfx.menu();return}
+    if(choice==='Ustawienia'){game.titlePage='sound';openSettings();return}
     if(choice==='Dźwięk'){toggleMute();sfx.menu();return}
     if(choice==='Muzyka'){toggleMusic();sfx.menu();return}
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
@@ -9648,7 +9789,7 @@
     if (vignette.width !== W) paintVignette();
     g.drawImage(vignette, 0, 0);
     if (game.flash > 0) {
-      g.fillStyle = 'rgba(255,245,220,' + game.flash * 0.6 + ')';
+      g.fillStyle = 'rgba(255,245,220,' + game.flash * (prefs.flash ? 0.6 : 0.15) + ')';
       g.fillRect(0, 0, W, H);
     }
 
@@ -9684,6 +9825,9 @@
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
   const VERSION = '0.9.0';
+  const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+  // ask the browser not to clear the saves when space runs low
+  try { navigator.storage?.persist?.().catch(() => {}); } catch {}
   const GOLD = '#c99a5b';
   const BRONZE = '#7a4e30';
 
@@ -10435,7 +10579,7 @@
     vctx.imageSmoothingQuality='high';
     if(touchMode){
       const mode=(echoRoom?.nawia===5||echoRoom?.nawia===9)&&game.state==='play'?'izba':
-        echoRoom?.nawia===7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
+        echoRoom?.nawia===7&&game.state==='play'?'wax':echoRoom?.nawia&&game.state==='play'?'nawia':game.state==='waking'||game.state==='sourceWhite'?'wax':['pause','settings','shrine','relics','penance','memories','story','ostap','castleChoice'].includes(game.state)?'direct':game.state;
       if(touchUI.dataset.surface!==mode)touchUI.dataset.surface=mode;
       touchUI.classList.toggle('eighth-bell',!!(mode==='play'&&echoRoom?.cfg?.bell&&!echoRoom.duel.hp));
     }
@@ -10570,6 +10714,7 @@
     }
     if (game.state === 'shrine') page(drawShrineMenu);
     if (game.state === 'pause') page(drawPause);
+    if (game.state === 'settings') page(drawSettings);
     if (game.state === 'relics') page(drawRelics);
     if (game.state === 'penance') page(drawPenance);
     if (game.state === 'memories') page(drawMemories);
@@ -11620,22 +11765,18 @@
     lettering(roman[regionIndex]+'   ·   '+regions[regionIndex].toUpperCase(),240,y+1,8.6,'#dfba80','center',BODY,1.15);
     lettering(practice?(trialWon()?'Próba ukończona':'Próba • Pauza'):'Pauza',240,y+24,27,'#f9d9a7','center',HEAD);
     ornament(240,y+42,254);
-    const opts=['Wznów','Mapa','Dźwięk','Muzyka','Relikwie','Wyjdź do menu'];
+    const opts=['Wznów','Mapa','Ustawienia','Relikwie','Wyjdź do menu'];
     if(echoRoom)opts[1]=arena()?'Wróć do kapliczki':echoRoom.market?'Wróć na rynek':'Wróć do kapliczki';
     if(practice){
       opts[0]=!trialWon()?'Wznów':'Jeszcze raz';
       opts[1]=!trialWon()?'Od początku':'Wybierz próbę';
-      opts[5]=!trialWon()?'Wybierz próbę':'Kampania';
+      opts[4]=!trialWon()?'Wybierz próbę':'Kampania';
     }
     opts.forEach((name,i)=>{
       if(echoRoom?.nawia&&i===1)return;
       const yy=y+57+(echoRoom?.nawia&&i>1?i-1:i)*20,sel=game.menu===i;
       if(sel)selection(74,yy,143,19);
       lettering(name,93,yy,11.8,sel?'#ffe1a7':'#ead4b5','left');
-      if(i===2||i===3){
-        const enabled=i===2?!muted:musicOn;
-        lettering(enabled?'Wł.':'Wył.',204,yy,10,enabled?'#ffd494':'#b39685','right');
-      }
       area(74,yy-10,143,20,i);
     });
     box(224,y+54,.45,110,'#956938');
@@ -11846,6 +11987,11 @@
     }
     page(()=>drawTitleMenu(chapters,home,sub,current),left);
     if(home)txt('wersja '+VERSION,W-safeR-8,H-8,6,'#6f5d4c','right',.9);
+    // Safari wipes a site's data after a week away, unless the game sits on the home screen
+    if(home&&IOS_TAB){
+      txt('Na iPhonie dodaj grę do ekranu początkowego (Udostępnij → Do ekranu początkowego).',left+10,H-17,5.6,'#a08a70','left',.95);
+      txt('Inaczej Safari może po tygodniu skasować zapis.',left+10,H-9,5.6,'#a08a70','left',.95);
+    }
   }
   function drawTitleMenu(chapters,home,tab,current){
     const t=game.t,x=111,options=titleOptions();
@@ -11857,8 +12003,13 @@
       else lettering('Gromnica',x,57,51,'#f3d9aa','center',LOGO);
       if(home)titleGlow(151,36,13,.22+.1*Math.sin(t*6));
       const sub=home?roman[current]+'   ·   '+regions[current].toUpperCase():
-        tab==='sound'?'USTAWIENIA':'NOWA POKUTA';
+        tab==='sound'?(game.setPage==='main'?'USTAWIENIA':'KOPIA ZAPISU'):'NOWA POKUTA';
       lettering(sub,x,102,9.3,'#e1ba7d','center',BODY,1.1);
+      if(tab==='sound'&&game.setPage==='restore'){
+        lettering('Wczytać kopię?',x,132,12,'#fff0d3');
+        lettering('Obecny postęp zostanie zastąpiony.',x,146,8.7,'#e5c7a6');
+      }
+      if(tab==='sound'&&game.backupNote)lettering(game.backupNote,x,240,8.6,'#ffcb94');
       if(tab==='restart'){
         lettering('Zastąpić zapis tego rozdziału?',x,132,12,'#fff0d3');
         lettering('Utracisz dotychczasowe postępy w tej krainie.',x,146,8.7,'#e5c7a6');
@@ -11866,13 +12017,15 @@
     }
     options.forEach((name,i)=>{
       const sel=game.menu===i;
-      const yy=chapters?(i===regions.length?239:62+i*17):tab==='restart'?175+i*27:
+      const list=tab==='sound'&&game.setPage==='main';
+      const yy=chapters?(i===regions.length?239:62+i*17):list?116+i*18:
+        tab==='restart'||tab==='sound'&&game.setPage==='restore'?175+i*27:
         (options.length===4?131:143)+i*27;
       if(sel){
         fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
         for(const d of [-1,1]){
           fadeBand(x-91,yy+d*11,182,.55,'238,178,94',.95);
-          jewel('star',x+d*(chapters&&i<regions.length?84:74),yy,10);
+          jewel('star',x+d*(list?101:chapters&&i<regions.length?84:74),yy,10);
         }
       }
       const col=sel?'#fff1c8':'#e4d8c2';
@@ -11880,11 +12033,8 @@
         const hidden=i>(game.reached??9);
         lettering(roman[i],x-52,yy,11,hidden?'#7d6a55':'#e1b572');
         lettering(hidden?'·  ·  ·':name,x-36,yy,13,hidden?'#7d6a55':col,'left');
-      }else if(tab==='sound'&&i<2){
-        const on=i===0?!muted:musicOn;
-        lettering(name,x-54,yy,14,col,'left');
-        lettering(on?'Wł.':'Wył.',x+54,yy,12,on?'#ffcf86':'#b8b2a7','right');
-      }else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
+      }else if(list){settingRow(i,x-96,x+96,yy,12,sel,name);return}
+      else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
       area(x-85,yy-(chapters?8.5:12),170,chapters?17:24,i);
     });
     if(chapters&&game.deniedIX&&current===8)lettering('Najpierw uderz w ósmy dzwon',x,228,9,'#ffcb94');
@@ -11928,8 +12078,8 @@
     else if(st==='title'&&painted.dawn)setMusic('swit',1);
     else if (st === 'title') setMusic('tytul', 1);
     else if (st === 'ending' || st === 'wax') setMusic('piesn', 1);
-    else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('walka', st === 'pause' || st === 'map' ? 0.4 : 1);
-    else setMusic(castleRoom>=0?'zamek':HIGH&&!SOURCE?'gory':'droga', castleRoom===1?0:st === 'pause' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
+    else if (game.bossActive || (arena() && echoRoom.duel.hp) || (boss && boss.state === 'dying')) setMusic('walka', st === 'pause' || st === 'settings' || st === 'map' ? 0.4 : 1);
+    else setMusic(castleRoom>=0?'zamek':HIGH&&!SOURCE?'gory':'droga', castleRoom===1?0:st === 'pause' || st === 'settings' || st === 'map' ? 0.4 : st === 'dying' ? 0.25 : st === 'shrine' ? 0.6 : 1);
   }
 
   // ---------------------------------------------------------------- loop

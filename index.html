@@ -8,6 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Gromnica" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/ikony/ikona180.png" />
+    <meta name="theme-color" content="#050204" />
     <title>Gromnica · Droga Pokuty</title>
     <meta
       name="description"
@@ -273,6 +276,7 @@
   <body>
     <div id="boot">Zapalam gromnicę…</div>
     <canvas id="game" tabindex="0" aria-label="Gromnica: gra soulslike 2D"></canvas>
+    <input type="file" accept=".json,application/json" id="kopia" hidden />
     <div id="touch" data-surface="wax" hidden>
       <div id="tZone"></div>
       <div id="tStick"><div id="tKnob"></div></div>
