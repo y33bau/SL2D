@@ -3402,7 +3402,7 @@
       water.addColorStop(0,'rgba(77,114,95,0)');water.addColorStop(.4,'#405950');water.addColorStop(1,'#101d1c');
       g.fillStyle=water;g.fillRect(180*TS,465,184*TS,56);
       const r=mulberry32(609);
-      for(let j=0;j<390;j++){
+      if(!waterSheen(3,180*TS,476,184*TS,40,{alpha:.9,speed:3,mist:.3}))for(let j=0;j<390;j++){
         g.fillStyle='rgba(183,218,191,'+r()*.4+')';
         g.fillRect(187*TS+r()*170*TS+Math.cos(j+game.t)*3,485+r()*26,3+r()*25,.65);
       }
@@ -9058,6 +9058,53 @@
   // Effect i of a sheet centred on x,y, w wide, mirrored for dir -1.
   // A glow above alpha 1 is laid on twice; wipe (0..1) uncovers it from
   // behind with a soft front. false while the sheet is missing.
+  // Painted light on water (assets/woda, tools/build_woda.py): glints that the
+  // game lays over a water surface and scrolls, still water in two layers that
+  // drift apart and breathe, a river in one direction. 1 pond, 2 salt lake,
+  // 3 bog, 4 river, 5 mist. Only the kinds listed in WATER are fetched.
+  const WATER = [];
+  const waterArt = [];
+  function waterReady(k) {
+    if (!WATER.includes(k)) return false;
+    let im = waterArt[k];
+    if (!im) {
+      im = waterArt[k] = new window.Image();
+      im.src = 'assets/woda/woda' + k + '.webp?v=1';
+    }
+    return im.complete && im.naturalWidth > 0;
+  }
+  function waterTiles(im, x, y, w, h, off, alpha, flip) {
+    const tw = h * im.naturalWidth / im.naturalHeight, s = ((off % tw) + tw) % tw;
+    g.globalAlpha = alpha;
+    for (let u = x - s; u < x + w; u += tw) {
+      if (!flip) { g.drawImage(im, u, y, tw, h); continue; }
+      g.save(); g.translate(u + tw, y); g.scale(-1, 1); g.drawImage(im, 0, 0, tw, h); g.restore();
+    }
+  }
+  function waterSheen(k, x, y, w, h, { alpha = 1, speed = 5, flow = 0, mist = 0 } = {}) {
+    if (!waterReady(k)) return false;
+    const im = waterArt[k], t = game.t;
+    g.save();
+    g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.globalCompositeOperation = 'lighter';
+    if (flow) {
+      waterTiles(im, x, y, w, h, t * flow, alpha * .8, false);
+      waterTiles(im, x, y, w, h, t * flow * 1.55 + 517, alpha * .45, true);
+    } else {
+      waterTiles(im, x, y, w, h, t * speed, alpha * (.6 + .18 * Math.sin(t * .8)), false);
+      waterTiles(im, x, y, w, h, -t * speed * .7 + 331, alpha * (.6 + .18 * Math.sin(t * .8 + 2.1)), true);
+    }
+    g.restore();
+    if (mist && waterReady(5)) {
+      const mh = h * 1.5;
+      g.save();
+      g.beginPath(); g.rect(x, y - mh * .55, w, mh); g.clip();
+      g.globalCompositeOperation = 'lighter';
+      waterTiles(waterArt[5], x, y - mh * .55, w, mh, t * 3.5 + 120, mist, false);
+      g.restore();
+    }
+    return true;
+  }
   function vfx(name, i, x, y, w, dir = 1, alpha = 1, wipe = 1, h) {
     if (!fxReady(name)) return false;
     if (!(alpha > 0)) return true;
@@ -9613,7 +9660,7 @@
         water.addColorStop(.47,'#0e1224');water.addColorStop(1,'#080818');
         g.fillStyle=water;g.fillRect(x,y,52*TS,170);
         const r=mulberry32(734);
-        for(let i=0;i<620;i++){
+        if(!waterSheen(2,x,y,52*TS,82,{alpha:.95,speed:4,mist:.35}))for(let i=0;i<620;i++){
           const a=r(),offset=r()*52*TS,shift=Math.sin(i+game.t*1.35);
           g.fillStyle=i%6?'#9195b8':'#e6aa86';
           g.globalAlpha=(.07+.14*r())*(.63+shift*.36);
@@ -9936,7 +9983,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.14';
+  const VERSION = '0.9.15';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
