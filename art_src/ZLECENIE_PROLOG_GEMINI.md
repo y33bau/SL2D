@@ -40,4 +40,20 @@ KROK 3 — OSTATNI PŁOMIEŃ
 Image 2 of 2, "The Last Flame". A dark church interior. A long row of many tall church candles (gromnice) on an iron stand, all just extinguished, thin threads of smoke rising from their wicks. Only ONE flame still burns: inside an old iron lantern hanging from a leather belt in the foreground on the right, warm and small. Through a high window the black eclipsed sun glows red. Very dark, quiet, sacred. Keep the middle band of the image calm and dark for text. No people visible, only the lantern on the belt.
 ========================================
 ZAPISZ JAKO: Prolog 2.png
+
+############################################################
+DWA KOLEJNE OBRAZY (w TYM SAMYM czacie, po kroku 3)
+############################################################
+
+KROK 4 — UMARLI NIE ODCHODZĄ
+========================================
+Image 3 of 4, "The Dead Do Not Leave". Same style, same eclipse as Image 1. A village cemetery on a snowy hill at noon under the black sun. A small funeral procession has stopped by an open grave: a plain wooden coffin on a sledge, mourners in dark sheepskins and headscarves holding thin candles, their heads bowed. Beside the grave stands the pale, translucent figure of the old man they are burying, barefoot in the snow, looking at the grave, unable to go. A wooden church with a bell tower behind. Sad and quiet, no horror, no gore. Keep the middle band of the image calm and dark for text.
+========================================
+ZAPISZ JAKO: Prolog 3.png
+
+KROK 5 — KTOŚ CZEKA
+========================================
+Image 4 of 4, "Someone Is Waiting". Same style, same eclipse as Image 1. A lonely old wooden hut among spruces by a mountain stream in the Beskids, deep snow. In its small window sits the dark silhouette of an old woman, waiting and looking out at the empty path. The window is DARK: no candle, no light inside. On the windowsill stands an unlit church candle. The black sun hangs above the mountains. Very still, longing, tender. Keep the middle band of the image calm and dark for text.
+========================================
+ZAPISZ JAKO: Prolog 4.png
 ```

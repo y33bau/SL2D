@@ -6052,7 +6052,9 @@
     ['Ze wszystkich świec ocalał jeden płomień.','Niesie go kat. Ale to nie jest jego płomień.'],
     ['Ktoś czeka, aż go odniesie.']
   ];
-  const PROLOG_TIME=4.6;
+  const PROLOG_TIME=5.2;
+  // one painting under each card (assets/chata/prolog1–4.webp, tools: Tła Gemini/Prolog)
+  const PROLOG_ART=[1,1,2,2];
   function stepWake(dt,action,skip){
     const w=game.wake;
     w.t+=dt;
@@ -6075,8 +6077,19 @@
     area(0,0,W,H,null,'interact');
     box(0,0,W,H,'#000');
     if(!step&&game.wake.pro<PROLOG.length){
-      const lines=PROLOG[game.wake.pro];
+      const w=game.wake,lines=PROLOG[w.pro];
+      w.prologArt||=PROLOG_ART.map(i=>painting(new Image(),'prolog'+i,'assets/chata/prolog'+i+'.webp'));
+      const im=w.prologArt[w.pro];
       vctx.save();vctx.globalAlpha=Math.min(1,t*1.6,(PROLOG_TIME-t)*1.6);
+      if(ready(im)){
+        // a slow push in, the text on a soft dark band across the middle
+        const z=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1+t/PROLOG_TIME*.06);
+        const iw=im.naturalWidth*z,ih=im.naturalHeight*z;
+        vctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
+        const band=vctx.createLinearGradient(0,90,0,180);
+        band.addColorStop(0,'rgba(6,3,4,0)');band.addColorStop(.5,'rgba(6,3,4,.66)');band.addColorStop(1,'rgba(6,3,4,0)');
+        vctx.fillStyle=band;vctx.fillRect(0,90,W,90);
+      }
       lines.forEach((l,i)=>lettering(l,W/2,135+(i-(lines.length-1)/2)*20,13,'#f5dfb9','center',HEAD));
       vctx.restore();
       return;
@@ -9896,7 +9909,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.6';
+  const VERSION = '0.9.7';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
