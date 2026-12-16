@@ -734,7 +734,7 @@
   let muted = false;
   let musicOn = true;
   // volumes 0–10; shaking, full flashes and slowed time can be turned off
-  const prefs = { sfx: 10, mus: 10, shake: true, flash: true, slow: true };
+  const prefs = { sfx: 10, mus: 10, shake: true, flash: true, slow: true, tester: false };
   try {
     const st = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
     muted = !!st.muted;
@@ -8342,10 +8342,25 @@
   // ---------------------------------------------------------------- settings
   // One list for the title menu and the pause. Left and right change a value,
   // confirm steps it; "Kopia zapisu" saves every gromnica_ key to a file and back.
-  const SETTING_ROWS=['Głośność efektów','Głośność muzyki','Drżenie obrazu','Błyski','Spowolnienie czasu','Kopia zapisu','Wróć'];
+  const SETTING_ROWS=['Głośność efektów','Głośność muzyki','Drżenie obrazu','Błyski','Spowolnienie czasu','Kopia zapisu','Kod testera','Wróć'];
   function settingsRows(){
     return game.setPage==='backup'?['Zapisz kopię do pliku','Wczytaj kopię z pliku','Wróć']:
-      game.setPage==='restore'?['Wróć','Wczytaj']:SETTING_ROWS;
+      game.setPage==='restore'?['Wróć','Wczytaj']:prefs.tester?SETTING_ROWS.map(r=>r==='Kod testera'?'Tryb testera: wyłącz':r):SETTING_ROWS;
+  }
+  // Tester mode: the code opens every chapter on the list, I to X.
+  // The code is kept encoded, so it does not show up in a search of the page.
+  const TESTER_CODE='a3V0YXMxMjM=';
+  function testerCode(){
+    if(prefs.tester){prefs.tester=false;saveSettings();game.backupNote='Tryb testera wyłączony';sfx.menu();return}
+    // the dialog would swallow the release of the key that opened it
+    setTimeout(()=>{
+      const v=window.prompt('Kod testera');
+      for(const k in kbHeld)kbHeld[k]=0;
+      if(v==null)return;
+      let ok=false;try{ok=btoa(v.trim().toLowerCase())===TESTER_CODE}catch{}
+      if(ok){prefs.tester=true;saveSettings();game.backupNote='Tryb testera: wszystkie rozdziały otwarte';sfx.bell()}
+      else{game.backupNote='Zły kod';sfx.deny()}
+    },60);
   }
   function settingValue(i){
     if(game.setPage!=='main')return null;
@@ -8424,6 +8439,7 @@
     if(page==='main'){
       if(game.menu<5)changeSetting(game.menu,0);
       else if(game.menu===5){game.setPage='backup';game.menu=0;game.backupNote='';sfx.menu()}
+      else if(game.menu===6)testerCode();
       else return true;
     }else if(page==='backup'){
       if(game.menu===0)exportSave();
@@ -8457,7 +8473,7 @@
       lettering('Obecny postęp zostanie zastąpiony.',240,y+78,9.5,'#e5c7a6');
     }
     settingsRows().forEach((name,i)=>{
-      const yy=page==='restore'?y+110+i*22:page==='backup'?y+60+i*24:y+50+i*19,sel=game.menu===i;
+      const yy=page==='restore'?y+110+i*22:page==='backup'?y+60+i*24:y+50+i*17,sel=game.menu===i;
       if(sel)selection(124,yy,232,18);
       settingRow(i,124,356,yy,11.5,sel,name);
     });
@@ -8469,7 +8485,7 @@
   // so a new player does not read the whole story from the menu.
   // ?wszystkie in the address shows them all, for testing.
   function reachedChapter(){
-    if(/[?&]wszystkie\b/.test(location.search))return 9;
+    if(prefs.tester||/[?&]wszystkie\b/.test(location.search))return 9;
     const has=k=>{try{return localStorage.getItem(k)}catch{return null}};
     let src=null;try{src=JSON.parse(has(SOURCE_KEY)||'null')}catch{}
     if(src?.finished||src?.nawia)return 9;
@@ -8483,6 +8499,30 @@
     const key={1:MINE_KEY,3:HIGH_KEY,4:'gromnica_doliny_v1',5:'gromnica_przelom_v1',6:'gromnica_tatry_v1',7:SOURCE_KEY}[i];
     if(!key||i===regionIndex||i>(game.reached??9))return false;
     try{return !localStorage.getItem(key)}catch{return false}
+  }
+  // The tester enters IX and X without the campaign behind them: a test save
+  // of the source (#zrodlo) starts past the Mother of Storms, or on the shore of Nawia.
+  // The campaign save is used when it has already come that far.
+  function testerSource(i){
+    let src=null;try{src=JSON.parse(localStorage.getItem(SOURCE_KEY)||'null')}catch{}
+    if(i===7){
+      // VIII as a trial shares the test save: after a jump to IX or X it starts again
+      let test=null;try{test=JSON.parse(localStorage.getItem('gromnica_zrodlo_test')||'null')}catch{}
+      if(src||!test?.eighthFlame)return false;
+      try{localStorage.removeItem('gromnica_zrodlo_test')}catch{return false}
+      if(!SOURCE)return false;
+      // the old save is already loaded on this page, so the page starts afresh
+      game.titlePage='home';game.menu=0;sfx.bell();
+      if(location.hash==='#zrodlo')location.reload();else chapter('#zrodlo');
+      return true;
+    }
+    if(i===8?src?.eighthFlame:src?.nawia)return false;
+    const test={shrine:3,lit:[true,true,true,true,false,false],eighthFlame:true,ash:0};
+    if(i===9)Object.assign(test,{nawia:1,ninthFlame:true,ninthSeen:true});
+    try{localStorage.setItem('gromnica_zrodlo_test',JSON.stringify(test))}catch{return false}
+    game.titlePage='home';game.menu=0;sfx.bell();
+    if(location.hash==='#zrodlo')location.reload();else chapter('#zrodlo');
+    return true;
   }
   function selectTitle(choice){
     if(choice==='Wróć'){returnToTitle();return}
@@ -8503,6 +8543,7 @@
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
     const i=regions.indexOf(choice);
     if(i>(game.reached??9)){sfx.deny();game.deniedLocked=true;return}
+    if(prefs.tester&&i>=7&&testerSource(i))return;
     if(i===9){
       let room;
       try{room=JSON.parse(localStorage.getItem(SOURCE_KEY))?.nawia}catch{}
@@ -10051,7 +10092,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.23';
+  const VERSION = '0.9.24';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -12303,7 +12344,7 @@
     options.forEach((name,i)=>{
       const sel=game.menu===i;
       const list=tab==='sound'&&game.setPage==='main';
-      const yy=chapters?(i===regions.length?239:62+i*17):list?116+i*18:
+      const yy=chapters?(i===regions.length?239:62+i*17):list?121+i*15.5:
         tab==='restart'||tab==='sound'&&game.setPage==='restore'?175+i*27:
         (options.length===4?131:143)+i*27;
       if(sel){
