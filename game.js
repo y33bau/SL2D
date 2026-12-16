@@ -256,7 +256,7 @@
   const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !(SALT && b[0] === 'blisko')).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
-      im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp?b=2';
+      im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp?b=3';
       return { im, top: at - info[n] * 320 };
     };
     const band = { speed, off, base: look(VALLEY_LAND, VALLEY_INFO) };
@@ -9829,7 +9829,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.3';
+  const VERSION = '0.9.4';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}

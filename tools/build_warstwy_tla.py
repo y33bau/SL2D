@@ -35,7 +35,8 @@ LANDS = {
     'tatry_gory':      ('Tatry góry',     (86, 98, 112), .22, .88, .94),
     'zrodlo_korzenie': ('Wisła korzenie', (28, 36, 30), .24, .82, .90),
 }
-SIZE = (1536, 1024)
+# pełna rozdzielczość od Gemini (2496 × 1664), mniejsze źródła bez powiększania
+MAX_W = 2496
 
 
 def find(folder, key, name, n, band):
@@ -46,7 +47,9 @@ def find(folder, key, name, n, band):
 
 
 def prepare(path, haze, fog, bright):
-    im = Image.open(path).convert('RGBA').resize(SIZE, Image.LANCZOS)
+    im = Image.open(path).convert('RGBA')
+    w = min(MAX_W, im.width)
+    im = im.resize((w, round(w * 2 / 3)), Image.LANCZOS)
     a = np.array(im).astype(np.float32)
     alpha = a[..., 3] / 255
     # szum w pustych miejscach znika, a mgiełka dostaje kolor krainy
