@@ -20,7 +20,7 @@ W [Kniei Zabłąkanych](knieja.html) przed kapliczką „Próg ciszy” podejdź
 
 Na [Czarnych Połoninach](poloniny.html) wysłuchaj Ostapa przy mielerzach. Po dzwonie Pani Połonin podnieś wzrok znad dokumentu klawiszem E lub dotknij pieczęci. W Tatrach za Zawratem zejdź pod kładki i wypatruj czerwonego wosku w śniegu.
 
-Kilka kroków w prawo od kapliczki nad Morskim Okiem stań przy kręgach na wodzie. Naciśnij E albo przesuń gałkę w górę. Później w Żywcu przejdź przez Małą Austrię na Jurę i zbadaj wosk na pergaminie za rozpadliną. Widzenie zamkniesz klawiszem E lub dotknięciem ekranu.
+Kilka kroków w prawo od kapliczki nad Morskim Okiem stań przy kręgach na wodzie. Naciśnij E albo przesuń gałkę w górę. Później w Żywcu przejdź przez Podcienia na Jurę i zbadaj wosk na pergaminie za rozpadliną. Widzenie zamkniesz klawiszem E lub dotknięciem ekranu.
 
 Przy kapliczce wybierz „Echa krain”. Strzałkami w lewo i w prawo albo dotknięciem strzałek w nagłówku przejdziesz do „Pamięci wosku”. Możesz powtarzać odkryte wspomnienia „Płomień”, „Dom”, „Maciej”, „Pęknięta pieczęć”, „Pierwsze litery” i „List”. Powtórka wraca do listy i zachowuje postęp kampanii.
 
@@ -124,7 +124,7 @@ Droga Kata łączy miejsca z różnych części Tatr w fikcyjny szlak. Od Dunajc
 Po siódmym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zacząć z osobnym zapisem, otwórz zrodlo.html i wybierz „Nowa pokuta”.
 
 - Przytrzymaj skok podczas opadania z Rysów. Za Czarnym Dunajcem podejdź przez Krowiarki na Babią Górę. Wiatr zmienia kierunek. Z Diablaka szybuj ku Sole.
-- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Małej Austrii wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy dziewiątym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
+- Na rynku w Żywcu stań przy drewnianych drzwiach. Naciśnij E lub wychyl gałkę w górę. W Podcieniach wskocz podwójnym skokiem na kładkę i użyj ołtarza. Na Jurze przeskocz szczelinę i zbadaj drugi ołtarz. Odkrycie zmieni słowa przy dziewiątym dzwonie. Drzwi po lewej pozwalają przerwać wspomnienie.
 
 ## IX · Źródło Wisły
 

@@ -3452,7 +3452,7 @@
         (pieniny?'Rozwiąż węzeł':'Odczytaj napis na skale'):'';
     }
     if(atLake())return 'Spójrz w wodę';
-    if(SOURCE&&player.onGround&&pAlive()&&Math.abs(pcx()/TS-613.5)<1.5&&player.y+PH===32*TS)return 'Mała Austria · wspomnienie';
+    if(SOURCE&&player.onGround&&pAlive()&&Math.abs(pcx()/TS-613.5)<1.5&&player.y+PH===32*TS)return 'Podcienia · wspomnienie';
     if(TATRY)return !SOURCE&&!save.sealFound&&player.onGround&&pAlive()&&!echoRoom&&
       Math.abs(pcx()/TS-sealTile)<1.6&&player.y+PH===18*TS?'Wydobądź pieczęć ze śniegu':'';
     if(!player.onGround||!pAlive()||echoRoom)return '';
@@ -9909,7 +9909,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.10';
+  const VERSION = '0.9.11';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -11707,7 +11707,7 @@
       const first=echoRoom.index===3,key=walkKey();
       const hint=pcx()<55?'Wróć na rynek · '+key:first?'Skocz dwa razy do ołtarza. Zbadaj pieczęć · '+key:
         pcx()<256?'Przeskocz rozpadlinę. Użyj drugiego skoku.':'Podejdź do pergaminu. Zbadaj wosk · '+key;
-      lettering(first?'Mała Austria':'Jura · Brama Krakowska',240,18+dy,14,'#ffdea4','center',HEAD);
+      lettering(first?'Żywiec · Podcienia':'Jura · Brama Krakowska',240,18+dy,14,'#ffdea4','center',HEAD);
       lettering(hint,240,34+dy,9,'#f1dec3');return;
     }
     lettering(room.name,240,18+dy,14,'#ffdea4','center',HEAD);
