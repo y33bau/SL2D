@@ -256,7 +256,7 @@
   const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !(SALT && b[0] === 'blisko')).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
-      im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp';
+      im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp?b=2';
       return { im, top: at - info[n] * 320 };
     };
     const band = { speed, off, base: look(VALLEY_LAND, VALLEY_INFO) };
@@ -9829,7 +9829,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.2';
+  const VERSION = '0.9.3';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -9838,13 +9838,19 @@
 
   function txt(s, x, y, size, col, align, alpha, font) {
     vctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    vctx.font = (font ? size : size * 1.22) + 'px ' + (font || BODY);
+    const px = font ? size : size * 1.22;
+    vctx.font = px + 'px ' + (font || BODY);
     vctx.textAlign = align || 'center';
     vctx.textBaseline = 'middle';
     vctx.lineJoin = 'round';
-    vctx.lineWidth = font ? 2.4 : 1.8;
-    vctx.strokeStyle = 'rgba(8,2,5,0.82)';
+    // an outline that grows with the letters, over a soft shadow, so text reads on any picture
+    vctx.lineWidth = clamp(px * 0.16, 1.1, 3.4);
+    vctx.strokeStyle = 'rgba(6,2,4,0.9)';
+    vctx.shadowColor = 'rgba(0,0,0,0.7)';
+    vctx.shadowBlur = 1.8 * K;
     vctx.strokeText(s, x, y);
+    vctx.shadowColor = 'transparent';
+    vctx.shadowBlur = 0;
     vctx.fillStyle = col || '#efe0c2';
     vctx.fillText(s, x, y);
     vctx.globalAlpha = 1;
@@ -10016,6 +10022,25 @@
     for(let i=1;i<4;i++)diamond(x+i*w/4,y-.9,.7,'#e1ad72');
     jewel('star',x+w+3,y+h/2,h+6);
     if(bossBar)jewel('star',x-3,y+h/2,h+6);
+  }
+  // Messages and spoken lines stand at the top of the view, clear of the fight:
+  // under the phone's pause buttons, and under the boss's bar while it lives.
+  const bannerShown = () => game.banner && game.state === 'play' && !gathering;
+  function bannerTop() {
+    const b = game.banner;
+    if (castleRoom === 7 && player.y - game.camY < 95) return 175;
+    const bossTop = game.bossActive && boss && boss.state !== 'dormant' && (touchMode || SALT || castleRoom === 5);
+    const top = bossTop ? (touchMode ? 84 : 70) : touchMode ? 48 : 32;
+    return top + (b.big ? 10 : 0);
+  }
+  // where a sign may start: below a message that is showing
+  function signTop() {
+    let y = touchMode ? 46 : 30;
+    if (bannerShown()) {
+      const b = game.banner;
+      y = bannerTop() + (b.sub ? (b.title ? (b.big ? 36 : 30) : 0) + 16 : b.big ? 32 : 24);
+    }
+    return y;
   }
   // on a phone the hints and signs are read from further away: a size larger
   const txtK = () => touchMode ? 1.15 : 1;
@@ -10655,10 +10680,10 @@
       const k = txtK(), lh = 11 * k;
       vctx.font = 8.6 * k + 'px ' + BODY;
       const w = Math.max(...lines.map(l => vctx.measureText(l).width)) + 70;
-      const x = clamp(wx - cx, safeL + w / 2 - 24, W - safeR - w / 2 + 24);
-      const y = wy - cy - (SALT?62:46);
+      const x = W / 2;
+      const y = signTop() + 8;
       vctx.globalAlpha = a;
-      fadeBand(x - w / 2, y - 9, w, lines.length * lh + 7, '8,2,5', 0.72);
+      fadeBand(x - w / 2, y - 9, w, lines.length * lh + 7, '8,2,5', 0.5);
       fadeBand(x - w / 2, y - 9, w, 0.6, '201,154,91', 0.6);
       fadeBand(x - w / 2, y - 2 + lines.length * lh, w, 0.6, '201,154,91', 0.6);
       lines.forEach((l, i) => txt(l, x, y + i * lh, 7.05 * k, i ? '#cdb898' : '#f4e2bd', 'center', a));
@@ -10711,15 +10736,20 @@
       if (nearBell()) prompt(key, 'Uderz w dzwon', BELL.x + 8 - cx, BELL.y - (hdReady ? 118 : 66) - cy);
     }
     if (game.state==='play'&&!echoRoom?.market&&!echoRoom?.nawia) drawHUD();
-    if (game.banner && game.state === 'play'&&!gathering) {
+    if (bannerShown()) {
       const b = game.banner;
       const a = b.hold?1:clamp(Math.min(b.t / 0.5, (3.6 - b.t) / 0.8), 0, 1);
-      const y = castleRoom===7&&player.y-cy<95?175:
-        (b.big ? H * 0.33 : H * 0.25) + (touchMode && game.bossActive ? 34 : 0);
+      const y = bannerTop();
       if (b.title)
         txt(b.title, W / 2, y, b.big ? 42 : 27, b.big ? '#f4d9a2' : '#efe0c2', 'center', a, HEAD);
       if (b.big || !b.sub) ornament(W / 2, y + (b.big ? 23 : 16), b.big ? 220 : 150, a);
-      if (b.sub) txt(b.sub, W / 2, y + (b.title ? 36 : 0), 9, '#d6c2a4', 'center', a);
+      if (b.sub) {
+        const sy = y + (b.title ? (b.big ? 36 : 30) : 0);
+        vctx.font = 9 * 1.22 + 'px ' + BODY;
+        const sw = vctx.measureText(b.sub).width + 60;
+        fadeBand(W / 2 - sw / 2, sy - 8, sw, 16, '8,2,5', .38 * a);
+        txt(b.sub, W / 2, sy, 9, '#e2cfb0', 'center', a);
+      }
     }
     if (game.state === 'shrine') page(drawShrineMenu);
     if (game.state === 'pause') page(drawPause);
