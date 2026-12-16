@@ -242,7 +242,7 @@
   }
   // The valley in two bands behind the hero (tools/build_warstwy_tla.py): a middle
   // and a near one, each tiled mirrored so the seam never shows.
-  const VALLEY_LAND = SALT ? 'zupa' : SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') : HIGH ? 'poloniny' : WOOD ? 'knieja' : null;
+  const VALLEY_LAND = SALT ? 'zupa' : SOURCE ? 'zrodlo' : TATRY ? 'tatry' : passage ? (pieniny ? 'pieniny' : 'jura') : HIGH ? 'poloniny' : WOOD ? 'knieja' : 'rozstaje';
   const VALLEY_INFO = (window.GROMNICA_WARSTWY || {})[VALLEY_LAND];
   // [file, speed, where the ground of the picture stands on the screen, shift]
   // Some stretches have bands of their own, faded in at the edges: the town of
@@ -253,7 +253,8 @@
     : passage && !pieniny ? [['jura_grota', 337, 565], ['jura_nawa', 758, 2000]] : []).filter(([land]) => VALLEY_ALL[land]);
   // Żupa keeps only the middle band: its near one (big trestles and a salt pillar
   // at the scale of the walkways) crowded the mine and hid the far painting.
-  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !(SALT && b[0] === 'blisko')).map(([n, speed, at, off]) => {
+  // Rozstaje too: its huge dead oak and ruined chapel hid the eclipse and the far views.
+  const valley = VALLEY_INFO ? [['srodek', .27, 165, 24], ['blisko', .474, 200, 395]].filter(b => VALLEY_INFO[b[0]] && !((SALT || VALLEY_LAND === 'rozstaje') && b[0] === 'blisko')).map(([n, speed, at, off]) => {
     const look = (land, info) => {
       const im = new Image();
       im.src = 'assets/warstwy_tla/' + land + '_' + n + '.webp?b=3';
@@ -2409,6 +2410,34 @@
       if (!strips.has(n)) strips.set(n, paintStrip(n));
       g.drawImage(strips.get(n), 0, cy * RS, STRIP * RS, H * RS, n * STRIP - cx, 0, STRIP, H);
     }
+  }
+  // Rozstaje: six far paintings under one eclipse (tools/build_krainy.py). The sky does not
+  // scroll, so the sun stays in its place; each view pans a little across its stretch and
+  // dissolves into the next where two stretches meet.
+  const CROSS_BOUNDS=[0,87,183,337,402,565,620];
+  const crossViews=!SALT&&!WOOD&&!HIGH?[0,1,2,3,4,5].map(i=>painting(new Image(),'kraina_rozstaje'+i,'assets/krainy/rozstaje'+i+'.webp?w=2720')):[];
+  function crossroadsBackdrop(cx,cy){
+    if(!crossViews.length||!crossViews.every(im=>im.complete&&im.naturalWidth))return false;
+    g.fillStyle='#160b0b';g.fillRect(0,0,W,H);
+    const c=(cx+W/2)/TS,B=CROSS_BOUNDS,F=14,lift=clamp(.5+(cy-270)/1570,0,1);
+    const view=(i,alpha)=>{
+      const im=crossViews[i],iw=im.naturalWidth,ih=im.naturalHeight;
+      const k=Math.max(W/iw,(H+28)/ih)*1.1,w=iw*k,h=ih*k;
+      const p=clamp((c-B[i]+F)/(B[i+1]-B[i]+2*F),0,1);
+      g.globalAlpha=alpha;
+      g.drawImage(im,snap(-(w-W)*p),snap((H-h)*lift),w,h);
+      g.globalAlpha=1;
+    };
+    let i=0;while(i<B.length-2&&c>=B[i+1])i++;
+    view(i,1);
+    const near=i+1<B.length-1&&c>B[i+1]-F?i+1:i>0&&c<B[i]+F?i-1:-1;
+    if(near>=0){
+      const edge=near>i?B[i+1]:B[i],t=clamp((c-edge+F)/(2*F),0,1),mix=t*t*(3-2*t);
+      view(near,near>i?mix:1-mix);
+    }
+    g.fillStyle='rgba(17,9,10,.16)';g.fillRect(0,0,W,H);
+    drawValley(cx,cy);
+    return true;
   }
   // The sky stays fixed. Snap adjacent tiles to the same device pixel.
   function drawBackgroundHD(cx, cy) {
@@ -5058,6 +5087,9 @@
     }
     g.restore();
   }
+  const gateArt=SALT?{frame:painting(new Image(),'brama_rama','assets/zupa/brama_rama.webp'),
+    grille:painting(new Image(),'brama_krata','assets/zupa/brama_krata.webp')}:{};
+  let gateLift=-1;
   function machinery(cx,cy){
     g.save();
     wheels.forEach(([u,v],i)=>{
@@ -5070,10 +5102,20 @@
       }
       addLight(x,y-38,55,.8,on?'rgba(130,206,244,':'rgba(255,176,77,');
     });
-    const gx=206*TS;
-    const end=27*TS-(openGrille()?122:0);
-    if(Math.abs(gx-cx-W/2)<W/2+45){
-      blitSalt('gate',saltImages.props,552,15,577,673,gx,end,143,1);
+    // The gate to the Choir: a portal set in the salt rock, its grille slides up behind the lintel.
+    const gx=206*TS,floor=27*TS,want=openGrille()?122:0;
+    gateLift=gateLift<0?want:gateLift+(want-gateLift)*.05;
+    if(Math.abs(gx-cx-W/2)<W/2+100){
+      if(ready(gateArt.grille)){
+        const w=96,h=w*gateArt.grille.naturalHeight/gateArt.grille.naturalWidth;
+        g.save();g.beginPath();g.rect(gx-w,floor-205,w*2,205);g.clip();
+        g.drawImage(gateArt.grille,gx-w/2,floor+3-h-gateLift,w,h);
+        g.restore();
+      }
+      if(ready(gateArt.frame)){
+        const h=250,w=h*gateArt.frame.naturalWidth/gateArt.frame.naturalHeight;
+        g.drawImage(gateArt.frame,gx-w/2,floor-h,w,h);
+      }
     }
     vents.forEach(([u,v])=>{
       const x=u*TS+8,y=v*TS,t=ventPhase(u);
@@ -9502,7 +9544,7 @@
     if(HIGH)highBackdrop(cx,cy);
     else if(WOOD)forestBackdrop(cx,cy);
     else if(SALT)paintMine(cx,cy);
-    else if (hdReady) drawBackgroundHD(cx, cy);
+    else if (hdReady) { if (!crossroadsBackdrop(cx, cy)) drawBackgroundHD(cx, cy); }
     else drawBackground(cx, cy);
     // fog band
     const fg = g.createLinearGradient(0, 120, 0, 230);
@@ -9854,7 +9896,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.5';
+  const VERSION = '0.9.6';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}

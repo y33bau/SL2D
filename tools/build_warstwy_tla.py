@@ -20,6 +20,7 @@ OUT = ROOT / 'assets' / 'warstwy_tla'
 
 # kraina: (nazwa pliku od autora, kolor mgły, siła zmglenia środka, jasność środka, jasność bliskiego)
 LANDS = {
+    'rozstaje': ('Rozstaje', (66, 36, 32),  .22, .85, .92),
     'knieja':   ('Knieja',   (34, 52, 44),  .30, .78, .92),
     'zupa':     ('Żupa',     (40, 36, 46),  .22, .85, .92),
     'poloniny': ('Połoniny', (88, 62, 38),  .22, .85, .92),

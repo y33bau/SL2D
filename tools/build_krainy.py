@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'krainy'
-LANDS = {'zupa': 'Żupa', 'knieja': 'Knieja', 'jura': 'Jura', 'pieniny': 'Pieniny', 'poloniny': 'Połoniny', 'tatry': 'Tatry', 'wisla': 'Wisła'}
+LANDS = {'rozstaje': 'Rozstaje', 'zupa': 'Żupa', 'knieja': 'Knieja', 'jura': 'Jura', 'pieniny': 'Pieniny', 'poloniny': 'Połoniny', 'tatry': 'Tatry', 'wisla': 'Wisła'}
 
 
 def main():

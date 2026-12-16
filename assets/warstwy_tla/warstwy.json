@@ -45,5 +45,9 @@
  "zrodlo_korzenie": {
   "srodek": 0.699,
   "blisko": 0.749
+ },
+ "rozstaje": {
+  "srodek": 0.796,
+  "blisko": 0.778
  }
 }
