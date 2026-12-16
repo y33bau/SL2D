@@ -4282,8 +4282,15 @@
   // one action in each row (art_src/ZLECENIE_BOSSY_GEMINI.md). The old fights stay
   // as a fallback while the sheets load.
   const SHEETS=['1a','1b','2a','2b'],sheetArt={};
+  // a big sheet is unpacked only when first drawn, which stalls the fight for a few
+  // frames (about 50 ms per sheet on a PC, more on a phone), so unpack it once on load (one pixel at full scale: a shrunken draw does not do it)
+  const warmCut=document.createElement('canvas');warmCut.width=warmCut.height=2;
+  function warmUp(im){
+    const draw=()=>{try{warmCut.getContext('2d').drawImage(im,0,0,1,1,0,0,1,1)}catch(e){}};
+    im.addEventListener('load',()=>im.decode?im.decode().then(draw,draw):draw(),{once:true});
+  }
   function sheetLoad(p){
-    for(const s of SHEETS){const n=p+'_'+s;if(MOBY[n]){sheetArt[n]=new Image();sheetArt[n].src='assets/moby/'+n+'.webp'}}
+    for(const s of SHEETS){const n=p+'_'+s;if(MOBY[n]){sheetArt[n]=new Image();warmUp(sheetArt[n]);sheetArt[n].src='assets/moby/'+n+'.webp'}}
   }
   if(WOOD&&!passage)sheetLoad('leszy');
   if(HIGH&&!TATRY&&!SOURCE&&!passage)sheetLoad('pani');
@@ -4296,8 +4303,9 @@
     if(!im||!ready(im))return false;
     const k=tall/(s.stand/s.scale)/m.scale;
     g.save();g.translate(x,y);g.scale(dir,1);g.globalAlpha=alpha;
-    if(flash)g.filter='brightness(180%)';
     g.drawImage(im,f%4*m.cw,(f>>2)*m.ch,m.cw,m.ch,-m.axis*k,-m.ground*k,m.cw*k,m.ch*k);
+    // hit flash: the same frame added on top, much cheaper than a brightness filter
+    if(flash){g.globalCompositeOperation='lighter';g.globalAlpha=alpha*.8;g.drawImage(im,f%4*m.cw,(f>>2)*m.ch,m.cw,m.ch,-m.axis*k,-m.ground*k,m.cw*k,m.ch*k)}
     g.restore();
     return true;
   }
@@ -9051,6 +9059,7 @@
     let im = fxArt[name];
     if (!im) {
       im = fxArt[name] = new window.Image();
+      warmUp(im);
       im.src = 'assets/efekty/' + name + '.webp';
     }
     return im.complete && im.naturalWidth > 0;
@@ -9983,7 +9992,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.15';
+  const VERSION = '0.9.16';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -11017,6 +11026,8 @@
     const cfg=ARENY[index];
     const art=n=>n?painting(new Image(),'arena_'+n,'assets/'+cfg.folder+'/'+n+'.webp'):null;
     if(ARENA_CELS[cfg.duel]&&!sheetArt[cfg.duel+'_1a'])sheetLoad(cfg.duel);
+    // the duel's effects too, so the first bolt or wave does not stall the fight
+    if(FX_RECTS[cfg.duel])fxReady(cfg.duel);
     const stone=cfg.floor==='grunt';
     echoRoom={arena:true,index,cfg,backdrop:stone?art(cfg.backdrop):hills[cfg.backdrop],
       foe:art(cfg.foe),duel:createDuel(cfg.duel),fight:art(cfg.fight),bolt:art(cfg.bolt),
@@ -11320,7 +11331,11 @@
     // under the water only rings show where he will come up
     if(d.hidden){vfx(MAT,5,d.goal??x,floor-3,40+6*Math.sin(game.t*8),1,1);return}
     if(d.state==='warn'&&m&&!d.hidden)underGlow(x,floor+2,40,!!m.parry,d.t/(m.warn||.7),96);
-    paintSheet(d.name,ARENA_TALL[d.name],arenaCel(r),x,floor+2-lift-float,dir,alpha,d.flash>0&&d.hp?1:0);
+    // a held frame looks frozen, so the body breathes a little, and holds its breath before a blow
+    const breath=d.hp&&d.state!=='strike'?1+(d.state==='warn'?.02:.012)*Math.sin(game.t*(d.state==='warn'?7:2.3)):1;
+    g.save();g.translate(x,floor+2-lift-float);g.scale(1,breath);
+    paintSheet(d.name,ARENA_TALL[d.name],arenaCel(r),0,0,dir,alpha,d.flash>0&&d.hp?1:0);
+    g.restore();
   }
   function passageActor(r,pose,x,dir,alpha=1){
     if(arenaSheets(r))return paintArena(r,x,dir,alpha);
