@@ -73,8 +73,7 @@ h2{font-size:25px}nav{margin-top:5px}nav a{padding:5px 0}
 </section>
 <footer>Po śmierci wracasz na arenę · W pauzie możesz zmienić przeciwnika</footer>
 </main>
-<script src="assets/hd/dwie_dusze.js"></script>
-<script src="assets/hd/bossowie.js"></script>
+<script src="assets/moby/moby.js"></script>
 <script src="assets/hd/kat_rys.js"></script>
 <script>
 const cards=document.querySelectorAll('canvas');
@@ -86,16 +85,11 @@ function portrait(i,atlas,frame){
   };
   im.src='assets/'+atlas+'.webp';
 }
-portrait(0,'hd/dwie_dusze',STRZYGA_FRAMES[14]);
-portrait(1,'hd/bossowie',BOSS_FRAMES[15]);
-portrait(2,'hd/bossowie',BOSS_FRAMES[27]);
-const lady=new Image();
-lady.onload=()=>cards[3].getContext('2d').drawImage(lady,384,384,384,384,5,-70,630,620);
-lady.src='assets/poloniny/pani.webp';
-portrait(4,'jura/kantor_ruch');
-portrait(5,'jura/flisak_ruch');
-portrait(6,'tatry/gazda',[0,0,384,384]);
-portrait(7,'matka/matka_ruch');
+// the bosses as they fight now: first frame of their first sheet
+['strzyga','wdowa','leszy','pani','kantor','flisak','gazda','matka'].forEach((b,i)=>{
+  const c=GROMNICA_MOBY[b+'_1a'];
+  if(c)portrait(i,'moby/'+b+'_1a',[0,0,c.cw,c.ch]);
+});
 portrait(8,'hd/kat_rys',KAT_FRAMES[0]);
 </script>
 <script src="pad.js"></script>

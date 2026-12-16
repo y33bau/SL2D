@@ -31,7 +31,7 @@ nav{order:3;width:100%;gap:6px 12px;justify-content:space-between}
 <main><header><b>Gromnica</b><nav><button id="hot">I　Rozstaje Popiołów</button><button id="ice">II　Żupa Łez</button><button id="wood">III　Knieja Zabłąkanych</button><button id="high">IV　Czarne Połoniny</button><button>V　Jura</button><button>VI　Pieniny</button><button>VII　Tatry</button><button>VIII–IX　Źródło Wisły</button></nav><a href="index.html">Graj w Rozstaje　→</a></header>
 <article><img id="scene" alt=""><div><small id="state"></small><h1 id="area"></h1><p id="intro"></p></div></article>
 <div id="path" role="group" aria-label="Wybierz odcinek drogi"></div>
-<section aria-live="polite"><div><small id="info"></small><h2 id="place"></h2><p id="walk"></p></div><aside><b id="tag"></b><h2 id="mob"></h2><p id="story"></p></aside></section>
+<section aria-live="polite"><div><small id="info"></small><h2 id="place"></h2><p id="walk"></p></div><aside><b id="tag"></b><h2 id="mob"></h2><p id="story"></p><div id="more" hidden><b>Także tutaj</b><h2 id="mob2" style="font-size:26px"></h2><p id="story2"></p></div></aside></section>
 <footer><span id="meta"></span><span>Wybierz miejsce na szlaku</span></footer></main>
 <script>
 const chapters=[
@@ -203,6 +203,31 @@ const routes=[
  ['tatry','Tatry','Tatry','VII','Od Siwej Polany przez Zawrat i Morskie Oko na grań pod Rysami.','tatry/dunajec tatry/dunajec tatry/widok1 tatry/widok1 tatry/widok2 tatry/widok2 tatry/widok3 tatry/widok3 tatry/widok4 tatry/widok4 tatry/widok5 tatry/widok5 tatry/widok6 tatry/widok6 tatry/widok6'],
  ['zrodlo','Źródło Wisły','Źródło Wisły','VIII–IX','Z Rysów przez Orawę na Diablak, potem przez Żywiec ku dwóm Wisełkom.','tatry/widok6 zrodlo/szlak0 zrodlo/szlak1 zrodlo/szlak1 zrodlo/szlak2 zrodlo/szlak2 matka/diablak zrodlo/szlak3 zrodlo/szlak4 zrodlo/szlak4 zrodlo/szlak5 zrodlo/szlak6 zrodlo/szlak7 zrodlo/szlak8']
 ];
+const FOES={
+pokutnik:['Pokutnik','Oba ciosy krzyżem sparujesz. Gdy klęka do pokuty, przez kilka sekund przyjmuje połowę obrażeń. Cofnij się wtedy i lecz.'],
+poludnica:['Południca','Sierp i szarżę sparujesz. Gdy zaczyna świecić żarem, odskocz, bo pali wszystko wokół siebie.'],
+skarbnik:['Skarbnik','Kilof sparujesz. Przed błyskiem lampy odskocz. Gdy zapada się w ziemię, ruszaj się, bo wyjdzie tuż przy tobie.'],
+posag:['Solny Posąg','Wolny, ale ciężki. Ostrze i szarżę sparujesz. Solne kolce biegną po ziemi daleko przed nim, przeskocz je.'],
+wilkolak:['Wilkołak','Pazury biją dwa razy, sparuj oba. Skoku nie zatrzymasz, przetocz się pod nim. Po wyciu jest szybszy.'],
+dziad:['Dziad','Kostur sparujesz. Garści popiołu i zawodzenia nie, cofnij się, gdy podnosi ręce.'],
+owczarz:['Owczarz','Hak ciągnie Kata do niego, sparuj go. Przed ogniem odskocz. Trembita boli mało, ale sięga daleko.'],
+krukarz:['Krukarz','Z bliska dziobie, dalej skacze, z daleka wypuszcza kruka. Kruka da się sparować.'],
+halabardnik:['Halabardnik','Trzyma cię na długość halabardy. Zamach dołem przeskocz, a cios z góry i pchnięcie sparuj.'],
+rusalka:['Rusałka','Z dystansu smaga włosami, ten cios sparujesz. Z bliska chwyta albo krzyczy, przed krzykiem odskocz.'],
+zbojnik:['Zbójnik','Tnie dwa razy pod rząd, sparuj oba cięcia. Gdy odskoczy, za chwilę spadnie z góry, przetocz się.'],
+planetnik:['Płanetnik','Linę i grad sparujesz. Gdy woła burzę, zejdź z miejsca, w które bije piorun.'],
+skalnik:['Skalnik','Niczego nie sparujesz. Odskocz od uderzenia, przeskocz toczący się głaz, odejdź, gdy tupie.'],
+juhas:['Juhas','Hak sparujesz. Ślizg po lodzie przeskocz. Przed mroźnym tchnieniem odejdź na bok.'],
+wodnik:['Wodnik','Sieć i plucie sparujesz. Gdy znika pod wodą, ruszaj się, bo wynurzy się przy tobie.']};
+// where the newer foes stand, by place name
+const FOES_AT={'Gościniec Biesów':['pokutnik'],'Urwisko Krzyży':['poludnica'],'Cmentarz Żałobnic':['pokutnik'],'Spalona Wieś':['poludnica'],
+'Czarne Jezioro':['skarbnik','posag'],'Chór Głuchych':['skarbnik','posag'],
+'Brzezina bez echa':['wilkolak'],'Topiel kołysek':['wilkolak'],'Polana Wiązań':['wilkolak'],'Pusta dzwonnica':['wilkolak'],
+'Buczyna Popielna':['owczarz'],'Czarne Mielerze':['owczarz','dziad'],'Krywe':['dziad'],'Dolina Watr':['owczarz'],'Sine Berdo':['dziad'],'Przełęcz Umarłych':['owczarz'],
+'Gniazdo kruków':['krukarz'],'Mur bez straży':['halabardnik'],'Próg popiołów':['krukarz'],'Puste stalle':['halabardnik'],
+'Przystań umarłych':['rusalka'],'Siodło łez':['zbojnik'],
+'Podhale · Siwa Polana':['juhas'],'Wąwóz Kraków':['planetnik'],'Nosal':['skalnik'],'Przełęcz Nosalowa':['juhas'],'Dolina Gąsienicowa':['planetnik'],'Zawrat':['skalnik'],'Dolina Pięciu Stawów':['juhas'],'Czarny Staw pod Rysami':['planetnik'],'Żleb pod Rysami':['skalnik'],'Grań Gromów':['juhas'],
+'Zejście z Rysów':['wodnik'],'Nad Czarnym Stawem':['juhas'],'Podhale · Czarny Dunajec':['wodnik'],'Torfowiska Orawy':['wodnik'],'Przełęcz Krowiarki':['juhas'],'Zejście ku Sole':['wodnik'],'Pod korzeniami':['wodnik']};
 const el=id=>document.getElementById(id);
 function openChapter(c){
 const link=document.querySelector('header a');link.href=c?'zupa.html':'index.html';link.textContent=c?'Graj w Żupę Łez　→':'Graj w Rozstaje　→';document.body.classList.toggle('cold',!!c);el('hot').setAttribute('aria-pressed',!c);el('ice').setAttribute('aria-pressed',!!c);
@@ -243,6 +268,7 @@ if(c===2){
 }
 if(c===3){el('scene').src='assets/poloniny/widok'+[0,0,1,2,2,3,3,3,3][i]+'.webp';el('scene').alt=name}
 if(route){el('scene').src='assets/'+route[5].split(' ')[i]+'.webp';el('scene').alt=name}
+const more=(FOES_AT[name]||[]).map(t=>FOES[t]);el('more').hidden=!more.length;el('mob2').textContent=more.map(f=>f[0]).join(' · ');el('story2').textContent=more.map(f=>f[1]).join(' ');
 for(let [id,v] of Object.entries({info,place:name,walk,mob,story,tag:c||live?'W grze':c&&i===4?'Pomysł na bossa':'Pomysł na przeciwnika'}))el(id).textContent=v;}});
 path.children[c>=2?0:c?4:2].click()
 }
