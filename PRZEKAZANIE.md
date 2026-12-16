@@ -1,4 +1,8 @@
-# Gromnica — przekazanie 15.12.2026 (najpierw to)
+# Gromnica — przekazanie
+
+**Stan 16.12.2026:** wszystko jest na gałęzi `codex/final` i na GitHubie w `main`. Gałąź `claude/sl2d-setup-fa326d` jest już scalona. Plan dalszych prac jest w `zlecenia/08_PO_AUDYCIE.md`, zasady i technika w `AGENTS.md`. Niżej starsze przekazania z 15.12.2026, częściowo nieaktualne.
+
+## Przekazanie 15.12.2026
 
 ## Gdzie jest praca
 

@@ -1,10 +1,10 @@
 # Gromnica
 
-Soulslike 2D w klimacie polskiego folk-horroru. Kat Pokutnik wędruje przez Rozstaje Popiołów, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Jurę, Pieniny, Podhale i Tatry. W VIII rozdziale „Matka Niepogody” schodzi z Rysów i dociera do Żywca. W IX rozdziale „Źródło Wisły” wspina się na Baranią Górę.
+Soulslike 2D w klimacie polskiego folk-horroru, w dziesięciu rozdziałach. Kat Pokutnik wędruje przez Rozstaje Popiołów i zamek w Łańcucie, Żupę Łez, Knieję Zabłąkanych, Czarne Połoniny, Doliny i Jurę, Pieniny, Podhale i Tatry. W VIII rozdziale schodzi z Rysów na Diablak do Matki Niepogody, w IX wspina się do źródła Wisły na Baraniej Górze, a w X przeprawia się przez Nawię. Gra kończy się epilogiem o świcie.
 
 Po czwartym dzwonie droga prowadzi przez [Doliny i Jurę](jura.html) do spalonego klasztoru, a potem przez [Pieniny](pieniny.html) do Flisaka. Po Opętanym Gaździe uderz w siódmy dzwon i wybierz Enter lub Atak. [Matka Niepogody](zrodlo.html) uruchamia rozdział VIII z osobnym zapisem.
 
-Bezpośrednie wejścia do rozdziałów z osobnymi zapisami obejmują też [Połoniny](poloniny.html) i [Tatry](tatry.html). [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IV.
+Bezpośrednie wejścia do rozdziałów z osobnymi zapisami obejmują też [Połoniny](poloniny.html) i [Tatry](tatry.html). [Księga dróg](szlak.html) i [Próby bossów](proby.html) obejmują rozdziały I–IX.
 
 ## Wersja WWW
 
@@ -66,9 +66,10 @@ Bez atlasu gra nadal działa i rysuje postacie kształtami z kodu.
 
 `tools/copy_audio.py` kopiuje z NightBrand 35 efektów (Kenney i inne paczki CC0, opis źródeł w `wyprawa/docs/ASSETY_UKLAD.md`) do `assets/audio/`.
 
-Sześć utworów autora to krótkie pętle `assets/audio/music_*.mp3`:
+Siedem utworów autora to krótkie pętle `assets/audio/music_*.mp3`:
 
-- `piesn`: menu, wspomnienia po dzwonach i Nawia,
+- `tytul`: menu tytułowe,
+- `piesn`: zakończenia rozdziałów, wspomnienia po dzwonach i Nawia,
 - `droga`: Rozstaje, Żupa, Knieja i Źródło Wisły,
 - `gory`: Połoniny, Jura, Pieniny i Tatry,
 - `zamek`: komnaty Łańcuta,

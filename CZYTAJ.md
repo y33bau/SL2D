@@ -1,4 +1,4 @@
-# Gromnica • Osiem rozdziałów
+# Gromnica • Dziesięć rozdziałów
 
 Wypakuj cały folder. Otwórz w przeglądarce wybrany plik.
 
