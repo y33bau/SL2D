@@ -64,6 +64,27 @@ Repo **wyprawa** to osobny projekt (NightBrand). Nie zmieniaj go. Jego zasady (n
 - **Testuj przed commitem:** gra musi się uruchomić bez błędów w konsoli, na klawiaturze i na dotyku (telefon w poziomie).
 - **Nie psuj sterowania dotykiem.** Autor testuje grę na telefonie.
 
+## Podział pracy z autorem
+
+**Autor mówi „co” i „czy dobrze”:**
+- zgłasza, co mu się nie podoba albo co chce mieć, choćby jednym zdaniem i zrzutem;
+- ocenia efekt na telefonie;
+- decyduje o tym, co zmienia grę: trudność, mechaniki, fabuła, teksty.
+
+**Agent robi „jak” i dopracowanie, bez pytania:**
+- każdą zmianę wyglądu dopracowuje do końca: styk z ziemią (korzenie w glebie, nic nie wisi w powietrzu), wtopienie, cień, proporcje i to, czy coś nie zasłania gry;
+- sprawdza ją w powiększeniu samego płótna gry (narysowanego 2–3 razy większe na nakładce) i w widoku telefonu w poziomie, a nie na zwykłym małym zrzucie;
+- wysyła autorowi zbliżenie albo zrzut z miejsca, o które chodziło, a nie samo zapewnienie, że jest dobrze;
+- mówi wprost, czego nie sprawdził.
+
+**Agent pyta autora tylko, gdy:**
+- zmiana dotyka rozgrywki albo fabuły: wtedy daje jedną propozycję z liczbami;
+- nie wie, o które miejsce chodzi: wtedy prosi o zrzut, zamiast zgadywać.
+
+**Autor nie musi:**
+- tłumaczyć oczywistych rzeczy w grafice;
+- pilnować wersji, commitów, testów ani notatek dla innych agentów.
+
 ## Technika (skrót)
 
 - **Kod:** czysty JavaScript i Canvas, bez bibliotek i bez budowania. `index.html`, `game.js` (całość gry), `areny.js` (walki Kantora, Flisaka i Matki), `lancut.js` (zamek), `nawia.js` (rozdział X), `pad.js` (pad na stronach pomocniczych). Uruchomienie: `python -m http.server 8000 --bind 127.0.0.1` i `localhost:8000`.
