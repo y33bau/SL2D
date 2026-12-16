@@ -87,16 +87,16 @@ czekają, słońce zajdzie.
 PROLOG W GRZE (przed pobudką w chacie, napisy na czarnym tle):
 „W samo południe słońce poczerniało. Dzwony zaczęły bić same.”
 „Umarli przestali odchodzić. Od tamtej pory dzień nie ma końca.”
-„Ze wszystkich świec ocalał jeden płomień. Niesie go kat.
-Ale to nie jest jego płomień.”
+„Ze wszystkich świec ocalał jeden płomień. Niesie go zamkowy Kat,
+ale to nie jest jego płomień.”
 „Ktoś czeka, aż go odniesie.”
 Potem głos szeptuchy: „Idź za dzwonami. I nie pozwól jej zgasnąć.”
 
 CZYTELNOŚĆ DLA GRACZA (zasada):
 Każda postać przy pierwszym pojawieniu dostaje rolę, dopiero potem imię.
-Maciej to „węglarz, jedyny przyjaciel kata”. Żona i syn Kata nie mają
+Maciej to „węglarz, jedyny przyjaciel Kata”. Żona i syn Kata nie mają
 imion. Kobieta z listu i z epilogu to zawsze „matka Macieja”. Pierwszy
-raz imię Jakub pada z ust Ostapa w IV („Poznaję cię. Jakub, kat”).
+raz imię Jakub pada z ust Ostapa w IV („Poznaję cię. Jakub, zamkowy Kat”).
 Każdy rozdział zaczyna się pytaniem pod nazwą pierwszego miejsca,
 a lista wspomnień przy kapliczce mówi jednym zdaniem, co Kat już wie.
 
@@ -406,7 +406,7 @@ Dlaczego go skazano?
 Ostap Węglarz jest pierwszym żyjącym człowiekiem, który rozpoznaje Kata
 i pamięta świat sprzed zaćmienia.
 
-„Poznaję cię. Jakub, kat. Mrokowid, jak cię ludzie wołali.
+„Poznaję cię. Jakub, zamkowy Kat. Ludzie wołali na ciebie Mrokowid.
 Ino ty już siebie nie pamiętasz.”
 
 Maciej każdej jesieni wypalał z nim węgiel. Ostap opowiada o ludziach

@@ -3430,8 +3430,8 @@
   }
   const sealTile=467;
   const ostapLines=[
-    [1,'Poznaję cię. Jakub, kat. Mrokowid, jak cię ludzie wołali.','Ino ty już siebie nie pamiętasz.'],
-    [1,'Maciej co jesień palił tu ze mną węgiel.','Był ci jak brat. Jedyny wpuszczał kata pod swój dach.'],
+    [1,'Poznaję cię. Jakub, zamkowy Kat.','Ludzie wołali na ciebie Mrokowid. Ino ty już siebie nie pamiętasz.'],
+    [1,'Maciej co jesień palił tu ze mną węgiel.','Był ci jak brat. Jako jedyny wpuszczał Kata pod swój dach.'],
     [2,'Zimą spłonął klasztor. Ludzie zginęli.','A kiedy rozgrzebali popiół, brakowało relikwii.'],
     [2,'Przyszli tu po Macieja. Powiedzieli, że to on podpalił.','Nawet nie pytali, gdzie był tamtej nocy.'],
     [3,'Na wyroku widziałem klasztorną pieczęć.','Pękła na pół. Zostało tylko pół dzwonu.'],
@@ -6049,7 +6049,7 @@
   const PROLOG=[
     ['W samo południe słońce poczerniało.','Dzwony zaczęły bić same.'],
     ['Umarli przestali odchodzić.','Od tamtej pory dzień nie ma końca.'],
-    ['Ze wszystkich świec ocalał jeden płomień.','Niesie go kat. Ale to nie jest jego płomień.'],
+    ['Ze wszystkich świec ocalał jeden płomień.','Niesie go zamkowy Kat, ale to nie jest jego płomień.'],
     ['Ktoś czeka, aż go odniesie.']
   ];
   const PROLOG_TIME=5.2;
@@ -9909,7 +9909,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.8';
+  const VERSION = '0.9.9';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
@@ -10501,7 +10501,7 @@
       const w=s.mask.naturalWidth/2,h=s.mask.naturalHeight/2;
       vctx.drawImage(s.mask,s.frame%2*w,Math.floor(s.frame/2)*h,w,h,x-116,H-220*s.lift,232,232);
     }
-    txt('Maciej, węglarz · jedyny przyjaciel kata',x,14,10,'#edbb79','center',s.light);
+    txt('Maciej, węglarz · jedyny przyjaciel Kata',x,14,10,'#edbb79','center',s.light);
     txt('„W Łańcucie widziałem takiego rysia. Na starym portrecie.”',x,34,11,'#fff0cc','center',s.light);
     txt('To on wyrzeźbił maskę, którą nosisz.',x,51,10,'#f3d9b4','center',s.light*(1-s.oakAlpha));
     if(s.oakAlpha>0){
@@ -10524,7 +10524,7 @@
       fadeBand(0,0,W,69,'10,5,4',.85);
       txt('IV   ·   Pęknięta pieczęć',x,14,11,'#edd3a1');
       txt('Spłonął klasztor. Zniknęła relikwia. Potrzebowali winnego.',x,34,12,'#ffebc5');
-      txt('Oskarżyli syna kata. Ścięto Macieja.',x,51,10,'#f3d9b4');
+      txt('Oskarżyli syna Kata. Ścięto Macieja.',x,51,10,'#f3d9b4');
       fadeBand(0,232,W,38,'10,5,4',.86);
       txt(byTouch()?'Dotknij pieczęci, by podnieść wzrok':sceneKey()+'   ·   Podnieś wzrok',x,250,12,'#ffebc5','center',s.light);
     }else if(s.words){
@@ -10676,11 +10676,11 @@
         vctx.restore();
       }
       fadeBand(0,0,W,68,'13,6,3',.85);
-      txt('II   ·   Pamięć wosku   ·   Dom kata',W/2,16,10,'#edd3a1');
+      txt('II   ·   Pamięć wosku   ·   Dom Kata',W/2,16,10,'#edd3a1');
       if(!done)txt(byTouch()?'Dotknij stołeczka':sceneKey()+'   ·   Przysuń stołeczek',W/2,39,13,'#ffebc5','center',light);
       else if(words){
         txt('„Obiecaj mi, że nie pozwolisz im zabrać naszego syna.”',W/2,39,13,'#ffebc5','center',words*(1-water));
-        txt('Żona kata, w noc po pożarze klasztoru.',W/2,56,9,'#f3d9b4','center',words*(1-water));
+        txt('Żona Kata w noc po pożarze klasztoru.',W/2,56,9,'#f3d9b4','center',words*(1-water));
       }
       return;
     }
