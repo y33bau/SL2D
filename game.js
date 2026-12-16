@@ -6054,7 +6054,7 @@
   ];
   const PROLOG_TIME=5.2;
   // one painting under each card (assets/chata/prolog1–4.webp, tools: Tła Gemini/Prolog)
-  const PROLOG_ART=[1,1,2,2];
+  const PROLOG_ART=[1,3,2,4];
   function stepWake(dt,action,skip){
     const w=game.wake;
     w.t+=dt;
@@ -9909,7 +9909,7 @@
   uiImg.src = 'assets/ui.png'; // lit candle, spent candle, urn (tools/build_ui.py)
   const ready = im => im.complete && im.naturalWidth > 0;
   // raise together with ?v= in index.html at every release
-  const VERSION = '0.9.7';
+  const VERSION = '0.9.8';
   const IOS_TAB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   // ask the browser not to clear the saves when space runs low
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
