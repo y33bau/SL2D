@@ -10,7 +10,7 @@ Punkt 1 audytu jest zrobiony. Gałąź `claude/sl2d-setup-fa326d` (nowe tła Żu
 | --- | --- | --- | --- | --- |
 | H1 | Wysłanie scalenia na GitHub | Claude, po zgodzie autora | 1 min | czeka na zgodę |
 | H2 | Zabezpieczenie repo | Claude | 15 min | do zrobienia |
-| H3 | Pomiar trudności nowych bossów | Claude | 1–2 h, za zgodą | do zrobienia |
+| H3 | Pomiar trudności nowych bossów | autor | | autor sprawdza bossów sam, automat na razie niepotrzebny |
 | H4 | Kopia zapisu i ochrona przed skasowaniem | Claude | 15 min | do zrobienia |
 | H5 | Wybór rozdziału bez zdradzania fabuły | Claude | 10–15 min | do zrobienia |
 | H6 | Telefon: kamera, czcionka, teksty | Claude | 20 min | do zrobienia |
