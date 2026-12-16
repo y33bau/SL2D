@@ -9,16 +9,16 @@ Punkt 1 audytu jest zrobiony. Gałąź `claude/sl2d-setup-fa326d` (nowe tła Żu
 | Nr | Zadanie | Kto | Czas | Stan |
 | --- | --- | --- | --- | --- |
 | H1 | Wysłanie scalenia na GitHub | Claude, po zgodzie autora | 1 min | zrobione 16.12 |
-| H2 | Zabezpieczenie repo | Claude | 15 min | do zrobienia |
+| H2 | Zabezpieczenie repo | Claude | 15 min | zrobione 16.12 |
 | H3 | Pomiar trudności nowych bossów | autor | | autor sprawdza bossów sam, automat na razie niepotrzebny |
-| H4 | Kopia zapisu i ochrona przed skasowaniem | Claude | 15 min | do zrobienia |
-| H5 | Wybór rozdziału bez zdradzania fabuły | Claude | 10–15 min | do zrobienia |
-| H6 | Telefon: kamera, czcionka, teksty | Claude | 20 min | do zrobienia |
-| H7 | Ustawienia: głośność, drżenie, błyski, spowolnienie | Claude | 30 min | do zrobienia |
+| H4 | Kopia zapisu i ochrona przed skasowaniem | Claude | 15 min | zrobione 16.12 |
+| H5 | Wybór rozdziału bez zdradzania fabuły | Claude | 10–15 min | zrobione 16.12 |
+| H6 | Telefon: kamera, czcionka, teksty | Claude | 20 min | zrobione 16.12 |
+| H7 | Ustawienia: głośność, drżenie, błyski, spowolnienie | Claude | 30 min | zrobione 16.12 |
 | H8 | Kolor zapowiedzi: żółty do parowania, czerwony bez | Claude | 15–20 min | zrobione 16.12, ocenia autor |
-| H9 | Dokumenty | Claude | 30 min | do zrobienia |
-| H10 | Księga dróg i Próby bossów | Claude | 30 min | do zrobienia |
-| H11 | Drobne poprawki | Claude | 20 min | do zrobienia |
+| H9 | Dokumenty | Claude | 30 min | zrobione 16.12 |
+| H10 | Księga dróg i Próby bossów | Claude | 30 min | zrobione 16.12 |
+| H11 | Drobne poprawki | Claude | 20 min | zrobione 16.12 |
 | G3 | Wydanie 1.0 (`07_ZAMKNIECIE.md`) | Claude | | po H1–H11 |
 
 Po wydaniu: P1–P6 na końcu pliku.
