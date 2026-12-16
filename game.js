@@ -8166,10 +8166,29 @@
     const choice=from[game.titlePage];
     game.titlePage='home';game.menu=titleOptions().indexOf(choice);sfx.menu();
   }
+  // How far the campaign has come. Chapters past it stay hidden on the list,
+  // so a new player does not read the whole story from the menu.
+  // ?wszystkie in the address shows them all, for testing.
+  function reachedChapter(){
+    if(/[?&]wszystkie\b/.test(location.search))return 9;
+    const has=k=>{try{return localStorage.getItem(k)}catch{return null}};
+    let src=null;try{src=JSON.parse(has(SOURCE_KEY)||'null')}catch{}
+    if(src?.finished||src?.nawia)return 9;
+    if(src?.eighthFlame)return 8;
+    if(src)return 7;
+    return ['gromnica_tatry_v1','gromnica_przelom_v1','gromnica_doliny_v1',HIGH_KEY,FOREST_KEY,MINE_KEY]
+      .reduce((n,k,i)=>n||(has(k)?6-i:0),0);
+  }
+  // A chapter with no campaign save of its own starts as a trial.
+  function asTrial(i){
+    const key={1:MINE_KEY,3:HIGH_KEY,4:'gromnica_doliny_v1',5:'gromnica_przelom_v1',6:'gromnica_tatry_v1',7:SOURCE_KEY}[i];
+    if(!key||i===regionIndex||i>(game.reached??9))return false;
+    try{return !localStorage.getItem(key)}catch{return false}
+  }
   function selectTitle(choice){
     if(choice==='Wróć'){returnToTitle();return}
     if(choice==='Wybór rozdziału'){
-      game.deniedIX=false;game.titlePage='chapters';game.menu=regionIndex;
+      game.deniedIX=game.deniedLocked=false;game.reached=reachedChapter();game.titlePage='chapters';game.menu=Math.min(regionIndex,game.reached);
       if(!scenes.length)regions.forEach((_,i)=>{
         const im=scenes[i]=new Image();
         if(i===4||i===5)painting(im,'menuSzlak'+i,'assets/jura/'+(i===4?'ruiny':'sokolica')+'.webp');
@@ -8184,6 +8203,7 @@
     if(choice==='Muzyka'){toggleMusic();sfx.menu();return}
     if(choice==='Nowa pokuta'&&hasSave){game.titlePage='restart';game.menu=0;sfx.menu();return}
     const i=regions.indexOf(choice);
+    if(i>(game.reached??9)){sfx.deny();game.deniedLocked=true;return}
     if(i===9){
       let room;
       try{room=JSON.parse(localStorage.getItem(SOURCE_KEY))?.nawia}catch{}
@@ -11802,11 +11822,11 @@
   function drawTitle(){
     const sub=game.titlePage,chapters=sub==='chapters',home=sub==='home';
     const current=chapters&&game.menu<regions.length?game.menu:regionIndex;
-    const scene=chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.dawn||painted.czuwanie;
+    const scene=chapters&&current>(game.reached??9)?null:chapters&&scenes[current]&&ready(scenes[current])?scenes[current]:painted.dawn||painted.czuwanie;
     box(0,0,W,H,'#0b1112');
     // a wider view shows the painting larger, cut at the top and bottom
     const big=W/480,cut=(big-1)*H*.5;
-    if(ready(scene))vctx.drawImage(scene,0,-cut,W,H*big);
+    if(scene&&ready(scene))vctx.drawImage(scene,0,-cut,W,H*big);
     const left=Math.max(safeL,(big-1)*111);
     const shade=vctx.createLinearGradient(0,0,(chapters?340:235)+left*1.5,0);
     shade.addColorStop(0,chapters?'#080e10fa':'#080d10a8');
@@ -11852,13 +11872,14 @@
         fadeBand(x-96,yy-11,192,22,'127,35,25',.82);
         for(const d of [-1,1]){
           fadeBand(x-91,yy+d*11,182,.55,'238,178,94',.95);
-          jewel('star',x+d*74,yy,10);
+          jewel('star',x+d*(chapters&&i<regions.length?84:74),yy,10);
         }
       }
       const col=sel?'#fff1c8':'#e4d8c2';
       if(chapters&&i<regions.length){
-        lettering(roman[i],x-52,yy,11,'#e1b572');
-        lettering(name,x-36,yy,13,col,'left');
+        const hidden=i>(game.reached??9);
+        lettering(roman[i],x-52,yy,11,hidden?'#7d6a55':'#e1b572');
+        lettering(hidden?'·  ·  ·':name,x-36,yy,13,hidden?'#7d6a55':col,'left');
       }else if(tab==='sound'&&i<2){
         const on=i===0?!muted:musicOn;
         lettering(name,x-54,yy,14,col,'left');
@@ -11866,7 +11887,11 @@
       }else lettering(name,x,yy,chapters?12:15,col,'center',BODY,.4);
       area(x-85,yy-(chapters?8.5:12),170,chapters?17:24,i);
     });
-    if(chapters&&game.deniedIX&&current===8)lettering('Najpierw uderz w ósmy dzwon',x,219,10,'#ffcb94');
+    if(chapters&&game.deniedIX&&current===8)lettering('Najpierw uderz w ósmy dzwon',x,228,9,'#ffcb94');
+    else if(chapters&&game.deniedLocked&&current>(game.reached??9))lettering('Ten rozdział jeszcze przed tobą',x,228,9,'#ffcb94');
+    else if(chapters&&asTrial(game.menu)){
+      lettering('Próba: osobny zapis i gotowe dary, bez kampanii',x,228,7.2,'#cfbda2');
+    }
     if(!byTouch()){
       lettering(menuKeys('W / S   Wybór       Enter   Zatwierdź'+(home?'':'       Esc   Wróć'),home?'':'Wróć'),x,254,8.6,'#cfbda2');
     }
