@@ -19,7 +19,9 @@ Punkt 1 audytu jest zrobiony. Gałąź `claude/sl2d-setup-fa326d` (nowe tła Żu
 | H9 | Dokumenty | Claude | 30 min | zrobione 16.12 |
 | H10 | Księga dróg i Próby bossów | Claude | 30 min | zrobione 16.12 |
 | H11 | Drobne poprawki | Claude | 20 min | zrobione 16.12 |
-| G3 | Wydanie 1.0 (`07_ZAMKNIECIE.md`) | Claude | | po H1–H11 |
+| G3 | Wydanie 1.0 (`07_ZAMKNIECIE.md`, punkty 1–6) | Claude | 30–40 min | następne, czeka na zgodę autora (stan 17.12) |
+
+Poza planem zrobione 16–17.12 (wersje 0.9.12–0.9.25): malowane efekty, tła Rozstajów, prolog z obrazami, przegląd tekstów, równowaga walki z wrogami, drzewa w ziemi, tryb testera, równy rytm klatek. Wstrzymane: woda (czeka na obrazy). Szczegóły w `HISTORIA_PRAC.md`.
 
 Po wydaniu: P1–P6 na końcu pliku.
 
