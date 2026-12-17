@@ -4,9 +4,10 @@ class_name Kat extends Node3D
 const CIOSY := [{"w": 0.13, "e": 0.34, "d": 16, "c": 11, "dir": 1}, {"w": 0.12, "e": 0.34, "d": 16, "c": 11, "dir": -1}, {"w": 0.24, "e": 0.56, "d": 30, "c": 17, "dir": 0}]
 const PROMIEN := 0.42
 const ZYCIE := 120.0
-const LADUNKI := 3
 
 var gra: Gra
+var max_ladunkow: int: # świeca z mogiły daje jedną więcej
+	get: return 4 if gra.swieca else 3
 var sz: Szkielet
 var x: float; var z: float; var a: float
 var vx: float; var vz: float
@@ -30,7 +31,7 @@ func _init(g: Gra) -> void:
 	_aura = g.efekty.poswiata(Color("ffb45c"), 1, 0.55); _cien = g.efekty.cien(1.35)
 
 func od_nowa() -> void:
-	x = -33; z = 24.6; a = 2.2; vx = 0; vz = 0; hp = ZYCIE; sily = 100; plomien = 100; ladunki = LADUNKI; stan = "wolny"; t = 0; combo = 0; combo_do = 0; lampa = 0
+	x = -33; z = 24.6; a = 2.2; vx = 0; vz = 0; hp = ZYCIE; sily = 100; plomien = 100; ladunki = max_ladunkow; stan = "wolny"; t = 0; combo = 0; combo_do = 0; lampa = 0
 	trzyma = false; trzyma_t = 0; bufor = ""; nietykalny = 0; blysk = 0; odnowa = 0; chod = 0; krok_nr = 0
 
 func nacisnij(b: String) -> void: bufor = b; bufor_t = 0.28
@@ -41,11 +42,14 @@ func lampa_stop() -> void:
 func poz() -> Vector3: return Vector3(x, gra.dolina.wysokosc(x, z), z)
 func _do(s: String) -> void: stan = s; t = 0; trafil = false
 
+func _kurz(ile: int, al: float) -> void:
+	for i in ile: gra.efekty.dym(poz() + Vector3(randf_range(-0.25, 0.25), 0.12, randf_range(-0.25, 0.25)), Vector3(-vx * 0.08 + randf_range(-0.5, 0.5), randf_range(0.2, 0.6), -vz * 0.08 + randf_range(-0.5, 0.5)), randf_range(0.4, 0.7), 0.45, Color(0.4, 0.31, 0.24), al, 1.6)
+
 func oberwij(d: float, zx: float, zz: float) -> bool:
 	if nietykalny > 0 or stan == "martwy" or gra.stan != "gra": return false
 	hp -= d; blysk = 0.16; nietykalny = 0.5; gra.wstrzas = 0.4; gra.stop = 0.06; gra.dzwiek.graj("hurt", 0.7); gra.efekty.wybuch(poz() + Vector3(0, 1.2, 0), 10, Efekty.KREW, 3); gra.hud.czerwien = 0.75
 	var l := Vector2(x - zx, z - zz).normalized() * 6; vx = l.x; vz = l.y; _do("cios"); trzyma = false
-	if hp <= 0: hp = 0; _do("martwy"); gra.zgony += 1; gra.dzwiek.graj("edie", 0.7, 0.8); gra.hud.wielki("Płomień zgasł", 2.6)
+	if hp <= 0: hp = 0; _do("martwy"); gra.zgony += 1; gra.dzwiek.graj("edie", 0.7, 0.8); gra.hud.wielki("Płomień zgasł", 2.6); gra.dzwiek.muzyka("gory")
 	return true
 
 func _zacznij_cios(mv: float, ix: float, iz: float) -> void:
@@ -79,7 +83,7 @@ func krok(dt: float, ix: float, iz: float) -> void:
 			var v := 3.0 if wznosi else 5.3
 			if mv > 0.12:
 				a = Narz.obrot(a, atan2(ix, iz), Narz.ku(15, dt)); vx = ix * v; vz = iz * v; chod += dt * v * minf(1, mv) * 1.75
-				if krok_nr < floori(chod / PI): krok_nr = floori(chod / PI); gra.dzwiek.graj("step%d" % randi_range(1, 4), 0.2)
+				if krok_nr < floori(chod / PI): krok_nr = floori(chod / PI); gra.dzwiek.graj("step%d" % randi_range(1, 4), 0.2); _kurz(2, 0.22)
 			else: var h := pow(0.7, dt * 60); vx *= h; vz *= h
 			if wznosi and mv < 0.12: # stojąc ze światłem, Kat patrzy na najbliższego wroga
 				var b: Wrog = null; var bd := 9.0
@@ -90,7 +94,7 @@ func krok(dt: float, ix: float, iz: float) -> void:
 			if bufor == "unik" and sily >= 10:
 				sily = maxf(0, sily - 22); odnowa = 0.5; bufor = ""
 				if mv > 0.15: a = atan2(ix, iz)
-				nietykalny = maxf(nietykalny, 0.34); _do("unik"); gra.dzwiek.graj("swing2", 0.3, 0.7)
+				nietykalny = maxf(nietykalny, 0.34); _do("unik"); gra.dzwiek.graj("swing2", 0.3, 0.7); _kurz(7, 0.3)
 			elif bufor.begins_with("atak"): combo = combo if combo_do > gra.czas_gry else 0; _zacznij_cios(mv, ix, iz)
 			elif bufor == "lecz":
 				bufor = ""
@@ -102,7 +106,7 @@ func krok(dt: float, ix: float, iz: float) -> void:
 			if not trafil and t >= c.w:
 				trafil = true; gra.dzwiek.graj("swing%d" % (combo + 1), 0.5); gra.efekty.smuga(poz() + Vector3(0, 1.05, 0), a, c.dir if c.dir else 1, 2.5 if c.dir else 2.8, Color("ffd9a0"))
 				for e in gra.wrogowie:
-					if not e.zyje(): continue
+					if not e.zyje() or e.y > 0: continue
 					var d: float = Vector2(e.x - x, e.z - z).length() - e.def.r
 					if d < (2.05 if c.dir else 2.3) and Narz.roznica(atan2(e.x - x, e.z - z), a) < (1.2 if c.dir else 0.75) + (0.5 if d < 0.5 else 0.0): e.oberwij(c.d)
 			if t > c.w + 0.1 and bufor == "unik" and sily >= 10: stan = "wolny"
@@ -125,20 +129,22 @@ func krok(dt: float, ix: float, iz: float) -> void:
 			if t > 0.3: stan = "wolny"
 		"martwy":
 			vx = 0; vz = 0
-			if t > 2.9: gra.od_nowa(false); gra.hud.powiedz("Kapliczka przyjęła Cię z powrotem." + (" Zapalona watra nadal płonie." if gra.ile_plonie() else ""), 4)
+			if t > 2.9: gra.od_nowa(false); gra.hud.powiedz("Kapliczka przyjęła Cię z powrotem." + (" Zapalone watry nadal płoną." if gra.ile_plonie() > 1 else (" Zapalona watra nadal płonie." if gra.ile_plonie() else "")), 4)
 			return
 	x += vx * dt; z += vz * dt
 	for e in gra.wrogowie:
-		if not e.zyje() or stan == "unik": continue
+		if not e.zyje() or e.y > 0 or stan == "unik": continue
 		var d := Vector2(x - e.x, z - e.z); var l := maxf(0.01, d.length()); var m: float = PROMIEN + e.def.r * 0.85
 		if l < m: x = e.x + d.x / l * m; z = e.z + d.y / l * m
-	var p := gra.zderz(x, z, PROMIEN); x = p.x; z = p.y
+	var p := gra.zderz(x, z, PROMIEN)
+	if gra.walka: p = Dolina.KRAG + (p - Dolina.KRAG).limit_length(12.2)
+	x = p.x; z = p.y
 	_miejsca(dt, wznosi)
 
 func _miejsca(dt: float, wznosi: bool) -> void:
 	var k: Dictionary = gra.dolina.kapliczka
-	if wznosi and Vector2(k.x - x, k.z - z).length() < 3.4 and (hp < ZYCIE or ladunki < LADUNKI):
-		hp = ZYCIE; ladunki = LADUNKI; gra.dzwiek.graj("levelup", 0.5); gra.hud.powiedz("Kapliczka leczy rany i oddaje gromnice.", 3)
+	if wznosi and Vector2(k.x - x, k.z - z).length() < 3.4 and (hp < ZYCIE or ladunki < max_ladunkow):
+		hp = ZYCIE; ladunki = max_ladunkow; gra.dzwiek.graj("levelup", 0.5); gra.hud.powiedz("Kapliczka leczy rany i oddaje gromnice.", 3)
 	for w in gra.dolina.ogniska:
 		if w.pali: continue
 		w.grzanie = clampf(w.grzanie + (dt / 1.5 if Vector2(w.x - x, w.z - z).length() < 3.6 and lampa > 0.8 else -dt * 0.5), 0, 1)
@@ -147,7 +153,12 @@ func _miejsca(dt: float, wznosi: bool) -> void:
 		if w.grzanie >= 1:
 			w.pali = true; gra.dzwiek.graj("fireball", 0.8); gra.dzwiek.graj("blast", 0.5); gra.wstrzas = 0.35; gra.efekty.wybuch(s, 46, Efekty.OGIEN, 6, 0.3)
 			for e in gra.wrogowie: if e.ognisko == w: e.mrok = minf(e.mrok, 0.01)
-			gra.hud.odswiez_cel(); gra.hud.powiedz(w.nazwa + " płonie. W jej blasku mrok nie wraca.", 4.5)
+			gra.hud.odswiez_cel(); var trzy := gra.ile_plonie() == 3
+			gra.hud.powiedz("Trzecia watra płonie. Na północy zajęły się ciernie." if trzy else w.nazwa + " płonie. W jej blasku mrok nie wraca.", 4.5)
+			if trzy: gra.dzwiek.graj("quake", 0.8)
+	if not gra.swieca and Vector2(x, z).distance_to(Dolina.SWIECA) < 1.4:
+		gra.swieca = true; ladunki += 1; gra.dolina.swieca.visible = false; gra.dzwiek.graj("levelup", 0.6); gra.hud.powiedz("Świeca z cudzej mogiły. Niesiesz o jedną gromnicę więcej.", 4.5)
+	if not gra.walka and not gra.po_bossie and Vector2(x, z).distance_to(Dolina.KRAG) < 10.5: gra.zacznij_walke()
 
 # ===== ANIMACJA
 # pozy: [pochylenie, skręt, przechył, bark P x,y,z, łokieć P x,y, topór, bark L x,y,z, łokieć L x,y, biodra, udo L, udo P, kolano L, kolano P]

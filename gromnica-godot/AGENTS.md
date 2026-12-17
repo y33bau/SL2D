@@ -4,13 +4,13 @@ Przeniesienie `../gromnica-3d` (przeglądarka, three.js) do **Godota 4.7.2**, Fo
 
 - **Godot autora:** `C:\Users\Admin\Godot_4.7.2\Godot_v4.7.2-stable_win64_console.exe` (niżej `godot`). Polecenia uruchamiaj w tym folderze.
 - **Po zmianie plików w `modele/`, `obrazy/` lub dodaniu klasy:** `godot --headless --path . --import`
-- **Testy:** `godot --headless --path . -- --test` (bot, 20 przejść), `godot --path . --windowed -- --test=klawisze` (prawdziwe zdarzenia klawiszy, myszy i menu), `godot --path . -- --test=pomiar` (czas klatki), `godot --path . -- --zrzuty=FOLDER`. Ostrzeżenie o „leaked ObjectDB” przy wyjściu jest nieszkodliwe (wspólne materiały w `Narz`).
+- **Testy:** `godot --headless --path . -- --test` (bot, 20 przejść całej doliny), `godot --headless --path . -- --test=zasady` (brama, świeca, arena, śmierć przy bossie), `-- --test=przyciecia` (bot gra na żywo, wypisuje długie klatki; pierwsze uruchomienie udajesz, przenosząc `%APPDATA%\Godot\app_userdata\Gromnica\shader_cache`), `godot --path . --windowed -- --test=klawisze` (prawdziwe zdarzenia klawiszy, myszy i menu), `godot --path . -- --test=pomiar` (czas klatki), `godot --path . -- --zrzuty=FOLDER`. Ostrzeżenie o „leaked ObjectDB” przy wyjściu jest nieszkodliwe (wspólne materiały w `Narz`).
 - **Plik dla autora:** `godot --headless --path . --export-release "Windows" dist/Gromnica.exe` (jeden plik, git go nie śledzi).
 
 ## Pliki
-- `skrypty/gra.gd` pętla, kamera, światło i nastrój (`_swiatlo`), kolizje; `kat.gd` i `wrog.gd` stan, walka i animacja; `szkielet.gd` model ze stawami; `dolina.gd` teren, rośliny, ogniska; `efekty.gd` iskry, dym, smugi, znaki; `hud.gd` paski i menu; `sterowanie.gd` jedyne miejsce z klawiszami; `dzwiek.gd`; `narz.gd` matematyka i materiały. Sceny budujemy w kodzie.
+- `skrypty/gra.gd` pętla, kamera, światło i nastrój (`_swiatlo`), kolizje; `kat.gd` i `wrog.gd` stan, walka i animacja; `pozy.gd` tabele póz wrogów; `szkielet.gd` model ze stawami; `dolina.gd` teren, rośliny, ogniska; `efekty.gd` iskry, dym, smugi, znaki; `hud.gd` paski i menu; `sterowanie.gd` jedyne miejsce z klawiszami; `dzwiek.gd`; `narz.gd` matematyka i materiały. Sceny budujemy w kodzie.
 - `shadery/`: `swiat` (drzewa, budowle), `trawa`, `ziemia`, `woda`, `postac`, `plomien`, `znak`, `smuga` i inne. Kolory wierzchołków są w sRGB, shader zamienia je funkcją `lin()`.
-- `modele/*.glb`: wszystkie modele z wersji przeglądarkowej, także nieużywane jeszcze (owczarz, wypalony, czuhajster, koliba, mielerz). Tworzy je `narzedzia/eksport_modeli.mjs`. Nazwy węzłów to stawy; siatki `zar_<kolor>_<nazwa>` świecą.
+- `modele/*.glb`: wszystkie modele z wersji przeglądarkowej, Tworzy je `narzedzia/eksport_modeli.mjs`. Nazwy węzłów to stawy; siatki `zar_<kolor>_<nazwa>` świecą.
 - `obrazy/ziemia*.png` tworzy `narzedzia/ziemia.py`.
 
 ## Do wiedzy
@@ -20,7 +20,18 @@ Przeniesienie `../gromnica-3d` (przeglądarka, three.js) do **Godota 4.7.2**, Fo
 - Szum w shaderach licz z liczb całkowitych (`szum.gdshaderinc`). Wersja z `sin()` dawała kanciaste bloki w ogniu i wodzie.
 - Teren liczymy raz na siatce 0,5 m; `brzeg()` i `wysokosc()` czytają z siatki.
 
+- Nowy duży efekt pokaż raz pod ziemią w menu (`gra.gd`, koniec `_ready`), inaczej karta przytnie grę przy pierwszym użyciu.
+- Rzeczy na stoku ustawia `_ustaw()` w `dolina.gd`: kamienie leżą zgodnie ze zboczem, drzewa wchodzą w ziemię. Nic nie może wisieć.
+
 ## Stan prac
+
+### 2026-12-17 (Claude): cała Dolina Watr, wersja 0.2.0
+Autor o pierwszym fragmencie: „jest super, uwielbiam podłoże”, modele dopracujemy później, rób resztę i szlifuj. **Nie zmieniaj faktury ziemi bez jego prośby.**
+Dodane: wszystkie polany, trzy watry, ciernie w bramie, świeca na mogile, owczarz, Wypalony, Czuhajster (trzy fazy, pięć ciosów, zapora z korzeni), pasek bossa, zakończenie. Liczby walki takie same jak w `../gromnica-3d`.
+Szlif: płonąca brama, chłodne światło nad areną, miękki znak ciosu, zaokrąglone grzbiety, kamienie osadzone w stoku, potok bez „słojów”, kurz spod nóg, menu z Katem po prawej, komunikaty na dole ekranu, pełne cyfry, kamera w walce z bossem trochę wyżej.
+Sprawdzone: bot 20 na 20, w dwóch seriach średnio 0,65 i 0,95 zgonu (w przeglądarce ten sam bot: 20 na 20, 0,65), 8 prób zasad, 15 prób klawiszy i menu, klatka 4–6 ms w 2560×1440 na RTX 4070 SUPER, wczytanie ok. 2,5 s.
+**Niesprawdzone:** dźwięk ze słuchu, słabszy komputer, pad (jeszcze nie ma obsługi).
+**Dalej:** parowanie, blok i pad (propozycja liczb niżej czeka na zgodę autora), potem modele.
 
 ### 2026-12-17 (Claude): pierwszy fragment, wersja 0.1.0
 Start, rozstaj i gaj: Kat, kapliczka, potok, jedna watra, Błędnik. Ruch, ciosy, unik, leczenie, mrok i liczby takie same jak w wersji przeglądarkowej. Nowe względem niej: cienie od latarni i watry, poświata, mgła, płomień z shadera, faktura ziemi z nierównościami.

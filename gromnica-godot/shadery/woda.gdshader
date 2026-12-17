@@ -11,8 +11,10 @@ void fragment() {
 	vec2 q = vec2(w.x * 0.55 - TIME * (1.15 - e * 0.35), z * 3.2);
 	q.y += sin(w.x * 1.3 - TIME * 0.8) * 0.5 + n(vec2(w.x * 0.8 - TIME * 0.5, z * 1.5)) * 1.6;
 	float a = n(q), b = n(q * vec2(2.3, 1.9) + 9.0), r = 1.0 - abs(a * 0.65 + b * 0.35 - 0.5) * 2.0;
-	float line = smoothstep(0.9, 0.99, r);
-	vec3 c = mix(vec3(0.003, 0.006, 0.012), vec3(0.009, 0.015, 0.026), a) + vec3(0.05, 0.07, 0.12) * line * 0.7;
+	// błyski są krótkie i rwane; ciągłe linie wyglądały jak słoje drewna
+	float rwane = smoothstep(0.5, 0.78, n(vec2(w.x * 1.5 - TIME * 1.5, z * 2.2 + 4.0)) * 0.7 + n(vec2(w.x * 4.0 - TIME * 2.3, z * 4.0)) * 0.3);
+	float line = smoothstep(0.82, 0.99, r) * rwane;
+	vec3 c = mix(vec3(0.003, 0.006, 0.012), vec3(0.009, 0.015, 0.026), a) + vec3(0.05, 0.07, 0.12) * line * 0.8;
 	float lamp = 1.0 - smoothstep(0.5, 6.5, distance(w.xz, kat_poz.xz)), wat = ogien.z * (1.0 - smoothstep(2.0, 10.0, distance(w.xz, ogien.xy)));
 	c += vec3(1.0, 0.5, 0.16) * (lamp * 0.5 + wat) * (line * 0.75 + 0.05 * a);
 	float edge = n(vec2(w.x * 0.9, z) + TIME * 0.07) * 0.3 + n(vec2(w.x * 3.1, z * 2.0) + TIME * 0.15) * 0.1;

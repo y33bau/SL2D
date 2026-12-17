@@ -10,6 +10,8 @@ void fragment() {
 	float r = length(p), a = abs(atan(p.x, p.y)), px = fwidth(r);
 	float w = (1.0 - smoothstep(1.0 - px, 1.0, r)) * (1.0 - smoothstep(luk * 0.5 - 0.01, luk * 0.5 + 0.01, a));
 	float kraw = smoothstep(0.955 - px, 0.955 + px, r);
-	ALBEDO = mix(kolor * 0.8, vec3(1.7, 0.16, 0.04), kraw);
-	ALPHA = w * clamp(0.2 + 0.36 * step(r, postep) + kraw * 0.8, 0.0, 1.0);
+	float pelne = 1.0 - smoothstep(postep - px * 2.0, postep, r);
+	float czolo = pelne * smoothstep(postep - 0.28, postep, r); // jaśniejszy brzeg fali, która dochodzi do krawędzi
+	ALBEDO = mix(kolor * 0.62, vec3(1.7, 0.2, 0.04), max(kraw, czolo * 0.45));
+	ALPHA = w * clamp(0.1 + 0.1 * r + pelne * (0.14 + 0.16 * r) + czolo * 0.2 + kraw * 0.8, 0.0, 1.0);
 }

@@ -9,7 +9,7 @@ var wyciszony := false:
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for n in ["swing1", "swing2", "swing3", "hit1", "hit2", "hit3", "ehurt", "edie", "hurt", "heal", "step1", "step2", "step3", "step4", "growl1", "fireball", "blast", "levelup", "ui"]: _probki[n] = load("res://dzwiek/%s.mp3" % n)
+	for n in ["swing1", "swing2", "swing3", "hit1", "hit2", "hit3", "ehurt", "edie", "hurt", "heal", "step1", "step2", "step3", "step4", "growl1", "roar1", "roar3", "quake", "summon", "fireball", "blast", "levelup", "ui"]: _probki[n] = load("res://dzwiek/%s.mp3" % n)
 	for i in 20: var p := AudioStreamPlayer.new(); add_child(p); _glosy.append(p)
 	add_child(_muzyka)
 
