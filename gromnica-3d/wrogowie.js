@@ -1,7 +1,7 @@
 // Wrogowie Doliny Watr według wzorów z gry 2D (assets/knieja/moby.webp, assets/poloniny/wrogowie.webp, assets/moby/owczarz.webp).
 // Każdy model ma stawy, własny chód i pozy ciosów. Liczby walki są w DEF w gra.js.
 import * as T from 'three';
-import {p,join,rnd,jitter} from './modele.js?v=13';
+import {p,join,rnd,jitter} from './modele.js?v=17';
 const cone=(r,h,n=5)=>new T.ConeGeometry(r,h,n),cyl=(a,b,h,n=8)=>new T.CylinderGeometry(a,b,h,n),box=(x,y,z)=>new T.BoxGeometry(x,y,z),ball=(r,w=8,h=6)=>new T.SphereGeometry(r,w,h),ico=(r,d=0)=>new T.IcosahedronGeometry(r,d),tor=(r,t,a=5,b=12,arc)=>new T.TorusGeometry(r,t,a,b,arc),lathe=(pts,n=12)=>new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),n);
 const PI=Math.PI,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),pick=a=>a[rnd()*a.length|0];
 const UP=new T.Vector3(0,1,0),aim=(x,y,z)=>{const e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(UP,new T.Vector3(x,y,z).normalize()));return[e.x,e.y,e.z]};

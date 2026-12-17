@@ -1,8 +1,9 @@
 // Gromnica 3D: prototyp Doliny Watr. Jednostka = około metra. Kierunek a: (sin a, cos a).
 import * as T from 'three';
-import {p as part,join,rnd,props} from './modele.js?v=13';
-import {kat,poseKat} from './kat.js?v=13';
-import {bladnik,owczarz,wypalony,czuhajster,poseFoe} from './wrogowie.js?v=13';
+import {p as part,join,rnd} from './modele.js?v=17';
+import {props} from './otoczenie.js?v=17';
+import {kat,poseKat} from './kat.js?v=17';
+import {bladnik,owczarz,wypalony,czuhajster,poseFoe} from './wrogowie.js?v=17';
 const $=id=>document.getElementById(id),TOUCH=matchMedia('(pointer:coarse)').matches||location.search.includes('dotyk');
 if(TOUCH)document.body.classList.add('touch');
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},hyp=Math.hypot;
@@ -33,27 +34,28 @@ const C=new T.PerspectiveCamera(31,1,1,80),CAM=new T.Vector3(10.2,13.4,10.2);
 const hemi=new T.HemisphereLight('#6f7fb4','#3a2c30',1.9);S.add(hemi);
 const sun=new T.DirectionalLight('#a3aedd',2.3);sun.castShadow=true;sun.shadow.mapSize.setScalar(TOUCH?1024:2048);Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:70});sun.shadow.bias=-.0008;sun.shadow.normalBias=.05;S.add(sun,sun.target);
 const rim=new T.DirectionalLight('#c4452e',.55);rim.position.set(-20,9,-24);S.add(rim);
-const U={uT:{value:0},uKat:{value:new T.Vector3(0,0,-30)},uPos:{value:new T.Vector3()}};
+const U={uT:{value:0},uKat:{value:new T.Vector3(0,0,-30)},uPos:{value:new T.Vector3()},uW:{value:new T.Vector3()}};
 // wspólna przeróbka materiałów: cień „okienka” przed Katem, poświata krawędzi, wiatr w trawie
-function dress(m,{cut=false,rimc=0,wind=false,soft=false}={}){
+function dress(m,{cut=false,rimc=0,wind=false,leaf=false,soft=false}={}){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     if(wind)s.vertexShader='uniform float uT;uniform vec3 uPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec3 ip=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float yy=max(0.,position.y);
       transformed.x+=(sin(uT*1.6+ip.x*.35+ip.z*.2)+.5*sin(uT*3.7+ip.z))*.11*yy;
       vec2 aw=ip.xz-uPos.xz;float nr=smoothstep(1.3,.2,length(aw));transformed.xz+=normalize(aw+.001)*nr*yy*.8;transformed.y-=nr*yy*.4;`);
+    if(leaf)s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec3 ip=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float yy=max(0.,position.y-.6);transformed.x+=(sin(uT*1.1+ip.x*.3)*.035+sin(uT*2.9+position.x*2.+position.y*3.+ip.z)*.022)*yy;transformed.z+=sin(uT*2.3+position.z*3.+ip.x)*.018*yy;`);
     s.fragmentShader='uniform vec3 uKat;\n'+s.fragmentShader;
     if(cut)s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       {float dz=uKat.z-vViewPosition.z;vec2 q=-vViewPosition.xy/vViewPosition.z*uKat.z-uKat.xy;
-      if(dz>.9){float k=1.-smoothstep(1.5,2.7,length(q));vec2 f=mod(floor(gl_FragCoord.xy),2.);float b=(f.x*2.+f.y*3.-4.*f.x*f.y)*.25+.12;if(k>b)discard;}}`);
+      if(dz>${cut===true?'.9':cut.toFixed(1)}){float k=1.-smoothstep(1.5,2.7,length(q));vec2 f=mod(floor(gl_FragCoord.xy),2.);float b=(f.x*2.+f.y*3.-4.*f.x*f.y)*.25+.12;if(k>b)discard;}}`);
     if(soft)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{float l=dot(outgoingLight,vec3(.3,.5,.2));float la=max(.02,dot(diffuseColor.rgb,vec3(.3,.5,.2)));outgoingLight=mix(outgoingLight,diffuseColor.rgb*l/la,.5)/(1.+max(0.,l-.14)*2.2);}
       #include <opaque_fragment>`);
     if(rimc)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=vec3(.6,.6,.72)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6)*${rimc.toFixed(2)};
       #include <opaque_fragment>`);
-  };m.customProgramCacheKey=()=>[cut,rimc,wind,soft].join();return m;
+  };m.customProgramCacheKey=()=>[cut,rimc,wind,leaf,soft].join();return m;
 }
-const worldMat=dress(new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}),{cut:true});
-const grassMat=dress(new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}),{wind:true});
-const stuffMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true});
+const matte=o=>new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:T.DoubleSide,shadowSide:T.DoubleSide,...o});
+const worldMat=dress(matte(),{cut:true}),leafMat=dress(matte(),{cut:true,leaf:true}),grassMat=dress(matte(),{wind:true}),stuffMat=matte({roughness:.95});
 const charMat=k=>dress(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),{rimc:k,soft:true});
 
 { // teren
@@ -68,33 +70,55 @@ const charMat=k=>dress(new T.MeshStandardMaterial({vertexColors:true,roughness:.
     k.lerp(ASH,(1-sm(9,12.5,hyp(x-16,z+35)+(n-.5)*4))*.45);k.lerp(MUD,(1-sm(1,2.6,Math.abs(z-brook(x))))*.8);
     k.multiplyScalar(.72+.55*vn(x*2.3,z*2.3));c.set([k.r,k.g,k.b],i*3)}
   g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();
-  const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#c8c8c8';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=150+rnd()*105|0;x.strokeStyle=`rgba(${v},${v},${v},.35)`;x.lineWidth=1+rnd()*2.4;const px=rnd()*256,py=rnd()*256,r=rnd()*6.3;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(r)*9,py+Math.sin(r)*5);x.stroke()}
-  const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(26,24);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:t,roughness:1}));m.receiveShadow=true;S.add(m);
+  // faktura: kępki, źdźbła i drobne kamyki, bez szwów na brzegach
+  const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#b4b4b4';x.fillRect(0,0,N,N);const wrap=(px,py,m,f)=>{for(const ox of[-N,0,N])for(const oy of[-N,0,N])if(px+ox>-m&&px+ox<N+m&&py+oy>-m&&py+oy<N+m)f(px+ox,py+oy)};
+  for(let i=0;i<260;i++){const v=rnd()<.5?120:215,q=18+rnd()*46;wrap(rnd()*N,rnd()*N,q,(X,Y)=>{const g=x.createRadialGradient(X,Y,0,X,Y,q);g.addColorStop(0,`rgba(${v},${v},${v},.22)`);g.addColorStop(1,`rgba(${v},${v},${v},0)`);x.fillStyle=g;x.fillRect(X-q,Y-q,q*2,q*2)})}
+  x.lineCap='round';for(let i=0;i<5200;i++){const v=105+rnd()*150|0,l=5+rnd()*11,r=rnd()*6.3,w=.8+rnd()*1.5;wrap(rnd()*N,rnd()*N,18,(X,Y)=>{x.strokeStyle=`rgba(${v},${v},${v},.5)`;x.lineWidth=w;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(r)*l*.6,Y+Math.sin(r)*l*.6,X+Math.cos(r+.5)*l,Y+Math.sin(r+.5)*l);x.stroke()})}
+  for(let i=0;i<240;i++){const q=1.5+rnd()*3;wrap(rnd()*N,rnd()*N,9,(X,Y)=>{x.fillStyle='rgba(60,60,60,.5)';x.beginPath();x.ellipse(X+1,Y+1.4,q*1.2,q,0,0,7);x.fill();x.fillStyle='rgba(225,225,225,.8)';x.beginPath();x.ellipse(X,Y,q*1.15,q*.85,0,0,7);x.fill()})}
+  const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(27,25);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  const m=new T.Mesh(g,dress(new T.MeshStandardMaterial({vertexColors:true,map:t,roughness:1}),{cut:2.4}));m.receiveShadow=true;S.add(m);
   // potok
   const W=[],ix=[];let q=0;for(let x=-50;x<=54;x+=1){for(const o of[-1.9,1.9])W.push(x,-.27,brook(x)+o);if(x<54)ix.push(q,q+1,q+2,q+1,q+3,q+2);q+=2}
   const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(W,3));wg.setIndex(ix);
-  const wm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uT,fogColor:{value:S.fog.color}},vertexShader:'varying vec3 w;varying float d;void main(){w=position;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
-    fragmentShader:`varying vec3 w;varying float d;uniform float uT;uniform vec3 fogColor;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-    void main(){float a=n(vec2(w.x*.9-uT*1.1,w.z*3.)),b=n(vec2(w.x*2.-uT*1.9,w.z*5.+4.));float s=smoothstep(.62,.8,a*.6+b*.5);vec3 c=mix(vec3(.018,.026,.045),vec3(.1,.13,.19),s*.5);c=mix(c,fogColor,smoothstep(27.,50.,d));gl_FragColor=vec4(c,.82);#include <colorspace_fragment>
+  const wm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uT,uPos:U.uPos,uW:U.uW,fogColor:{value:S.fog.color}},vertexShader:'varying vec3 w;varying float d;void main(){w=position;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
+    fragmentShader:`varying vec3 w;varying float d;uniform float uT;uniform vec3 fogColor,uPos,uW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){float z=w.z-(20.5+sin(w.x*.16)*2.6+w.x*.08),e=abs(z);vec2 q=vec2(w.x*.55-uT*(1.15-e*.35),z*3.2);q.y+=sin(w.x*1.3-uT*.8)*.5+n(vec2(w.x*.8-uT*.5,z*1.5))*1.6;
+      float a=n(q),b=n(q*vec2(2.3,1.9)+9.),r=1.-abs(a*.65+b*.35-.5)*2.;float line=smoothstep(.9,.99,r);
+      vec3 c=mix(vec3(.003,.006,.012),vec3(.009,.015,.026),a);c+=vec3(.05,.07,.12)*line;
+      float lamp=1.-smoothstep(.5,6.5,distance(w.xz,uPos.xz)),wat=uW.z*(1.-smoothstep(2.,10.,distance(w.xz,uW.xy)));c+=vec3(1.,.5,.16)*(lamp*.5+wat)*(line*.75+.05*a);
+      float edge=n(vec2(w.x*.9,z)+uT*.07)*.3+n(vec2(w.x*3.1,z*2.)+uT*.15)*.1,foam=smoothstep(1.02,1.2,e+edge)*(1.-smoothstep(1.3,1.5,e+edge))*smoothstep(.5,.95,n(vec2(w.x*1.7-uT*.9,z*5.)));c+=vec3(.1,.12,.16)*foam;
+      c=mix(c,fogColor,smoothstep(27.,50.,d));gl_FragColor=vec4(c,.93*(1.-smoothstep(1.35,1.62,e+edge*.6)));#include <colorspace_fragment>
     }`.replace('#include','\n#include')});
   wg.computeBoundingSphere();const wmesh=new T.Mesh(wg,wm);wm.side=T.DoubleSide;S.add(wmesh);
 }
 // ===== ROŚLINY I PRZESZKODY
 const solids=[]; // [x,z,promień]
-const place=(geo,list,mat=worldMat,shadow=true)=>{if(!list.length)return;const m=new T.InstancedMesh(geo,mat,list.length),o=new T.Object3D();list.forEach(([x,z,s=1,r=rnd()*6.28,y],i)=>{o.position.set(x,y??height(x,z)-.06,z);o.rotation.set(0,r,0);o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;S.add(m)};
+// Rośliny dzielimy na kwadraty 24 na 24, żeby karta rysowała tylko te w kadrze.
+const place=(geo,list,mat=worldMat,shadow=true)=>{const part={},o=new T.Object3D();for(const[x,z,s=1,r=rnd()*6.28,y]of list)(part[Math.floor(x/24)+','+Math.floor(z/24)]??=[]).push([x,z,s,r,y]);
+  for(const k in part){const l=part[k],m=new T.InstancedMesh(geo,mat,l.length);l.forEach(([x,z,s,r,y],i)=>{o.position.set(x,y??height(x,z)-.04,z);o.rotation.set(0,r,0);o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=shadow;m.receiveShadow=true;m.computeBoundingSphere();m.boundingSphere.radius+=1;S.add(m)}};
 {
-  const L={fir:[],fir2:[],beech:[],beech2:[],dead:[],rock:[],grass:[],fern:[],stone:[]},taken=[];
+  const L={fir:[],fir2:[],beech:[],beech2:[],dead:[],rock:[],slab:[],bush:[],stump:[],grass:[],grass2:[],fern:[],stone:[],pebble:[],leaves:[],reed:[]},taken=[];
   const free=(x,z,r)=>taken.every(t=>hyp(t[0]-x,t[1]-z)>t[2]+r);
-  for(let i=0;i<5200;i++){const x=-50+rnd()*104,z=-54+rnd()*96,d=sd(x,z);if(d<.9||d>15)continue;const[gx,gz]=grad(x,z),front=gx+gz>0;if(front&&d<2.2||Math.abs(z-brook(x))<2.2||!free(x,z,1))continue;
-    const s=.8+rnd()*.55,b=fbm(x*.08+3,z*.08),q=rnd();taken.push([x,z,d<4?.75:.35]);
-    if(q<.1)L.rock.push([x,z,s*1.5]);else if(z<-18&&q<.45)L.dead.push([x,z,s]);else if(b>.56)(q<.55?L.beech:L.beech2).push([x,z,s*1.05]);else(q<.55?L.fir:L.fir2).push([x,z,s])}
+  for(let i=0;i<5200;i++){const x=-50+rnd()*104,z=-54+rnd()*96,d=sd(x,z);if(d<.9||d>15)continue;if(Math.abs(z-brook(x))<2.4||!free(x,z,1))continue;
+    // czy drzewo w tym miejscu zasłoniłoby kamerze ścieżkę za sobą
+    let front=false;for(let t=1,m=5+height(x,z);t<m&&!front;t+=.7)front=sd(x-t*.606,z-t*.795)<-.2||sd(x-t*.707,z-t*.707)<-.2;
+    const s=.8+rnd()*.55,b=fbm(x*.08+3,z*.08),q=rnd();
+    // przed Katem, od strony kamery, rosną tylko niskie krzaki, żeby drzewa nie zasłaniały ścieżki
+    if(front){if(d>5&&rnd()<.5)continue;if(q<(d<3?.45:.2)){L.bush.push([x,z,s*.85]);taken.push([x,z,.4])}else if(q<.62&&d>1.6){L.rock.push([x,z,s*.8]);taken.push([x,z,.7])}else if(q<.7)L.stump.push([x,z,s]);else L.fern.push([x,z,s*1.1]);continue}
+    taken.push([x,z,d<4?.75:.35]);
+    if(q<.07)L.rock.push([x,z,s*1.5]);else if(q<.13)L.slab.push([x,z,s*1.35,.4+rnd()*.8]);else if(q<.2)L.bush.push([x,z,s*1.2]);else if(z<-18&&q<.5)L.dead.push([x,z,s]);else if(b>.56)(q<.6?L.beech:L.beech2).push([x,z,s*1.05,q<.6?rnd()*6.28:rnd()*.9-.45]);else(q<.6?L.fir:L.fir2).push([x,z,s])}
   const inside=[[-29,3,'beech'],[-19,-9,'fir'],[-31,-6,'dead'],[-5,12,'beech'],[9,11,'beech2'],[16,-5.5,'fir'],[27.5,5,'beech'],[-7,-3,'dead'],[1,4.4,'rock'],[-16,17.6,'rock'],[-28,20,'fir2'],[7,24,'rock'],[25,-5.5,'rock'],[9,-41,'rock'],[25,-29,'rock'],[23,-42,'dead'],[7,-32,'dead']];
   for(const[x,z,k]of inside){const s=1+rnd()*.25;L[k].push([x,z,s]);solids.push([x,z,k==='rock'?.95:.45])}
-  for(let i=0;i<(TOUCH?5200:11000);i++){const x=-44+rnd()*92,z=-52+rnd()*88,d=sd(x,z);if(d>3.5||Math.abs(z-brook(x))<1.5)continue;const w=pathD(x,z);if(w<1.3+rnd()*.8)continue;if(['gaj','potok','kolyba'].some(n=>hyp(x-SPOT[n][0],z-SPOT[n][1])<2.6))continue;const n=fbm(x*.3+7,z*.3);if(n<.4&&rnd()<.75)continue;
-    const q=rnd();if(q<.93)L.grass.push([x,z,.75+rnd()*.8]);else if(q<.975)L.fern.push([x,z,.7+rnd()*.5]);else L.stone.push([x,z,.6+rnd()])}
-  for(const k in L){const g=(props[k]||props[k.replace('2','')])();place(g,L[k],k==='grass'||k==='fern'?grassMat:k==='stone'?stuffMat:worldMat,k!=='grass'&&k!=='fern'&&k!=='stone')}
-  place(props.hut(),[[18.2,-4.4,1.15,.5],[26.8,-2.2,1,-.7]]);solids.push([18.2,-4.4,1.7],[26.8,-2.2,1.6]);
+  for(let i=0;i<(TOUCH?9000:21000);i++){const x=-46+rnd()*96,z=-53+rnd()*92,d=sd(x,z);if(d>9||d>3&&rnd()<(d-3)/7)continue;if(Math.abs(z-brook(x))<1.75)continue;const w=pathD(x,z),n=fbm(x*.3+7,z*.3);if(['gaj','potok','kolyba'].some(n=>hyp(x-SPOT[n][0],z-SPOT[n][1])<2.2))continue;
+    if(w<1.25+rnd()*.7){if(rnd()<.07)L.pebble.push([x,z,.8+rnd()*.8]);continue}if(n<.4&&rnd()<.6)continue;
+    const q=rnd(),edge=sm(-2.5,.5,d);if(q<.62-edge*.12)L.grass.push([x,z,.75+rnd()*.6+edge*.25]);else if(q<.94)L.grass2.push([x,z,.65+rnd()*.5+edge*.35]);else if(q<.975)L.fern.push([x,z,.7+rnd()*.5]);else L.stone.push([x,z,.6+rnd()])}
+  // liście pod bukami, brzegi potoku
+  for(const[x,z]of[...L.beech,...L.beech2])if(sd(x,z)<4)for(let i=0;i<9;i++){const a=rnd()*6.28,r=.4+rnd()*3.2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(sd(X,Z)<.4&&Math.abs(Z-brook(X))>2)L.leaves.push([X,Z,.8+rnd()*.6])}
+  for(let i=0;i<420;i++){const x=-50+rnd()*104,e=(rnd()<.5?-1:1)*(1.45+rnd()*.75),z=brook(x)+e;if(pathD(x,z)<1.6&&rnd()<.75)continue;const q=rnd();if(q<.5)L.stone.push([x,z,.9+rnd()*1.1]);else if(q<.86&&Math.abs(e)>1.6)L.reed.push([x,z,.7+rnd()*.5]);else L.grass2.push([x,z,.9+rnd()*.4])}
+  const LEAFY={fir:1,fir2:1,beech:1,beech2:1,bush:1},SOFT={grass:1,grass2:1,fern:1,reed:1},SMALL={stone:1,pebble:1,leaves:1};
+  for(const k in L)place(props[k](),L[k],LEAFY[k]?leafMat:SOFT[k]?grassMat:SMALL[k]?stuffMat:worldMat,!SOFT[k]&&!SMALL[k]);
+  place(props.hut(),[[18.2,-4.4,1.1,.5],[26.8,-2.2,.97,-.7]]);solids.push([18.2,-4.4,1.7],[26.8,-2.2,1.6]);
+  place(props.kiln(),[[22.4,-6.6,.95,.4]]);place(props.logs(),[[14.6,-2.6,.85,1.1]],stuffMat);solids.push([22.4,-6.6,1.5],[14.6,-2.6,.95]);
   place(props.fence(),[[15.8,3.8,1,.9],[14.6,1.6,1,1.4],[-31.5,-9,1,.3],[-18,-1,1,1.1]],stuffMat);solids.push([15.8,3.8,.9],[14.6,1.6,.9],[-31.5,-9,.9],[-18,-1,.9]);
   place(props.cross(),[[38.5,10.6,1,.7],[40,12.6,.9,.5],[-36.5,20.5,1,.8],[5,-9.5,.9,.6]],stuffMat);solids.push([38.5,10.6,.4],[40,12.6,.4],[-36.5,20.5,.4]);
 }
@@ -120,7 +144,7 @@ async function music(n){if(!AC||song===n)return;song=n;const b=await load('music
 // ===== OGNIE: kapliczka i trzy watry. Liczba świateł jest stała, żeby telefon nie przycinał.
 const lampL=new T.PointLight('#ffae5c',0,16,1.5);S.add(lampL);
 const fire=(x,z,h,name)=>{const l=new T.PointLight('#ff8f3d',0,17,1.4);l.position.set(x,h+1.2,z);S.add(l);const a=halo('#ff8b35',0);a.position.set(x,h,z);return{x,z,h,l,a,on:false,k:0,heat:0,name}};
-const shrineGeo=props.shrine();place(shrineGeo,[[-35.5,22.5,1.1,.785]],stuffMat);solids.push([-35.5,22.5,.9]);
+const shrineGeo=props.shrine();place(shrineGeo,[[-35.5,22.5,1.1,.785]],dress(matte(),{soft:true}));solids.push([-35.5,22.5,.9]);
 const shrine=fire(-35.2,22.8,height(-35.5,22.5)+2.2,'');shrine.on=true;
 place(props.watra(),['gaj','potok','kolyba'].map(k=>[SPOT[k][0],SPOT[k][1],1.1]),stuffMat);
 const watry=[['gaj','Watra w gaju'],['potok','Watra nad potokiem'],['kolyba','Watra przy kolibach']].map(([k,n])=>{const[x,z]=SPOT[k];solids.push([x,z,1.05]);return fire(x,z,height(x,z)+.7,n)});
@@ -293,6 +317,7 @@ function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeigh
 function step(dt){G.time+=dt;readMove();stepKat(dt);for(const e of foes)stepFoe(e,dt);stepHaz(dt);if(lit()===3&&G.gateK>0){G.gateK=Math.max(0,G.gateK-dt/2.4);if(rnd()<dt*60)sparks.put(3.2+(rnd()-.5)*6,height(3,-13)+rnd()*2.5,-13.2+(rnd()-.5)*2,0,2+rnd()*2,0,.9,.35,FIRE)}}
 function world(dt){G.t+=dt;U.uT.value=G.t;animKat(dt);for(const e of foes)animFoe(e,dt);
   for(let i=arcs.length-1;i>=0;i--){const a=arcs[i];a.t+=dt;a.m.rotation.y=a.a+(a.t/.17-.5)*a.dir*.9;a.m.material.opacity=.95*(1-a.t/.17);if(a.t>.17){S.remove(a.m);a.m.geometry.dispose();a.m.material.dispose();arcs.splice(i,1)}}
+  U.uW.value.set(SPOT.potok[0],SPOT.potok[1],watry[1].k);
   const darkBoss=boss.phase&&boss.veil>0&&alive(boss)?1:0;
   for(const w of[shrine,...watry]){const want=w.on?1-darkBoss*.8:w.heat*.4;w.k+=(want-w.k)*(1-Math.exp(-dt*4));const f=w.k*(1+.1*Math.sin(G.t*11+w.x)+.07*Math.sin(G.t*23+w.z));w.l.intensity=f*(w===shrine?26:95);w.a.scale.setScalar(f*(w===shrine?2:4.6));
     if(w!==shrine&&w.k>.5&&hyp(w.x-K.x,w.z-K.z)<26&&rnd()<dt*46){const q=rnd()*6.28,s=rnd()*.45;sparks.put(w.x+Math.cos(q)*s,w.h-.15,w.z+Math.sin(q)*s,(rnd()-.5)*.5,1.8+rnd()*1.8,(rnd()-.5)*.5,.55+rnd()*.5,.75,rnd()<.35?[1,.78,.35]:FIRE,.75,-.6)}

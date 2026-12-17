@@ -3,12 +3,15 @@
 Osobna gra w świecie Gromnicy, widok izometryczny 3D. Ten folder nie korzysta z plików gry 2D i można go przenieść do własnego repo. Zasady pracy z autorem: `../AGENTS.md` i `../zlecenia/PROMPT_GROMNICA_IZOMETRYCZNA.md`.
 
 - **Uruchomienie:** serwer w folderze, adres `/gromnica-3d/`. `?dotyk` włącza przyciski telefonu na komputerze.
-- **Pliki:** `index.html` (interfejs), `gra.js` (mapa, sterowanie, walka, światło), `kat.js` (model i ruch Kata), `wrogowie.js` (modele i ruch wrogów), `modele.js` (narzędzia do brył i otoczenie), `dzwiek/`, `font/`. Three.js 0.170 z sieci (jsdelivr). Po zmianie podnieś `?v=` w `index.html` oraz w importach w `gra.js`, `kat.js` i `wrogowie.js` (wszędzie ta sama liczba).
+- **Pliki:** `index.html` (interfejs), `gra.js` (mapa, sterowanie, walka, światło), `kat.js` (model i ruch Kata), `wrogowie.js` (modele i ruch wrogów), `otoczenie.js` (drzewa, skały, budowle, trawa), `modele.js` (narzędzia do brył), `dzwiek/`, `font/`. Three.js 0.170 z sieci (jsdelivr). Po zmianie podnieś `?v=` w `index.html` oraz w importach w `gra.js`, `kat.js`, `wrogowie.js` i `otoczenie.js` (wszędzie ta sama liczba).
 - **Mapa:** polany w `SPOT`, ścieżki w `WAYS`. Poza nimi są stoki (`sd()`, `height()`). Stoki od strony kamery są łagodne, żeby nie zasłaniały Kata.
 - **Mechaniki:** trzy ciosy, unik z nietykalnością, gromnica (krótko leczy, przytrzymana unosi światło), mrok na wrogach (`veil`), trzy watry, ciernie w bramie, Czuhajster w trzech fazach, powrót do kapliczki po śmierci. Nie ma parowania, bloku, popiołu, zapisu ani pada.
 - **Test:** na localhost jest `window.g3`. `test/bot.js` daje `bot(true)`, który przechodzi całość.
 
 ## Stan prac
+
+### 2026-12-17 (Claude): nowe otoczenie
+Wszystko według wzorów Połonin z gry 2D, w `otoczenie.js`: jodły z gałęzi, rdzawe i gięte wiatrem buki z liści, uschłe drzewa, krzaki, omszałe łupki, złota trawa z kłosami, paprocie, trzciny, liście pod bukami, koliba z bali z dachem z dranic, krzyż o trzech ramionach z ręcznikiem, kapliczka z Frasobliwym, watra, płoty i ciernie. Nowe przy kolibach: mielerz i stos drewna (mają kolizję). Nowa faktura ziemi i potok z nurtem, pianą i odblaskiem ognia. Drzewa, które zasłoniłyby ścieżkę od strony kamery, zastępują niskie krzaki, a ziemia ma „okienko” wokół Kata (`cut:2.4`). Rośliny są dzielone na kwadraty 24×24 (`place()`), więc karta rysuje tylko te w kadrze: na dotyku ok. 350 zamiast 460 tys. trójkątów, za to 70–120 zamiast 45–70 wywołań; czas klatki na komputerze podobny. Bot: 20 na 20, średnio 1,35 zgonu, jak przedtem. Podgląd: `places()` w `test/podglad.js`. Nie sprawdzono: prawdziwy telefon.
 
 ### 2026-12-17 (Claude): nowi wrogowie
 Cztery modele według wzorów z gry 2D w `wrogowie.js`: Błędnik (latający kłąb korzeni z dzwonkiem), martwy owczarz (kożuch, trąbita, kij i pochodnia), Wypalony (chudy, boso, żar w pęknięciach, bije rękami), Czuhajster (siwa sierść, wyrwany pień, bez rogów). Łokcie, kolana, własny chód i pozy ciosów (`POSE`, `poseFoe`; Błędnik osobno w `poseRoots`). Statystyki, zasięgi i czasy bez zmian. Śmierć: postać klęka i rozsypuje się w popiół. Porównanie ze starymi modelami, po 20 przejść bota: 20/20 ukończone w obu, średnio 1,05 zgonu teraz i 1,35 przedtem, wszystkie przy Czuhajstrze; czas klatki taki sam. Podgląd: `foeShots()` i `fightShots()` w `test/podglad.js`. Nie sprawdzono: prawdziwy telefon.
