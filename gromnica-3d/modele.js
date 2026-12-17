@@ -1,9 +1,9 @@
-// Modele z prostych brył: postacie na stawach, drzewa, skały, kapliczka, watra.
+// Wspólne narzędzia do brył oraz otoczenie: drzewa, skały, kapliczka, watra.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 let seed=20261217;
 export const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const jitter=(g,a)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=k=>{const s=Math.sin(Math.round(x*99)*12.9+Math.round(y*99)*78.2+Math.round(z*99)*37.7+k)*43758.5;return(s-Math.floor(s)-.5)*a};p.setXYZ(i,x+h(1),y+h(2),z+h(3))}return g};
+export const jitter=(g,a)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=k=>{const s=Math.sin(Math.round(x*99)*12.9+Math.round(y*99)*78.2+Math.round(z*99)*37.7+k)*43758.5;return(s-Math.floor(s)-.5)*a};p.setXYZ(i,x+h(1),y+h(2),z+h(3))}return g};
 // p(bryła, kolor, [x,y,z], [obroty], skala, kolor górą)
 export function p(g,c,pos=[0,0,0],rot=[0,0,0],s=1,top){
   g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');
@@ -16,51 +16,6 @@ export function p(g,c,pos=[0,0,0],rot=[0,0,0],s=1,top){
 }
 export const join=l=>{const g=mergeGeometries(l);g.computeVertexNormals();return g};
 const cone=(r,h,n=6)=>new T.ConeGeometry(r,h,n),cyl=(a,b,h,n=7)=>new T.CylinderGeometry(a,b,h,n),box=(x,y,z)=>new T.BoxGeometry(x,y,z),ball=(r,w=8,h=6)=>new T.SphereGeometry(r,w,h),ico=(r,d=0)=>new T.IcosahedronGeometry(r,d);
-// kępy futra na elipsoidzie, włosem w dół
-function fur(n,[rx,ry,rz],[x,y,z],len,cols,w=.09,from=-.8,to=1){
-  const l=[],up=new T.Vector3(0,1,0),q=new T.Quaternion(),e=new T.Euler();
-  for(let i=0;i<n;i++){const v=from+(to-from)*(i+.5)/n,a=i*2.39996,r=Math.sqrt(Math.max(0,1-v*v)),d=new T.Vector3(Math.cos(a)*r,v,Math.sin(a)*r);
-    const o=new T.Vector3(d.x,d.y*.4-.75,d.z).normalize();q.setFromUnitVectors(up,o);e.setFromQuaternion(q);
-    const L=len*(.75+rnd()*.5);l.push(p(cone(w*(.8+rnd()*.5),L,4),cols[i%cols.length],[x+d.x*rx+o.x*L*.3,y+d.y*ry+o.y*L*.3,z+d.z*rz+o.z*L*.3],[e.x,e.y,e.z]))}
-  return l;
-}
-
-// --- postacie: korpus, głowa, ręce, nogi; każda część obraca się w stawie
-function rig(mat,{hip,body,head,armL,armR,legs,sh,neck,leg,tool}){
-  const root=new T.Group(),B=new T.Group(),mk=(l,par,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);if(l){const m=new T.Mesh(join(l),mat);m.castShadow=true;g.add(m)}par.add(g);return g};
-  root.add(B);B.position.y=hip;const bm=new T.Mesh(join(body),mat);bm.castShadow=true;B.add(bm);
-  const r={root,body:B,head:mk(head,B,0,neck[1],neck[0]),aL:mk(armL,B,sh[0],sh[1],0),aR:mk(armR,B,-sh[0],sh[1],0),lL:mk(legs(),root,leg,hip,0),lR:mk(legs(),root,-leg,hip,0),hip};
-  if(tool){r.tool=mk(tool.parts,r.aR,tool.at[0],tool.at[1],tool.at[2])}
-  return r;
-}
-const eyes=(r,c,x,y,z,s)=>{const m=new T.MeshBasicMaterial({color:c,fog:false});for(const d of[-1,1]){const e=new T.Mesh(ball(s,6,4),m);e.position.set(d*x,y,z);r.head.add(e)}r.eyes=m};
-export function bladnik(mat){const c=['#6f7c88','#525d6a','#8c969d'];const r=rig(mat,{hip:.95,sh:[.3,.6],neck:[.16,.78],leg:.12,
-  body:[p(cyl(.2,.4,1.05,8),'#3a434f',[0,-.2,0],[0,0,0],1,'#69757f'),p(cyl(.27,.2,.5,8),'#69757f',[0,.45,.04],[.25,0,0]),...fur(18,[.32,.25,.3],[0,.55,0],.45,c,.09,-.8,.8),...fur(14,[.36,.2,.36],[0,-.5,0],.5,c,.1,-.6,.2)],
-  head:[p(ball(.2,8,6),'#2a2f38',[0,.1,0],[0,0,0],[1,1.15,1],'#56606b'),p(cone(.19,.5,6),'#56606b',[0,.28,-.17],[-.9,0,0]),p(ball(.15,7,5),'#d8d4c4',[0,.06,.1],[0,0,0],[.85,1.2,.7]),p(box(.1,.07,.04),'#17120f',[0,-.06,.2])],
-  armL:[p(cyl(.06,.045,.85),'#7f8a92',[0,-.42,0]),...[-1,0,1].map(i=>p(cone(.028,.34,4),'#d8d4c4',[i*.05,-1,.02],[Math.PI,0,i*.15]))],armR:[p(cyl(.06,.045,.85),'#7f8a92',[0,-.42,0]),...[-1,0,1].map(i=>p(cone(.028,.34,4),'#d8d4c4',[i*.05,-1,.02],[Math.PI,0,i*.15]))],
-  legs:()=>[p(cyl(.06,.04,.95),'#4a535d',[0,-.47,0])]});eyes(r,'#9fe4ff',.06,.1,.2,.032);return r}
-export function owczarz(mat){const c=['#cfc6b0','#b3a88f','#e0d9c6','#988d78'];const r=rig(mat,{hip:.9,sh:[.42,.6],neck:[.06,.86],leg:.17,
-  body:[p(cyl(.33,.5,.95,9),'#6b6150',[0,-.15,0]),p(cyl(.36,.33,.5,9),'#8d8269',[0,.45,0]),...fur(44,[.46,.55,.42],[0,.25,0],.28,c,.12,-.9,.95),p(cyl(.36,.36,.1,9),'#6b2d20',[0,.05,0])],
-  head:[p(ball(.21,8,6),'#d6ccb2',[0,.08,.02],[0,0,0],[.9,1.15,1]),p(box(.17,.2,.2),'#c4b99c',[0,-.05,.18],[.2,0,0]),p(cyl(.5,.54,.05,12),'#211a1b',[0,.24,0],[.1,0,0]),p(cyl(.2,.27,.26,9),'#2b2223',[0,.36,0],[.1,0,0]),...[-1,1].map(d=>p(new T.TorusGeometry(.17,.05,5,9,4.2),'#8c7a5a',[d*.27,.05,0],[0,Math.PI/2,d*.2]))],
-  armL:[p(cyl(.11,.09,.62),'#a89d85',[0,-.3,0]),p(ball(.09,6,5),'#6d5a45',[0,-.64,0])],armR:[p(cyl(.11,.09,.62),'#a89d85',[0,-.3,0]),p(ball(.09,6,5),'#6d5a45',[0,-.64,0])],
-  legs:()=>[p(cyl(.12,.1,.7),'#4a3c30',[0,-.36,0]),p(box(.18,.2,.34),'#2a1d16',[0,-.8,.05])],
-  tool:{at:[0,-.64,0],parts:[p(cyl(.035,.045,2.7,6),'#6c4a2b',[0,0,.55],[Math.PI/2,0,0]),p(new T.TorusGeometry(.2,.04,5,10,4.4),'#7b5633',[0,.2,1.9],[0,Math.PI/2,0])]}});eyes(r,'#ffce5c',.08,.1,.2,.034);return r}
-export function wypalony(mat,ember){const c=['#262022','#39302f','#171315'];const r=rig(mat,{hip:.95,sh:[.6,.72],neck:[.14,.98],leg:.24,
-  body:[p(jitter(cyl(.52,.46,1,8),.1),'#1d181a',[0,.45,0],[0,0,0],1,'#3a3130'),p(cyl(.46,.55,.5,8),'#2c1f1b',[0,-.15,0]),...fur(20,[.6,.35,.5],[0,.85,0],.26,c,.16,-.4,.9),p(cyl(.1,.13,.35,6),'#140f10',[.3,1.15,-.25],[-.4,0,-.3])],
-  head:[p(jitter(ico(.26,1),.07),'#2a2324',[0,.06,0],[0,0,0],1,'#4a3d3b'),p(box(.3,.1,.2),'#1a1516',[0,-.12,.1])],
-  armL:[p(jitter(cyl(.17,.15,.85,7),.06),'#2b2324',[0,-.4,0]),p(jitter(ico(.2,0),.05),'#191416',[0,-.88,0])],armR:[p(jitter(cyl(.17,.15,.85,7),.06),'#2b2324',[0,-.4,0]),p(jitter(ico(.2,0),.05),'#191416',[0,-.88,0])],
-  legs:()=>[p(cyl(.17,.15,.75),'#231c1d',[0,-.38,0]),p(box(.28,.22,.42),'#141011',[0,-.85,.05])],
-  tool:{at:[0,-.88,0],parts:[p(cyl(.05,.06,1.5,6),'#3c281b',[0,0,.5],[Math.PI/2,0,0]),p(jitter(cyl(.25,.28,.75,8),.05),'#221a19',[0,0,1.2],[0,0,0],1,'#51392c')]}});
-  const g=[];for(let i=0;i<11;i++){const a=i*.62-1.7,y=.1+(i%4)*.23;g.push(p(box(.035,.22,.03),'#fff',[Math.sin(a)*.53,y,Math.cos(a)*.53],[0,a,(i%3-1)*.6]))}const m=new T.Mesh(join(g),ember);r.body.add(m);eyes(r,'#ff8a2e',.1,.08,.23,.045);return r}
-export function czuhajster(mat){const c=['#7f8a5f','#5f6b47','#a3a37c','#48523a','#c2bd9a'];const r=rig(mat,{hip:1.55,sh:[1,1.35],neck:[.35,1.75],leg:.42,
-  body:[p(jitter(cyl(.95,.72,1.7,10),.16),'#39412f',[0,.8,0]),p(jitter(ico(.78,1),.14),'#333a2a',[0,0,0]),...fur(120,[1.02,1.05,.85],[0,.85,0],.75,c,.2,-.95,.98),...[[-.4,1.75,-.45],[.5,1.6,-.5],[0,1.9,-.55]].map(([x,y,z],i)=>p(cone(.1,.7+i*.15,5),'#5b4631',[x,y,z],[-.5,0,-x*.8]))],
-  head:[p(jitter(ico(.45,1),.08),'#5a5038',[0,.1,0],[0,0,0],[1,1.15,1]),p(box(.5,.14,.22),'#3d3526',[0,.22,.32],[.2,0,0]),p(cone(.1,.34,5),'#6d5f43',[0,.06,.5],[1.7,0,0]),...fur(34,[.42,.5,.36],[0,-.15,.1],.75,['#d9d3b7','#b9b391','#8f8f6b'],.11,-.95,.1),...fur(22,[.45,.45,.45],[0,.2,-.08],.5,c,.13,.1,.95),
-    ...[-1,1].flatMap(d=>[p(cyl(.05,.1,.8,5),'#b59f78',[d*.45,.7,-.05],[0,0,-d*.55]),p(cyl(.025,.06,.5,5),'#cbb78f',[d*.78,1.05,0],[.3,0,-d*.1]),p(cyl(.025,.055,.45,5),'#cbb78f',[d*.52,.95,.14],[.7,0,d*.2])])],
-  armL:[p(jitter(cyl(.26,.22,1.55,7),.08),'#4a4a33',[0,-.75,0]),...fur(30,[.3,.75,.3],[0,-.6,0],.5,c,.14,-.9,.95),p(jitter(ico(.33,0),.07),'#574b34',[0,-1.65,0])],armR:[p(jitter(cyl(.26,.22,1.55,7),.08),'#4a4a33',[0,-.75,0]),...fur(30,[.3,.75,.3],[0,-.6,0],.5,c,.14,-.9,.95),p(jitter(ico(.33,0),.07),'#574b34',[0,-1.65,0])],
-  legs:()=>[p(jitter(cyl(.33,.28,1.3,7),.08),'#454a32',[0,-.65,0]),...fur(22,[.36,.6,.36],[0,-.6,0],.45,c,.15,-.9,.8),p(jitter(box(.55,.3,.8),.08),'#3c3324',[0,-1.4,.12])],
-  tool:{at:[0,-1.65,0],parts:[p(jitter(cyl(.28,.13,3,8),.08),'#4d3724',[0,0,.95],[Math.PI/2,0,0],1,'#6c4e33'),...[0,1,2,3].map(i=>p(cone(.07,.5,4),'#7a5a3b',[Math.cos(i*1.7)*.3,Math.sin(i*1.7)*.3,1.5+i*.25],[Math.sin(i*1.7)*1.4,0,-Math.cos(i*1.7)*1.4]))]}});
-  eyes(r,'#ffd24a',.17,.12,.42,.06);return r}
-
 // --- otoczenie
 const R6=()=>rnd()*6.28;
 export const props={

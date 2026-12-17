@@ -1,7 +1,7 @@
 // Kat Pokutnik według wzoru z gry 2D (assets/hd/rys_wzor.webp): rysi kaptur, drewniana półmaska,
 // siwa broda, rysie futro, zszywany kożuch, haftowany ręcznik, tarcza na plecach, latarnia w lewej ręce.
 import * as T from 'three';
-import {p,join,rnd} from './modele.js?v=9';
+import {p,join,rnd} from './modele.js?v=13';
 const cone=(r,h,n=6)=>new T.ConeGeometry(r,h,n),cyl=(a,b,h,n=9)=>new T.CylinderGeometry(a,b,h,n),box=(x,y,z)=>new T.BoxGeometry(x,y,z),ball=(r,w=9,h=7)=>new T.SphereGeometry(r,w,h),ico=(r,d=0)=>new T.IcosahedronGeometry(r,d),tor=(r,t,a=5,b=16,arc)=>new T.TorusGeometry(r,t,a,b,arc),lathe=(pts,n=14)=>new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),n);
 const PI=Math.PI,COAT='#4a3227',COAT2='#6e4c38',CREAM=['#9c865f','#84704f','#b09a72'],RED='#581a1a',RED2='#7c2623',GOLD='#d09a45',SKIN='#b98a68',LEA='#4d3222';
 // zostawia tylko trójkąty spełniające warunek (otwór w kapturze, półmaska)
