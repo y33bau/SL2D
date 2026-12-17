@@ -130,7 +130,7 @@ Pełna historia wpisów jest w `HISTORIA_PRAC.md`. Tu jest tylko stan bieżący.
 
 ### Decyzja autora 2026-12-17: gra 2D gotowa, dalej wersja 3D
 
-Autor uznał Gromnicę 2D (0.9.25) za gotową, a poprawki wprowadzi kiedyś. Nie proponuj nowych prac w grze 2D, dopóki o nie nie poprosi. Teraz rozwijamy wersję 3D w folderze `gromnica-3d/` na gałęzi `gromnica-3d`. Zacznij od `gromnica-3d/AGENTS.md`. Autor zagrał w prototyp Doliny Watr: feeling mu się podoba, mimo prostych brył. Nie scalaj tej gałęzi z `main` bez jego zgody.
+Autor uznał Gromnicę 2D (0.9.25) za gotową, a poprawki wprowadzi kiedyś. Nie proponuj nowych prac w grze 2D, dopóki o nie nie poprosi. Teraz rozwijamy wersję 3D w folderze `gromnica-3d/` na gałęzi `gromnica-3d`. Zacznij od `gromnica-3d/AGENTS.md`. **Tego samego dnia autor wybrał Godota: nowa wersja na PC powstaje w `gromnica-godot/` (zacznij od `gromnica-godot/AGENTS.md`), a `gromnica-3d/` zostaje jako wzór.** Autor zagrał w prototyp Doliny Watr: feeling mu się podoba, mimo prostych brył. Nie scalaj tej gałęzi z `main` bez jego zgody.
 
 ### Przekazanie 2026-12-17 (Claude, wersja 0.9.25)
 

@@ -1,0 +1,104 @@
+# Paski, napisy, menu.
+class_name Hud extends CanvasLayer
+
+const JASNY := Color("f1dfba")
+var gra: Gra
+var czerwien := 0.0
+var _gora := Control.new(); var _menu := ColorRect.new(); var _kolumna := VBoxContainer.new()
+var _paski := {}; var _wart := {"hp": 1.0, "sily": 1.0, "plomien": 1.0}
+var _wosk: Label; var _cel1: Label; var _cel2: Label; var _powiedz: Label; var _wielki: Label; var _tip: Label
+var _powiedz_t := 0.0; var _wielki_t := 0.0
+var _drogowskaz := Control.new(); var _cien: ShaderMaterial; var _czerw: ShaderMaterial
+var _gotyk: FontVariation; var _tekst: Font
+
+func _init(g: Gra) -> void:
+	gra = g; process_mode = Node.PROCESS_MODE_ALWAYS
+	_tekst = load("res://font/texturina.ttf"); _gotyk = FontVariation.new(); _gotyk.base_font = load("res://font/grenze-gotisch-latin.woff2"); _gotyk.fallbacks = [load("res://font/grenze-gotisch-latin-ext.woff2")]
+	_cien = _winieta(Color("07060c"), 0.5, 0.72); _czerw = _winieta(Color("8e1512"), 0.35, 0.0)
+	_pelny(_gora); add_child(_gora)
+	var y := 16.0
+	for d in [["hp", 270, 13, "c9412f", "7d1a1a"], ["sily", 210, 8, "a6a05b", "686329"], ["plomien", 210, 8, "ffd98a", "d98325"]]:
+		var ram := Panel.new(); var st := StyleBoxFlat.new(); st.bg_color = Color("120d12d9"); st.border_color = Color("6d5334"); st.set_border_width_all(1); ram.add_theme_stylebox_override("panel", st)
+		ram.position = Vector2(20, y); ram.size = Vector2(d[1], d[2]); _gora.add_child(ram)
+		var gr := Gradient.new(); gr.colors = [Color(d[3]), Color(d[4])]; var tx := GradientTexture2D.new(); tx.gradient = gr; tx.fill_to = Vector2(0, 1); tx.width = 4; tx.height = 16
+		var p := TextureRect.new(); p.texture = tx; p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; p.position = Vector2(1, 1); p.size = Vector2(d[1] - 2, d[2] - 2); ram.add_child(p)
+		_paski[d[0]] = p; y += d[2] + 6
+	_wosk = _napis(_gora, "", 16, _tekst, Color("ffdca0")); _wosk.position = Vector2(20, y)
+	_cel1 = _napis(_gora, "", 26, _gotyk, Color("ffe7bb")); _cel2 = _napis(_gora, "", 16, _tekst, Color("e5cb9c"))
+	for c in [[_cel1, 10], [_cel2, 42]]: c[0].set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE); c[0].offset_right = -22; c[0].offset_left = 400; c[0].offset_top = c[1]; c[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_powiedz = _napis(_gora, "", 21, _tekst, Color("ffe9c4")); _wielki = _napis(_gora, "", 84, _gotyk, Color("ffe2ad")); _tip = _napis(_gora, "", 18, _tekst, Color("ffe0a6"))
+	for c in [[_powiedz, 0.27], [_wielki, 0.12], [_tip, 0.74]]:
+		c[0].anchor_left = 0.2; c[0].anchor_right = 0.8; c[0].anchor_top = c[1]; c[0].anchor_bottom = c[1]; c[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c[0].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c[0].modulate.a = 0
+	_drogowskaz.draw.connect(func() -> void:
+		for i in 4: _drogowskaz.draw_circle(Vector2.ZERO, 9 + i * 4, Color(1, 0.6, 0.2, 0.09))
+		_drogowskaz.draw_colored_polygon([Vector2(0, -13), Vector2(9, 8), Vector2(0, 4), Vector2(-9, 8)], Color("ffbf5e")))
+	_gora.add_child(_drogowskaz)
+	_menu.color = Color("08070dc4"); _pelny(_menu); _menu.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_menu)
+	var sr := CenterContainer.new(); _pelny(sr); _menu.add_child(sr); sr.add_child(_kolumna); _kolumna.add_theme_constant_override("separation", 16)
+
+func _pelny(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+func _winieta(c: Color, od: float, moc: float) -> ShaderMaterial:
+	var r := ColorRect.new(); _pelny(r); var m := ShaderMaterial.new(); m.shader = Shader.new()
+	m.shader.code = "shader_type canvas_item; uniform vec4 kolor; uniform float od; uniform float moc; void fragment(){ COLOR=vec4(kolor.rgb, smoothstep(od,1.02,length(UV-vec2(0.5))*1.414)*moc); }"
+	m.set_shader_parameter("kolor", c); m.set_shader_parameter("od", od); m.set_shader_parameter("moc", moc); r.material = m; add_child(r); return m
+func _napis(rodzic: Control, t: String, rozmiar: int, f: Font, c: Color) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_font_override("font", f); l.add_theme_font_size_override("font_size", rozmiar); l.add_theme_color_override("font_color", c); l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_offset_y", 2); l.add_theme_constant_override("shadow_offset_x", 0); l.add_theme_constant_override("shadow_outline_size", 5)
+	rodzic.add_child(l); return l
+
+func powiedz(t: String, s := 4.0) -> void: _powiedz.text = t; _powiedz_t = s
+func wielki(t: String, s := 2.6) -> void: _wielki.text = t; _wielki_t = s
+func czysc() -> void: _powiedz_t = 0; _wielki_t = 0; _powiedz.modulate.a = 0; _wielki.modulate.a = 0; czerwien = 0
+func odswiez_cel() -> void:
+	if not gra.ile_plonie(): _cel1.text = "Watra w gaju"; _cel2.text = "Unieś gromnicę przy wygasłym ognisku."
+	elif gra.wrogowie.any(func(e: Wrog) -> bool: return e.zyje()): _cel1.text = "Błędnik"; _cel2.text = "Watra płonie. Pokonaj tego, kto jej pilnował."
+	else: _cel1.text = "Dolina Watr"; _cel2.text = ""
+
+func klatka(dt: float) -> void:
+	var k := gra.kat
+	for d in [["hp", k.hp / Kat.ZYCIE], ["sily", k.sily / 100], ["plomien", k.plomien / 100]]: _wart[d[0]] += (d[1] - _wart[d[0]]) * Narz.ku(14, dt); _paski[d[0]].scale.x = maxf(0, _wart[d[0]])
+	_wosk.text = "Gromnice: %d" % k.ladunki
+	_powiedz_t -= dt; _wielki_t -= dt; _powiedz.modulate.a = move_toward(_powiedz.modulate.a, 1.0 if _powiedz_t > 0 else 0.0, dt * 2.5); _wielki.modulate.a = move_toward(_wielki.modulate.a, 1.0 if _wielki_t > 0 else 0.0, dt * 1.4)
+	czerwien = maxf(0, czerwien - dt * 1.8); _czerw.set_shader_parameter("moc", czerwien)
+	# drogowskaz do wygasłej watry i podpowiedź klawisza
+	var tip := ""; _drogowskaz.visible = false
+	for w in gra.dolina.ogniska:
+		if w.pali: continue
+		var dx: float = w.x - k.x; var dz: float = w.z - k.z; var d := Vector2(dx, dz).length()
+		if d < 4.2: tip = "Przytrzymaj F, żeby rozpalić watrę"
+		if d > 9:
+			var v := Vector2((dx - dz) / 1.414, (dx + dz) / 1.414 * 0.8).normalized(); var s := _gora.size; var q := minf((s.x / 2 - 60) / maxf(0.001, absf(v.x)), (s.y / 2 - 70) / maxf(0.001, absf(v.y)))
+			_drogowskaz.visible = true; _drogowskaz.position = s / 2 + v * q; _drogowskaz.rotation = v.angle() + PI / 2
+	var kp: Dictionary = gra.dolina.kapliczka
+	if Vector2(kp.x - k.x, kp.z - k.z).length() < 3.4 and (k.hp < Kat.ZYCIE or k.ladunki < Kat.LADUNKI): tip = "Unieś gromnicę przy kapliczce"
+	if tip: _tip.text = tip
+	_tip.modulate.a = move_toward(_tip.modulate.a, 1.0 if tip and k.lampa < 0.5 else 0.0, dt * 4)
+
+# ===== MENU
+func _guzik(t: String, f: Callable, glowny := true) -> Button:
+	var b := Button.new(); b.text = t; b.add_theme_font_override("font", _tekst); b.add_theme_font_size_override("font_size", 21 if glowny else 17)
+	for s in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(s, Color("ffeccb"))
+	for s in [["normal", 0.0], ["hover", 0.12], ["pressed", -0.1], ["focus", 0.0]]:
+		var st := StyleBoxFlat.new(); st.bg_color = Color("6d331ce6" if glowny else "1b1318e6").lightened(maxf(0, s[1])).darkened(maxf(0, -s[1])); st.border_color = Color("ffcf88" if glowny else "8d6a3f"); st.set_border_width_all(2 if s[0] == "focus" else 1); st.set_corner_radius_all(4)
+		if s[0] == "focus": st.draw_center = false
+		st.content_margin_left = 30 if glowny else 20; st.content_margin_right = st.content_margin_left; st.content_margin_top = 10; st.content_margin_bottom = 10; b.add_theme_stylebox_override(s[0], st)
+	b.pressed.connect(func() -> void: gra.dzwiek.graj("ui", 0.4); f.call()); return b
+
+func menu(rodzaj: String) -> void:
+	_menu.visible = rodzaj != ""; _gora.visible = rodzaj != "menu"
+	for c in _kolumna.get_children(): c.queue_free()
+	if rodzaj == "": return
+	var rzad := HBoxContainer.new(); rzad.alignment = BoxContainer.ALIGNMENT_CENTER; rzad.add_theme_constant_override("separation", 12)
+	var tytul := {"menu": "Gromnica", "pauza": "Pauza", "koniec": "Koniec próby"}; var opis := ""
+	match rodzaj:
+		"menu": opis = "Dolina Watr. Pasterze zostawili w gaju ognisko, które już nie płonie.\nKtoś pilnuje, żeby tak zostało."; rzad.add_child(_guzik("Zagraj", gra.zacznij))
+		"pauza": rzad.add_child(_guzik("Wróć do gry", gra.wznow)); rzad.add_child(_guzik("Zacznij od nowa", gra.zacznij, false))
+		"koniec": opis = "Watra w gaju znowu płonie.\nCzas: %d:%02d. Zgony: %d." % [int(gra.czas_gry / 60), int(gra.czas_gry) % 60, gra.zgony]; rzad.add_child(_guzik("Zagraj jeszcze raz", gra.zacznij))
+	var cisza := func() -> String: return "Dźwięk: wyłączony" if gra.dzwiek.wyciszony else "Dźwięk: włączony"
+	var bd := _guzik(cisza.call(), func() -> void: pass, false); bd.pressed.connect(func() -> void: gra.dzwiek.wyciszony = not gra.dzwiek.wyciszony; bd.text = cisza.call(); gra.zapisz_ustawienia()); rzad.add_child(bd)
+	rzad.add_child(_guzik("Wyjdź z gry", func() -> void: gra.get_tree().quit(), false))
+	for d in [[tytul[rodzaj], 92, _gotyk, Color("ffe2ad")], [opis, 19, _tekst, Color("e5cda2")]]:
+		if d[0]: var l := _napis(_kolumna, d[0], d[1], d[2], d[3]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kolumna.add_child(rzad); (rzad.get_child(0) as Button).grab_focus.call_deferred()
+	if rodzaj != "koniec":
+		var l := _napis(_kolumna, "Ruch: W, A, S, D lub strzałki. Cios: J albo lewy przycisk myszy. Unik: spacja.\nGromnica: F albo prawy przycisk myszy. Krótko leczy, przytrzymana unosi światło.\nPauza: Esc. Pełny ekran lub okno: F11.", 16, _tekst, Color("bfa47a")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

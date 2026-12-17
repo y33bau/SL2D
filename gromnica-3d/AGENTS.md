@@ -10,6 +10,8 @@ Osobna gra w świecie Gromnicy, widok izometryczny 3D. Ten folder nie korzysta z
 
 ## Stan prac
 
+**Od 17.12.2026 grę rozwijamy w Godocie: `../gromnica-godot/AGENTS.md`.** Ten folder jest wzorem ruchu, walki, mapy i modeli. Nie dodawaj tu nowych rzeczy bez prośby autora.
+
 ### Przekazanie 2026-12-17 (Claude)
 **Decyzja autora:** na razie skupiamy się na PC, telefon nie jest tak ważny. Sprawdzaj przede wszystkim komputer (klawiatura i mysz, duże okno). Dotyk zostaje w grze, ale nie jest teraz priorytetem i nie wymaga testu przy każdej zmianie.
 
