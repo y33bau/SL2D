@@ -25,6 +25,11 @@ Przeniesienie `../gromnica-3d` (przeglądarka, three.js) do **Godota 4.7.2**, Fo
 
 ## Stan prac
 
+### 2026-12-17 (Claude): dopracowany Kat, wersja 0.3.1
+Autor: „kontynuuj prace”, więc po tarczy i padzie zaczęliśmy dopracowywać modele, najpierw Kata. Model Kata ma teraz własne źródło w `narzedzia/kat.js` (kopia z `../gromnica-3d/kat.js`, wersji przeglądarkowej nie ruszamy). Zmiany: gładkie cieniowanie (krawędzie ostrzejsze niż 43° zostają, `toCreasedNormals` w eksporcie), rysie futro według wzoru 2D zamiast kolców (szara peleryna otwarta z przodu, futrzane czapy na barkach, ciemne cętki, ciemniejszy postrzępiony brzeg), miękki szary brzeg kaptura, haft kaptura jako ciągła lamówka, ciemniejsza broda, krótszy i węższy dół kożucha (widać buty). Model ma ok. 28 tys. trójkątów (było 12 tys.), czas klatki bez zmian (4,4–6,0 ms w 2560×1440).
+Nowy tryb: `godot --path . -- --portret=FOLDER` robi zbliżenia Kata z czterech stron i w kilku ruchach.
+**Czeka na ocenę autora.** Dalej (propozycja): kożuch z łatami i szwami jak na wzorze, potem wrogowie.
+
 ### 2026-12-17 (Claude): tarcza i pad, wersja 0.3.0
 Autor zgodził się na liczby („Tak, dodaj”). **Tarcza: L albo Q (pad: LB).** Wciśnięta do 0,2 s przed ciosem paruje: brak obrażeń, wróg ogłuszony na 1,5 s, następny cios Kata to kontra ×3 (boss ×2,5). Przytrzymana blokuje: wolny krok, siły nie wracają, cios zabiera 1,25 siły za punkt obrażeń, a gdy sił brak, przechodzi. Tarcza działa tylko od przodu i tylko na ciosy z **żółtym** znakiem (zamachy, pchnięcie, skok Błędnika). **Czerwone** (młoty, susel, taniec, korzenie) trzeba omijać.
 Model: tarcza jest osobnym węzłem `tarcza` w `kat.glb` (wycina ją `narzedzia/eksport_modeli.mjs`, `node eksport_modeli.mjs <folder z node_modules> kat`). Z pleców wędruje przed Kata (`_ustaw_tarcze()` w `kat.gd`).

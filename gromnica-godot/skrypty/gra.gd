@@ -38,7 +38,7 @@ func _ready() -> void:
 	var pod := kat.poz() - Vector3(0, 0.6, 0); var zn := efekty.znak(0.5, TAU); efekty.ustaw_znak(zn, pod, 0, 0.5); efekty.smuga(pod, 0, 1, 0.5, Color.WHITE); efekty.blysk(pod, Color.WHITE, 0.5, 0.5)
 	get_tree().create_timer(0.6).timeout.connect(func() -> void: if is_instance_valid(zn): efekty.usun_znak(zn))
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--test") or arg.begins_with("--zrzuty"): var t: Node = load("res://test/test.gd").new(); t.gra = self; add_child(t); break
+		if arg.begins_with("--test") or arg.begins_with("--zrzuty") or arg.begins_with("--portret"): var t: Node = load("res://test/test.gd").new(); t.gra = self; add_child(t); break
 
 # napis na czas budowania doliny
 func _wczytywanie() -> void:

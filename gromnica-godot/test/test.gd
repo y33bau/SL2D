@@ -4,6 +4,7 @@
 #       godot --path . -- --test=przyciecia   bot gra na żywo całą dolinę i wypisuje klatki dłuższe niż 12 ms
 #       godot --path . -- --test=pomiar     mierzy czas klatki (bez synchronizacji z ekranem)
 #       godot --path . -- --zrzuty=FOLDER   zapisuje zrzuty z kamery gry
+#       godot --path . -- --portret=FOLDER  Kat z bliska z czterech stron i w kilku pozach
 extends Node
 var gra: Gra
 
@@ -12,6 +13,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--zrzuty="): await _zrzuty(a.trim_prefix("--zrzuty="))
+		elif a.begins_with("--portret="): await _portret(a.trim_prefix("--portret="))
 		elif a == "--test=klawisze": await _klawisze()
 		elif a == "--test=zasady": _zasady(); _tarcza()
 		elif a == "--test=przyciecia": await _przyciecia()
@@ -213,3 +215,16 @@ func _tarcza() -> void:
 	o = proba.call(3, "zamach", 0.1, false); _ok("parowanie zamachu Czuhajstra", k.hp == 120 and o.kontra and o.stan == "ogluszony")
 	k.nacisnij("atak"); _kroki(50); _ok("kontra na bossa: ×2,5 (480 → %d)" % o.hp, o.hp == 480 - 40)
 	k.stan = "blok"; k.a = 0; k.nietykalny = 0; k.hp = 120; k.oberwij(20, k.x, k.z - 3, null, true); _ok("blok od tyłu nie chroni", k.hp == 100)
+
+# Kat z bliska: kamera krąży wokół niego (do oceny modelu)
+func _portret(f: String) -> void:
+	DirAccess.make_dir_recursive_absolute(f); var k := gra.kat; gra.zacznij(); gra.hud.czysc(); gra.hud.visible = false
+	for w in gra.wrogowie: w.stan = "znikl"; w.visible = false
+	var ujecie := func(n: String, b: float, odl := 7.5, wys := 2.6) -> void:
+		var c := k.poz() + Vector3(0, 1.05 if odl > 5 else 1.75, 0); gra._kam.position = c + Vector3(sin(k.a + b) * odl, wys, cos(k.a + b) * odl); gra._kam.look_at(c); await _zapisz(f, n)
+	_staw(-31.5, 22.5, 0.3, 120)
+	for b: Array in [["1_przod", 0.0], ["2_bok_lewy", PI / 2], ["3_tyl", PI], ["4_bok_prawy", -PI / 2], ["5_trzy_czwarte", 0.6]]: await ujecie.call(b[0], b[1])
+	await ujecie.call("6_glowa", 0.35, 3.4, 1.0)
+	k.tarcza_start(); _kroki(30); await ujecie.call("7_blok", 0.6); k.tarcza_stop(); _kroki(40)
+	gra.bot = Vector2(sin(k.a), cos(k.a)); _kroki(40); await ujecie.call("8_bieg", 1.2); gra.bot = Vector2.ZERO; _kroki(30)
+	k.nacisnij("atak"); _kroki(14); await ujecie.call("9_cios", 0.9)
