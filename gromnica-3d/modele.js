@@ -24,7 +24,6 @@ function fur(n,[rx,ry,rz],[x,y,z],len,cols,w=.09,from=-.8,to=1){
     const L=len*(.75+rnd()*.5);l.push(p(cone(w*(.8+rnd()*.5),L,4),cols[i%cols.length],[x+d.x*rx+o.x*L*.3,y+d.y*ry+o.y*L*.3,z+d.z*rz+o.z*L*.3],[e.x,e.y,e.z]))}
   return l;
 }
-const blade=()=>{const s=new T.Shape();s.moveTo(0,-.09);s.quadraticCurveTo(.2,-.1,.34,-.31);s.quadraticCurveTo(.48,0,.36,.3);s.quadraticCurveTo(.2,.1,0,.09);return new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false})};
 
 // --- postacie: korpus, głowa, ręce, nogi; każda część obraca się w stawie
 function rig(mat,{hip,body,head,armL,armR,legs,sh,neck,leg,tool}){
@@ -35,26 +34,6 @@ function rig(mat,{hip,body,head,armL,armR,legs,sh,neck,leg,tool}){
   return r;
 }
 const eyes=(r,c,x,y,z,s)=>{const m=new T.MeshBasicMaterial({color:c,fog:false});for(const d of[-1,1]){const e=new T.Mesh(ball(s,6,4),m);e.position.set(d*x,y,z);r.head.add(e)}r.eyes=m};
-export function kat(mat,glowMat){
-  const G=['#85868c','#6a6b73','#9c9b9c','#5a5962'];
-  const r=rig(mat,{hip:.82,sh:[.4,.56],neck:[.03,.8],leg:.16,
-    body:[p(cyl(.3,.46,.72,10),'#37323a',[0,-.12,0],[0,0,0],1,'#4b444a'),p(cyl(.34,.3,.5,9),'#54494a',[0,.4,0]),p(cyl(.325,.325,.09,10),'#5c3b22',[0,.16,0]),p(box(.12,.12,.05),'#c39a51',[0,.16,.32]),
-      ...fur(30,[.44,.2,.35],[0,.6,0],.34,G,.11,-.7,.9),...fur(16,[.42,.3,.4],[0,0,-.04],.36,G,.1,-.95,-.2),
-      p(cone(.4,.95,7),'#7c1c1a',[0,.22,-.24],[.16,0,0],[1,1,.45],'#a52a22')],
-    head:[p(ball(.27,9,7),'#9c2420',[0,.12,-.03],[0,0,0],[1,1.08,1.05],'#bb342a'),p(cone(.19,.4,7),'#a82a23',[0,.3,-.22],[-1.05,0,0]),p(new T.TorusGeometry(.215,.055,5,12),'#7f1a19',[0,.1,.13],[-.1,0,0],[1,1.12,1]),
-      p(ball(.2,8,6),'#8d6234',[0,.1,.13],[0,0,0],[.95,1.1,.72],'#c0905a'),p(cone(.06,.15,4),'#6f4824',[0,.07,.3],[1.5,0,0]),p(cone(.065,.17,4),'#b08048',[.13,.32,.13],[0,0,-.25]),p(cone(.065,.17,4),'#b08048',[-.13,.32,.13],[0,0,.25]),
-      p(box(.075,.03,.03),'#140b08',[.075,.13,.265],[0,0,.2]),p(box(.075,.03,.03),'#140b08',[-.075,.13,.265],[0,0,-.2]),
-      p(cone(.14,.44,6),'#8f8d8a',[0,-.2,.16],[Math.PI-.12,0,0],[1,1,.65],'#c9c6bf')],
-    armL:[p(cyl(.1,.085,.5),'#5b5054',[0,-.25,0]),p(ball(.09,6,5),'#4a2f20',[0,-.54,0]),
-      p(cyl(.36,.36,.06,14),'#5d3d25',[.13,-.36,.03],[0,0,Math.PI/2],1,'#7b5331'),p(new T.TorusGeometry(.36,.035,5,16),'#8b8d93',[.13,-.36,.03],[0,Math.PI/2,0]),p(ball(.1,7,5),'#a5a7ad',[.17,-.36,.03],[0,0,0],[.6,1,1])],
-    armR:[p(cyl(.1,.085,.5),'#5b5054',[0,-.25,0]),p(ball(.09,6,5),'#4a2f20',[0,-.54,0])],
-    legs:()=>[p(cyl(.12,.1,.6),'#2c262b',[0,-.32,0]),p(box(.17,.2,.32),'#2b1c14',[0,-.71,.05])],
-    tool:{at:[0,-.54,0],parts:[p(cyl(.03,.035,1.25,6),'#6b4526',[0,0,.32],[Math.PI/2,0,0]),p(blade(),'#8e949c',[0,-.06,.82],[0,-Math.PI/2,-Math.PI/2],1.15,'#dde1e6')]}});
-  // latarnia z gromnicą: przy pasie albo uniesiona w lewej ręce
-  const lan=()=>{const g=new T.Group(),m=new T.Mesh(join([p(cyl(.1,.12,.04,6),'#4a3722',[0,-.28,0]),p(cone(.13,.12,6),'#4a3722',[0,-.02,0]),...[0,1,2].map(i=>p(cyl(.012,.012,.24,4),'#6f5532',[Math.cos(i*2.1)*.1,-.16,Math.sin(i*2.1)*.1])),p(new T.TorusGeometry(.05,.012,4,8),'#8d6f43',[0,.08,0])]),mat);m.castShadow=false;const f=new T.Mesh(cone(.055,.17,6),glowMat);f.position.y=-.16;g.add(m,f);return g};
-  r.belt=lan();r.belt.position.set(.3,.12,.22);r.body.add(r.belt);r.held=lan();r.held.position.set(0,-.6,.05);r.aL.add(r.held);
-  return r;
-}
 export function bladnik(mat){const c=['#6f7c88','#525d6a','#8c969d'];const r=rig(mat,{hip:.95,sh:[.3,.6],neck:[.16,.78],leg:.12,
   body:[p(cyl(.2,.4,1.05,8),'#3a434f',[0,-.2,0],[0,0,0],1,'#69757f'),p(cyl(.27,.2,.5,8),'#69757f',[0,.45,.04],[.25,0,0]),...fur(18,[.32,.25,.3],[0,.55,0],.45,c,.09,-.8,.8),...fur(14,[.36,.2,.36],[0,-.5,0],.5,c,.1,-.6,.2)],
   head:[p(ball(.2,8,6),'#2a2f38',[0,.1,0],[0,0,0],[1,1.15,1],'#56606b'),p(cone(.19,.5,6),'#56606b',[0,.28,-.17],[-.9,0,0]),p(ball(.15,7,5),'#d8d4c4',[0,.06,.1],[0,0,0],[.85,1.2,.7]),p(box(.1,.07,.04),'#17120f',[0,-.06,.2])],
