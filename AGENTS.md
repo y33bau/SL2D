@@ -128,6 +128,10 @@ Zlecenia dla autora piszemy jako jeden plik z gotowymi promptami krok po kroku i
 
 Pełna historia wpisów jest w `HISTORIA_PRAC.md`. Tu jest tylko stan bieżący. Nowy wpis dopisuj na górze, krótko: data, kto, wersja, co zmienione, jak sprawdzone, czego nie sprawdzono.
 
+### Decyzja autora 2026-12-17: gra 2D gotowa, dalej wersja 3D
+
+Autor uznał Gromnicę 2D (0.9.25) za gotową, a poprawki wprowadzi kiedyś. Nie proponuj nowych prac w grze 2D, dopóki o nie nie poprosi. Teraz rozwijamy wersję 3D w folderze `gromnica-3d/` na gałęzi `gromnica-3d`. Zacznij od `gromnica-3d/AGENTS.md`. Autor zagrał w prototyp Doliny Watr: feeling mu się podoba, mimo prostych brył. Nie scalaj tej gałęzi z `main` bez jego zgody.
+
 ### Przekazanie 2026-12-17 (Claude, wersja 0.9.25)
 
 **Gdzie jesteśmy:** gra ma całą kampanię I–X z epilogiem. Plan po audycie (H1–H11) jest zrobiony. Zostaje wydanie 1.0 (G3 w `zlecenia/07_ZAMKNIECIE.md`). Gałęzie `codex/final` i `main` na GitHubie są równe.
