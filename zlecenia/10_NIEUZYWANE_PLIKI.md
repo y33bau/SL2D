@@ -1,51 +1,26 @@
 # Spis nieużywanych plików w `assets/`
 
-Stan 17.12.2026, wersja 0.9.25. Niczego nie skasowano ani nie przeniesiono.
+Stan 17.12.2026, wersja 0.9.25.
 
-**Jak sprawdzone:** najpierw z kodu (wszystkie miejsca, które wczytują obrazy i dźwięki), potem w przeglądarce: start ośmiu krain i zamku, trzy areny, Próby, Księga dróg i strona ruchów Kata, a siedem krain także z ustawieniami telefonu. Gra wczytała 286 plików i żadnego z grupy 1 ani 2. Wspomnienia, dalsze komnaty zamku, Nawia i epilog są sprawdzone tylko w kodzie.
+## Usunięte za zgodą autora (60 plików, 45,4 MB)
 
-| Grupa | Pliki | MB | Propozycja |
-| --- | --- | --- | --- |
-| 1. Nieużywane | 66 | 47,2 | przenieść do `art_src/stare_assets/` |
-| 2. Nieużywane, ale zostają | 4 | 0,6 | zostawić |
-| 3. Zapas na wypadek błędu | 25 | 31,1 | zostawić |
+- 54 powiększone wersje dawnych teł z `tla/duze/` i `tla/telefon/`. Gra wczytuje dziś dalekie tła z `assets/krainy`.
+- 6 dawnych teł: `knieja/brzezina.png`, `knieja/topiel.png`, `tatry/hale.webp`, `zupa/jezi.png`, `zupa/kopalnia.png`, `hd/pan_galeria.webp`.
 
-Przeniesienie nie przyspieszy gry, bo tych plików i tak nie wczytuje. Zmniejszy za to paczkę do publikacji. Cały folder `assets/` ma 234 MB.
+Usunięte są też ich wpisy w `assets/tla/tla.js`, `tools/build_tla.py` i wczytywanie w `game.js`. Plik można odzyskać z historii, np. `git checkout cb634bc -- assets/zupa/jezi.png`.
 
-## 1. Nieużywane (47,2 MB)
+**Jak sprawdzone:** w przeglądarce na komputerze start ośmiu krain, komnaty zamku, wszystkie wspomnienia, Echa krain, Nawia i epilog, Próby, Księga dróg i strona ruchów Kata, a z ustawieniami telefonu krainy, Echa i część Nawii. Bez brakujących plików i błędów gry. Bez prawdziwego telefonu.
 
-### Dawne obrazy
+## Nieużywane, jeszcze w `assets/` (6 plików, 1,8 MB)
 
-| Plik w `assets/` | KB | Co to jest |
-| --- | --- | --- |
-| `hd/egzekucje.js` | 1 | opis dawnego arkusza egzekucji |
-| `hd/egzekucje.webp` | 492 | dawne egzekucje, dziś są w arkuszu Kata |
-| `hd/mamuna.webp` | 48 | dawna mamuna |
-| `hd/pan_galeria.webp` | 773 | dawne tło Żupy |
-| `jura/flisak.webp` | 343 | dawny Flisak |
-| `jura/kantor.webp` | 408 | dawny Kantor |
-| `knieja/brzezina.png` | 2790 | dawne tło Kniei |
-| `knieja/topiel.png` | 2780 | dawne tło Kniei |
-| `tatry/hale.webp` | 615 | dawne tło Tatr |
-| `wosk/wyrok.webp` | 480 | dawny obraz wyroku, gra używa „wyrok_pisanie” |
-| `zupa/jezi.png` | 2608 | dawne tło Żupy |
-| `zupa/kopalnia.png` | 2674 | dawne tło Żupy |
+To nie są tła, więc zostały do decyzji autora: `hd/egzekucje.js`, `hd/egzekucje.webp`, `hd/mamuna.webp`, `jura/flisak.webp`, `jura/kantor.webp`, `wosk/wyrok.webp`.
 
-### Powiększone wersje dawnych teł (33,2 MB)
-
-Gra wczytuje dziś dalekie tła z `assets/krainy`, więc tych wersji już nie szuka.
-
-- `tla/duze/` (komputer, 28 plików, 22,4 MB): brzezina, dunajec, galeria, hale, kopalnia, las, polana, poloniny0, poloniny1, poloniny2, poloniny3, szlak0, szlak1, szlak2, szlak3, szlak4, szlak5, szlak6, szlak8, sztolnia, tatry1, tatry2, tatry3, tatry4, tatry5, tatry6, topiel, zupa.
-- `tla/telefon/` (telefon, 26 plików, 10,8 MB): brzezina, dunajec, kopalnia, las, polana, poloniny0, poloniny1, poloniny2, poloniny3, szlak0, szlak1, szlak2, szlak3, szlak4, szlak5, szlak6, szlak8, sztolnia, tatry1, tatry2, tatry3, tatry4, tatry5, tatry6, topiel, zupa.
-
-Przy przenoszeniu trzeba też usunąć te nazwy z `tools/build_tla.py` i z `assets/tla/tla.js`, żeby skrypt ich nie odtworzył.
-
-## 2. Nieużywane, ale zostają
+## Nieużywane, ale zostają
 
 - `warstwy_tla/rozstaje_srodek.webp` i `rozstaje_blisko.webp`: pas doliny w Rozstajach, wyłączony celowo, bo zasłaniał zaćmienie. Można go włączyć z powrotem.
 - `moby/moby.json` i `warstwy_tla/warstwy.json`: opisy, które zapisują skrypty z `tools/`.
 
-## 3. Zapas na wypadek błędu (31,1 MB)
+## Zapas na wypadek błędu (31,1 MB)
 
 Gra sięga po nie tylko wtedy, gdy zwykły plik się nie wczyta.
 

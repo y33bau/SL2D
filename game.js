@@ -5021,8 +5021,7 @@
   if(SALT) for(const n of ['obsada','ruch','props','pomosty','wywiew']){
     const im=saltImages[n]=new Image();
     if(n==='pomosty') im.onload=()=>strips.clear();
-    if(n==='galeria')im.onerror=()=>{im.onerror=null;im.src='assets/zupa/jezi.png'};
-    painting(im,n,n==='galeria'?'assets/hd/pan_galeria.webp':'assets/'+(n==='zupa'?'interfejs':'zupa')+'/'+n+'.png');
+    painting(im,n,'assets/zupa/'+n+'.png');
   }
   const mineViews=SALT?[0,2,1,0,3].map(i=>farView('zupa'+i)):[];
   const post=SALT&&FINE.podpora?painting(new Image(),'podpora','assets/zupa/props.png'):null;

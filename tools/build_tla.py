@@ -30,19 +30,9 @@ JOBS = {
     'daleko': ('assets/hd/pan_daleko.webp', None, 480, 320, 'ao'),
     'srodek': ('assets/hd/pan_srodek.webp', None, 480, 320, 'ao'),
     'blisko': ('assets/hd/pan_blisko.webp', None, 720, 320, 'ao'),
-    'kopalnia': ('assets/zupa/kopalnia.png', None, 620, 354, ''),
-    'galeria': ('assets/hd/pan_galeria.webp', None, 752, 510, ''),
-    'zupa': ('assets/interfejs/zupa.png', None, 680, 382, ''),
     'podpora': ('assets/zupa/props.png', (1783, 35, 2152, 685), 179, 315, 'a'),
     'laczniki': ('assets/hd/pan_laczniki.webp', None, 432, 348, 'az'),
-    'sztolnia': ('assets/knieja/sztolnia.png', None, 588, 364, ''),
-    'brzezina': ('assets/knieja/brzezina.png', None, 550, 340, ''),
-    'topiel': ('assets/knieja/topiel.png', None, 965, 475, ''),
-    'las': ('assets/knieja/las.png', None, 625, 332, ''),
-    'polana': ('assets/knieja/polana.png', None, 830, 367, ''),
     'grzbiet': ('assets/poloniny/grzbiet.webp', None, 590, 198, 'a'),
-    'hale': ('assets/tatry/hale.webp', None, 430, 430, 'az'),
-    'dunajec': ('art_src/hd/tatry/dunajec.png', None, 640, 320, ''),
     'austria': ('art_src/hd/zrodlo/odnoga.png', (0, 4, 1254, 623), 480, 270, ''),
     'jura': ('art_src/hd/zrodlo/odnoga.png', (0, 631, 1254, 1250), 480, 270, ''),
     'czuwanie': ('assets/interfejs/czuwanie.webp', None, 480, 270, 'z'),
@@ -51,17 +41,7 @@ for n in range(3):
     JOBS[f'echo_{n}'] = (f'assets/hd/echo_{n}.webp', None, 480, 270, '')
 for n in range(6):
     JOBS[f'kraina{n + 1}'] = (f'assets/interfejs/kraina{n + 1}.webp', None, 480, 270, '')
-for n, (src, w, h) in enumerate((('buczyna', 745, 305), ('buczyna', 600, 311), ('berdo', 615, 303), ('berdo', 1350, 286))):
-    top = n % 2 * 512 + 2
-    JOBS[f'poloniny{n}'] = (f'art_src/hd/poloniny/{src}.png', (0, top, 1536, top + 508), w, h, '')
-for n in range(6):
-    top = n % 2 * 627 + 3
-    src = ('doliny', 'hala', 'rysy')[n // 2]
-    JOBS[f'tatry{n + 1}'] = (f'art_src/hd/tatry/{src}.png', (0, top, 1254, top + 621), 640, 320, '')
-for n in range(9):
-    top = n % 3 * 418 + 5
-    src = ('zejscie', 'beskidy', 'grota')[n // 3]
-    JOBS[f'szlak{n}'] = (f'art_src/hd/zrodlo/{src}.png', (0, top, 1254, top + 408), 909, 296, '')
+JOBS['szlak7'] = ('art_src/hd/zrodlo/grota.png', (0, 423, 1254, 831), 909, 296, '')
 
 
 def upscale(tool, im, tmp):
