@@ -10,6 +10,19 @@ Osobna gra w świecie Gromnicy, widok izometryczny 3D. Ten folder nie korzysta z
 
 ## Stan prac
 
+### Przekazanie 2026-12-17 (Claude)
+**Decyzja autora:** na razie skupiamy się na PC, telefon nie jest tak ważny. Sprawdzaj przede wszystkim komputer (klawiatura i mysz, duże okno). Dotyk zostaje w grze, ale nie jest teraz priorytetem i nie wymaga testu przy każdej zmianie.
+
+**Gdzie jesteśmy:** Dolina Watr jest grywalna od początku do końca. Kat, czterej wrogowie i otoczenie mają nowe modele według wzorów z gry 2D. Autor prosił o nie po kolei; nowych wrogów i otoczenia jeszcze nie ocenił po zagraniu.
+
+**Następny krok wybiera autor.** Pomysły, na które jeszcze nie ma zgody: pad, parowanie i blok, popiół i zapis, ostrzejszy obraz na PC (lepsze cienie, poświata ognia), druga kraina. Balansu nie zmieniaj bez zgody.
+
+**Niesprawdzone:** trudność dla człowieka, dźwięk ze słuchu, prawdziwy telefon.
+
+**Do wiedzy:** panel przeglądarki w aplikacji potrafi odświeżać obraz tylko 3 razy na sekundę, także przy starej wersji. Płynność mierz czasem klatki (`g3.tick` i `readPixels`), nie liczbą klatek w panelu. Bota puszczaj po 20 razy, bo przy 5 wyniki mocno skaczą.
+
+**Czeka lokalnie, bez zgody na wysłanie:** commit 2967642 (dopisek o muzyce w README, gałęzie `codex/final` i `proba/swiatlo`) i 821f07f (próba światła w grze 2D, `proba/swiatlo`).
+
 ### 2026-12-17 (Claude): nowe otoczenie
 Wszystko według wzorów Połonin z gry 2D, w `otoczenie.js`: jodły z gałęzi, rdzawe i gięte wiatrem buki z liści, uschłe drzewa, krzaki, omszałe łupki, złota trawa z kłosami, paprocie, trzciny, liście pod bukami, koliba z bali z dachem z dranic, krzyż o trzech ramionach z ręcznikiem, kapliczka z Frasobliwym, watra, płoty i ciernie. Nowe przy kolibach: mielerz i stos drewna (mają kolizję). Nowa faktura ziemi i potok z nurtem, pianą i odblaskiem ognia. Drzewa, które zasłoniłyby ścieżkę od strony kamery, zastępują niskie krzaki, a ziemia ma „okienko” wokół Kata (`cut:2.4`). Rośliny są dzielone na kwadraty 24×24 (`place()`), więc karta rysuje tylko te w kadrze: na dotyku ok. 350 zamiast 460 tys. trójkątów, za to 70–120 zamiast 45–70 wywołań; czas klatki na komputerze podobny. Bot: 20 na 20, średnio 1,35 zgonu, jak przedtem. Podgląd: `places()` w `test/podglad.js`. Nie sprawdzono: prawdziwy telefon.
 
