@@ -60,4 +60,5 @@ Podłącz pad do telefonu albo do komputera i naciśnij na nim dowolny przycisk.
 
 ## Uwagi autora
 
-(tu agent wpisuje to, co zgłosił autor)
+- **17.12.2026, telefon:** autor napisał „Telefon jest ok”, bez uwag do poszczególnych punktów.
+- **Pad (D):** jeszcze bez odpowiedzi.

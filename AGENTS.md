@@ -143,10 +143,10 @@ Pełna historia wpisów jest w `HISTORIA_PRAC.md`. Tu jest tylko stan bieżący.
 - 0.9.5–0.9.10: prolog z obrazami, pytania rozdziałów, przegląd wszystkich tekstów.
 
 **Do zrobienia przed 1.0 (G3), propozycja autorowi czeka na zgodę:**
-1. Lista sprawdzenia na telefonie i padzie: gotowa w `zlecenia/09_LISTA_TELEFON_PAD.md`, czeka na wyniki autora.
+1. Lista sprawdzenia w `zlecenia/09_LISTA_TELEFON_PAD.md`: telefon autor potwierdził 17.12 („Telefon jest ok”), pad czeka na sprawdzenie.
 2. Nieużywane pliki w `assets/`: 60 starych teł (45 MB) usunięte 17.12 za zgodą autora, gra uruchomiona bez braków. Spis i 6 pozostałych plików w `zlecenia/10_NIEUZYWANE_PLIKI.md`.
 3. Napis „Zapalam gromnicę…” przy wolnym łączu: jest w grze od 14.12 (`awaitArt()`, `artMissing()`, `drawLoading()`).
-4. `README.md` i `CZYTAJ.md`: opis, sterowanie, ustawienia, tryb testera (bez kodu), licencje. `CZYTAJ.md` mówi jeszcze o „ośmiu krainach” i samym przełączaniu dźwięku.
+4. `README.md` i `CZYTAJ.md`: uaktualnione 17.12 (ustawienia, kopia zapisu, tryb testera bez kodu, rozdział X, pliki do hostingu, licencje, opis po angielsku).
 5. Po zgodzie autora tag `v1.0` i miejsce publikacji (wybiera autor, np. GitHub Pages lub itch.io).
 
 **Wstrzymane:** woda (czeka na obrazy autora, autor uznał ją za mniej pilną). Trudność bossów (H3) autor ocenia sam, grając.

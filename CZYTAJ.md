@@ -28,7 +28,9 @@ Po ukończeniu próby Łańcuta możesz wybrać „Rozpocznij próbę od nowa”
 
 ## Menu
 
-W index.html wybierz „Wybór rozdziału”, aby zobaczyć osiem krain. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” przełączysz dźwięk i muzykę.
+W index.html wybierz „Wybór rozdziału”, aby zobaczyć krainy, do których już dotarłeś. Cała droga ma dziesięć rozdziałów. „Kontynuuj” wznawia zapis rozdziału podanego pod tytułem. „Nowa pokuta” poprosi o potwierdzenie, jeśli zastąpi istniejący zapis. W „Ustawieniach” zmienisz głośność efektów i muzyki, drżenie obrazu, błyski i spowolnienie czasu. Te same ustawienia są w pauzie.
+
+„Ustawienia” → „Kopia zapisu” zapisuje cały postęp do pliku. Na innym urządzeniu wczytasz go w tym samym miejscu. Wczytana kopia zastępuje obecny postęp. „Kod testera” służy tylko do sprawdzania gry.
 
 - proby.html otwiera Próby bossów. Wybierz pełną walkę lub drugą fazę z połową zdrowia bossa. Kat zaczyna z wyposażeniem próbnym danej krainy. Śmierć automatycznie powtarza próbę. W pauzie możesz zacząć od początku albo zmienić przeciwnika. Próby nie korzystają z zapisu kampanii i nie przyznają nagród w kampanii.
 
@@ -83,7 +85,7 @@ Zwykły przeciwnik naziemny musi mieć najwyżej 35% zdrowia. Nie możesz go dob
 - tatry.html otwiera Podhale i Tatry z osobnym zapisem. W wyborze rozdziałów „Podhale i Tatry” wczytują kampanię, jeżeli dotarłeś tam po szóstym dzwonie.
 
 - poloniny.html otwiera Czarne Połoniny z osobnym zapisem. Kat zaczyna ze 160 PŻ i pięcioma gromnicami.
-- szlak.html zawiera mapę czterech rozdziałów i bestiariusz.
+- szlak.html zawiera mapę rozdziałów I–IX i bestiariusz.
 
 Po walce ze Słoną Wdową uderz w dzwon. Po trzech sekundach naciśnij Enter lub Atak. Kat wyjedzie do Kniei z dotychczasowymi ulepszeniami, popiołem, czasem i liczbą śmierci. W głównym menu wybierz Knieję Zabłąkanych, żeby wrócić do trzeciego rozdziału kampanii. Wyjście z treningowej Żupy ma osobny zapis.
 
@@ -137,9 +139,15 @@ Po siódmym dzwonie odczekaj trzy sekundy i wybierz Enter lub Atak. Żeby zaczą
 - **Skazaniec** w Żywcu uderza zerwanym łańcuchem. Paruj przy wyproście ręki, a potem rusz z kontrą.
 - **Wiślanica** na Baraniej Górze wysyła niską falę. Przeskocz ją. Błękitne kręgi zdradzają, gdzie przeciwniczka wynurzy się za chwilę.
 
+## X · Nawia
+
+W tym rozdziale nie ma walki. Przy każdym geście gra pokazuje na ekranie, co nacisnąć lub gdzie dotknąć. Niektóre gesty trzeba przytrzymać, a potem puścić.
+
 ## Sterowanie
 
 A i D lub strzałki poruszają bohaterem. Przytrzymaj spację, aby skoczyć wyżej. J wykonuje atak, K unik, L parowanie, F leczenie. E uruchamia mechanizm, kapliczkę lub dzwon. Tab otwiera mapę. Przy kapliczce można podróżować do innych zapalonych kapliczek. Esc otwiera pauzę.
+
+Żółta poświata zapowiada cios, który da się sparować. Przy czerwonej zrób unik.
 
 Na telefonie graj w poziomie. Poruszaj gałką po lewej. Przesuń ją w górę, aby skorzystać z mechanizmu lub kapliczki. Mapę otworzysz z pauzy.
 
@@ -193,4 +201,4 @@ Na polanie obserwuj złote szczeliny. Leszy budzi korzenie w ten sam sposób. Mo
 
 ## Wersja lokalna
 
-Zapisy należą do przeglądarki i lokalizacji plików. Tryb prywatny może je usunąć. W kampanii nowa pokuta rozpoczyna rozdział od początku. Bezpośrednie wejście do Żupy ma oddzielny postęp. Dźwięki przy otwieraniu lokalnych plików zależą od ustawień przeglądarki.
+Zapisy należą do przeglądarki i lokalizacji plików. Tryb prywatny może je usunąć, dlatego przed czyszczeniem przeglądarki zrób „Kopię zapisu”. W kampanii nowa pokuta rozpoczyna rozdział od początku. Bezpośrednie wejście do Żupy ma oddzielny postęp. Dźwięki przy otwieraniu lokalnych plików zależą od ustawień przeglądarki.
