@@ -43,6 +43,7 @@ var _iskry: Pula
 var _dymy: Pula
 var _smugi: Array = []
 var _znaki: Array = []
+var _blyski: Array = []
 
 static func kwadrat() -> QuadMesh:
 	if _kw == null: _kw = QuadMesh.new()
@@ -67,6 +68,10 @@ func poswiata(c: Color, s: float, moc := 0.5) -> MeshInstance3D:
 	m.scale = Vector3.ONE * s; m.set_instance_shader_parameter("kolor", c); m.set_instance_shader_parameter("moc", moc)
 	add_child(m); return m
 
+# krótki rozbłysk światła, np. stal o stal
+func blysk(p: Vector3, c: Color, s: float, zycie := 0.22) -> void:
+	var m := poswiata(c, s, 1.0); m.position = p; _blyski.append({"m": m, "t": 0.0, "zycie": zycie, "s": s})
+
 # miękka plama cienia pod stopami
 func cien(r: float) -> Decal:
 	var g := Gradient.new(); g.offsets = [0.0, 0.45, 1.0]; g.colors = [Color(0, 0, 0, 0.85), Color(0, 0, 0, 0.5), Color(0, 0, 0, 0)]
@@ -86,9 +91,10 @@ func smuga(p: Vector3, kat: float, strona: int, r: float, c: Color) -> void:
 	add_child(m); _smugi.append({"m": m, "t": 0.0, "strona": strona, "kat": kat})
 
 # znak na ziemi; zwraca węzeł, którym ruszamy przez ustaw_znak()
-func znak(r: float, luk: float) -> MeshInstance3D:
+# żółty: cios da się sparować albo zablokować; czerwony: trzeba uciekać
+func znak(r: float, luk: float, zolty := false) -> MeshInstance3D:
 	var p := PlaneMesh.new(); p.size = Vector2(2, 2)
-	var m := Narz.przezroczysty(Narz.material("znak"), p); m.scale = Vector3(r, 1, r); m.set_instance_shader_parameter("luk", luk); m.sorting_offset = -1
+	var m := Narz.przezroczysty(Narz.material("znak"), p); m.scale = Vector3(r, 1, r); m.set_instance_shader_parameter("luk", luk); m.set_instance_shader_parameter("zolty", 1.0 if zolty else 0.0); m.sorting_offset = -1
 	add_child(m); _znaki.append(m); return m
 func ustaw_znak(m: MeshInstance3D, p: Vector3, kat: float, f: float) -> void:
 	m.position = p + Vector3(0, 0.17, 0); m.rotation.y = kat; m.set_instance_shader_parameter("postep", f)
@@ -99,4 +105,7 @@ func krok(dt: float) -> void:
 	for s in _smugi.duplicate():
 		s.t += dt; s.m.rotation.y = s.kat + (s.t / 0.17 - 0.5) * s.strona * 0.9; s.m.set_instance_shader_parameter("moc", 1.3 * maxf(0, 1 - s.t / 0.17))
 		if s.t > 0.17: s.m.queue_free(); _smugi.erase(s)
+	for b in _blyski.duplicate():
+		b.t += dt; var k: float = b.t / b.zycie; b.m.scale = Vector3.ONE * b.s * (0.6 + 0.6 * k); b.m.set_instance_shader_parameter("moc", maxf(0, 1 - k))
+		if k >= 1: b.m.queue_free(); _blyski.erase(b)
 	_iskry.krok(dt); _dymy.krok(dt)

@@ -4,6 +4,8 @@ class_name Kat extends Node3D
 const CIOSY := [{"w": 0.13, "e": 0.34, "d": 16, "c": 11, "dir": 1}, {"w": 0.12, "e": 0.34, "d": 16, "c": 11, "dir": -1}, {"w": 0.24, "e": 0.56, "d": 30, "c": 17, "dir": 0}]
 const PROMIEN := 0.42
 const ZYCIE := 120.0
+const OKNO := 0.2 # tyle trwa parowanie od wciśnięcia tarczy
+const KOSZT_BLOKU := 1.25 # wytrzymałość za punkt obrażeń zatrzymanych tarczą
 
 var gra: Gra
 var max_ladunkow: int: # świeca z mogiły daje jedną więcej
@@ -16,6 +18,8 @@ var stan := "wolny"; var t := 0.0
 var combo := 0; var combo_do := 0.0
 var lampa := 0.0 # 0..1, jak wysoko uniesiona gromnica
 var trzyma := false; var trzyma_t := 0.0
+var tarcza := false # przycisk tarczy wciśnięty
+var _tarcza_k := 0.0; var _tarcza_t := 0.0 # 0 na plecach, 1 przed Katem; czas po zatrzymanym ciosie
 var bufor := ""; var bufor_t := 0.0
 var nietykalny := 0.0; var blysk := 0.0; var odnowa := 0.0; var trafil := false
 var chod := 0.0; var krok_nr := 0
@@ -32,21 +36,39 @@ func _init(g: Gra) -> void:
 
 func od_nowa() -> void:
 	x = -33; z = 24.6; a = 2.2; vx = 0; vz = 0; hp = ZYCIE; sily = 100; plomien = 100; ladunki = max_ladunkow; stan = "wolny"; t = 0; combo = 0; combo_do = 0; lampa = 0
-	trzyma = false; trzyma_t = 0; bufor = ""; nietykalny = 0; blysk = 0; odnowa = 0; chod = 0; krok_nr = 0
+	tarcza = false; _tarcza_t = 0; trzyma = false; trzyma_t = 0; bufor = ""; nietykalny = 0; blysk = 0; odnowa = 0; chod = 0; krok_nr = 0
 
 func nacisnij(b: String) -> void: bufor = b; bufor_t = 0.28
 func lampa_start() -> void: trzyma = true; trzyma_t = 0
 func lampa_stop() -> void:
 	if trzyma and trzyma_t < 0.24: nacisnij("lecz")
 	trzyma = false
+func tarcza_start() -> void: tarcza = true; nacisnij("tarcza")
+func tarcza_stop() -> void: tarcza = false
 func poz() -> Vector3: return Vector3(x, gra.dolina.wysokosc(x, z), z)
 func _do(s: String) -> void: stan = s; t = 0; trafil = false
 
 func _kurz(ile: int, al: float) -> void:
 	for i in ile: gra.efekty.dym(poz() + Vector3(randf_range(-0.25, 0.25), 0.12, randf_range(-0.25, 0.25)), Vector3(-vx * 0.08 + randf_range(-0.5, 0.5), randf_range(0.2, 0.6), -vz * 0.08 + randf_range(-0.5, 0.5)), randf_range(0.4, 0.7), 0.45, Color(0.4, 0.31, 0.24), al, 1.6)
 
-func oberwij(d: float, zx: float, zz: float) -> bool:
-	if nietykalny > 0 or stan == "martwy" or gra.stan != "gra": return false
+# kto: wróg, który uderzył; da_sie: cios z żółtym znakiem, tarcza działa tylko na takie i tylko od przodu
+func oberwij(d: float, zx: float, zz: float, kto: Wrog = null, da_sie := false) -> bool:
+	if stan == "martwy" or gra.stan != "gra": return false
+	da_sie = da_sie and Narz.roznica(atan2(zx - x, zz - z), a) < 1.3
+	var styk := poz() + Vector3(sin(a) * 0.75, 1.1, cos(a) * 0.75)
+	if da_sie and stan == "paruj" and t < OKNO:
+		if kto: kto.sparowany()
+		_do("wolny"); bufor = ""; _tarcza_t = 0.3; vx = 0; vz = 0; gra.stop = 0.12; gra.wstrzas = maxf(gra.wstrzas, 0.3); gra.zwolnij(0.4, 2.2)
+		gra.dzwiek.graj("parry%d" % randi_range(1, 2), 1.0); gra.efekty.blysk(styk, Color("ffe2a0"), 3.4); gra.efekty.wybuch(styk, 30, Efekty.ZOLTY, 6, 0.16)
+		if not gra.podpowiedz_kontry: gra.podpowiedz_kontry = true; gra.hud.powiedz("Wróg jest odsłonięty. Uderz teraz, a kontra zaboli go dużo mocniej.", 4)
+		return false
+	if nietykalny > 0: return false
+	if da_sie and stan == "blok":
+		odnowa = 0.65; var koszt := d * KOSZT_BLOKU
+		if sily >= koszt:
+			sily -= koszt; _tarcza_t = 0.16; gra.stop = 0.045; gra.wstrzas = maxf(gra.wstrzas, 0.22); gra.dzwiek.graj("block%d" % randi_range(1, 2), 0.8); gra.efekty.wybuch(styk, 12, Efekty.ZOLTY, 4, 0.14)
+			var od := Vector2(x - zx, z - zz).normalized() * 3.2; vx = od.x; vz = od.y; return false
+		sily = 0; gra.hud.brak_sil = 0.6; gra.dzwiek.graj("block2", 0.9, 0.7) # przełamany blok: cios przechodzi
 	hp -= d; blysk = 0.16; nietykalny = 0.5; gra.wstrzas = 0.4; gra.stop = 0.06; gra.dzwiek.graj("hurt", 0.7); gra.efekty.wybuch(poz() + Vector3(0, 1.2, 0), 10, Efekty.KREW, 3); gra.hud.czerwien = 0.75
 	var l := Vector2(x - zx, z - zz).normalized() * 6; vx = l.x; vz = l.y; _do("cios"); trzyma = false
 	if hp <= 0: hp = 0; _do("martwy"); gra.zgony += 1; gra.dzwiek.graj("edie", 0.7, 0.8); gra.hud.wielki("Płomień zgasł", 2.6); gra.dzwiek.muzyka("gory")
@@ -66,8 +88,17 @@ func _zacznij_cios(mv: float, ix: float, iz: float) -> void:
 		if b != INF: a = b
 	bufor = ""; _do("atak")
 
+# za tarczą Kat zwraca się do najbliższego wroga, a gdy nikogo nie ma, w stronę ruchu
+func _ku_wrogowi(ile: float, ix: float, iz: float) -> void:
+	var b := atan2(ix, iz) if Vector2(ix, iz).length() > 0.2 else a; var bd := 7.0
+	for e in gra.wrogowie:
+		if not e.zyje() or e.stan == "czeka": continue
+		var d: float = Vector2(e.x - x, e.z - z).length() - e.def.r - (2.0 if e.stan in ["zamierza", "atakuje"] else 0.0)
+		if d < bd: bd = d; b = atan2(e.x - x, e.z - z)
+	a = Narz.obrot(a, b, ile)
+
 func krok(dt: float, ix: float, iz: float) -> void:
-	t += dt; nietykalny -= dt; blysk -= dt; bufor_t -= dt; odnowa -= dt
+	_tarcza_t -= dt; t += dt; nietykalny -= dt; blysk -= dt; bufor_t -= dt; odnowa -= dt
 	if bufor_t <= 0: bufor = ""
 	if trzyma: trzyma_t += dt
 	var mv := Vector2(ix, iz).length(); var wznosi := trzyma and trzyma_t >= 0.24 and stan == "wolny" and plomien > 0
@@ -91,7 +122,8 @@ func krok(dt: float, ix: float, iz: float) -> void:
 					var d := Vector2(e.x - x, e.z - z).length()
 					if e.zyje() and e.stan != "czeka" and d < bd: bd = d; b = e
 				if b: a = Narz.obrot(a, atan2(b.x - x, b.z - z), Narz.ku(8, dt))
-			if bufor == "unik" and sily >= 10:
+			if bufor == "tarcza": bufor = ""; _do("paruj"); _ku_wrogowi(1.0, ix, iz); gra.dzwiek.graj("swing1", 0.22, 1.5)
+			elif bufor == "unik" and sily >= 10:
 				sily = maxf(0, sily - 22); odnowa = 0.5; bufor = ""
 				if mv > 0.15: a = atan2(ix, iz)
 				nietykalny = maxf(nietykalny, 0.34); _do("unik"); gra.dzwiek.graj("swing2", 0.3, 0.7); _kurz(7, 0.3)
@@ -99,7 +131,15 @@ func krok(dt: float, ix: float, iz: float) -> void:
 			elif bufor == "lecz":
 				bufor = ""
 				if ladunki > 0 and hp < ZYCIE: _do("leczy")
-				elif ladunki == 0: gra.hud.powiedz("Wosk się skończył. Nowe gromnice daje kapliczka.", 2.5)
+				elif ladunki <= 0: gra.hud.powiedz("Wosk się skończył. Nowe gromnice daje kapliczka.", 2.5)
+			elif tarcza and sily > 10: _do("blok")
+		"paruj":
+			var h := pow(0.7, dt * 60); vx *= h; vz *= h; _ku_wrogowi(Narz.ku(25, dt), ix, iz); odnowa = maxf(odnowa, 0.1) # za uniesioną tarczą siły nie wracają
+			if t >= OKNO and tarcza and sily > 0: _do("blok")
+			elif t >= 0.48: stan = "wolny"
+		"blok": # wolny krok za tarczą, wytrzymałość się nie odnawia
+			var h := Narz.ku(12, dt); vx += (ix * 2.2 - vx) * h; vz += (iz * 2.2 - vz) * h; chod += dt * mv * 2.2 * 1.75; odnowa = maxf(odnowa, 0.1); _ku_wrogowi(Narz.ku(10, dt), ix, iz)
+			if not tarcza or bufor != "" or sily <= 0: stan = "wolny"
 		"atak":
 			var c: Dictionary = CIOSY[combo]; var pch := (3.4 if c.dir else 5.0) if t < c.w + 0.06 else 0.0
 			vx = sin(a) * pch; vz = cos(a) * pch
@@ -109,7 +149,7 @@ func krok(dt: float, ix: float, iz: float) -> void:
 					if not e.zyje() or e.y > 0: continue
 					var d: float = Vector2(e.x - x, e.z - z).length() - e.def.r
 					if d < (2.05 if c.dir else 2.3) and Narz.roznica(atan2(e.x - x, e.z - z), a) < (1.2 if c.dir else 0.75) + (0.5 if d < 0.5 else 0.0): e.oberwij(c.d)
-			if t > c.w + 0.1 and bufor == "unik" and sily >= 10: stan = "wolny"
+			if t > c.w + 0.1 and (bufor == "unik" and sily >= 10 or bufor == "tarcza"): stan = "wolny"
 			elif t >= c.e:
 				combo = (combo + 1) % 3; combo_do = gra.czas_gry + 0.4
 				if combo and bufor.begins_with("atak") and sily > 4: _zacznij_cios(mv, ix, iz)
@@ -171,10 +211,11 @@ const UNIK := [1.05, 0, 0, -0.9, 0, 0.25, -1.9, 0, 0.4, -0.9, 0, -0.1, -2, -0.5,
 const OBRYW := [-0.42, 0.25, 0.12, -0.5, 0, -0.95, -0.6, 0, 0.2, -0.4, 0, 0.9, -1, -0.2, -0.06, -0.3, 0.35, 0.5, 0.3]
 const KLEKA := [0.75, 0, 0.1, -0.2, 0, -0.3, -0.3, 0, 1, -0.7, 0, 0.2, -1.3, -0.5, -0.36, -0.35, 0.55, 1.95, 1.1]
 const PADA := [1.35, 0.1, 0.2, -1.2, 0, -0.5, -0.5, 0, 1.3, -1.9, 0, 0.2, -0.4, 0, -0.62, -0.1, 0.1, 1.5, 1.4]
+const BLOK := [0.2, 0.3, 0, -0.5, 0, -0.55, -1.2, 0, 0.35, -1.15, 0, 0.1, -1.0, -0.7, -0.08] # bez nóg
 const BIODRA := 0.8
 
 func klatka(dt: float, czas: float) -> void:
-	var predkosc := Vector2(vx, vz).length(); var mv := clampf(predkosc / 4.6, 0, 1) if stan in ["wolny", "leczy"] else 0.0
+	var predkosc := Vector2(vx, vz).length(); var mv := clampf(predkosc / 4.6, 0, 1) if stan in ["wolny", "leczy", "blok"] else 0.0
 	var w := sin(chod); var co := cos(chod); var odd := sin(czas * 1.9); var p: Array = SPOCZ.duplicate(); var k := Narz.ku(15, dt); var salto := 0.0
 	p[0] += odd * 0.015; p[3] += odd * 0.025; p[9] -= odd * 0.03; p[14] += odd * 0.008
 	if mv > 0.02:
@@ -182,6 +223,12 @@ func klatka(dt: float, czas: float) -> void:
 		p[15] = p[15] * (1 - mv) - w * 0.88 * mv; p[16] = p[16] * (1 - mv) + w * 0.88 * mv; p[17] = p[17] * (1 - mv) + (0.22 + 0.95 * maxf(0, co)) * mv; p[18] = p[18] * (1 - mv) + (0.22 + 0.95 * maxf(0, -co)) * mv
 	if lampa > 0.05 and stan == "wolny":
 		var u := Narz.lagodz(lampa); p[0] -= 0.12 * u; p[1] += 0.3 * u; p[9] += (-2.75 - p[9]) * u; p[11] += (-0.1 - p[11]) * u; p[12] += (-0.22 - p[12]) * u; p[13] *= 1 - u
+	if stan in ["paruj", "blok"] or _tarcza_t > 0 and stan == "wolny":
+		for i in BLOK.size(): p[i] = BLOK[i] + (p[i] - SPOCZ[i]) * 0.4
+		p[15] -= 0.18 * (1 - mv); p[16] += 0.3 * (1 - mv); p[17] += 0.25; p[18] += 0.2; k = Narz.ku(26, dt)
+		if stan == "paruj": var u := sin(PI * clampf(t / 0.26, 0, 1)); p[1] += 0.3 * u; p[9] -= 0.35 * u; p[12] += 0.5 * u # wypchnięcie tarczy
+		if _tarcza_t > 0: p[0] -= 0.3 * _tarcza_t / 0.16 if stan == "blok" else 0.0
+	_ustaw_tarcze(dt)
 	match stan:
 		"atak":
 			var c: Dictionary = CIOSY[combo]; var q: Array = POZY[c.dir]; var e: float = t - c.w; k = Narz.ku(30 if e < 0 else 55, dt)
@@ -221,5 +268,11 @@ func klatka(dt: float, czas: float) -> void:
 	swiatlo.position = r + Vector3(0.55 + sin(a) * 0.6, 0.75 + lampa * 0.5, 0.55 + cos(a) * 0.6); swiatlo.light_energy = (17 + lampa * 46) * pl * moc / PI; swiatlo.omni_range = 13 + lampa * 9
 	sz.barwa(0, Color(0.6 if blysk > 0 else 0.0, 0, 0))
 	RenderingServer.global_shader_parameter_set("kat_poz", Vector3(x, y, z))
+
+# tarcza wędruje z pleców przez lewy bok przed Kata
+func _ustaw_tarcze(dt: float) -> void:
+	var przod := stan in ["paruj", "blok"] or _tarcza_t > 0 and stan == "wolny"; _tarcza_k += ((1.0 if przod else 0.0) - _tarcza_k) * Narz.ku(26 if przod else 9, dt)
+	var u := _tarcza_k; var th := lerpf(PI, 0.12, u); var pch := 0.2 * sin(PI * clampf(t / 0.26, 0, 1)) if stan == "paruj" else (-0.14 * clampf(_tarcza_t / 0.16, 0, 1) if stan == "blok" else 0.0)
+	sz.staw.tarcza.position = Vector3(sin(th) * 0.6 - 0.03 * (1 - u), lerpf(0.27, 0.22, u), cos(th) * (lerpf(0.4, 0.56, u) + pch)); sz.ustaw("tarcza", Vector3(0.1 - 0.3 * u, th, 0.75 * (1 - u)))
 
 static func _wyb(v: float) -> float: return 1 - pow(1 - clampf(v, 0, 1), 3)

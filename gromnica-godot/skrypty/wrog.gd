@@ -29,7 +29,8 @@ var x0: float; var z0: float; var x: float; var z: float; var y := 0.0 # y: wyso
 var a := 0.8; var wir := 0.0
 var hp: float; var mrok: float; var mrok0: float; var faza := 0
 var stan := "czeka"; var t := 0.0; var gotow := 0.6; var zrobil := false
-var blysk := 0.0; var pasek_t := 0.0; var postura := 0.0; var ruch := 0.0; var chod := 0.0
+var blysk := 0.0; var pasek_t := 0.0; var postura := 0.0; var oglusz := 0.75; var kontra := false # kontra: sparowany, następny cios Kata boli mocniej
+var ruch := 0.0; var chod := 0.0
 var cios := {}
 var _znak: MeshInstance3D; var _pasek: MeshInstance3D; var _blask: MeshInstance3D; var _swiatlo: OmniLight3D; var _ogien: MeshInstance3D
 var _cien: Decal; var _lx: float; var _lz: float; var _cel := Vector2.ZERO; var _skad := Vector2.ZERO; var _tul0 := 0.0; var _swist := 0.0
@@ -49,7 +50,7 @@ func _init(g: Gra, rodzaj_: String, px: float, pz: float, mrok_: float, ognisko_
 	od_nowa()
 
 func od_nowa() -> void:
-	_usun_znak(); x = x0; z = z0; y = 0; _lx = x; _lz = z; hp = def.hp; mrok = 0.0 if ognisko and ognisko.pali else mrok0; _do("czeka"); blysk = 0; gotow = 0.6; pasek_t = 0; postura = 0; faza = 0; wir = 0; cios = {}; visible = true; scale = Vector3.ONE * 1.15
+	_usun_znak(); x = x0; z = z0; y = 0; _lx = x; _lz = z; hp = def.hp; mrok = 0.0 if ognisko and ognisko.pali else mrok0; _do("czeka"); blysk = 0; gotow = 0.6; pasek_t = 0; postura = 0; kontra = false; faza = 0; wir = 0; cios = {}; visible = true; scale = Vector3.ONE * 1.15
 
 func zyje() -> bool: return stan != "martwy" and stan != "znikl"
 func _do(s: String) -> void: stan = s; t = 0; zrobil = false
@@ -63,24 +64,34 @@ func obudz() -> void: _do("idzie"); gra.dzwiek.graj("roar1" if boss else "growl1
 func rycz() -> void: _do("ryczy"); gra.dzwiek.graj("roar3", 0.9, 0.85 if faza else 1.0); gra.wstrzas = 0.6
 
 func oberwij(ile: float) -> void:
+	var byla_kontra := kontra
+	if kontra: kontra = false; ile *= 2.5 if boss else 3.0
 	var ciemny := mrok > 0.35; var d := roundf(ile * (0.18 if ciemny else (1.25 if stan == "dochodzi" else 1.0)))
 	hp -= d; blysk = 0.12; pasek_t = 3
 	if stan == "czeka": obudz()
 	gra.stop = 0.02 if ciemny else 0.05; gra.wstrzas = maxf(gra.wstrzas, 0.06 if ciemny else 0.16)
 	var s := Vector3(x, _ziemia() + def.h * 0.55, z)
+	if byla_kontra: gra.stop = 0.1; gra.wstrzas = 0.4; gra.dzwiek.graj("hit3", 0.9, 0.8); gra.efekty.blysk(s, Color("ffca62"), 3.2); gra.efekty.wybuch(s, 26, Efekty.ZOLTY, 6)
 	if ciemny:
 		gra.dzwiek.graj("hit1", 0.35, 0.6)
 		for i in 9: gra.efekty.dym(s, Vector3(_los(4), randf() * 2, _los(4)), 0.6, 0.9, Efekty.MROK, 0.8, 1)
-		if not gra.podpowiedz_mroku: gra.podpowiedz_mroku = true; gra.hud.powiedz("Topór nie rani mroku. Przytrzymaj F albo prawy przycisk myszy, aż mrok spłonie.", 5)
+		if not gra.podpowiedz_mroku: gra.podpowiedz_mroku = true; gra.hud.powiedz("Topór nie rani mroku. Przytrzymaj %s, aż mrok spłonie." % ("F albo prawy przycisk myszy" if not Sterowanie.pad() else Sterowanie.nazwa("gromnica")), 5)
 	else:
 		gra.dzwiek.graj("hit%d" % randi_range(1, 3), 0.7); gra.dzwiek.graj("ehurt", 0.35); gra.efekty.wybuch(s, 14, Efekty.ZIMNY if rodzaj == "bladnik" else Efekty.OGIEN, 4); postura += d
-		if postura >= def.postura and stan != "atakuje" and not (stan == "zamierza" and boss): postura = 0; _do("ogluszony"); _usun_znak()
+		if postura >= def.postura and stan != "atakuje" and not (stan == "zamierza" and boss): postura = 0; _oglusz(maxf(1.5 if boss else 0.75, oglusz - t if stan == "ogluszony" else 0.0))
 	var o := Vector2(x - gra.kat.x, z - gra.kat.z).normalized() * (0.05 if boss else 0.28); x += o.x; z += o.y
 	if hp <= 0:
 		hp = 0; _do("martwy"); _usun_znak(); gra.dzwiek.graj("edie", 0.8, 0.6 if boss else 1.0)
 		for i in 60 if boss else 24: gra.efekty.dym(_wokol(def.r, def.h), Vector3(_los(1.4), randf_range(0.6, 2.2), _los(1.4)), randf_range(1.2, 2.2), 1, Efekty.POPIOL, 0.5, 1.4)
 		gra.efekty.wybuch(s, 30, Efekty.OGIEN, 5)
 		if boss: gra.wygrana()
+
+func _oglusz(ile: float) -> void: _do("ogluszony"); oglusz = ile; _usun_znak()
+func da_sie_sparowac() -> bool: return cios.has("luk")
+# Kat odbił cios tarczą
+func sparowany() -> void:
+	_oglusz(1.5); kontra = true; postura = 0; wir = 0
+	var o := Vector2(x - gra.kat.x, z - gra.kat.z).normalized() * (0.15 if boss else 0.5); x += o.x; z += o.y
 
 func krok(dt: float) -> void:
 	t += dt; blysk -= dt; pasek_t -= dt; gotow -= dt; postura = maxf(0, postura - dt * 7)
@@ -98,7 +109,7 @@ func krok(dt: float) -> void:
 			if stan == "czeka": obudz()
 			if mrok <= 0:
 				gra.efekty.wybuch(Vector3(x, _ziemia() + def.h * 0.6, z), 30, Efekty.OGIEN, 5); gra.dzwiek.graj("blast", 0.4, 1.2)
-				if stan != "atakuje": _usun_znak(); _do("ogluszony")
+				if stan != "atakuje": _oglusz(1.5 if boss else 0.75)
 		if randf() < dt * (60 if boss else 26) * mrok: gra.efekty.dym(_wokol(def.r * 1.2, def.h), Vector3(_los(0.5), randf_range(0.7, 1.5), _los(0.5)), randf_range(1.1, 1.7), 1.8 if boss else 1.05, Efekty.MROK, 0.8, 1)
 	var mn := (0.45 if plonie else 1.0) * (1.15 if faza else 1.0)
 	if kat.stan == "martwy" and stan == "idzie": stan = "czeka"
@@ -109,7 +120,7 @@ func krok(dt: float) -> void:
 		"ryczy":
 			a = Narz.obrot(a, ku_katowi, dt * 5)
 			if t > 1.5: _do("idzie")
-		"ogluszony": if t > (1.5 if boss else 0.75): _do("idzie"); gotow = 0.25
+		"ogluszony": if t > oglusz: _do("idzie"); gotow = 0.25; kontra = false
 		"idzie": _idz(dt, kat, daleko, ku_katowi, mn)
 		"zamierza": _zamierz(dt, kat, ku_katowi, plonie)
 		"atakuje": _atakuj(dt, kat, daleko, ku_katowi, mn)
@@ -131,7 +142,8 @@ func _idz(dt: float, kat: Kat, daleko: float, ku_katowi: float, mn: float) -> vo
 	if gotow <= 0 and moge and Narz.roznica(a, ku_katowi) < 0.5:
 		if moge.size() > 1: moge = moge.filter(func(c: Dictionary) -> bool: return c != cios) # nie powtarza ciosu dwa razy z rzędu
 		cios = moge.pick_random(); _do("zamierza"); gra.dzwiek.graj("roar1" if boss else "growl1", 0.3, 1.5 if rodzaj == "bladnik" else 0.9)
-		if cios.has("r"): _znak = gra.efekty.znak(cios.r, cios.get("luk", TAU))
+		if cios.has("r"): _znak = gra.efekty.znak(cios.r, cios.get("luk", TAU), da_sie_sparowac())
+		if da_sie_sparowac() and mrok <= 0.35 and not gra.podpowiedz_tarczy and not gra.hud.mowi(): gra.podpowiedz_tarczy = true; gra.hud.powiedz("Żółty znak: wciśnij %s tuż przed ciosem, żeby go sparować. Przed czerwonym uciekaj." % Sterowanie.nazwa("tarcza"), 5)
 		return
 	if daleko > (2.6 if boss else 1.5) + def.r: _naprzod(def.v * mn * dt); chod += dt * def.v * mn * (0.95 if boss else 1.7)
 
@@ -165,6 +177,7 @@ func _atakuj(dt: float, kat: Kat, daleko: float, ku_katowi: float, mn: float) ->
 		_swist -= dt
 		if _swist < 0: _swist = 0.3; gra.dzwiek.graj("swing1", 0.4, 0.6)
 	elif not zrobil and not cios.has("lot") and cios.has("r") and f >= 0.35: zrobil = true; _uderz(kat)
+	if stan != "atakuje": return # sparowany
 	if f >= 1:
 		if cios.has("lot"): y = 0; _uderz(kat)
 		_usun_znak(); wir = 0; _do("dochodzi")
@@ -180,7 +193,7 @@ func _uderz(kat: Kat) -> void:
 		gra.wstrzas = maxf(gra.wstrzas, 0.5); gra.dzwiek.graj("quake", 0.6, 0.8 if boss else 1.1)
 		for i in 22: var q := i / 22.0 * TAU; gra.efekty.dym(Vector3(p.x + cos(q) * cios.r * 0.5, h + 0.2, p.y + sin(q) * cios.r * 0.5), Vector3(cos(q) * 3, 0.6, sin(q) * 3), 0.7, 1, Efekty.POPIOL, 0.45, 1)
 		if rodzaj == "wypalony": gra.efekty.wybuch(Vector3(p.x, h + 0.3, p.y), 24, Efekty.OGIEN, 5)
-	if v.length() < cios.r + Kat.PROMIEN * 0.5 and (not cios.has("luk") or Narz.roznica(atan2(v.x, v.y), a) < cios.luk / 2 + 0.12): kat.oberwij(cios.dmg, x, z)
+	if v.length() < cios.r + Kat.PROMIEN * 0.5 and (not cios.has("luk") or Narz.roznica(atan2(v.x, v.y), a) < cios.luk / 2 + 0.12): kat.oberwij(cios.dmg, x, z, self, da_sie_sparowac())
 
 # ===== WYGLĄD
 func klatka(dt: float, czas: float) -> void:
@@ -203,7 +216,9 @@ func klatka(dt: float, czas: float) -> void:
 			if zywy and randf() < dt * 8 * goly: gra.efekty.iskra(p, Vector3(_los(0.6), randf_range(1.3, 2.5), _los(0.6)), randf_range(0.5, 0.9), 0.09, Efekty.ZOLTY)
 			if zywy and randf() < dt * 6 * goly: gra.efekty.dym(p + Vector3(0, 0.7, 0), Vector3(0.1, 1.1, 0), 1.4, 0.4, Color(0.1, 0.09, 0.1), 0.35, 2)
 		"wypalony": if zywy and randf() < dt * (40 if stan == "zamierza" else 9) * goly: gra.efekty.iskra(Vector3(x + _los(0.7), h + 0.5 + randf() * 1.5, z + _los(0.7)), Vector3(_los(0.4), 0.8 + randf(), _los(0.4)), 0.8, 0.12, Efekty.OGIEN)
-	var f := 0.16 if blysk > 0 else 0.0; var g := 0.05 + 0.05 * sin(czas * 22) if stan == "zamierza" else 0.0; sz.barwa(mrok, Color(f + g * 1.3, f * 0.8 + g * 0.15, f * 0.6))
+	var f := 0.16 if blysk > 0 else 0.0; var g := 0.05 + 0.05 * sin(czas * 22) if stan == "zamierza" else 0.0; var ko := 0.1 + 0.07 * sin(czas * 16) if kontra else 0.0 # odsłonięty po sparowaniu świeci na złoto
+	var zol := 0.75 if da_sie_sparowac() else 0.1
+	sz.barwa(mrok, Color(f + g * 1.3 + ko, f * 0.8 + g * zol + ko * 0.7, f * 0.6 + ko * 0.15))
 	var puls := (1.5 + 0.4 * sin(czas * 24) if stan == "zamierza" else 1 + 0.12 * sin(czas * 5 + x0)) * 1.8
 	for s in sz.zary: s[0].set_instance_shader_parameter("moc", puls * (1 - mrok * 0.8) if s[1] == Color("ff6a1a") or rodzaj == "bladnik" else 1.8) # oczy widać także w mroku
 	if _pasek: _pasek.position = Vector3(x, h + def.h + 0.55, z); _pasek.set_instance_shader_parameter("ile", hp / def.hp)

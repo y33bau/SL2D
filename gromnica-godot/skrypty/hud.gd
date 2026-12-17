@@ -3,7 +3,8 @@ class_name Hud extends CanvasLayer
 
 const JASNY := Color("f1dfba")
 var gra: Gra
-var czerwien := 0.0
+var czerwien := 0.0; var brak_sil := 0.0 # błysk paska wytrzymałości po przełamanym bloku
+var _opis_sterowania: Label
 var _srodek := CenterContainer.new(); var _menu_cien := TextureRect.new()
 var _gora := Control.new(); var _menu := ColorRect.new(); var _kolumna := VBoxContainer.new()
 var _paski := {}; var _wart := {"hp": 1.0, "sily": 1.0, "plomien": 1.0}
@@ -56,6 +57,10 @@ func _napis(rodzic: Control, t: String, rozmiar: int, f: Font, c: Color) -> Labe
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_offset_y", 2); l.add_theme_constant_override("shadow_offset_x", 0); l.add_theme_constant_override("shadow_outline_size", 5)
 	rodzic.add_child(l); return l
 
+func mowi() -> bool: return _powiedz_t > 0
+func zmiana_sterowania() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if Sterowanie.pad() else Input.MOUSE_MODE_VISIBLE
+	if is_instance_valid(_opis_sterowania): _opis_sterowania.text = Sterowanie.opis()
 func powiedz(t: String, s := 4.0) -> void: _powiedz.text = t; _powiedz_t = s
 func wielki(t: String, s := 2.6) -> void: _wielki.text = t; _wielki_t = s
 func czysc() -> void: _powiedz_t = 0; _wielki_t = 0; _powiedz.modulate.a = 0; _wielki.modulate.a = 0; czerwien = 0
@@ -70,6 +75,7 @@ func klatka(dt: float) -> void:
 	for d in [["hp", k.hp / Kat.ZYCIE], ["sily", k.sily / 100], ["plomien", k.plomien / 100]]: _wart[d[0]] += (d[1] - _wart[d[0]]) * Narz.ku(14, dt); _paski[d[0]].scale.x = maxf(0, _wart[d[0]])
 	_wosk.text = "Gromnice: %d" % k.ladunki
 	_powiedz_t -= dt; _wielki_t -= dt; _powiedz.modulate.a = move_toward(_powiedz.modulate.a, 1.0 if _powiedz_t > 0 else 0.0, dt * 2.5); _wielki.modulate.a = move_toward(_wielki.modulate.a, 1.0 if _wielki_t > 0 else 0.0, dt * 1.4)
+	brak_sil = maxf(0, brak_sil - dt); _paski.sily.modulate = Color(2.2, 0.5, 0.4) if brak_sil > 0 and fmod(brak_sil, 0.2) > 0.08 else Color.WHITE
 	czerwien = maxf(0, czerwien - dt * 1.8); _czerw.set_shader_parameter("moc", czerwien)
 	# drogowskaz do najbliższej wygasłej watry albo do jaru, podpowiedź klawisza
 	_boss.visible = gra.walka; _boss_pasek.scale.x = lerpf(_boss_pasek.scale.x, maxf(0, gra.boss.hp / gra.boss.def.hp), Narz.ku(10, dt))
@@ -78,7 +84,7 @@ func klatka(dt: float) -> void:
 		if w.pali: continue
 		var d := tu.distance_to(Vector2(w.x, w.z))
 		if d < bd: bd = d; cel = Vector2(w.x, w.z)
-		if d < 4.2: tip = "Przytrzymaj F, żeby rozpalić watrę"
+		if d < 4.2: tip = "Przytrzymaj %s, żeby rozpalić watrę" % Sterowanie.nazwa("gromnica")
 	if bd == INF and not gra.walka and not gra.po_bossie: cel = Dolina.KRAG; bd = tu.distance_to(cel)
 	if cel != Vector2.INF and bd > 9:
 		var r := cel - tu; var v := Vector2((r.x - r.y) / 1.414, (r.x + r.y) / 1.414 * 0.8).normalized(); var s := _gora.size; var q := minf((s.x / 2 - 60) / maxf(0.001, absf(v.x)), (s.y / 2 - 70) / maxf(0.001, absf(v.y)))
@@ -116,4 +122,4 @@ func menu(rodzaj: String) -> void:
 		if d[0]: var l := _napis(_kolumna, d[0], d[1], d[2], d[3]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_kolumna.add_child(rzad); (rzad.get_child(0) as Button).grab_focus.call_deferred()
 	if rodzaj != "koniec":
-		var l := _napis(_kolumna, "Ruch: W, A, S, D lub strzałki. Cios: J albo lewy przycisk myszy. Unik: spacja.\nGromnica: F albo prawy przycisk myszy. Krótko leczy, przytrzymana unosi światło.\nPauza: Esc. Pełny ekran lub okno: F11.", 16, _tekst, Color("bfa47a")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var l := _napis(_kolumna, Sterowanie.opis(), 16, _tekst, Color("bfa47a")); _opis_sterowania = l; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

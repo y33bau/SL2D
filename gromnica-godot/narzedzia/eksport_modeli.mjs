@@ -1,6 +1,6 @@
 // Zapisuje modele z wersji przeglądarkowej (../gromnica-3d) do plików GLB dla Godota.
 // Uruchomienie: zainstaluj gdzieś three@0.170.0 (npm i three@0.170.0), potem
-//   node eksport_modeli.mjs <folder, w którym jest node_modules>
+//   node eksport_modeli.mjs <folder, w którym jest node_modules> [kat]   (z „kat” zapisuje tylko Kata)
 // Kolory wierzchołków zapisujemy w sRGB (shadery Godota zamieniają je na liniowe), bo Godot trzyma je w 8 bitach.
 import {registerHooks} from 'node:module';
 import {pathToFileURL,fileURLToPath} from 'node:url';
@@ -22,6 +22,12 @@ async function save(name,obj){const s=new T.Scene();s.add(obj);clean(s);s.update
 function rig(r){for(const k of['root','body','head','aL','aR','eL','eR','lL','lR','kL','kR','tool','held','towel','torch','torchTip','bell','core','wisp'])if(r[k])r[k].name=k;
   r.skirt?.forEach((s,i)=>{s.g.name='pola_'+i;s.g.parent.name='polaO_'+i});r.chains?.forEach((c,i)=>c.s.forEach((o,j)=>o.name=`ped_${i}_${j}`));r.flames?.forEach((f,i)=>f.name='zar_ffd58a_plomien'+i);
   if(r.core)r.core.name='zar_7ff5dd_core';if(r.wisp)r.wisp.name='zar_7ff5dd_wisp';return r.root}
-const r=kat(mat,new T.MeshBasicMaterial({color:'#ffd58a'}));await save('kat',rig(r));
+const r=kat(mat,new T.MeshBasicMaterial({color:'#ffd58a'}));
+{// tarcza jest sklejona z tułowiem jako ostatnia część: wycinamy ją do osobnego węzła, żeby Kat mógł nią blokować
+  const m=r.body.children.find(o=>o.isMesh),g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,pos=new T.Vector3(-.03,.27,-.4),rot=new T.Euler(.1,Math.PI,.75),M=new T.Matrix4().compose(pos,new T.Quaternion().setFromEuler(rot),new T.Vector3(1,1,1)),I=M.clone().invert(),P=g.attributes.position,v=new T.Vector3();
+  const wTarczy=i=>{v.fromBufferAttribute(P,i).applyMatrix4(I);return Math.hypot(v.x,v.y)<.49&&v.z>-.03&&v.z<.14};let od=P.count;while(od>0&&wTarczy(od-1)&&wTarczy(od-2)&&wTarczy(od-3))od-=3;
+  const czesc=(a,b)=>{const n=new T.BufferGeometry();for(const k in g.attributes){const q=g.attributes[k];n.setAttribute(k,new T.BufferAttribute(q.array.slice(a*q.itemSize,b*q.itemSize),q.itemSize,q.normalized))}return n};
+  const s=czesc(od,P.count);s.applyMatrix4(I);m.geometry=czesc(0,od);const w=new T.Group();w.name='tarcza';w.position.copy(pos);w.rotation.copy(rot);w.add(new T.Mesh(s,m.material));r.body.add(w);console.log('tarcza:',(P.count-od)/3,'trójkątów z',P.count/3)}
+await save('kat',rig(r));if(process.argv[3]==='kat')process.exit();
 for(const k of['bladnik','owczarz','wypalony','czuhajster']){const q=W[k](mat);if(q.chains)console.log(k,JSON.stringify(q.chains.map(c=>[c.rx,c.rz,c.front||0])));await save(k,rig(q))}
 for(const k in props){const m=new T.Mesh(props[k](),mat);m.name=k;await save('o_'+k,m)}

@@ -1,6 +1,6 @@
 # Test: godot --path . -- --test        bot przechodzi fragment 20 razy i wypisuje wynik
 #       godot --path . -- --test=klawisze   udaje klawisze i mysz, sprawdza sterowanie i menu
-#       godot --headless --path . -- --test=zasady   brama, świeca, arena, śmierć przy bossie
+#       godot --headless --path . -- --test=zasady   brama, świeca, arena, śmierć przy bossie, tarcza
 #       godot --path . -- --test=przyciecia   bot gra na żywo całą dolinę i wypisuje klatki dłuższe niż 12 ms
 #       godot --path . -- --test=pomiar     mierzy czas klatki (bez synchronizacji z ekranem)
 #       godot --path . -- --zrzuty=FOLDER   zapisuje zrzuty z kamery gry
@@ -13,7 +13,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--zrzuty="): await _zrzuty(a.trim_prefix("--zrzuty="))
 		elif a == "--test=klawisze": await _klawisze()
-		elif a == "--test=zasady": _zasady()
+		elif a == "--test=zasady": _zasady(); _tarcza()
 		elif a == "--test=przyciecia": await _przyciecia()
 		elif a == "--test=pomiar": await _pomiar()
 		elif a.begins_with("--test"): _bot(maxi(1, int(a.trim_prefix("--test="))) if "=" in a else 20)
@@ -86,13 +86,24 @@ func _zrzuty(f: String) -> void:
 	k.x = -21.5; k.z = -1; wrog.call(-23.8, -1); e.gotow = 0; k.a = e.a + PI; _kroki(30, func() -> void: k.nietykalny = 9); await _zapisz(f, "6_zapowiedz")
 	_kroki(60); k.a = -1.4; wrog.call(k.x + sin(k.a) * 1.9, k.z + cos(k.a) * 1.9); k.nacisnij("atak"); _kroki(10, func() -> void: e.gotow = 9); await _zapisz(f, "7_cios")
 	_kroki(60); k.a = 0.6; gra.bot = Vector2(0.5, 0.5); k.nacisnij("unik"); _kroki(12); await _zapisz(f, "8_unik")
+	# tarcza: blok, parowanie, kontra
+	var az := func(w: Callable, n := 400) -> void:
+		for i in n:
+			if w.call(): return
+			gra.klatka(1 / 60.0)
+	k.stan = "wolny"; k.sily = 100; gra.bot = Vector2.ZERO; gra.hud.czysc(); k.x = -21.5; k.z = -1; k.a = 0.3; wrog.call(k.x + sin(k.a) * 2.6, k.z + cos(k.a) * 2.6)
+	k.tarcza_start(); _kroki(30, func() -> void: k.nietykalny = 9); await _zapisz(f, "9a_blok"); k.tarcza_stop(); _kroki(30); k.a = -1.0; wrog.call(k.x + sin(k.a) * 2.6, k.z + cos(k.a) * 2.6); _kroki(5)
+	e.gotow = 0; e.cios = e.def.ciosy[0]; e._do("zamierza"); e._znak = gra.efekty.znak(e.cios.r, e.cios.get("luk", TAU), true); k.nietykalny = 0
+	az.call(func() -> bool: return e.t > e.cios.wind - 0.25); await _zapisz(f, "9b_zolty_znak")
+	az.call(func() -> bool: return e.stan == "atakuje" and e.t > e.cios.act * 0.2); k.tarcza_start(); k.tarcza_stop(); az.call(func() -> bool: return e.stan == "ogluszony"); _kroki(3); await _zapisz(f, "9c_parowanie")
+	_kroki(25); k.nacisnij("atak"); az.call(func() -> bool: return not e.kontra); _kroki(2); await _zapisz(f, "9d_kontra"); e.gotow = 9; e._do("idzie")
 	# reszta doliny
 	var d := gra.dolina; gra.zacznij(); gra.hud.czysc(); gra.bot = Vector2.ZERO
 	var scena := func(n: String, i: int, kx: float, kz: float, ex: float, ez: float, ck: String, ile: int) -> void:
 		var o := gra.wrogowie[i]; o.mrok = 0; k.stan = "wolny"; k.x = kx; k.z = kz; k.a = atan2(ex - kx, ez - kz); k.sily = 100; gra.hud.czysc(); _kroki(50, func() -> void: o.x = ex; o.z = ez; o.stan = "idzie"; o.gotow = 9; o.a = k.a + PI; k.x = kx; k.z = kz; k.nietykalny = 9; k.hp = 120)
 		if ck:
 			o.cios = o.def.ciosy.filter(func(c: Dictionary) -> bool: return c.k == ck)[0]; o._do("zamierza")
-			if o.cios.has("r"): o._znak = gra.efekty.znak(o.cios.r, o.cios.get("luk", TAU))
+			if o.cios.has("r"): o._znak = gra.efekty.znak(o.cios.r, o.cios.get("luk", TAU), o.da_sie_sparowac())
 			_kroki(ile, func() -> void: k.nietykalny = 9; k.hp = 120)
 		await _zapisz(f, n); o._usun_znak(); o.y = 0; o.wir = 0; o._do("idzie")
 	var ukryj := func(i: int) -> void: gra.wrogowie[i].stan = "znikl"; gra.wrogowie[i].visible = false
@@ -122,8 +133,10 @@ func _klawisze() -> void:
 	await _czekaj(0.8); _mysz(MOUSE_BUTTON_LEFT, true, s * Vector2(0.8, 0.5)); _mysz(MOUSE_BUTTON_LEFT, false, s * Vector2(0.8, 0.5)); await _czekaj(0.1); _ok("lewy przycisk myszy: cios w stronę kursora", k.stan == "atak" and Narz.roznica(k.a, 3 * PI / 4) < 0.35)
 	await _czekaj(0.8); _mysz(MOUSE_BUTTON_RIGHT, true, s / 2); await _czekaj(0.7); _ok("prawy przycisk: uniesiona gromnica", k.lampa > 0.9); _mysz(MOUSE_BUTTON_RIGHT, false, s / 2); await _czekaj(0.4); _ok("puszczenie opuszcza gromnicę", k.lampa < 0.1)
 	k.hp = 50; _klawisz(KEY_F, true); await _czekaj(0.08); _klawisz(KEY_F, false); await _czekaj(1.1); _ok("krótkie F leczy", k.hp == 98 and k.ladunki == 2)
+	_klawisz(KEY_L, true); await _czekaj(0.05); _ok("L: parowanie", k.stan == "paruj"); await _czekaj(0.3); _ok("przytrzymane L: blok", k.stan == "blok"); _klawisz(KEY_L, false); await _czekaj(0.05); _ok("puszczone L: koniec bloku", k.stan == "wolny")
 	_klawisz(KEY_ESCAPE, true); _klawisz(KEY_ESCAPE, false); await _czekaj(0.2); _ok("Esc: pauza", gra.stan == "pauza"); var t := gra.czas_gry; await _czekaj(0.2); _ok("pauza zatrzymuje czas", gra.czas_gry == t)
 	_klawisz(KEY_ESCAPE, true); _klawisz(KEY_ESCAPE, false); await _czekaj(0.2); _ok("Esc: powrót", gra.stan == "gra")
+	await _pad_proby(k)
 	k.x = -25; k.z = -2.2; k.hp = 1; k.nietykalny = 0; k.oberwij(5, -25, -8); await _czekaj(3.4); _ok("śmierć: powrót do kapliczki", k.hp == Kat.ZYCIE and k.z > 20 and gra.zgony == 1)
 	gra.zacznij(); k.x = 16; k.z = -30; await _czekaj(0.3); _ok("wejście na arenę zaczyna walkę", gra.walka)
 	gra.boss.mrok = 0; gra.boss.oberwij(9999); await _czekaj(12); _ok("po bossie: ekran końca", gra.stan == "koniec")
@@ -159,3 +172,44 @@ func _przyciecia() -> void:
 		gra.kat.hp = maxf(gra.kat.hp, 60); _mysl(gra.czas_gry); await get_tree().process_frame; var n := Time.get_ticks_usec(); var ms := (n - t) / 1000.0; t = n; ile += 1
 		if ms > 12: dlugie += 1; print("  %.1f ms w %.1f s: kat %s, wrogowie %s" % [ms, (t - t0) / 1e6, gra.kat.stan, gra.wrogowie.map(func(e: Wrog) -> String: return e.stan + ":" + str(e.cios.get("k", "")))])
 	print("KONIEC: %s, %.0f s, %d klatek, dłuższych niż 12 ms: %d" % [gra.po_bossie, (t - t0) / 1e6, ile, dlugie])
+
+func _guzik(b: JoyButton, w_dol: bool) -> void:
+	var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = w_dol; e.device = 0; Input.parse_input_event(e)
+func _gałka(os: JoyAxis, v: float) -> void:
+	var e := InputEventJoypadMotion.new(); e.axis = os; e.axis_value = v; e.device = 0; Input.parse_input_event(e)
+
+func _pad_proby(k: Kat) -> void:
+	await _czekaj(0.8); var x := k.x; _gałka(JOY_AXIS_LEFT_X, 1.0); await _czekaj(0.5); _gałka(JOY_AXIS_LEFT_X, 0.0); _ok("pad: gałka w prawo idzie w prawo ekranu", k.x > x + 1 and Sterowanie.pad())
+	_ok("pad: podpowiedzi z nazwami przycisków", "LB" in Sterowanie.opis() and Input.mouse_mode == Input.MOUSE_MODE_HIDDEN)
+	await _czekaj(0.3); _guzik(JOY_BUTTON_X, true); _guzik(JOY_BUTTON_X, false); await _czekaj(0.1); _ok("pad: X to cios", k.stan == "atak")
+	await _czekaj(0.8); _guzik(JOY_BUTTON_LEFT_SHOULDER, true); await _czekaj(0.05); _ok("pad: LB paruje", k.stan == "paruj"); await _czekaj(0.3); _ok("pad: przytrzymany LB blokuje", k.stan == "blok"); _guzik(JOY_BUTTON_LEFT_SHOULDER, false); await _czekaj(0.6)
+	var s := k.sily; for v in [0.6, 0.8, 1.0, 0.9]: _gałka(JOY_AXIS_TRIGGER_LEFT, v)
+	await _czekaj(0.1); _ok("pad: LT to jeden unik", k.stan == "unik" and absf(k.sily - (s - 22)) < 3); _gałka(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _czekaj(0.8); _guzik(JOY_BUTTON_START, true); _guzik(JOY_BUTTON_START, false); await _czekaj(0.2); _ok("pad: Start to pauza", gra.stan == "pauza")
+	_guzik(JOY_BUTTON_B, true); _guzik(JOY_BUTTON_B, false); await _czekaj(0.2); _ok("pad: B wraca do gry", gra.stan == "gra")
+	_guzik(JOY_BUTTON_START, true); _guzik(JOY_BUTTON_START, false); await _czekaj(0.2); _gałka(JOY_AXIS_LEFT_X, 0.0)
+	_guzik(JOY_BUTTON_A, true); _guzik(JOY_BUTTON_A, false); await _czekaj(0.2); _ok("pad: A zatwierdza „Wróć do gry”", gra.stan == "gra")
+	_klawisz(KEY_W, true); _klawisz(KEY_W, false); await _czekaj(0.1); _ok("klawiatura znowu: podpowiedzi klawiszy", not Sterowanie.pad() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+
+# parowanie, kontra i blok, bez okna
+func _tarcza() -> void:
+	var k := gra.kat; gra.zacznij(); gra.bot = Vector2.ZERO; var sily := [100.0]
+	var proba := func(i: int, ck: String, przed: float, trzymaj: bool) -> Wrog:
+		var o := gra.wrogowie[i]; for w in gra.wrogowie: if w != o: w.stan = "znikl"
+		o.od_nowa(); o.mrok = 0; o.x = -20; o.z = -6 - o.def.r; k.x = -20; k.z = o.z + o.def.r + 1.2; k.a = PI; k.stan = "wolny"; k.hp = 120; k.sily = sily[0]; k.nietykalny = 0; k.tarcza = false; k.bufor = ""
+		o.a = 0; o.cios = o.def.ciosy.filter(func(c: Dictionary) -> bool: return c.k == ck)[0]; o._do("zamierza")
+		var uderzy: float = o.cios.wind + o.cios.act * 0.35; var t := 0.0; var wcisnal := false
+		while t < uderzy + 0.5:
+			if not wcisnal and t >= uderzy - przed: wcisnal = true; k.tarcza_start(); if not trzymaj: k.tarcza_stop()
+			o.x = -20; o.z = -6 - o.def.r; gra.klatka(1 / 60.0); t += 1 / 60.0
+		k.tarcza_stop(); return o
+	var o: Wrog = proba.call(0, "skok", 0.1, false); _ok("parowanie tuż przed ciosem: bez obrażeń, wróg ogłuszony", k.hp == 120 and o.stan == "ogluszony" and o.kontra)
+	k.nacisnij("atak"); _kroki(50); _ok("kontra: cios ×3 (Błędnik 70 → %d)" % o.hp, o.hp == 70 - 48)
+	o = proba.call(0, "skok", 0.45, false); _ok("za wczesne parowanie: cios trafia (%d)" % k.hp, k.hp == 120 - 18)
+	o = proba.call(0, "skok", 0.5, true); _ok("blok: bez obrażeń, wytrzymałość −22,5 (%d)" % k.sily, k.hp == 120 and absf(k.sily - (100 - 22.5)) < 0.01 + 46 * 0.0)
+	sily[0] = 12.0; o = proba.call(0, "skok", 0.5, true); sily[0] = 100.0; _ok("za mało sił na blok: cios przechodzi (%d)" % k.hp, k.hp == 120 - 18 and k.sily < 1)
+	o = proba.call(2, "mlot", 0.1, true); _ok("czerwony cios (młot Wypalonego) przechodzi przez tarczę (%d)" % k.hp, k.hp == 120 - 34)
+	o = proba.call(1, "zamach", 0.1, false); _ok("parowanie zamachu owczarza", k.hp == 120 and o.kontra)
+	o = proba.call(3, "zamach", 0.1, false); _ok("parowanie zamachu Czuhajstra", k.hp == 120 and o.kontra and o.stan == "ogluszony")
+	k.nacisnij("atak"); _kroki(50); _ok("kontra na bossa: ×2,5 (480 → %d)" % o.hp, o.hp == 480 - 40)
+	k.stan = "blok"; k.a = 0; k.nietykalny = 0; k.hp = 120; k.oberwij(20, k.x, k.z - 3, null, true); _ok("blok od tyłu nie chroni", k.hp == 100)

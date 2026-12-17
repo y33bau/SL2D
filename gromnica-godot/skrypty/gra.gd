@@ -7,8 +7,8 @@ var wrogowie: Array[Wrog] = []
 var stan := "menu" # menu, gra, pauza, koniec
 var czas := 0.0; var czas_gry := 0.0
 var stop := 0.0; var wstrzas := 0.0; var zgony := 0; var koniec_t := -1.0
-var podpowiedz_mroku := false
-var boss: Wrog; var walka := false; var po_bossie := false; var zwolnienie := 1.0
+var podpowiedz_mroku := false; var podpowiedz_tarczy := false; var podpowiedz_kontry := false
+var boss: Wrog; var walka := false; var po_bossie := false; var zwolnienie := 1.0; var _zwol_tempo := 0.45
 var swieca := false # Kat zabrał świecę z mogiły: o jedną gromnicę więcej
 var _korzenie: Array = [] # wyrastające korzenie Czuhajstra: {x, z, t, znak, m, trafil}
 var _otoczenie: Environment; var _przygas := 0.0; var _zblizenie := 1.0
@@ -20,7 +20,7 @@ const USTAWIENIA := "user://ustawienia.cfg"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Sterowanie.przygotuj(); RenderingServer.set_default_clear_color(Color("0c0b13"))
+	Sterowanie.przygotuj(); Input.joy_connection_changed.connect(_pad_zmiana); RenderingServer.set_default_clear_color(Color("0c0b13"))
 	dzwiek = Dzwiek.new(); add_child(dzwiek)
 	await _wczytywanie()
 	_swiatlo(); dolina = Dolina.new(); add_child(dolina); efekty = Efekty.new(); add_child(efekty)
@@ -35,7 +35,7 @@ func _ready() -> void:
 	if u.load(USTAWIENIA) == OK: dzwiek.wyciszony = u.get_value("dzwiek", "cisza", false)
 	od_nowa(true); hud.menu("menu")
 	# karta przygotowuje te efekty już w menu (pod ziemią), żeby pierwszy cios nie przyciął gry
-	var pod := kat.poz() - Vector3(0, 0.6, 0); var zn := efekty.znak(0.5, TAU); efekty.ustaw_znak(zn, pod, 0, 0.5); efekty.smuga(pod, 0, 1, 0.5, Color.WHITE)
+	var pod := kat.poz() - Vector3(0, 0.6, 0); var zn := efekty.znak(0.5, TAU); efekty.ustaw_znak(zn, pod, 0, 0.5); efekty.smuga(pod, 0, 1, 0.5, Color.WHITE); efekty.blysk(pod, Color.WHITE, 0.5, 0.5)
 	get_tree().create_timer(0.6).timeout.connect(func() -> void: if is_instance_valid(zn): efekty.usun_znak(zn))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test") or arg.begins_with("--zrzuty"): var t: Node = load("res://test/test.gd").new(); t.gra = self; add_child(t); break
@@ -78,13 +78,18 @@ func od_nowa(wszystko: bool) -> void:
 func zacznij() -> void:
 	dzwiek.muzyka("gory"); od_nowa(true); wznow(); hud.powiedz("Trzy watry zgasły, a w mroku coś stoi. Unieś gromnicę.", 5)
 func wznow() -> void: stan = "gra"; hud.menu("")
-func pauza() -> void: stan = "pauza"; kat.trzyma = false; hud.menu("pauza")
+# zwolniony czas, który wraca do zwykłego w tempie „tempo” na sekundę
+func zwolnij(ile: float, tempo: float) -> void: zwolnienie = ile; _zwol_tempo = tempo
+func pauza() -> void: stan = "pauza"; kat.trzyma = false; kat.tarcza = false; hud.menu("pauza")
 
 # ===== STEROWANIE
 func _notification(co: int) -> void:
 	if co == NOTIFICATION_APPLICATION_FOCUS_OUT and stan == "gra" and bot == null: pauza()
+func _pad_zmiana(_nr: int, jest: bool) -> void: if not jest and stan == "gra" and Sterowanie.pad(): pauza() # rozładowany albo odłączony pad
 func _input(e: InputEvent) -> void:
-	if e.is_action_pressed("pelny_ekran"):
+	if Sterowanie.zauwaz(e) and hud: hud.zmiana_sterowania()
+	if stan == "pauza" and e is InputEventJoypadButton and e.is_action_pressed("ui_cancel"): wznow(); get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("pelny_ekran"):
 		var okno := get_window(); okno.mode = Window.MODE_WINDOWED if okno.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 	elif e.is_action_pressed("pauza"):
 		if stan == "gra": pauza(); get_viewport().set_input_as_handled()
@@ -96,8 +101,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			if e.pressed: kat.lampa_start()
 			else: kat.lampa_stop()
-	elif e.is_action_pressed("atak"): kat.nacisnij("atak")
-	elif e.is_action_pressed("unik"): kat.nacisnij("unik")
+	elif Sterowanie.wcisniety(e, "atak"): kat.nacisnij("atak")
+	elif Sterowanie.wcisniety(e, "unik"): kat.nacisnij("unik")
+	elif e.is_action_pressed("tarcza"): kat.tarcza_start()
+	elif e.is_action_released("tarcza"): kat.tarcza_stop()
 	elif e.is_action_pressed("gromnica"): kat.lampa_start()
 	elif e.is_action_released("gromnica"): kat.lampa_stop()
 func _celuj(p: Vector2) -> void:
@@ -108,7 +115,7 @@ func _celuj(p: Vector2) -> void:
 func zacznij_walke() -> void:
 	walka = true; boss.rycz(); hud.wielki("Czuhajster", 2.4); dzwiek.muzyka("walka")
 func wygrana() -> void:
-	po_bossie = true; walka = false; zwolnienie = 0.25; wstrzas = 0.8; dzwiek.muzyka("gory"); hud.odswiez_cel(); koniec_t = 0
+	po_bossie = true; walka = false; zwolnij(0.25, 0.45); wstrzas = 0.8; dzwiek.muzyka("gory"); hud.odswiez_cel(); koniec_t = 0
 	for k in _korzenie: _sprzatnij(k)
 	_korzenie.clear()
 # korzenie, które wyrastają z ziemi po czasie „za”
@@ -157,7 +164,7 @@ func klatka(dt: float) -> void:
 			if koniec_t > 7: koniec_t = -1; stan = "koniec"; hud.menu("koniec")
 	if stan != "menu":
 		if stop > 0: stop -= dt; dt *= 0.06
-		if zwolnienie < 1: zwolnienie = minf(1, zwolnienie + dt * 0.45); dt *= zwolnienie
+		if zwolnienie < 1: zwolnienie = minf(1, zwolnienie + dt * _zwol_tempo); dt *= zwolnienie
 		if stan == "gra":
 			var n := maxi(1, ceili(dt * 60 - 0.05))
 			for i in n: _krok(dt / n)

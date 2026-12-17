@@ -25,6 +25,13 @@ Przeniesienie `../gromnica-3d` (przeglądarka, three.js) do **Godota 4.7.2**, Fo
 
 ## Stan prac
 
+### 2026-12-17 (Claude): tarcza i pad, wersja 0.3.0
+Autor zgodził się na liczby („Tak, dodaj”). **Tarcza: L albo Q (pad: LB).** Wciśnięta do 0,2 s przed ciosem paruje: brak obrażeń, wróg ogłuszony na 1,5 s, następny cios Kata to kontra ×3 (boss ×2,5). Przytrzymana blokuje: wolny krok, siły nie wracają, cios zabiera 1,25 siły za punkt obrażeń, a gdy sił brak, przechodzi. Tarcza działa tylko od przodu i tylko na ciosy z **żółtym** znakiem (zamachy, pchnięcie, skok Błędnika). **Czerwone** (młoty, susel, taniec, korzenie) trzeba omijać.
+Model: tarcza jest osobnym węzłem `tarcza` w `kat.glb` (wycina ją `narzedzia/eksport_modeli.mjs`, `node eksport_modeli.mjs <folder z node_modules> kat`). Z pleców wędruje przed Kata (`_ustaw_tarcze()` w `kat.gd`).
+Pad (jak w 2D): gałka/krzyżak ruch, X lub RB cios, B, A lub LT unik, LB tarcza, Y gromnica, Start pauza; w menu A zatwierdza, B wraca. Podpowiedzi i opis sterowania zmieniają nazwy przycisków po ostatnim użytym urządzeniu (Xbox, PlayStation, Nintendo). Odłączony pad pauzuje grę. Unik spod L przeniesiony na K.
+Sprawdzone: 18 prób zasad (w tym 10 nowych o tarczy), 29 prób klawiszy, myszy i udawanego pada, bot bez tarczy 20 na 20 dwa razy (0,30 i 0,25 zgonu, wcześniej 0,65–0,95; zasady dla niego się nie zmieniły, więc to raczej rozrzut), zrzuty bloku, parowania i kontry.
+**Niesprawdzone:** prawdziwy pad, dźwięki ze słuchu, nowy EXE (zbudowany, ale nie uruchomiony; autor przerwał testy w oknie).
+
 ### 2026-12-17 (Claude): cała Dolina Watr, wersja 0.2.0
 Autor o pierwszym fragmencie: „jest super, uwielbiam podłoże”, modele dopracujemy później, rób resztę i szlifuj. **Nie zmieniaj faktury ziemi bez jego prośby.**
 Dodane: wszystkie polany, trzy watry, ciernie w bramie, świeca na mogile, owczarz, Wypalony, Czuhajster (trzy fazy, pięć ciosów, zapora z korzeni), pasek bossa, zakończenie. Liczby walki takie same jak w `../gromnica-3d`.
@@ -38,4 +45,4 @@ Start, rozstaj i gaj: Kat, kapliczka, potok, jedna watra, Błędnik. Ruch, ciosy
 Sprawdzone na gotowym EXE: 13 prób klawiszy, myszy i menu oraz zrzuty. Bot: 20 na 20. Klatka w 2560×1440 na RTX 4070 SUPER: ok. 4–6 ms.
 **Niesprawdzone:** dźwięk ze słuchu, słabszy komputer (nie ma jeszcze ustawień jakości obrazu), czy autorowi gra się tak samo dobrze.
 
-**Plan zaakceptowany przez autora:** 1) ten fragment i ocena autora; 2) jeśli dobrze: reszta doliny, owczarz, Wypalony, Czuhajster; 3) parowanie, blok i pad. Propozycja parowania (autor jeszcze nie potwierdził liczb): L albo Q, okno 0,2 s, ogłuszenie 1,5 s, kontra ×3 (boss ×2,5), blok zabiera wytrzymałość; żółty znak = da się sparować, czerwony = uciekaj.
+**Plan zaakceptowany przez autora:** 1) ten fragment i ocena autora; 2) jeśli dobrze: reszta doliny, owczarz, Wypalony, Czuhajster; 3) parowanie, blok i pad. Parowanie (autor potwierdził liczby, zrobione w 0.3.0): L albo Q, okno 0,2 s, ogłuszenie 1,5 s, kontra ×3 (boss ×2,5), blok zabiera wytrzymałość; żółty znak = da się sparować, czerwony = uciekaj.
