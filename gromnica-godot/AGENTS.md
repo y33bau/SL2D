@@ -30,6 +30,9 @@ Przeniesienie `../gromnica-3d` (przeglądarka, three.js) do **Godota 4.7.2**, Fo
 
 ## Stan prac
 
+### 2026-12-18 (ChatGPT) — G01, Kat na bazie 0.3.1
+Gałąź `chatgpt/G01` do recenzji Claude’a. Model ma 38 571 trójkątów. Poprawione ubranie, maska, broda, dłonie, nogi, proporcje głowy i animacja poł oraz ręki. Zasady 18 OK, sterowanie 28 OK na 28 istniejących, bot 19/20 i 20/20. Powrót po śmierci raz zawiódł, powtórka przeszła. Bez testu fizycznego pada i EXE. Szczegóły w [raporcie](zlecenia/RAPORT_G01.md).
+
 ### 2026-12-17 (Claude): dopracowany Kat, wersja 0.3.1
 Autor: „kontynuuj prace”, więc po tarczy i padzie zaczęliśmy dopracowywać modele, najpierw Kata. Model Kata ma teraz własne źródło w `narzedzia/kat.js` (kopia z `../gromnica-3d/kat.js`, wersji przeglądarkowej nie ruszamy). Zmiany: gładkie cieniowanie (krawędzie ostrzejsze niż 43° zostają, `toCreasedNormals` w eksporcie), rysie futro według wzoru 2D zamiast kolców (szara peleryna otwarta z przodu, futrzane czapy na barkach, ciemne cętki, ciemniejszy postrzępiony brzeg), miękki szary brzeg kaptura, haft kaptura jako ciągła lamówka, ciemniejsza broda, krótszy i węższy dół kożucha (widać buty). Model ma ok. 28 tys. trójkątów (było 12 tys.), czas klatki bez zmian (4,4–6,0 ms w 2560×1440).
 Nowy tryb: `godot --path . -- --portret=FOLDER` robi zbliżenia Kata z czterech stron i w kilku ruchach.
