@@ -225,6 +225,12 @@ func klatka(dt: float, czas: float) -> void:
 		var u := Narz.lagodz(lampa); p[0] -= 0.12 * u; p[1] += 0.3 * u; p[9] += (-2.75 - p[9]) * u; p[11] += (-0.1 - p[11]) * u; p[12] += (-0.22 - p[12]) * u; p[13] *= 1 - u
 	if stan in ["paruj", "blok"] or _tarcza_t > 0 and stan == "wolny":
 		for i in BLOK.size(): p[i] = BLOK[i] + (p[i] - SPOCZ[i]) * 0.4
+		# Dopiero gdy tarcza minie łokieć, dłoń z latarnią wychodzi obok jej krawędzi.
+		var bok := smoothstep(0.65, 0.96, _tarcza_k)
+		p[9] += 0.17 * bok
+		p[11] += 0.27 * bok
+		p[12] -= 0.16 * bok
+		p[13] += 1.09 * bok
 		p[15] -= 0.18 * (1 - mv); p[16] += 0.3 * (1 - mv); p[17] += 0.25; p[18] += 0.2; k = Narz.ku(26, dt)
 		if stan == "paruj": var u := sin(PI * clampf(t / 0.26, 0, 1)); p[1] += 0.3 * u; p[9] -= 0.35 * u; p[12] += 0.5 * u # wypchnięcie tarczy
 		if _tarcza_t > 0: p[0] -= 0.3 * _tarcza_t / 0.16 if stan == "blok" else 0.0
@@ -251,12 +257,35 @@ func klatka(dt: float, czas: float) -> void:
 	sz.staw.held.quaternion = odwr * Basis.from_euler(Vector3(clampf(_kolys * 6, -0.5, 0.5) + sin(czas * 2.3) * 0.04 + w * 0.12 * mv, 0, sin(czas * 1.7) * 0.03), EULER_ORDER_XYZ).get_rotation_quaternion()
 	# poły kożucha odchylają się od nóg i ciągną za ruchem
 	var ciag := clampf(predkosc / 10, 0, 0.75); var tr: Vector3 = sz.rot.body; var skret := (tr.y - _tul0) / maxf(dt, 0.004); _tul0 = tr.y
-	var lL: float = sz.rot.lL.x; var lR: float = sz.rot.lR.x
+	# Kolana względem pasa, z uwzględnieniem skrętu i pochylenia tułowia.
+	var pas := tul.transform.affine_inverse()
+	var kolana: Array[Vector3] = [
+		pas * (sz.staw.lL.transform * sz.staw.kL.position) + Vector3.UP * 0.02,
+		pas * (sz.staw.lR.transform * sz.staw.kR.position) + Vector3.UP * 0.02,
+	]
 	for i in 8:
-		var ka := (i + 0.5) * PI / 4; var f := cos(ka); var noga := lL if sin(ka) > 0 else lR
-		var chce := -(maxf(0, -noga * f) * 0.85 + maxf(0, -f) * ciag * 0.75 + clampf(absf(skret) * 0.028, 0, 0.4) + 0.02 + 0.02 * sin(czas * 2 + ka * 2)) + tr.x * f * 0.75
-		sz.idz("pola_%d" % i, clampf(chce, -1.1, 0.35), 0, 0, Narz.ku(13, dt))
-	var re: Vector3 = sz.rot.towel; re.x += (-maxf(0, maxf(-lL, -lR)) * 0.5 - 0.05 + tr.x * 0.75 + ciag * 0.1 - re.x) * Narz.ku(10, dt); re.z += (-w * 0.13 * mv - re.z) * Narz.ku(8, dt); sz.ustaw("towel", re)
+		var ka := (i + 0.5) * PI / 4
+		var kierunek := Vector3(sin(ka), 0, cos(ka))
+		var chce := tr.x * kierunek.z * 0.75 - maxf(0, -kierunek.z) * ciag * 0.22
+		chce -= minf(absf(skret) * 0.018, 0.24) + 0.02 + 0.02 * sin(czas * 2 + ka * 2)
+		# Styczna do nogawki o promieniu 0,15 m. Materiał już przy pasie odstaje o 0,05 m,
+		# a ku dołowi rozszerza się o 0,26 rad. Kolano wypycha go bez opóźnienia.
+		var granica := 0.35
+		for kolano in kolana:
+			var bok := kolano.dot(kierunek) - 0.27
+			if bok < -0.2 or absf(kolano.cross(kierunek).y) > 0.34: continue
+			var odleglosc := Vector2(bok, kolano.y).length()
+			var kat := atan2(bok, -kolano.y) + asin(0.1 / maxf(0.1, odleglosc))
+			granica = minf(granica, 0.26 - kat)
+		var nazwa := "pola_%d" % i
+		var wychylenie := lerpf(sz.rot[nazwa].x, minf(chce, granica), Narz.ku(16, dt))
+		sz.ustaw(nazwa, Vector3(clampf(minf(wychylenie, granica), -1.02, 0.35), 0, 0))
+	# Ręcznik spoczywa na bardziej wysuniętej z przednich poł, także w wykroku.
+	var przod := minf(sz.rot.pola_0.x, sz.rot.pola_7.x)
+	var re: Vector3 = sz.rot.towel
+	re.x = przod - 0.24
+	re.z += (-w * 0.13 * mv - re.z) * Narz.ku(8, dt)
+	sz.ustaw("towel", re)
 	# całe ciało na mapie; przy uniku obrót wokół środka
 	var y := gra.dolina.wysokosc(x, z); var bas := Basis.from_euler(Vector3(salto, a, 0), EULER_ORDER_YXZ)
 	position = Vector3(x, y, z) + ((Vector3(0, 0.72, 0) - bas * Vector3(0, 0.72, 0)) if salto else Vector3.ZERO); basis = bas.scaled(Vector3.ONE * 1.28)
